@@ -50,6 +50,9 @@
   .badge{background:#c0392b;color:#fff;border-radius:10px;padding:1px 8px;font-size:12.5px;vertical-align:middle}
   .badge:empty{display:none}
   td.old{color:var(--muted);font-size:12px}
+  .cpgrd{display:flex;flex-wrap:wrap;gap:6px}
+  .cpgrd label{border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:13.5px;cursor:pointer;background:#fff}
+  .cpgrd label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);font-weight:600}
   .new{font-weight:600}
 </style>
 </head>
@@ -130,6 +133,19 @@
       <summary><strong>Avis des collègues</strong> <span class="hint" id="avCount"></span></summary>
       <p class="hint" style="margin:6px 0">Un avis qui reçoit une réponse est affiché (anonymement) sur la page des avis. Vider la réponse le retire.</p>
       <div id="avList"></div>
+    </details>
+    <details class="sec" id="cpBox">
+      <summary><strong>Codes postaux</strong> <span class="hint">(gestionnaires de réseau et coefficient gaz)</span></summary>
+      <form id="cpForm" class="row" style="margin-top:8px"><input type="text" id="cpCode" inputmode="numeric" maxlength="4" placeholder="Code postal" style="width:110px"> <button type="submit">Afficher</button></form>
+      <div id="cpEdit" hidden>
+        <p id="cpNoms" style="margin:8px 0"></p>
+        <p style="margin:6px 0 4px"><strong>Électricité</strong></p><div class="cpgrd" id="cpE"></div>
+        <p style="margin:8px 0 4px"><strong>Gaz</strong> <span class="hint">(rien de coché : pas de réseau de gaz)</span></p><div class="cpgrd" id="cpG"></div>
+        <p style="margin:10px 0 4px"><strong>Coefficient gaz</strong> (kWh par m³) <input type="text" class="px" id="cpCoef" inputmode="decimal" maxlength="7"> <span class="hint" id="cpCoefSrc"></span></p>
+        <p class="hint" style="margin:4px 0">Plusieurs réseaux cochés : le simulateur laisse le choix. Coefficient vide : 11,55 (moyenne). Les changements sont gardés dans un journal et s'appliquent aussitôt (pas à la version mobile hors connexion).</p>
+        <div class="row" style="margin-top:8px"><button type="button" class="main" id="cpSave">Enregistrer ce code postal</button></div>
+      </div>
+      <div class="msg" id="cpMsg"></div>
     </details>
     <details class="sec" id="tsBox">
       <summary><strong>Tarif social CREG par trimestre</strong> <span class="hint">(jamais effacé ; sert aux régularisations au tarif social)</span></summary>
@@ -267,6 +283,42 @@
     if (bad){ msg('tsMsg', 'Nombre invalide.', 'err'); return; }
     msg('tsMsg', 'Enregistrement…');
     rpc('conso_tarif_social_save', {p_rows: out}).then(function(n){ msg('tsMsg', n + ' trimestre(s) enregistré(s).', 'ok'); return loadTs(); }).catch(function(e){ msg('tsMsg', e.message, 'err'); });
+  });
+  // ---------- Codes postaux : gestionnaires et coefficient gaz ----------
+  var CPA = null;   // {code, coef (texte affiché au chargement)}
+  function cpShow(code, d){
+    var coef = d.coef ? (+d.coef.coef).toFixed(2).replace('.', ',') : '';
+    CPA = {code: code, coef: coef, exact: d.coef ? +d.coef.coef : null};
+    ['e', 'g'].forEach(function(en){
+      $(en === 'e' ? 'cpE' : 'cpG').innerHTML = (d.grd || []).filter(function(g){ return en === 'e' ? g.elec : g.gaz; }).map(function(g){
+        return '<label><input type="checkbox" value="' + esc(g.code) + '"' + (d[en].indexOf(g.code) >= 0 ? ' checked' : '') + '> ' + esc(g.nom) + '</label>';
+      }).join('');
+    });
+    $('cpNoms').textContent = code + ' · ' + ((d.noms || []).join(', ') || 'code postal sans localité connue');
+    $('cpCoef').value = coef;
+    $('cpCoefSrc').textContent = !d.coef ? 'aucun : le simulateur utilise 11,55' : d.coef.station ? 'ORES, station ' + d.coef.station + ', ' + d.coef.periode : d.coef.periode + ' à la main';
+    $('cpEdit').hidden = false;
+  }
+  $('cpForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('cpCode').value.trim();
+    $('cpEdit').hidden = true; CPA = null;
+    if (!/^[1-9]\d{3}$/.test(v)){ msg('cpMsg', 'Code postal à 4 chiffres.', 'err'); return; }
+    msg('cpMsg', 'Chargement…');
+    rpc('conso_cp_admin_get', {p_code: +v}).then(function(d){ cpShow(+v, d); msg('cpMsg', ''); }).catch(function(e){ msg('cpMsg', e.message, 'err'); });
+  });
+  $('cpCode').addEventListener('input', function(){ if (CPA && String(CPA.code) !== this.value.trim()){ CPA = null; $('cpEdit').hidden = true; msg('cpMsg', ''); } });
+  $('cpSave').addEventListener('click', function(){
+    if (!CPA) return;
+    var pick = function(id){ return Array.prototype.map.call($(id).querySelectorAll('input:checked'), function(x){ return x.value; }); };
+    var el = pick('cpE'), ga = pick('cpG'), t = $('cpCoef').value.trim(), c = pnum(t);
+    if (!el.length){ msg('cpMsg', 'Cochez au moins un réseau d\'électricité.', 'err'); return; }
+    if (c !== c || (c !== null && (c < 9 || c > 13))){ msg('cpMsg', 'Coefficient entre 9 et 13, ou vide.', 'err'); return; }
+    var code = CPA.code, btn = this; btn.disabled = true; msg('cpMsg', 'Enregistrement…');
+    rpc('conso_cp_admin_save', {p_code: code, p_e: el, p_g: ga, p_coef: t === CPA.coef ? CPA.exact : c})
+      .then(function(d){ cpShow(code, d); msg('cpMsg', code + ' enregistré ✓', 'ok'); })
+      .catch(function(e){ msg('cpMsg', e.message, 'err'); })
+      .then(function(){ btn.disabled = false; });
   });
   var PAGE_LBL = {app: 'Appli web (accueil)', conso: 'Estimation de consommation', 'conso-avis': 'Estimation conso – avis', confidentialite: 'Confidentialité', supprimer: 'Supprimer mes données'};
   function loadVisits(){

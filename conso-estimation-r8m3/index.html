@@ -2101,9 +2101,10 @@
   var GF_CP = null, GF_MANUEL = false, gfSeq = 0;
   function gfTxt(v){ return v.toFixed(2).replace('.', ','); }
   function gfNote(){
-    var src = GF_CP ? 'ORES, station ' + GF_CP.station + (GF_CP.plusieurs ? ' (commune à plusieurs stations : la principale)' : '') : '';
+    var main = GF_CP && !GF_CP.station;   // encodé à la main dans admin-prix
+    var src = !GF_CP ? '' : main ? 'ce code postal' : 'ORES, station ' + GF_CP.station + (GF_CP.plusieurs ? ' (commune à plusieurs stations : la principale)' : '');
     var t = GF_MANUEL ? 'Coef. saisi à la main' + (GF_CP ? ' · ' + gfTxt(+GF_CP.coef) + ' selon ' + src : '') + '.'
-      : GF_CP ? 'Coef. ' + src + ', moyenne 12 mois. Celui de la facture reste le plus précis.'
+      : GF_CP ? 'Coef. ' + src + (main ? '' : ', moyenne 12 mois') + '. Celui de la facture reste le plus précis.'
       : 'Coef. 11,55 : moyenne. Celui de la facture est plus précis.';
     document.querySelectorAll('.gfnote').forEach(function(el){ el.textContent = t; });
   }

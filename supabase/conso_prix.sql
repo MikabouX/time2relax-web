@@ -425,3 +425,55 @@ returns jsonb language sql stable security definer set search_path to 'public' a
 $$;
 revoke all on function public.conso_gaz_coef_get(integer) from public;
 grant execute on function public.conso_gaz_coef_get(integer) to anon, authenticated;
+
+-- ===== Codes postaux modifiables dans admin-prix (migration conso_cp_admin, 1er décembre 2026) =====
+-- Coefficient encodé à la main : station = '' (à conserver lors d'un recalcul ORES).
+create table if not exists public.conso_cp_journal (
+  id bigint generated always as identity primary key,
+  code int not null, avant jsonb not null, apres jsonb not null, fait_le timestamptz not null default now());
+alter table public.conso_cp_journal enable row level security;
+revoke all on public.conso_cp_journal from anon, authenticated;
+
+create or replace function public.conso_cp_admin_get(p_code int)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not coalesce(t2r_is_admin(), false) then raise exception 'réservé aux administrateurs'; end if;
+  return jsonb_build_object(
+    'e', coalesce((select jsonb_agg(grd order by grd) from conso_cp where code = p_code and energie = 'e'), '[]'::jsonb),
+    'g', coalesce((select jsonb_agg(grd order by grd) from conso_cp where code = p_code and energie = 'g'), '[]'::jsonb),
+    'noms', coalesce((select jsonb_agg(nom order by nom) from conso_cp_nom where code = p_code), '[]'::jsonb),
+    'coef', (select jsonb_build_object('coef', coef, 'station', station, 'periode', periode) from conso_gaz_coef where code = p_code),
+    'grd', (select jsonb_agg(jsonb_build_object('code', code, 'nom', nom, 'region', region, 'elec', elec, 'gaz', gaz) order by region desc, nom) from conso_grd where actif));
+end $$;
+
+create or replace function public.conso_cp_admin_save(p_code int, p_e text[], p_g text[], p_coef numeric)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare avant jsonb; old_coef numeric;
+begin
+  if not coalesce(t2r_is_admin(), false) then raise exception 'réservé aux administrateurs'; end if;
+  if p_code is null or p_code < 1000 or p_code > 9999 then raise exception 'code postal invalide'; end if;
+  if coalesce(cardinality(p_e), 0) = 0 then raise exception 'cochez au moins un réseau d''électricité'; end if;
+  if exists (select 1 from unnest(p_e) x where not exists (select 1 from conso_grd where code = x and elec and actif))
+     or exists (select 1 from unnest(coalesce(p_g, '{}')) x where not exists (select 1 from conso_grd where code = x and gaz and actif))
+    then raise exception 'gestionnaire inconnu'; end if;
+  if p_coef is not null and (p_coef < 9 or p_coef > 13) then raise exception 'coefficient hors limites (9 à 13)'; end if;
+  avant := conso_cp_admin_get(p_code) - 'grd' - 'noms';
+  delete from conso_cp where code = p_code;
+  insert into conso_cp(code, energie, grd)
+    select p_code, 'e', x from unnest(p_e) x union select p_code, 'g', x from unnest(coalesce(p_g, '{}')) x;
+  select coef into old_coef from conso_gaz_coef where code = p_code;
+  if p_coef is null then
+    delete from conso_gaz_coef where code = p_code;
+  elsif old_coef is null or round(old_coef, 2) <> round(p_coef, 2) then
+    insert into conso_gaz_coef(code, coef, station, plusieurs, periode)
+    values (p_code, p_coef, '', false, 'saisi le ' || to_char(now() at time zone 'Europe/Brussels', 'DD/MM/YYYY'))
+    on conflict (code) do update set coef = excluded.coef, station = '', plusieurs = false, periode = excluded.periode;
+  end if;
+  insert into conso_cp_journal(code, avant, apres) values (p_code, avant, conso_cp_admin_get(p_code) - 'grd' - 'noms');
+  return conso_cp_admin_get(p_code);
+end $$;
+
+revoke all on function public.conso_cp_admin_get(int) from public, anon;
+grant execute on function public.conso_cp_admin_get(int) to authenticated;
+revoke all on function public.conso_cp_admin_save(int, text[], text[], numeric) from public, anon;
+grant execute on function public.conso_cp_admin_save(int, text[], text[], numeric) to authenticated;
