@@ -374,3 +374,54 @@ begin
 end $$;
 revoke all on function public.conso_conc_supprimer(bigint) from public;
 grant execute on function public.conso_conc_supprimer(bigint) to authenticated;
+
+-- ===== Coefficient gaz par code postal, secteur ORES (migration conso_gaz_coef, 1er décembre 2026) =====
+-- coef = PCS moyen de la station (SRA) de décembre 2025 à novembre 2026 (ORES, pcs-par-sra.xlsx) ;
+-- rattachement commune -> station lu sur la carte ORES d'octobre 2023. plusieurs = station principale d'une commune à plusieurs stations.
+create table if not exists public.conso_gaz_coef (
+  code integer primary key check (code between 1000 and 9999),
+  coef numeric(6,4) not null check (coef between 9 and 13),
+  station text not null,
+  plusieurs boolean not null default false,
+  periode text not null
+);
+alter table public.conso_gaz_coef enable row level security;
+revoke all on public.conso_gaz_coef from anon, authenticated;
+insert into public.conso_gaz_coef (code, coef, station, plusieurs, periode)
+select u.code, v.coef, v.station, v.plusieurs, '12/2025 à 11/2026' from (values
+(11.5089,'Overijse-Gembloux',false,'{1300,1301,1310,1315,1320,1325,1330,1331,1332,1340,1341,1342,1348,1350,1357,1360,1370,1380,1390,1450,1457,1490,4287,5030,5031,5032,5140}'::int[]),
+(11.5818,'Hennuyères',false,'{1430}'::int[]),
+(11.5762,'Virginal',false,'{1460,1461}'::int[]),
+(11.5419,'Genappe',false,'{1470,1471,1472,1473,1474,1476}'::int[]),
+(11.5515,'Namur',false,'{5000,5001,5002,5003,5004,5020,5021,5022,5024,5060,5080,5081,5100,5101,5150,5330,5332,5333,5334,5336,5500,5501,5502,5503,5504,5530,5537}'::int[]),
+(11.5515,'Namur',true,'{5190}'::int[]),
+(11.5431,'Éghezée',false,'{5310}'::int[]),
+(11.5433,'Vehire',false,'{5360,5361,5362,5363,5364,5590}'::int[]),
+(11.5607,'Andenne',false,'{5380}'::int[]),
+(11.5442,'Rochefort',false,'{5580}'::int[]),
+(11.5420,'Mettet',false,'{5600,5620,5621,5640,5641,5644,5646,5660}'::int[]),
+(11.4952,'Mons-Charleroi',false,'{6000,6001,6010,6020,6030,6031,6032,6040,6041,6042,6043,6044,6060,6061,6110,6111,6120,6140,6141,6142,6150,6180,6181,6182,6183,6200,6210,6211,6220,6221,6222,6223,6224,6230,6238,6240,6250,6280,6530,6531,6532,6533,6534,6536,6540,6542,6543,6560,6567,7000,7011,7012,7020,7021,7022,7024,7030,7031,7032,7033,7034,7040,7041,7050,7070,7100,7110,7120,7130,7131,7133,7134,7140,7141,7170,7300,7301,7340,7370,7870}'::int[]),
+(11.5471,'Bastogne',false,'{6600}'::int[]),
+(11.5467,'Vielsalm',false,'{6690,6692,6698}'::int[]),
+(11.5447,'Arlon',false,'{6700,6704,6706,6780,6781,6782}'::int[]),
+(11.5441,'Aubange',false,'{6790,6791,6792}'::int[]),
+(11.5427,'Libramont',false,'{6800}'::int[]),
+(11.5440,'Neufchâteau',false,'{6840}'::int[]),
+(11.5451,'Aye',true,'{6900}'::int[]),
+(11.4952,'Mons-Charleroi',true,'{7060,7061,7062,7063}'::int[]),
+(11.5926,'Quevaucamps',false,'{7320,7321,7322,7600,7601,7602,7603,7604,7608,7940,7941,7942,7943,7950,7951,7970,7971,7972,7973}'::int[]),
+(11.6005,'Sirault',true,'{7330,7331,7332,7333,7334}'::int[]),
+(11.6015,'Hensies-Thulin',false,'{7350}'::int[]),
+(11.6009,'Quiévrain',false,'{7380,7382}'::int[]),
+(11.5900,'Tournai',false,'{7500,7501,7502,7503,7504,7506,7520,7521,7522,7530,7531,7532,7533,7534,7536,7538,7540,7542,7543,7548,7640,7641,7642,7643,7740,7742,7743}'::int[]),
+(11.5665,'Fluvius Kortrijk',false,'{7760,7780,7781,7782,7783,7784}'::int[]),
+(11.6022,'Ath-Leuze',false,'{7800,7801,7802,7803,7804,7810,7811,7812,7822,7823,7860,7861,7862,7863,7864,7866,7880,7900,7901,7903,7904,7906,7910,7911,7912}'::int[]),
+(11.6266,'Ellezelles',true,'{7890}'::int[])
+) as v(coef, station, plusieurs, codes) cross join lateral unnest(v.codes) as u(code)
+on conflict (code) do update set coef = excluded.coef, station = excluded.station, plusieurs = excluded.plusieurs, periode = excluded.periode;
+create or replace function public.conso_gaz_coef_get(p_code integer)
+returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select (select jsonb_build_object('coef', coef, 'station', station, 'plusieurs', plusieurs, 'periode', periode) from conso_gaz_coef where code = p_code);
+$$;
+revoke all on function public.conso_gaz_coef_get(integer) from public;
+grant execute on function public.conso_gaz_coef_get(integer) to anon, authenticated;

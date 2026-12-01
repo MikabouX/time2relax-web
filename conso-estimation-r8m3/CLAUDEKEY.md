@@ -63,7 +63,7 @@ https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seul
 - Ne pas télécharger les PDF ENGIE soi-même. Dynamic (quart d'heure) ignoré.
 
 ## Pistes
-- Facteur de conversion gaz par zone (aujourd'hui 11,6 kWh/m³ moyen).
+- Coefficients gaz : RESA, Fluvius, Sibelga ; secteur ORES de l'ouest du Brabant wallon à confirmer.
 - Fiches pros Bruxelles de novembre (repris d'octobre avec la nouvelle accise).
 - Mise à jour annuelle des profils Synergrid.
 
@@ -77,3 +77,8 @@ https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seul
 ## Concurrence
 - Page `conso-estimation-r8m3/concurrence/` ; données dans `concurrence/cartes.json` (prix TVAC relevés sur les cartes, par région, élec et gaz ; ENGIE repris des cartes ENGIE).
 - Cartes du mois : admin-prix/#concurrence → « Tout télécharger » (fonction Supabase `conc-cartes`, ZIP) ; Luminus à prendre via Chrome (son site refuse le serveur).
+- Chaque ligne se termine par `[date de mise à jour, mois de la carte]` (affiché sous le contrat, orange si ancienne carte) : à actualiser à chaque relevé.
+
+## Coefficient gaz (m³ → kWh)
+- Table `conso_gaz_coef` (code postal → PCS moyen 12 mois de la station ORES, 12/2025 à 11/2026), rpc `conso_gaz_coef_get`. 267 codes postaux ; ailleurs 11,55 (moyenne).
+- Sources : ORES `pcs-par-sra.xlsx` et carte des SRA d'octobre 2023. Détail : doc du projet claude.ai « ores-communes-coefficients ». Le coefficient de la facture prime (saisie à la main gardée).

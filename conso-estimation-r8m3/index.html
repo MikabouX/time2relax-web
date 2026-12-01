@@ -289,6 +289,7 @@
   .hubkwh .gaz3 input{width:72px}
   .hubkwh .gaz3 input.gcf,[data-zone=est] input.gcf{width:58px}
   [data-zone=est] #knM3Row input.gm3{width:64px} [data-zone=est] #knM3Row input.gcf{width:58px}
+  .gfnote{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -336,8 +337,9 @@
         <label class="hk">kWh<input type="text" inputmode="numeric" class="px" id="hubG" maxlength="7" title="Consommation de gaz en kWh"></label>
         <span class="hksep" aria-hidden="true"></span>
         <label class="hk">m³<input type="text" inputmode="decimal" class="px gm3" id="hubM3" maxlength="7" title="Consommation de gaz en m³"></label>
-        <label class="hk">× coef.<input type="text" inputmode="decimal" class="px gcf" id="hubGf" value="11,6" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></label>
+        <label class="hk">× coef.<input type="text" inputmode="decimal" class="px gcf" id="hubGf" value="11,55" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></label>
       </div>
+      <div class="hint gfnote" id="hubGfNote"></div>
       <span class="hint" id="hubHint">Vide : l'estimation est utilisée.</span>
     </div>
     <div class="zbtns" role="tablist">
@@ -359,7 +361,8 @@
         <div class="row" id="knENRow"><span class="clbl"></span><input type="text" inputmode="numeric" class="px" id="knEN" maxlength="7"> <span>kWh creuses</span></div>
         <div class="hint" id="knEHint" style="margin:-2px 0 6px">Une seule valeur en bi-horaire : 50/50.</div>
         <div class="row" id="knGRow"><span class="clbl">Gaz</span><input type="text" inputmode="numeric" class="px" id="knG" maxlength="7"> <span>kWh/an</span></div>
-        <div class="row" id="knM3Row"><span class="clbl"></span><input type="text" inputmode="decimal" class="px gm3" id="knM3" maxlength="7"> <span>m³ × coef.</span> <input type="text" inputmode="decimal" class="px gcf" id="knGf" value="11,6" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></div>
+        <div class="row" id="knM3Row"><span class="clbl"></span><input type="text" inputmode="decimal" class="px gm3" id="knM3" maxlength="7"> <span>m³ × coef.</span> <input type="text" inputmode="decimal" class="px gcf" id="knGf" value="11,55" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></div>
+        <div class="hint gfnote" id="knGfNote"></div>
       </fieldset>
       <fieldset>
         <legend>Énergies</legend>
@@ -666,7 +669,7 @@
           <legend>Gaz</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
-          <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,6" style="width:60px"> <span>kWh par m³ <span class="hint">(à vérifier sur le décompte détaillé, si disponible ; sinon environ 11,5 à 11,7 en Belgique)</span></span></div>
+          <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,55" style="width:60px"> <span>kWh par m³ <span class="hint">(celui du décompte est le plus précis)</span></span> <span class="hint gfnote"></span></div>
           <div class="ctrs" data-en="g"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
         </div>
         <div id="perBox" style="margin-top:10px">
@@ -1271,7 +1274,7 @@
     clearTimeout(sugT);
     if (/^\d{4}$/.test(t)){ hideSug(); lookupCp(t, null); return; }      // code postal tapé
     if (code && /\D/.test(t.slice(4))){ hideSug(); return; }               // « 5000 Namur » déjà choisi
-    if (t.length < 2 || /^\d{1,3}$/.test(t)){ hideSug(); if (!code){ ++cpSeq; h.textContent = CP_HINT; $('cpTel').hidden = true; } return; }
+    if (t.length < 2 || /^\d{1,3}$/.test(t)){ hideSug(); if (!code){ ++cpSeq; gfLookup(null); h.textContent = CP_HINT; $('cpTel').hidden = true; } return; }
     var my = ++sugSeq;
     sugT = setTimeout(function(){
       rpcPub('conso_cp_search', {p_q: t}).then(function(list){ if (my === sugSeq && $('cp').value.trim() === t) showSug(list); }).catch(function(){ if (my === sugSeq) hideSug(); });
@@ -1313,6 +1316,7 @@
   ['grdE', 'grdG'].forEach(function(id){ $(id).addEventListener('change', telShow); });
   function lookupCp(v, nom){
     var h = $('cpHint'), my = ++cpSeq; h.textContent = 'Recherche…';
+    gfLookup(v);
     Promise.all([rpcPub('conso_cp_get', {p_code: +v}), nom ? Promise.resolve(null) : rpcPub('conso_cp_search', {p_q: v}).catch(function(){ return null; })])
       .then(function(res){
         var d = res[0], locs = res[1];
@@ -1390,7 +1394,7 @@
     var knEP = showE ? pnum($('knE').value) : null, knEN = showE ? pnum($('knEN').value) : null, knG = showG ? pnum($('knG').value) : null;
     // Bi-horaire : le compteur donne deux index séparés (pleines, creuses) ; leur somme = prélèvement total.
     var knE = knEP !== null ? knEP + (knEN || 0) : null;
-    $('knERow').hidden = $('knENRow').hidden = $('knEHint').hidden = !showE; $('knGRow').hidden = $('knM3Row').hidden = !showG;
+    $('knERow').hidden = $('knENRow').hidden = $('knEHint').hidden = !showE; $('knGRow').hidden = $('knM3Row').hidden = $('knGfNote').hidden = $('hubGfNote').hidden = !showG;
     if (knE !== null) knE = Math.round(knE); if (knG !== null) knG = Math.round(knG);
     var pctEl = $('pct'), autoPct = knE && knEN !== null && knEN <= knE;
     if (autoPct){ pctEl.value = String(Math.round(knEN / knE * 1000) / 10).replace('.', ','); pctEl.readOnly = true; pctEl.title = 'Calculé à partir des index heures pleines et heures creuses'; }
@@ -1719,7 +1723,7 @@
       [['.ctrI1', '.ctrI2', '.ctrIt'], ['.ctrN1', '.ctrN2', '.ctrNt']].forEach(function(x){
         var t = r.querySelector(x[2]); if (!t) return;
         var a = pnum(r.querySelector(x[0]).value), b = pnum(r.querySelector(x[1]).value);
-        t.textContent = a !== null && b !== null ? '= ' + fmt(b - a) + (en === 'g' && $('rgGu').value === 'm3' ? ' m³ → ' + fmt((b - a) * (pnum($('rgGf').value) || 11.6)) + ' kWh' : ' kWh') : '';
+        t.textContent = a !== null && b !== null ? '= ' + fmt(b - a) + (en === 'g' && $('rgGu').value === 'm3' ? ' m³ → ' + fmt((b - a) * (pnum($('rgGf').value) || 11.55)) + ' kWh' : ' kWh') : '';
       });
     });
   }
@@ -1732,7 +1736,7 @@
       if (t.classList.contains('ctrC')){ t.dataset.v = t.value; r.querySelector('.ctrS').dataset.v = ''; r.querySelector('.ctrS').value = ''; ctrOpts(en, r); }
       if (t.classList.contains('ctrS')) t.dataset.v = t.value;
       if (t.classList.contains('ctrU')) $('rgGu').value = t.value;
-      if (t.classList.contains('ctrGf')) $('rgGf').value = t.value;
+      if (t.classList.contains('ctrGf')){ $('rgGf').value = t.value; GF_MANUEL = t.value.trim() !== ''; gfNote(); }
       if (t.classList.contains('ctrJ')){ var du = r.querySelector('.ctrDu').value, n = pnum(t.value); if (du && n > 0) r.querySelector('.ctrAu').value = isoD(Date.parse(du) + n * DAY); }
     }
     box.addEventListener('input', function(e){ edit(e); ctrChain(en); render(); });
@@ -1740,7 +1744,7 @@
   });
   ['rgEe', 'rgE2', 'rgN2', 'rgGe', 'rgG2'].forEach(function(id){ ['input', 'change'].forEach(function(ev){ $(id).addEventListener(ev, function(){ ctrChain(/^rg[EN]/.test(id) ? 'e' : 'g'); render(); }); }); });
   function ctrRows(en){
-    var out = [], f = en === 'g' && $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.6) : 1;
+    var out = [], f = en === 'g' && $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1;
     function d(r, a, b){ var x = r.querySelector(a), y = r.querySelector(b); x = x ? pnum(x.value) : null; y = y ? pnum(y.value) : null; return x !== null && y !== null ? y - x : null; }
     ctrSync(en);
     ctrBox(en).querySelectorAll('.ctr').forEach(function(r){ ctrOpts(en, r);
@@ -1892,7 +1896,7 @@
     }
     if (showG){
       var dG = days('rgGd'), g = d('rgG1', 'rgG2');
-      var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.6) : 1, Mg = g !== null ? multi('g', g * f, null) : null;
+      var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1, Mg = g !== null ? multi('g', g * f, null) : null;
       if (Mg){
         var kG = Mg.hp, RG; g = kG / f; RG = periodsCost('g', kG, null, null, dG);
         if (RG){
@@ -2064,7 +2068,31 @@
   $('hubEN').addEventListener('input', function(){ MONO = false; var v = this.value.replace(/\D/g, ''); $('knEN').value = v; if (v && !$('hubE').value.trim()){ $('hubE').value = '0'; $('knE').value = '0'; } if (v && $('hubG').value.trim() === ''){ $('hubG').value = '0'; hubIn('g'); } });
   $('hubG').addEventListener('input', function(){ hubIn('g'); });
   // Gaz en m³ : kWh = m³ × coefficient. Même coefficient partout (en haut, consommation connue, régularisation).
-  function gfVal(){ var f = pnum($('rgGf').value); return f && f > 0 ? f : 11.6; }
+  function gfVal(){ var f = pnum($('rgGf').value); return f && f > 0 ? f : 11.55; }
+  // Coefficient par code postal (secteur ORES : moyenne 12 mois de la station) ; sinon moyenne 11,55. Une valeur tapée à la main est gardée.
+  var GF_CP = null, GF_MANUEL = false, gfSeq = 0;
+  function gfTxt(v){ return v.toFixed(2).replace('.', ','); }
+  function gfNote(){
+    var src = GF_CP ? 'ORES, station ' + GF_CP.station + (GF_CP.plusieurs ? ' (commune à plusieurs stations : la principale)' : '') : '';
+    var t = GF_MANUEL ? 'Coef. saisi à la main' + (GF_CP ? ' · ' + gfTxt(+GF_CP.coef) + ' selon ' + src : '') + '.'
+      : GF_CP ? 'Coef. ' + src + ', moyenne 12 mois. Celui de la facture reste le plus précis.'
+      : 'Coef. 11,55 : moyenne. Celui de la facture est plus précis.';
+    document.querySelectorAll('.gfnote').forEach(function(el){ el.textContent = t; });
+  }
+  function gfApply(){
+    if (!GF_MANUEL){
+      var v = gfTxt(GF_CP ? +GF_CP.coef : 11.55);
+      if ($('rgGf').value !== v){ $('rgGf').value = v; $('rgGf').dispatchEvent(new Event('input', {bubbles: true})); render(); }
+    }
+    gfNote();
+  }
+  function gfLookup(code){
+    var my = ++gfSeq;
+    if (!code){ GF_CP = null; gfApply(); return; }
+    rpcPub('conso_gaz_coef_get', {p_code: +code}).then(function(d){ if (my === gfSeq){ GF_CP = d && d.coef ? d : null; gfApply(); } })
+      .catch(function(){ if (my === gfSeq){ GF_CP = null; gfApply(); } });
+  }
+  $('rgGf').addEventListener('input', function(e){ if (e.isTrusted){ GF_MANUEL = true; gfNote(); } });
   var M3SRC = false;   // vrai : les kWh viennent des m³ saisis
   function gm3Sync(){
     var act = document.activeElement, k = $('knG').value.trim() === '' ? null : pnum($('knG').value), f = gfVal();
@@ -2072,6 +2100,7 @@
     var v = M3SRC ? null : k !== null ? String(Math.round(k / f)) : '';
     var ph = HUB && HUB.g ? String(Math.round(HUB.g / f)) : '';
     ['hubM3', 'knM3'].forEach(function(id){ if (v !== null && act !== $(id)) $(id).value = v; $(id).placeholder = ph; });
+    gfNote();
   }
   function fromM3(txt){
     var m = pnum(txt), v = m === null ? '' : String(Math.round(m * gfVal()));
@@ -2080,6 +2109,7 @@
   ['hubM3', 'knM3'].forEach(function(id){ $(id).addEventListener('input', function(e){
     M3SRC = this.value.trim() !== ''; var t = this.value; $(id === 'hubM3' ? 'knM3' : 'hubM3').value = t; fromM3(t); render(); }); });
   ['hubGf', 'knGf'].forEach(function(id){ $(id).addEventListener('input', function(){
+    GF_MANUEL = this.value.trim() !== ''; gfNote();
     $('rgGf').value = this.value; $('rgGf').dispatchEvent(new Event('input', {bubbles: true}));
     if (M3SRC) fromM3($('knM3').value); render(); }); });
   $('rgGf').addEventListener('input', function(){ if (M3SRC) fromM3($('knM3').value); });
@@ -2208,7 +2238,7 @@
       html += '<div class="line"' + (html ? ' style="margin-top:12px"' : '') + '><span><b>' + lbl + '</b> : ' + money(a) + ' €/' + pw + ' × ' + nF + '</span><span>' + fmt(a * nF) + ' €/an ' + u + '</span></div>';
       html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + '</div>';
       if (kwh <= 0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ne couvre pas les frais fixes (' + fmt(fixe * df) + ' €/an)'); return; }
-      var f3 = pnum($('rgGf').value) || 11.6, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
+      var f3 = pnum($('rgGf').value) || 11.55, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
       html += '<div class="line acompte"><span>' + lbl + ' : kWh par an</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
       txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + m3 + ' (~' + fmt(kwh / 12) + ' kWh/mois)');
     });
@@ -2357,7 +2387,7 @@
   showZone(/^#(est|prix|reg|akw)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
-  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); M3SRC = false; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
+  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
   document.getElementById('copy').addEventListener('click', function(){
     var btn = this;
     function done(ok){ btn.textContent = ok ? 'Copié ✓' : 'Copie impossible'; setTimeout(function(){ btn.textContent = 'Copier le résultat'; }, 1500); }
