@@ -1313,10 +1313,13 @@
   function telShow(){
     var out = [];
     [['e', 'grdE', 'Électricité'], ['g', 'grdG', 'Gaz']].forEach(function(x){
-      var code = $(x[1]).value; if (!code) return;
-      var t = GRD_TEL[/^fl-/.test(code) ? 'fluvius' : code]; if (!t) return;
-      var g = grdOf(code), urg = t[x[0]];
-      out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
+      // Réseau pas encore choisi (deux possibles pour ce code postal) : les numéros des deux.
+      var sel = $(x[1]), codes = sel.value ? [sel.value] : (sel.dataset.choix || '').split(',').filter(Boolean);
+      codes.forEach(function(code){
+        var t = GRD_TEL[/^fl-/.test(code) ? 'fluvius' : code]; if (!t) return;
+        var g = grdOf(code), urg = t[x[0]];
+        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
+      });
     });
     $('cpTel').innerHTML = out.join('<br>'); $('cpTel').hidden = !out.length;
   }
@@ -1333,6 +1336,7 @@
         var msgs = place ? [place] : [];
         function apply(en, list){
           var sel = $(en === 'e' ? 'grdE' : 'grdG'), lbl = en === 'e' ? 'Électricité' : 'Gaz';
+          sel.dataset.choix = list.length > 1 ? list.join(',') : '';
           if (!list.length){ sel.value = ''; if (en === 'g') msgs.push('pas de réseau de gaz connu'); return; }
           var names = list.map(function(c){ var g = grdOf(c); return (g ? g.nom : c) + (c === 'ores' ? ' ' + oresSecteur(+v, en) : ''); });
           if (list.length === 1){ sel.value = list[0]; if (sel.value !== list[0]) sel.value = ''; msgs.push(lbl + ' : ' + names[0]); }
@@ -2393,7 +2397,7 @@
   showZone(/^#(est|prix|reg|akw)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
-  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
+  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
   document.getElementById('copy').addEventListener('click', function(){
     var btn = this;
     function done(ok){ btn.textContent = ok ? 'Copié ✓' : 'Copie impossible'; setTimeout(function(){ btn.textContent = 'Copier le résultat'; }, 1500); }

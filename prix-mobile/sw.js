@@ -3,7 +3,7 @@
 // - Données Supabase (appels « rpc », en POST) : réseau d'abord, la dernière réponse est gardée et resservie hors ligne.
 // - Codes postaux : sans connexion, la recherche se fait dans cp.json (liste embarquée).
 // - À l'ouverture de l'appli, les prix de tous les mois en ligne sont téléchargés d'avance.
-const CACHE = 'prix-mobile-v2';
+const CACHE = 'prix-mobile-v3';
 const DATA = 'prix-mobile-data';
 const SB = 'https://gxftbzbvbveocwpdavtt.supabase.co';
 const KEY = 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
