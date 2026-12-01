@@ -268,6 +268,29 @@
   h1 .maj{font-size:11px;font-weight:400;opacity:.65;vertical-align:middle;margin-left:6px}
   h1 .dispo{display:inline-block;font-size:11px;font-weight:400;line-height:1.35;vertical-align:middle;margin-left:8px;padding:2px 8px;border:1px solid currentColor;border-radius:8px;opacity:.8}
   h1 .dispo[hidden]{display:none}
+  /* Estimation : version compacte */
+  .estcol{display:grid;gap:10px;align-content:start}
+  [data-zone=est] .card{padding:10px 12px;font-size:12.5px}
+  [data-zone=est] .card h3{font-size:13.5px;margin:0 0 8px}
+  [data-zone=est] fieldset{margin:0 0 8px}
+  [data-zone=est] fieldset[hidden],#solarCard[hidden]{display:none}
+  [data-zone=est] legend{font-size:12px;margin-bottom:3px}
+  [data-zone=est] .opts{gap:4px}
+  [data-zone=est] .opts label{font-size:12px;padding:3px 8px;gap:4px;border-radius:7px}
+  [data-zone=est] .row{gap:5px}
+  [data-zone=est] .clbl{font-size:12px;min-width:70px}
+  [data-zone=est] .sub{margin-top:5px;padding:6px 8px;gap:5px}
+  [data-zone=est] input.px,[data-zone=est] input[type=number],[data-zone=est] select{font-size:12.5px;padding:3px 6px}
+  [data-zone=est] .hint{font-size:11.5px}
+  [data-zone=est] table{font-size:12px} [data-zone=est] th,[data-zone=est] td{padding:3px 4px}
+  [data-zone=est] .tot{padding:8px 10px} [data-zone=est] .tot .val{font-size:21px} [data-zone=est] .tot .lbl,[data-zone=est] .tot .unit{font-size:11.5px}
+  [data-zone=est] .solar{font-size:12px;padding:8px 10px}
+  [data-zone=est] .stephead h2{font-size:15.5px} [data-zone=est] .stephead .num{width:28px;height:28px;font-size:14px}
+  [data-zone=est] #knSet{background:var(--accent-soft);border-radius:9px;padding:6px 8px}
+  [data-zone=est] #knSet .clbl, [data-zone=est] #knPRow .clbl{flex:0 0 34px;min-width:34px}
+  [data-zone=est] #knPRow .clbl{flex-basis:52px;min-width:52px}
+  [data-zone=est] #knSet legend{float:left;width:100%}
+  [data-zone=est] #knSet legend + *{clear:both}
 
   /* ===== Version mobile (prix-mobile) : générée par tools/build_prix_mobile.py ===== */
   .tools{display:none !important}
@@ -362,44 +385,51 @@
     </div>
   </section>
   <section class="step" data-zone="est" aria-label="Estimation de la consommation">
-    <div class="stephead"><span class="num">1</span><div><h2>Estimation de la consommation</h2><p>Le ménage, le logement et les équipements → kWh par an</p></div></div>
+    <div class="stephead"><span class="num">1</span><div><h2>Estimation de la consommation</h2><p>kWh par an</p></div></div>
     <div class="cols">
+      <div class="estcol">
       <div class="card">
+      <fieldset id="knSet">
+        <legend>Consommation connue <span class="hint">(remplace l'estimation)</span></legend>
+        <div class="row" id="knERow"><span class="clbl">Élec</span><input type="text" inputmode="numeric" class="px" id="knE" maxlength="7"> <span>kWh pleines / total</span></div>
+        <div class="row" id="knENRow"><span class="clbl"></span><input type="text" inputmode="numeric" class="px" id="knEN" maxlength="7"> <span>kWh creuses</span></div>
+        <div class="hint" id="knEHint" style="margin:-2px 0 6px">Une seule valeur en bi-horaire : 50/50.</div>
+        <div class="row" id="knGRow"><span class="clbl">Gaz</span><input type="text" inputmode="numeric" class="px" id="knG" maxlength="7"> <span>kWh/an</span></div>
+      </fieldset>
       <fieldset>
-        <legend>Énergies à estimer</legend>
+        <legend>Énergies</legend>
         <div class="opts">
-          <label><input type="radio" name="en" value="both" checked>Électricité + gaz</label>
-          <label><input type="radio" name="en" value="e">Électricité seule</label>
-          <label><input type="radio" name="en" value="g">Gaz seul</label>
+          <label><input type="radio" name="en" value="both" checked>Élec + gaz</label>
+          <label><input type="radio" name="en" value="e">Élec</label>
+          <label><input type="radio" name="en" value="g">Gaz</label>
         </div>
       </fieldset>
 
 
       <fieldset>
-        <legend>Profil de consommation</legend>
+        <legend title="Économe : ménage attentif. Calories + : on chauffe beaucoup.">Profil</legend>
         <div class="opts">
-          <label><input type="radio" name="niv" value="0.8">Économe (−20 %)</label>
-          <label><input type="radio" name="niv" value="0.9" checked>Relax (−10 %)</label>
-          <label><input type="radio" name="niv" value="1.1">Calories + (+10 %)</label>
+          <label><input type="radio" name="niv" value="0.8">Économe −20 %</label>
+          <label><input type="radio" name="niv" value="0.9" checked>Relax −10 %</label>
+          <label><input type="radio" name="niv" value="1.1">Calories +10 %</label>
         </div>
-        <div class="hint">Corrige l'estimation de la grille : Économe pour un ménage attentif, Calories + pour ceux qui chauffent beaucoup.</div>
       </fieldset>
 
       <fieldset>
-        <legend>Nombre de personnes</legend>
+        <legend>Personnes</legend>
         <div class="opts">
           <label><input type="radio" name="p" value="1">1</label>
           <label><input type="radio" name="p" value="2" checked>2</label>
           <label><input type="radio" name="p" value="3">3</label>
           <label><input type="radio" name="p" value="4">4</label>
-          <label><input type="radio" name="p" value="5">5 et +</label>
+          <label><input type="radio" name="p" value="5">5+</label>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Type de logement</legend>
+        <legend>Logement</legend>
         <div class="opts">
-          <label><input type="radio" name="t" value="0" checked>Appartement</label>
+          <label><input type="radio" name="t" value="0" checked>Appart.</label>
           <label><input type="radio" name="t" value="1">2 façades</label>
           <label><input type="radio" name="t" value="2">3 façades</label>
           <label><input type="radio" name="t" value="3">4 façades</label>
@@ -410,11 +440,11 @@
         <legend>Chauffage</legend>
         <div class="opts">
           <label><input type="radio" name="h" value="gaz" checked>Gaz</label>
-          <label><input type="radio" name="h" value="elec">Électrique (convecteurs, accumulation)</label>
+          <label><input type="radio" name="h" value="elec">Électrique</label>
           <label><input type="radio" name="h" value="pac">Pompe à chaleur</label>
-          <label><input type="radio" name="h" value="mazout">Chaudière mazout</label>
-          <label><input type="radio" name="h" value="poelegaz">Poêle au gaz</label>
-          <label><input type="radio" name="h" value="pellets">Poêle à pellets</label>
+          <label><input type="radio" name="h" value="mazout">Mazout</label>
+          <label><input type="radio" name="h" value="poelegaz">Poêle gaz</label>
+          <label><input type="radio" name="h" value="pellets">Pellets</label>
         </div>
       </fieldset>
 
@@ -422,74 +452,37 @@
         <legend>Eau chaude</legend>
         <div class="opts">
           <label><input type="radio" name="w" value="gaz" checked>Gaz</label>
-          <label><input type="radio" name="w" value="elec">Boiler électrique</label>
-          <label><input type="radio" name="w" value="autre">Chaudière mazout / autre</label>
-        </div>
-      </fieldset>
-      <fieldset id="commSet">
-        <legend>Compteur communicant (intelligent)</legend>
-        <div class="opts">
-          <label><input type="radio" name="pcpt" value="classique" checked>Non</label>
-          <label><input type="radio" name="pcpt" value="comm">Oui</label>
-        </div>
-      </fieldset>
-      <fieldset id="pvSet">
-        <legend>Panneaux solaires</legend>
-        <div class="opts">
-          <label><input type="radio" name="pv" value="0" checked>Non</label>
-          <label><input type="radio" name="pv" value="1">Oui</label>
-        </div>
-        <div class="sub" id="pvBox" hidden>
-          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc installés (4,5 si inconnu)</span></div>
-          <div>
-            <div class="hint" style="margin-bottom:4px">Compensation (certifié avant 2024) ?</div>
-            <div class="opts">
-              <label><input type="radio" name="comp" value="0" checked>Non</label>
-              <label><input type="radio" name="comp" value="1">Oui</label>
-            </div>
-            <div class="hint" style="margin-top:4px">Seulement en Wallonie, pour des panneaux installés avant 2024 (jusqu'à fin 2030). En Flandre et à Bruxelles : toujours Non.</div>
-          </div>
-          <div id="prosBox" hidden>
-            <div class="hint" style="margin-bottom:4px">Tarif prosumer</div>
-            <div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" class="px" id="kwe"> <span>kVA de l'onduleur, si différent (sinon la valeur ci-dessus)</span></div>
-            <div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" class="px" id="prosRate"> <span>€/kVA/an HTVA – tarif prosumer du gestionnaire</span></div>
-            <div class="hint" id="prosSrc"></div>
-            <details class="explain" style="margin-top:6px"><summary><strong>Comment l'expliquer au client</strong></summary>
-              <p><strong>Le principe de la compensation</strong> : sur l'année, l'électricité que vos panneaux envoient sur le réseau est déduite de celle que vous prenez au réseau. Vous ne payez l'énergie que sur la différence, si vous avez consommé plus que produit. Ce régime vaut pour les installations certifiées avant 2024 et reste d'application jusqu'à fin 2030.</p>
-              <p><strong>Avec un compteur classique (qui tourne à l'envers)</strong> : vous payez chaque année un forfait réseau, le tarif prosumer, calculé sur la puissance de votre onduleur (kVA × tarif du gestionnaire). Il est le même quelle que soit votre consommation.</p>
-              <p><strong>Avec un compteur communicant</strong> : le compteur mesure séparément ce que vous prenez au réseau et ce que vous y envoyez. L'énergie compensée reste gratuite, mais vous payez le transport par le réseau de l'électricité que vous avez réellement prise. Ce montant ne peut jamais dépasser l'ancien forfait prosumer : si vous consommez surtout pendant que vos panneaux produisent, vous payez moins que le forfait (c'est une ristourne). Si vous consommez plus que ce que vous produisez, chaque kWh en plus est payé normalement : énergie, réseau et taxes.</p>
-              <p><strong>En pratique</strong> : plus on consomme au moment où les panneaux produisent (en journée, au soleil), plus on économise avec un compteur communicant.</p>
-            </details>
-          </div>
+          <label><input type="radio" name="w" value="elec">Boiler élec</label>
+          <label><input type="radio" name="w" value="autre">Mazout / autre</label>
         </div>
       </fieldset>
       <fieldset id="evSet">
-        <legend>Véhicule électrique ou hybride rechargeable</legend>
+        <legend>Voiture électrique / hybride</legend>
         <div class="opts">
           <label><input type="radio" name="ev" value="0" checked>Non</label>
           <label><input type="radio" name="ev" value="1">Oui</label>
         </div>
         <div class="sub" id="evBox" hidden>
           <div class="row"><span class="clbl">Nombre</span><select id="evN"><option value="1">1 véhicule</option><option value="2">2 véhicules</option><option value="3">3 véhicules</option></select></div>
-          <div class="row"><span class="clbl">Recharge à la maison</span><div class="opts"><label><input type="radio" name="evh" value="1" checked>Oui</label><label><input type="radio" name="evh" value="0">Non</label></div></div>
+          <div class="row"><span class="clbl">Recharge maison</span><div class="opts"><label><input type="radio" name="evh" value="1" checked>Oui</label><label><input type="radio" name="evh" value="0">Non</label></div></div>
           <div id="evHomeBox">
           <div class="veh vcard" id="veh1">
             <div class="vtitle">Véhicule 1 <span class="vres" id="ev1r"></span></div>
             <div class="row"><span class="clbl">Type</span><select id="ev1t"><option value="e">100 % électrique</option><option value="h">Hybride rechargeable</option></select></div>
-            <div class="row"><span class="clbl">Km rechargés à la maison</span><input type="number" id="km" min="0" step="1000" value="15000" style="width:90px"> <span>km par an</span></div>
-            <div class="row"><span class="clbl">Consommation</span><select id="ev1p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev1c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
+            <div class="row"><span class="clbl">Km maison</span><input type="number" id="km" min="0" step="1000" value="15000" style="width:90px"> <span>km/an</span></div>
+            <div class="row"><span class="clbl">Conso</span><select id="ev1p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev1c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
           </div>
           <div class="veh vcard" id="veh2" hidden>
             <div class="vtitle">Véhicule 2 <span class="vres" id="ev2r"></span></div>
             <div class="row"><span class="clbl">Type</span><select id="ev2t"><option value="e">100 % électrique</option><option value="h">Hybride rechargeable</option></select></div>
-            <div class="row"><span class="clbl">Km rechargés à la maison</span><input type="number" id="km2" min="0" step="1000" value="15000" style="width:90px"> <span>km par an</span></div>
-            <div class="row"><span class="clbl">Consommation</span><select id="ev2p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev2c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
+            <div class="row"><span class="clbl">Km maison</span><input type="number" id="km2" min="0" step="1000" value="15000" style="width:90px"> <span>km/an</span></div>
+            <div class="row"><span class="clbl">Conso</span><select id="ev2p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev2c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
           </div>
           <div class="veh vcard" id="veh3" hidden>
             <div class="vtitle">Véhicule 3 <span class="vres" id="ev3r"></span></div>
             <div class="row"><span class="clbl">Type</span><select id="ev3t"><option value="e">100 % électrique</option><option value="h">Hybride rechargeable</option></select></div>
-            <div class="row"><span class="clbl">Km rechargés à la maison</span><input type="number" id="km3" min="0" step="1000" value="15000" style="width:90px"> <span>km par an</span></div>
-            <div class="row"><span class="clbl">Consommation</span><select id="ev3p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev3c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
+            <div class="row"><span class="clbl">Km maison</span><input type="number" id="km3" min="0" step="1000" value="15000" style="width:90px"> <span>km/an</span></div>
+            <div class="row"><span class="clbl">Conso</span><select id="ev3p" class="evp" style="width:150px"><option value="15">Petite (≈ 15)</option><option value="18" selected>Moyenne (≈ 18)</option><option value="22">SUV, grande (≈ 22)</option><option value="">Autre : taper →</option></select> <input type="text" inputmode="decimal" class="px" id="ev3c" value="18" style="width:50px"> <span>kWh/100 km</span></div>
           </div>
           <details class="explain"><summary><strong>Comment remplir ?</strong></summary>
             <p><strong>Km rechargés à la maison</strong> : seulement les km roulés avec l'électricité de la maison. Pas les recharges au travail ni sur borne publique (elles ne passent pas par le compteur du client). Moyenne belge : environ 15 000 km par an ; si le client recharge la moitié du temps ailleurs, mettez la moitié.</p>
@@ -507,8 +500,43 @@
           <label><input type="radio" name="clim" value="1">Oui</label>
         </div>
         <div class="sub" id="climBox" hidden>
-          <div class="row"><select id="climN"><option value="1">1 appareil</option><option value="2">2 appareils</option><option value="3">3 appareils</option><option value="4">4 appareils</option></select> <input type="text" inputmode="numeric" class="px" id="climK" value="300" style="width:60px"> <span>kWh/an par appareil</span></div>
-          <span class="hint">Climatiseur (split) utilisé en été en Belgique : environ 200 à 400 kWh par an et par appareil.</span>
+          <div class="row"><select id="climN"><option value="1">1 appareil</option><option value="2">2 appareils</option><option value="3">3 appareils</option><option value="4">4 appareils</option></select> <input type="text" inputmode="numeric" class="px" id="climK" value="300" style="width:60px"> <span title="Split utilisé en été : environ 200 à 400 kWh/an par appareil.">kWh/an par appareil</span></div>
+        </div>
+      </fieldset>
+
+
+
+      </div>
+      <div class="card" id="solarCard">
+      <h3>☀️ Panneaux solaires et batterie</h3>
+      <fieldset id="pvSet">
+        <legend>Panneaux</legend>
+        <div class="opts">
+          <label><input type="radio" name="pv" value="0" checked>Non</label>
+          <label><input type="radio" name="pv" value="1">Oui</label>
+        </div>
+        <div class="sub" id="pvBox" hidden>
+          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span></div>
+          <div>
+            <div class="hint" style="margin-bottom:4px">Compensation (avant 2024)</div>
+            <div class="opts">
+              <label><input type="radio" name="comp" value="0" checked>Non</label>
+              <label><input type="radio" name="comp" value="1">Oui</label>
+            </div>
+            <div class="hint" style="margin-top:4px">Wallonie seulement, jusqu'à fin 2030.</div>
+          </div>
+          <div id="prosBox" hidden>
+            <div class="hint" style="margin-bottom:4px">Tarif prosumer</div>
+            <div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" class="px" id="kwe"> <span>kVA onduleur, si différent</span></div>
+            <div class="row" style="margin-top:6px"><input type="text" inputmode="decimal" class="px" id="prosRate"> <span>€/kVA/an HTVA</span></div>
+            <div class="hint" id="prosSrc"></div>
+            <details class="explain" style="margin-top:6px"><summary><strong>Comment l'expliquer au client</strong></summary>
+              <p><strong>Le principe de la compensation</strong> : sur l'année, l'électricité que vos panneaux envoient sur le réseau est déduite de celle que vous prenez au réseau. Vous ne payez l'énergie que sur la différence, si vous avez consommé plus que produit. Ce régime vaut pour les installations certifiées avant 2024 et reste d'application jusqu'à fin 2030.</p>
+              <p><strong>Avec un compteur classique (qui tourne à l'envers)</strong> : vous payez chaque année un forfait réseau, le tarif prosumer, calculé sur la puissance de votre onduleur (kVA × tarif du gestionnaire). Il est le même quelle que soit votre consommation.</p>
+              <p><strong>Avec un compteur communicant</strong> : le compteur mesure séparément ce que vous prenez au réseau et ce que vous y envoyez. L'énergie compensée reste gratuite, mais vous payez le transport par le réseau de l'électricité que vous avez réellement prise. Ce montant ne peut jamais dépasser l'ancien forfait prosumer : si vous consommez surtout pendant que vos panneaux produisent, vous payez moins que le forfait (c'est une ristourne). Si vous consommez plus que ce que vous produisez, chaque kWh en plus est payé normalement : énergie, réseau et taxes.</p>
+              <p><strong>En pratique</strong> : plus on consomme au moment où les panneaux produisent (en journée, au soleil), plus on économise avec un compteur communicant.</p>
+            </details>
+          </div>
         </div>
       </fieldset>
       <fieldset id="batSet">
@@ -517,19 +545,20 @@
           <label><input type="radio" name="bat" value="0" checked>Non</label>
           <label><input type="radio" name="bat" value="1">Oui</label>
         </div>
+        <div class="sub" id="batBox" hidden>
+          <div class="row"><input type="text" inputmode="decimal" class="px" id="batKwh" maxlength="5"> <span>kWh utiles (vide si inconnu)</span></div>
+          <div class="hint" id="batHint"></div>
+        </div>
       </fieldset>
-      <fieldset id="knSet">
-        <legend>Consommations connues <span class="hint">(facultatif)</span></legend>
-        <div class="hint" style="margin:-2px 0 6px">D'après la facture ou les relevés du compteur : remplace l'estimation dans le calcul du prix.</div>
-        <div class="row" id="knERow"><span class="clbl">Électricité</span><input type="text" inputmode="numeric" class="px" id="knE" maxlength="7"> <span>kWh/an heures pleines (ou total)</span></div>
-        <div class="row" id="knENRow"><span class="clbl"></span><input type="text" inputmode="numeric" class="px" id="knEN" maxlength="7"> <span>kWh/an heures creuses</span></div>
-        <div class="hint" id="knEHint" style="margin:-2px 0 6px">Deux index connus : ils sont additionnés (compteur simple) ou gardent leur répartition (bi-horaire). Une seule valeur avec un compteur bi-horaire : 50 % pleines, 50 % creuses.</div>
-        <div class="row" id="knPRow"><span class="clbl">Panneaux</span><input type="text" inputmode="numeric" class="px" id="knP" maxlength="7"> <span>kWh/an produits</span> <input type="text" inputmode="numeric" class="px" id="knI" maxlength="7"> <span>kWh/an injectés</span></div>
-        <div class="row" id="knGRow"><span class="clbl">Gaz</span><input type="text" inputmode="numeric" class="px" id="knG" maxlength="7"> <span>kWh/an</span></div>
+      <fieldset id="commSet">
+        <legend>Compteur communicant</legend>
+        <div class="opts">
+          <label><input type="radio" name="pcpt" value="classique" checked>Non</label>
+          <label><input type="radio" name="pcpt" value="comm">Oui</label>
+        </div>
       </fieldset>
-
-
-
+        <div class="row" id="knPRow"><span class="clbl">Relevés</span><input type="text" inputmode="numeric" class="px" id="knP" maxlength="7"> <span>produits</span> <input type="text" inputmode="numeric" class="px" id="knI" maxlength="7"> <span>injectés (kWh/an)</span></div>
+      </div>
       </div>
       <div class="card result" aria-live="polite">
         <h3>Consommation estimée <button type="button" class="zcopy sec" data-z="conso">Copier</button></h3>
@@ -553,7 +582,7 @@
         <li>Chaudière mazout : environ 300 kWh d'électricité par an (brûleur et circulateur ; un circulateur seul consomme de 50 à 450 kWh selon son âge, Test-Achats). Poêle à pellets : environ 100 kWh par an (ENGIE). Le combustible (mazout, pellets) n'est pas compté. Poêle au gaz : 70 % du gaz de chauffage d'une chaudière (il chauffe surtout les pièces de vie et n'a pas les pertes du circuit de chauffage) – estimation.</li>
         <li>Climatisation : 300 kWh par an et par appareil par défaut (modifiable).</li>
         <li>Voiture électrique : 18 kWh pour 100 km par défaut (modifiable par véhicule), pertes de recharge comprises. Hybride rechargeable : km roulés en électrique × 20 kWh pour 100 km par défaut.</li>
-        <li>Panneaux solaires : 900 kWh produits par kWc et par an en Belgique. Part consommée directement : 30 % sans batterie, 65 % avec batterie.</li>
+        <li>Panneaux solaires : 900 kWh produits par kWc et par an en Belgique. Part consommée directement : 30 % sans batterie, 65 % avec batterie de capacité inconnue. Capacité connue : 30 % + 220 kWh par an et par kWh utile, plafonné à 80 % de la production. Avec batterie, les panneaux couvrent au plus 80 % de la consommation (estimation). Une injection relevée remplace ces estimations.</li>
         <li>Prix encodés HTVA ; TVA de 6 % pour les particuliers et de 21 % pour les professionnels. Coût : kWh facturés × prix du kWh + frais fixes annuels ; acompte = coût annuel TVAC ÷ 12 (÷ 6 tous les 2 mois, ÷ 4 par trimestre, ÷ 2 par semestre), arrondi à l'euro, avec le minimum ENGIE de 5 € par mois et par énergie. Avec panneaux solaires, on facture la consommation nette (compensation) ou l'électricité prélevée (injection), sans compter le revenu de l'injection. Compteur bi-horaire : prix moyen selon la part de nuit indiquée.</li>
         <li>Tarif prosumer (Wallonie, compensation) : compteur classique = puissance de l'onduleur (kVA) × tarif du gestionnaire en €/kVA ; compteur double flux ou communicant = kWh prélevés compensés par l'injection × coûts de réseau (distribution + transport), sans dépasser le forfait (ristourne de la différence) ; ces kWh compensés ne paient pas l'énergie. Les kWh consommés au-delà de la production paient énergie, réseau et taxes. Électricité prélevée estimée avec la même part d'autoconsommation (30 % sans batterie, 65 % avec).</li>
         <li>Les cinq personnes et plus utilisent la ligne « 5 personnes ». La cuisson n'est pas comptée à part.</li>
@@ -783,16 +812,18 @@
     pvKwhKwc: 900,
     autoSans: 0.30,
     autoBat: 0.65,
+    batCycles: 220,   // batterie de capacité connue : kWh restitués par an et par kWh utile (estimation)
+    autoMax: 0.80,    // plafond de la part consommée directement, batterie comprise
     auxMazout: 300,   // chaudière mazout : brûleur + circulateur (kWh élec / an)
     poeleGaz: 0.7,    // poêle au gaz : part du gaz de chauffage d'une chaudière (chauffe surtout les pièces de vie, pas de pertes du circuit)
     auxPellets: 100   // poêle à pellets : allumage, vis, ventilateur
   };
   var HEAT = {
     elec:     {label: "Chauffage électrique"},
-    pac:      {label: "Chauffage par pompe à chaleur"},
-    mazout:   {label: "Chauffage par chaudière mazout", aux: 'auxMazout'},
-    poelegaz: {label: "Chauffage par poêle au gaz (au lieu d'une chaudière)", gasFactor: 'poeleGaz'},
-    pellets:  {label: "Chauffage par poêle à pellets", aux: 'auxPellets'}
+    pac:      {label: "Pompe à chaleur"},
+    mazout:   {label: "Chauffage mazout", aux: 'auxMazout'},
+    poelegaz: {label: "Poêle gaz", gasFactor: 'poeleGaz'},
+    pellets:  {label: "Chauffage pellets", aux: 'auxPellets'}
   };
 
   function val(name){ var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : null; }
@@ -804,7 +835,7 @@
     var p = input.persons, i = p - 1, t = input.type;
     var lines = [];
     var baseE = ELEC[i][t], baseG = GAS[i][t];
-    lines.push({label: "Base (ménage et logement)", e: baseE, g: baseG});
+    lines.push({label: "Base", e: baseE, g: baseG});
 
     var ecsGas = K.ecsGas * p;
     var heatGas = Math.max(0, baseG - ecsGas);
@@ -832,7 +863,7 @@
       lines.push({label: "Boiler électrique (" + p + (p >= 5 ? "+" : "") + " pers.)", e: b, g: -ecsGas});
       e += b; g -= ecsGas;
     } else if (input.water === 'autre'){
-      lines.push({label: "Eau chaude sans gaz ni électricité", e: 0, g: -ecsGas});
+      lines.push({label: "Eau chaude mazout / autre", e: 0, g: -ecsGas});
       g -= ecsGas;
     }
     // Profil de consommation : Économe −20 %, Relax −10 %, Calories + +10 % (sur le ménage, le chauffage et les équipements).
@@ -861,7 +892,11 @@
     if (input.pv && (input.kwc > 0 || input.prodKnown > 0)){
       // Production et injection connues (relevés) : elles remplacent l'estimation (kWc × 900, 30 % / 65 % autoconsommés).
       var prod = input.prodKnown > 0 ? Math.round(input.prodKnown) : r100(input.kwc * K.pvKwhKwc);
-      var autoEst = input.injKnown !== null && input.injKnown !== undefined && input.injKnown <= prod ? prod - Math.round(input.injKnown) : r100(prod * (input.bat ? K.autoBat : K.autoSans));
+      var autoTh = prod * (input.bat ? K.autoBat : K.autoSans);
+      if (input.bat && input.batKwh > 0) autoTh = Math.min(prod * K.autoMax, prod * K.autoSans + input.batKwh * K.batCycles);
+      // En hiver la maison prend toujours au réseau : avec batterie, les panneaux couvrent au plus 80 % de la consommation.
+      if (input.bat) autoTh = Math.min(autoTh, Math.max(prod * K.autoSans, e * K.autoMax));
+      var autoEst = input.injKnown !== null && input.injKnown !== undefined && input.injKnown <= prod ? prod - Math.round(input.injKnown) : r100(autoTh);
       if (input.comp){
         var autoC = Math.min(e, autoEst);
         solar = {mode: 'comp', prod: prod, net: Math.max(0, e - prod), auto: autoC, reseau: e - autoC, injecte: prod - autoC};
@@ -890,6 +925,7 @@
       climN: +$('climN').value,
       climK: num('climK'),
       bat: val('bat') === '1',
+      batKwh: num('batKwh'),
       comp: val('comp') === '1',
       niv: parseFloat(val('niv') || '1')
     };
@@ -1367,7 +1403,10 @@
     document.getElementById('evBox').hidden = !inp.ev;
     $('evHomeBox').hidden = !inp.evHome;
     $('climSet').hidden = !showE; $('climBox').hidden = !inp.clim; $('commSet').hidden = !showE;
-    $('batSet').hidden = !(showE && inp.pv);
+    $('batSet').hidden = !(showE && inp.pv); $('solarCard').hidden = !showE;
+    inp.bat = inp.bat && inp.pv;
+    $('batBox').hidden = !inp.bat;
+    $('batHint').textContent = inp.comp && val('pcpt') !== 'comm' ? 'Compensation avec compteur classique : la batterie ne change pas la facture.' : 'Elle augmente la part de la production consommée à la maison (estimation).';
     for (var vi = 2; vi <= 3; vi++) $('veh' + vi).hidden = +$('evN').value < vi;
     (inp.vehicles || []).forEach(function(v, i){ var r = $('ev' + (i + 1) + 'r'); if (r) r.textContent = v.km > 0 ? '≈ ' + fmt(Math.round(v.km * v.c / 100)) + ' kWh/an (' + fmt(v.km) + ' km × ' + String(v.c).replace('.', ',') + ' kWh/100 km)' : ''; });
     document.getElementById('pvBox').hidden = !inp.pv;
@@ -1414,10 +1453,10 @@
     var lines = r.lines.filter(function(l, k){ return k === 0 || (showE && l.e) || (showG && l.g); });
     var rows = '';
     if (anyKn){
-      rows += '<tr class="known-row"><td>Consommation connue<br><small>utilisée pour le prix et l\'acompte</small></td>' +
+      rows += '<tr class="known-row"><td>Consommation connue<br><small>prix et acompte</small></td>' +
         (showE ? '<td class="n">' + (knE !== null ? fmt(knE) : fmt(r.e) + '<br><small>(estimée)</small>') + '</td>' : '') +
         (showG ? '<td class="n">' + (knG !== null ? fmt(knG) : fmt(r.g) + '<br><small>(estimée)</small>') + '</td>' : '') + '</tr>' +
-        '<tr class="sep-row"><td colspan="' + (1 + (showE ? 1 : 0) + (showG ? 1 : 0)) + '">Basé sur le tableau à gauche – inactif car consommation manuelle renseignée au-dessus</td></tr>';
+        '<tr class="sep-row"><td colspan="' + (1 + (showE ? 1 : 0) + (showG ? 1 : 0)) + '">Détail inactif : consommation connue</td></tr>';
     }
     rows += lines.map(function(l, k){
       var lbl = '<td' + (anyKn && (!showE || dE) && (!showG || dG) ? ' class="dim"' : '') + '>' + l.label + '</td>';
@@ -1551,7 +1590,7 @@
       '\nClient : ' + (SEG() === 'P' ? 'professionnel' : 'particulier') +
       '\nÉnergies : ' + enLbl + P.txt +
       '\nMénage : ' + inp.persons + (inp.persons >= 5 ? '+' : '') + ' pers., ' + typeLbl + ' ; chauffage ' + heatLbl + ' ; eau chaude ' + waterLbl +
-      (showE ? '\nCompteur communicant : ' + (val('pcpt') === 'comm' ? 'oui' : 'non') + '\nPanneaux solaires : ' + pvTxt + (knP !== null || knI !== null ? ' ; relevés : ' + [knP !== null ? 'production ' + fmt(knP) + ' kWh/an' : '', knI !== null ? 'injection ' + fmt(knI) + ' kWh/an' : ''].filter(Boolean).join(', ') : '') + '\nVéhicule électrique : ' + evLbl + '\nClimatisation : ' + (inp.clim ? 'oui, ' + inp.climN + ' appareil' + (inp.climN > 1 ? 's' : '') : 'non') + (inp.pv ? '\nBatterie domestique : ' + (inp.bat ? 'oui' : 'non') : '') : '') +
+      (showE ? '\nCompteur communicant : ' + (val('pcpt') === 'comm' ? 'oui' : 'non') + '\nPanneaux solaires : ' + pvTxt + (knP !== null || knI !== null ? ' ; relevés : ' + [knP !== null ? 'production ' + fmt(knP) + ' kWh/an' : '', knI !== null ? 'injection ' + fmt(knI) + ' kWh/an' : ''].filter(Boolean).join(', ') : '') + '\nVéhicule électrique : ' + evLbl + '\nClimatisation : ' + (inp.clim ? 'oui, ' + inp.climN + ' appareil' + (inp.climN > 1 ? 's' : '') : 'non') + (inp.pv ? '\nBatterie domestique : ' + (inp.bat ? 'oui' + (inp.batKwh ? ', ' + String(inp.batKwh).replace('.', ',') + ' kWh utiles' : '') : 'non') : '') : '') +
       '\nConsommation ' + ((showE && knE !== null) || (showG && knG !== null) ? 'utilisée' : 'estimée') + ' : ' + [showE ? 'électricité ' + fmt(knE !== null ? knE : kE0) + ' kWh/an' + (knE !== null ? (knEN !== null ? ' (connue : heures pleines ' + fmt(knEP) + ' + creuses ' + fmt(knEN) + ')' : ' (connue)') : '') : '', showG ? 'gaz ' + fmt(knG !== null ? knG : r.g) + ' kWh/an' + (knG !== null ? ' (connue)' : '') : ''].filter(Boolean).join(', ') +
       (acTxt ? '\nAcompte estimé : ' + acTxt : '') +
       (acS !== null ? '\nAcompte souhaité : ' + fmt(acS) + ' €/' + perW() : '');
