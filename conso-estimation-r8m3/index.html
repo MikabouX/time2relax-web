@@ -283,7 +283,12 @@
   [data-zone=est] #knSet .clbl, [data-zone=est] #knPRow .clbl{flex:0 0 34px;min-width:34px}
   [data-zone=est] #knPRow .clbl{flex-basis:52px;min-width:52px}
   [data-zone=est] #knSet legend{float:left;width:100%}
-  [data-zone=est] #knSet legend + *{clear:both}
+  [data-zone=est] #knSet legend ~ *{clear:both}
+  .gaz3{display:flex;align-items:flex-end;gap:6px;font-size:14px;flex-wrap:wrap}
+  .gaz3>span:first-child{align-self:center;min-width:82px}
+  .hubkwh .gaz3 input{width:72px}
+  .hubkwh .gaz3 input.gcf,[data-zone=est] input.gcf{width:58px}
+  [data-zone=est] #knM3Row input.gm3{width:64px} [data-zone=est] #knM3Row input.gcf{width:58px}
 </style>
 </head>
 <body>
@@ -327,7 +332,12 @@
         <span class="hksep" aria-hidden="true"></span>
         <label class="hk">☀️/🌙 TH<input type="text" inputmode="numeric" class="px" id="hubET" maxlength="7" title="Total / mono-horaire (TH) = HI + LO"></label>
       </div>
-      <label><span class="dot g"></span>Gaz <input type="text" inputmode="numeric" class="px" id="hubG" maxlength="7"></label>
+      <div class="gaz3"><span><span class="dot g"></span> Gaz</span>
+        <label class="hk">kWh<input type="text" inputmode="numeric" class="px" id="hubG" maxlength="7" title="Consommation de gaz en kWh"></label>
+        <span class="hksep" aria-hidden="true"></span>
+        <label class="hk">m³<input type="text" inputmode="decimal" class="px gm3" id="hubM3" maxlength="7" title="Consommation de gaz en m³"></label>
+        <label class="hk">× coef.<input type="text" inputmode="decimal" class="px gcf" id="hubGf" value="11,6" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></label>
+      </div>
       <span class="hint" id="hubHint">Vide : l'estimation est utilisée.</span>
     </div>
     <div class="zbtns" role="tablist">
@@ -349,6 +359,7 @@
         <div class="row" id="knENRow"><span class="clbl"></span><input type="text" inputmode="numeric" class="px" id="knEN" maxlength="7"> <span>kWh creuses</span></div>
         <div class="hint" id="knEHint" style="margin:-2px 0 6px">Une seule valeur en bi-horaire : 50/50.</div>
         <div class="row" id="knGRow"><span class="clbl">Gaz</span><input type="text" inputmode="numeric" class="px" id="knG" maxlength="7"> <span>kWh/an</span></div>
+        <div class="row" id="knM3Row"><span class="clbl"></span><input type="text" inputmode="decimal" class="px gm3" id="knM3" maxlength="7"> <span>m³ × coef.</span> <input type="text" inputmode="decimal" class="px gcf" id="knGf" value="11,6" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></div>
       </fieldset>
       <fieldset>
         <legend>Énergies</legend>
@@ -1379,7 +1390,7 @@
     var knEP = showE ? pnum($('knE').value) : null, knEN = showE ? pnum($('knEN').value) : null, knG = showG ? pnum($('knG').value) : null;
     // Bi-horaire : le compteur donne deux index séparés (pleines, creuses) ; leur somme = prélèvement total.
     var knE = knEP !== null ? knEP + (knEN || 0) : null;
-    $('knERow').hidden = $('knENRow').hidden = $('knEHint').hidden = !showE; $('knGRow').hidden = !showG;
+    $('knERow').hidden = $('knENRow').hidden = $('knEHint').hidden = !showE; $('knGRow').hidden = $('knM3Row').hidden = !showG;
     if (knE !== null) knE = Math.round(knE); if (knG !== null) knG = Math.round(knG);
     var pctEl = $('pct'), autoPct = knE && knEN !== null && knEN <= knE;
     if (autoPct){ pctEl.value = String(Math.round(knEN / knE * 1000) / 10).replace('.', ','); pctEl.readOnly = true; pctEl.title = 'Calculé à partir des index heures pleines et heures creuses'; }
@@ -1545,7 +1556,7 @@
       '\nÉnergies : ' + enLbl + P.txt +
       '\nMénage : ' + inp.persons + (inp.persons >= 5 ? '+' : '') + ' pers., ' + typeLbl + ' ; chauffage ' + heatLbl + ' ; eau chaude ' + waterLbl +
       (showE ? '\nCompteur communicant : ' + (val('pcpt') === 'comm' ? 'oui' : 'non') + '\nPanneaux solaires : ' + pvTxt + (knP !== null || knI !== null ? ' ; relevés : ' + [knP !== null ? 'production ' + fmt(knP) + ' kWh/an' : '', knI !== null ? 'injection ' + fmt(knI) + ' kWh/an' : ''].filter(Boolean).join(', ') : '') + '\nVéhicule électrique : ' + evLbl + '\nClimatisation : ' + (inp.clim ? 'oui, ' + inp.climN + ' appareil' + (inp.climN > 1 ? 's' : '') : 'non') + (inp.pv ? '\nBatterie domestique : ' + (inp.bat ? 'oui' + (inp.batKwh ? ', ' + String(inp.batKwh).replace('.', ',') + ' kWh utiles' : '') : 'non') : '') : '') +
-      '\nConsommation ' + ((showE && knE !== null) || (showG && knG !== null) ? 'utilisée' : 'estimée') + ' : ' + [showE ? 'électricité ' + fmt(knE !== null ? knE : kE0) + ' kWh/an' + (knE !== null ? (knEN !== null ? ' (connue : heures pleines ' + fmt(knEP) + ' + creuses ' + fmt(knEN) + ')' : ' (connue)') : '') : '', showG ? 'gaz ' + fmt(knG !== null ? knG : r.g) + ' kWh/an' + (knG !== null ? ' (connue)' : '') : ''].filter(Boolean).join(', ') +
+      '\nConsommation ' + ((showE && knE !== null) || (showG && knG !== null) ? 'utilisée' : 'estimée') + ' : ' + [showE ? 'électricité ' + fmt(knE !== null ? knE : kE0) + ' kWh/an' + (knE !== null ? (knEN !== null ? ' (connue : heures pleines ' + fmt(knEP) + ' + creuses ' + fmt(knEN) + ')' : ' (connue)') : '') : '', showG ? 'gaz ' + fmt(knG !== null ? knG : r.g) + ' kWh/an' + (knG !== null ? (M3SRC ? ' (connue : ' + $('knM3').value + ' m³ × ' + $('knGf').value + ')' : ' (connue)') : '') : ''].filter(Boolean).join(', ') +
       (acTxt ? '\nAcompte estimé : ' + acTxt : '') +
       (acS !== null ? '\nAcompte souhaité : ' + fmt(acS) + ' €/' + perW() : '');
   }
@@ -2025,6 +2036,7 @@
     if (!showG && act !== $('hubG')) $('hubG').value = '0';
     HUB = {e: showE ? Math.round(effE) : null, g: showG ? Math.round(effG) : null, ej: showE ? Math.round(effE * (1 - pn)) : null, en: showE ? Math.round(effE * pn) : null};
     $('hubHint').textContent = (knE !== null || knG !== null) ? 'Consommation connue : elle remplace l\'estimation.' : 'Vide : l\'estimation (en gris) est utilisée.';
+    gm3Sync();
     framePost();
   }
   // Une consommation tapée dans une case et l'autre case vide : l'autre énergie vaut 0 (pas affichée).
@@ -2051,6 +2063,27 @@
   ['knE', 'knEN'].forEach(function(id){ $(id).addEventListener('input', function(){ MONO = false; }); });
   $('hubEN').addEventListener('input', function(){ MONO = false; var v = this.value.replace(/\D/g, ''); $('knEN').value = v; if (v && !$('hubE').value.trim()){ $('hubE').value = '0'; $('knE').value = '0'; } if (v && $('hubG').value.trim() === ''){ $('hubG').value = '0'; hubIn('g'); } });
   $('hubG').addEventListener('input', function(){ hubIn('g'); });
+  // Gaz en m³ : kWh = m³ × coefficient. Même coefficient partout (en haut, consommation connue, régularisation).
+  function gfVal(){ var f = pnum($('rgGf').value); return f && f > 0 ? f : 11.6; }
+  var M3SRC = false;   // vrai : les kWh viennent des m³ saisis
+  function gm3Sync(){
+    var act = document.activeElement, k = $('knG').value.trim() === '' ? null : pnum($('knG').value), f = gfVal();
+    ['hubGf', 'knGf'].forEach(function(id){ if (act !== $(id)) $(id).value = $('rgGf').value; });
+    var v = M3SRC ? null : k !== null ? String(Math.round(k / f)) : '';
+    var ph = HUB && HUB.g ? String(Math.round(HUB.g / f)) : '';
+    ['hubM3', 'knM3'].forEach(function(id){ if (v !== null && act !== $(id)) $(id).value = v; $(id).placeholder = ph; });
+  }
+  function fromM3(txt){
+    var m = pnum(txt), v = m === null ? '' : String(Math.round(m * gfVal()));
+    $('hubG').value = v; hubIn('g'); $('knG').value = v === '0' ? '' : v;
+  }
+  ['hubM3', 'knM3'].forEach(function(id){ $(id).addEventListener('input', function(e){
+    M3SRC = this.value.trim() !== ''; var t = this.value; $(id === 'hubM3' ? 'knM3' : 'hubM3').value = t; fromM3(t); render(); }); });
+  ['hubGf', 'knGf'].forEach(function(id){ $(id).addEventListener('input', function(){
+    $('rgGf').value = this.value; $('rgGf').dispatchEvent(new Event('input', {bubbles: true}));
+    if (M3SRC) fromM3($('knM3').value); render(); }); });
+  $('rgGf').addEventListener('input', function(){ if (M3SRC) fromM3($('knM3').value); });
+  ['hubG', 'knG'].forEach(function(id){ $(id).addEventListener('input', function(){ M3SRC = false; gm3Sync(); }); });
   function framePost(){
     var fr = $('prixFrame'); if (!fr || !fr.contentWindow) return;
     try { fr.contentWindow.postMessage({t2rPrix: 1, cp: cpCode(), grdE: $('grdE').value, grdG: $('grdG').value, refE: HUB.e, refG: HUB.g, refEj: HUB.ej, refEn: HUB.en, same: $('same').checked, en: val('en'), cpt: document.querySelector('input[name="cpt"]:checked').value, seg: SEG(), hint: $('cpHint').textContent}, '*'); } catch (e){}
@@ -2324,7 +2357,7 @@
   showZone(/^#(est|prix|reg|akw)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
-  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
+  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); M3SRC = false; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
   document.getElementById('copy').addEventListener('click', function(){
     var btn = this;
     function done(ok){ btn.textContent = ok ? 'Copié ✓' : 'Copie impossible'; setTimeout(function(){ btn.textContent = 'Copier le résultat'; }, 1500); }
