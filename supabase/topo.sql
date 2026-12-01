@@ -123,7 +123,9 @@ grant execute on function public.topo_del(uuid, uuid[]) to anon, authenticated;
 grant execute on function public.topo_maj(uuid, text, text, text) to anon, authenticated;
 grant execute on function public.topo_agent(uuid, text) to anon, authenticated;
 grant execute on function public.topo_effacer(uuid) to anon, authenticated;
+revoke execute on function public.topo_list(date, date) from anon;
 grant execute on function public.topo_list(date, date) to authenticated;
+revoke execute on function public.topo_admin_del(uuid[]) from anon;
 grant execute on function public.topo_admin_del(uuid[]) to authenticated;
 
 select cron.schedule('topo-purge-6-mois', '23 3 * * *', 'select public.topo_purge()');
