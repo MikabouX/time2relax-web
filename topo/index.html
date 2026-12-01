@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e6fd9">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Topo</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --ink:#18202c; --muted:#6a7383; --line:#dde2ea;
+    --pri:#1e6fd9; --pri-ink:#fff; --pri-soft:#dce9fb; --pri-soft-ink:#0d3d7a;
+    --btn:#e8ecf2; --btn-on:#d4e3fa; --badge:#c9d0da; --danger:#c0392b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;
+    display:flex;flex-direction:column;max-width:900px;margin:0 auto;-webkit-tap-highlight-color:transparent}
+  header{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+  header img{width:28px;height:28px;border-radius:7px}
+  header h1{margin:0;font-size:19px;flex:1}
+  .ico{border:0;background:none;font-size:20px;padding:6px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
+  .ico:hover{background:var(--btn)}
+  .total{margin:2px 10px 6px;background:var(--pri-soft);color:var(--pri-soft-ink);border-radius:14px;padding:6px 10px;text-align:center}
+  .total b{display:block;font-size:30px;line-height:1.15}
+  .total small{font-size:12px}
+  .total .last{font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #zone{flex:1;overflow-y:auto;padding:0 10px 6px}
+  .cat{display:flex;align-items:center;gap:4px;padding:8px 4px 4px;cursor:pointer;color:var(--pri);font-weight:700;font-size:13px;user-select:none}
+  .cat .fl{width:16px;display:inline-block;text-align:center}
+  .cat .nm{flex:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;padding-bottom:4px}
+  .r{display:flex;align-items:center;gap:4px;height:46px;padding:0 6px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);
+    font:600 12px/1.1 inherit;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .r:hover{filter:brightness(.97)}
+  .r:active{transform:scale(.97)}
+  .r.on{background:var(--btn-on)}
+  .r .t{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .r .n{min-width:22px;height:22px;border-radius:11px;background:var(--badge);color:#3c4554;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .r.on .n{background:var(--pri);color:var(--pri-ink)}
+  .vide{font-size:11px;color:var(--muted);padding:0 6px 6px}
+  .hint{font-size:11px;color:#8a92a0;text-align:center;padding:2px 8px}
+  .add{display:flex;gap:6px;padding:6px 10px 4px}
+  .add select,.add input{font:inherit;font-size:13px;border:1px solid #9aa3b1;border-radius:12px;padding:9px 8px;background:#fff;min-width:0}
+  .add select{max-width:120px}
+  .add input{flex:1}
+  .plus{width:42px;border:0;border-radius:21px;background:var(--pri);color:#fff;font-size:22px;cursor:pointer}
+  .export{margin:4px 10px 6px;height:46px;border:0;border-radius:23px;background:var(--pri);color:#fff;font:600 15px inherit;cursor:pointer}
+  footer{font-size:11px;color:var(--muted);text-align:center;padding:2px 10px calc(8px + env(safe-area-inset-bottom))}
+  footer a{color:var(--muted)}
+  #etat{display:inline-block;margin-right:6px}
+  /* boîtes */
+  dialog{border:0;border-radius:18px;padding:18px;max-width:min(420px,92vw);width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,20,30,.4)}
+  dialog h3{margin:0 0 10px;font-size:17px}
+  dialog p{margin:0 0 10px;color:#3c4554}
+  dialog input[type=text]{width:100%;font:inherit;font-size:15px;padding:9px;border:1px solid #9aa3b1;border-radius:10px}
+  .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .b{border:0;border-radius:20px;padding:9px 16px;font:600 14px inherit;cursor:pointer;background:none;color:var(--pri)}
+  .b.f{background:var(--pri);color:#fff}
+  .b.d{color:var(--danger)}
+  .liste button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:15px;padding:11px 6px;border-radius:10px;cursor:pointer;color:var(--ink)}
+  .liste button:hover{background:var(--btn)}
+  .liste button:disabled{opacity:.4;cursor:default}
+  .seg{display:flex;border:1px solid #9aa3b1;border-radius:20px;overflow:hidden;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:#fff;padding:8px;font:600 14px inherit;cursor:pointer}
+  .seg button.on{background:var(--pri-soft);color:var(--pri-soft-ink)}
+  pre{white-space:pre-wrap;font:14px/1.45 inherit;margin:0;max-height:50vh;overflow:auto;background:#f6f8fb;border-radius:10px;padding:10px;user-select:text}
+  .crow{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line);padding:4px 0}
+  .crow span{flex:1}
+  .crow small{color:var(--muted);margin-left:6px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a3240;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#12161d;--card:#1b212b;--ink:#e6eaf0;--muted:#97a0ae;--line:#2c3441;--pri:#5c9cf0;--pri-soft:#1f3657;--pri-soft-ink:#d6e6ff;--btn:#232b37;--btn-on:#25436b;--badge:#3a4453}
+    .r .n{color:#cfd6e0}
+    dialog{background:#1b212b;color:var(--ink)} dialog p{color:#c4cbd6}
+    .add select,.add input,dialog input[type=text],.seg button{background:#1b212b;color:var(--ink)}
+    pre{background:#232b37}
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-180.png" alt="">
+  <h1>Topo</h1>
+  <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
+</header>
+<div class="total">
+  <b id="total">0</b>
+  <small id="sous"></small>
+  <div class="last" id="last">Dernière raison : —</div>
+</div>
+<div id="zone"></div>
+<div class="hint">Appui long (ou clic droit) sur un bouton : retirer 1, catégorie, renommer, supprimer</div>
+<div class="add">
+  <select id="cible" title="Catégorie du nouveau bouton"></select>
+  <input id="saisie" type="text" placeholder="Autre raison…" autocomplete="off" enterkeyhint="done">
+  <button class="plus" id="ajouter" title="Ajouter et compter">+</button>
+</div>
+<button class="export" id="exporter">⇪ Exporter la journée</button>
+<footer><span id="etat"></span>Topo · <a href="../confidentialite/">Confidentialité</a> · Contact : mb.technogeek@atomicmail.io</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var URL = 'https://gxftbzbvbveocwpdavtt.supabase.co', KEY = 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
+  var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var DEPART = [
+    {nom: 'Facturation', raisons: ['Facture', 'Acompte', 'Plan de paiement', 'Domiciliation']},
+    {nom: 'Contrat', raisons: ['Contrat / tarif', 'Déménagement', "Relevé d'index"]},
+    {nom: 'Divers', raisons: ['Réclamation']}
+  ];
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function deux(n){ return String(n).padStart(2, '0'); }
+  function cleJour(d){ return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
+  function dateLisible(d){ return JOURS[d.getDay()] + ' ' + deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function heure(d){ return deux(d.getHours()) + ':' + deux(d.getMinutes()); }
+  function uuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function(x){ return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function lire(k, def){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+  function ecrire(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- État (gardé dans le navigateur) ----------
+  // journal : [{id, r (raison), c (catégorie), at (ISO)}] du jour ; les compteurs en sont tirés.
+  var S = lire('topo', null) || {categories: DEPART, jour: cleJour(new Date()), journal: [], fermees: [], cible: 'Facturation', nom: '', top3: false};
+  var APPAREIL = lire('topo-appareil', null);
+  if (!APPAREIL){ APPAREIL = uuid(); ecrire('topo-appareil', APPAREIL); }
+  var FILE = lire('topo-file', []);   // envois en attente vers le serveur
+  function sauver(){ ecrire('topo', S); }
+  function toutes(){ return S.categories.reduce(function(a, c){ return a.concat(c.raisons); }, []); }
+  function compteurs(){ var m = {}; S.journal.forEach(function(e){ m[e.r] = (m[e.r] || 0) + 1; }); return m; }
+  function catDe(r){ for (var i = 0; i < S.categories.length; i++) if (S.categories[i].raisons.indexOf(r) >= 0) return S.categories[i]; return null; }
+  function corrigerCible(){
+    if (!S.categories.length) S.categories.push({nom: 'Divers', raisons: []});
+    if (!S.categories.some(function(c){ return c.nom === S.cible; })) S.cible = S.categories[0].nom;
+  }
+  function nouveauJour(){
+    var j = cleJour(new Date());
+    if (S.jour !== j){ S.jour = j; S.journal = []; sauver(); dessiner(); }
+  }
+
+  // ---------- Envois vers le serveur (file d'attente, rejouée si la connexion revient) ----------
+  var enCours = false;
+  function envoyer(op){ FILE.push(op); ecrire('topo-file', FILE); vider(); }
+  function rpc(fn, args){
+    return fetch(URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)})
+      .then(function(r){ return r.text().then(function(t){ if (!r.ok){ var e = new Error(t || ('HTTP ' + r.status)); e.status = r.status; throw e; } return t ? JSON.parse(t) : null; }); });
+  }
+  function versRpc(op){
+    switch (op.t){
+      case 'add': return rpc('topo_add', {p_id: op.id, p_appareil: APPAREIL, p_agent: op.a, p_categorie: op.c, p_raison: op.r, p_at: op.at});
+      case 'del': return rpc('topo_del', {p_appareil: APPAREIL, p_ids: op.ids});
+      case 'maj': return rpc('topo_maj', {p_appareil: APPAREIL, p_ancien: op.ancien, p_nouveau: op.nouveau, p_categorie: op.c});
+      case 'agent': return rpc('topo_agent', {p_appareil: APPAREIL, p_agent: op.a});
+      case 'eff': return rpc('topo_effacer', {p_appareil: APPAREIL});
+    }
+    return Promise.resolve();
+  }
+  function vider(){
+    if (enCours) return;
+    if (!FILE.length){ etat(); return; }
+    enCours = true;
+    versRpc(FILE[0]).then(function(){ FILE.shift(); ecrire('topo-file', FILE); enCours = false; vider(); })
+      .catch(function(e){
+        enCours = false;
+        // Erreur définitive (données refusées) : on abandonne cet envoi ; sinon on réessaiera plus tard.
+        if (e.status && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429 && !/trop/.test(e.message)){ FILE.shift(); ecrire('topo-file', FILE); vider(); return; }
+        etat();
+      });
+  }
+  function etat(){ $('etat').textContent = FILE.length ? '⏳ ' + FILE.length + ' en attente d\'envoi ·' : '● envoyé ·'; }
+  setInterval(function(){ vider(); nouveauJour(); }, 30000);
+  window.addEventListener('online', vider);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden){ nouveauJour(); vider(); } });
+
+  // ---------- Petites boîtes ----------
+  function boite(html, init){
+    return new Promise(function(fin){
+      var d = document.createElement('dialog'); d.innerHTML = html; document.body.appendChild(d);
+      var fait = false;
+      function fermer(v){ if (fait) return; fait = true; d.close(); d.remove(); fin(v); }
+      d.addEventListener('cancel', function(e){ e.preventDefault(); fermer(null); });
+      d.addEventListener('click', function(e){ if (e.target === d) fermer(null); });
+      init(d, fermer);
+      d.showModal();
+    });
+  }
+  function demander(titre, valeur, indice, texte){
+    return boite('<h3>' + esc(titre) + '</h3>' + (texte ? '<p>' + texte + '</p>' : '') + '<input type="text"><div class="acts"><button class="b" data-x>Annuler</button><button class="b f" data-ok>OK</button></div>', function(d, fermer){
+      var i = d.querySelector('input'); i.value = valeur || ''; i.placeholder = indice || '';
+      d.querySelector('[data-x]').onclick = function(){ fermer(null); };
+      d.querySelector('[data-ok]').onclick = function(){ fermer(i.value.trim()); };
+      i.addEventListener('keydown', function(e){ if (e.key === 'Enter') fermer(i.value.trim()); });
+      setTimeout(function(){ i.focus(); i.select(); }, 30);
+    });
+  }
+  function confirmer(titre, texte, ok){
+    return boite('<h3>' + esc(titre) + '</h3><p>' + esc(texte) + '</p><div class="acts"><button class="b" data-x>Annuler</button><button class="b f" data-ok>' + esc(ok) + '</button></div>', function(d, fermer){
+      d.querySelector('[data-x]').onclick = function(){ fermer(false); };
+      d.querySelector('[data-ok]').onclick = function(){ fermer(true); };
+    });
+  }
+  function choisir(titre, options){   // options : [{v, l, off}]
+    return boite('<h3>' + esc(titre) + '</h3><div class="liste">' + options.map(function(o, i){
+      return '<button data-i="' + i + '"' + (o.off ? ' disabled' : '') + '>' + o.l + '</button>';
+    }).join('') + '</div>', function(d, fermer){
+      d.querySelectorAll('[data-i]').forEach(function(b){ b.onclick = function(){ fermer(options[+b.dataset.i].v); }; });
+    });
+  }
+  var tt;
+  function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ e.classList.remove('on'); }, 1800); }
+
+  // ---------- Raisons d'appel ----------
+  function ajouterAppel(r){
+    nouveauJour();
+    var c = catDe(r), now = new Date(), e = {id: uuid(), r: r, c: c ? c.nom : '', at: now.toISOString()};
+    S.journal.push(e); sauver(); dessiner();
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
+    envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at});
+  }
+  function retirerAppel(r){
+    for (var i = S.journal.length - 1; i >= 0; i--) if (S.journal[i].r === r){
+      var id = S.journal[i].id; S.journal.splice(i, 1); sauver(); dessiner(); envoyer({t: 'del', ids: [id]}); return;
+    }
+  }
+  function ajouterNouvelle(){
+    var t = $('saisie').value.trim(); if (!t) return;
+    var ex = toutes().filter(function(r){ return r.toLowerCase() === t.toLowerCase(); })[0];
+    if (!ex){
+      var c = S.categories.filter(function(c){ return c.nom === S.cible; })[0] || S.categories[0];
+      c.raisons.push(t); S.fermees = S.fermees.filter(function(f){ return f !== c.nom; }); ex = t;
+    }
+    $('saisie').value = ''; $('saisie').blur();
+    ajouterAppel(ex);
+  }
+  function menuRaison(r){
+    var n = compteurs()[r] || 0;
+    choisir(r, [
+      {v: 'moins', l: '➖ Retirer 1', off: !n},
+      {v: 'cat', l: '📁 Changer de catégorie'},
+      {v: 'nom', l: '✏️ Renommer'},
+      {v: 'sup', l: '🗑️ Supprimer de la liste'}
+    ]).then(function(v){
+      if (v === 'moins') retirerAppel(r);
+      if (v === 'cat') deplacer(r);
+      if (v === 'nom') renommer(r);
+      if (v === 'sup') supprimer(r);
+    });
+  }
+  function deplacer(r){
+    var act = catDe(r);
+    choisir('« ' + r + ' » va dans…', S.categories.map(function(c){ return {v: c.nom, l: (c === act ? '◉ ' : '○ ') + esc(c.nom)}; })
+      .concat([{v: '+', l: '＋ Nouvelle catégorie…'}])).then(function(v){
+      if (!v) return null;
+      return v === '+' ? nouvelleCategorie() : v;
+    }).then(function(dest){
+      if (!dest || dest === act.nom) return;
+      act.raisons.splice(act.raisons.indexOf(r), 1);
+      S.categories.filter(function(c){ return c.nom === dest; })[0].raisons.push(r);
+      S.fermees = S.fermees.filter(function(f){ return f !== dest; });
+      S.journal.forEach(function(e){ if (e.r === r) e.c = dest; });
+      sauver(); dessiner();
+      envoyer({t: 'maj', ancien: r, nouveau: r, c: dest});
+    });
+  }
+  function renommer(ancien){
+    demander('Renommer', ancien).then(function(n){
+      if (!n || n === ancien || toutes().indexOf(n) >= 0) return;
+      var c = catDe(ancien); c.raisons[c.raisons.indexOf(ancien)] = n;
+      S.journal.forEach(function(e){ if (e.r === ancien) e.r = n; });
+      sauver(); dessiner();
+      envoyer({t: 'maj', ancien: ancien, nouveau: n, c: c.nom});
+    });
+  }
+  function supprimer(r){
+    var n = compteurs()[r] || 0;
+    confirmer('Supprimer « ' + r + ' » ?', n ? 'Ses ' + n + " raison(s) d'appel du jour seront aussi retirées." : 'Le bouton disparaîtra de la liste.', 'Supprimer').then(function(ok){
+      if (!ok) return;
+      var c = catDe(r); c.raisons.splice(c.raisons.indexOf(r), 1);
+      var ids = S.journal.filter(function(e){ return e.r === r; }).map(function(e){ return e.id; });
+      S.journal = S.journal.filter(function(e){ return e.r !== r; });
+      sauver(); dessiner();
+      if (ids.length) envoyer({t: 'del', ids: ids});
+    });
+  }
+
+  // ---------- Catégories ----------
+  function nouvelleCategorie(){
+    return demander('Nouvelle catégorie', '', 'Ex. : Auvio, Technique…').then(function(n){
+      if (!n) return null;
+      var ex = S.categories.filter(function(c){ return c.nom.toLowerCase() === n.toLowerCase(); })[0];
+      if (!ex){ ex = {nom: n, raisons: []}; S.categories.push(ex); sauver(); dessiner(); }
+      return ex.nom;
+    });
+  }
+  function gererCategories(){
+    boite('<h3>Catégories</h3><div id="clist"></div><div class="acts"><button class="b" data-new>＋ Nouvelle catégorie</button><button class="b f" data-x>Fermer</button></div>', function(d, fermer){
+      function liste(){
+        d.querySelector('#clist').innerHTML = S.categories.map(function(c, i){
+          return '<div class="crow"><span>' + esc(c.nom) + '<small>' + c.raisons.length + ' bouton(s)</small></span>' +
+            '<button class="ico" data-up="' + i + '"' + (i ? '' : ' disabled') + ' title="Monter">↑</button>' +
+            '<button class="ico" data-ren="' + i + '" title="Renommer">✏️</button>' +
+            '<button class="ico" data-del="' + i + '"' + (S.categories.length > 1 ? '' : ' disabled') + ' title="Supprimer">🗑️</button></div>';
+        }).join('');
+        d.querySelectorAll('[data-up]').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.up; S.categories.splice(i - 1, 0, S.categories.splice(i, 1)[0]); maj(); }; });
+        d.querySelectorAll('[data-ren]').forEach(function(b){ b.onclick = function(){
+          var c = S.categories[+b.dataset.ren], ancien = c.nom;
+          demander('Renommer la catégorie', ancien).then(function(n){
+            if (!n || n === ancien || S.categories.some(function(x){ return x.nom === n; })) return;
+            c.nom = n; if (S.cible === ancien) S.cible = n;
+            S.fermees = S.fermees.map(function(f){ return f === ancien ? n : f; });
+            S.journal.forEach(function(e){ if (e.c === ancien) e.c = n; });
+            c.raisons.forEach(function(r){ if (S.journal.some(function(e){ return e.r === r; })) envoyer({t: 'maj', ancien: r, nouveau: r, c: n}); });
+            maj();
+          });
+        }; });
+        d.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){
+          var i = +b.dataset.del, c = S.categories[i], autre = S.categories[i === 0 ? 1 : 0];
+          confirmer('Supprimer « ' + c.nom + ' » ?', c.raisons.length ? 'Ses ' + c.raisons.length + ' bouton(s) iront dans « ' + autre.nom + ' ».' : 'Elle est vide.', 'Supprimer').then(function(ok){
+            if (!ok) return;
+            c.raisons.forEach(function(r){
+              autre.raisons.push(r);
+              if (S.journal.some(function(e){ return e.r === r; })){ S.journal.forEach(function(e){ if (e.r === r) e.c = autre.nom; }); envoyer({t: 'maj', ancien: r, nouveau: r, c: autre.nom}); }
+            });
+            S.categories.splice(i, 1); S.fermees = S.fermees.filter(function(f){ return f !== c.nom; }); corrigerCible(); maj();
+          });
+        }; });
+      }
+      function maj(){ sauver(); dessiner(); liste(); }
+      liste();
+      d.querySelector('[data-new]').onclick = function(){ nouvelleCategorie().then(liste); };
+      d.querySelector('[data-x]').onclick = function(){ fermer(); };
+    });
+  }
+
+  // ---------- Prénom, remise à zéro, effacement ----------
+  function demanderNom(premier){
+    return demander('Ton prénom', S.nom, 'Prénom (ou initiales)', premier
+      ? "Ton prénom, les raisons d'appel encodées et leur heure sont envoyés à ton chef. Aucune donnée client."
+      : 'Affiché pour ton chef et en haut de l\'export.').then(function(n){
+      if (n === null) return;
+      if (n !== S.nom){ S.nom = n; sauver(); envoyer({t: 'agent', a: n}); }
+    });
+  }
+  function remettreAZero(){
+    confirmer('Remettre la journée à zéro ?', 'Les compteurs repartent à 0 (aussi chez ton chef). Les boutons restent.', 'Remettre à zéro').then(function(ok){
+      if (!ok) return;
+      var ids = S.journal.map(function(e){ return e.id; });
+      S.journal = []; sauver(); dessiner();
+      if (ids.length) envoyer({t: 'del', ids: ids});
+    });
+  }
+  function effacer(){
+    confirmer('Effacer mes données envoyées ?', "Tout ce que ce navigateur a envoyé est supprimé du serveur (aussi chez ton chef). Les compteurs d'aujourd'hui repartent à 0.", 'Effacer').then(function(ok){
+      if (!ok) return;
+      S.journal = []; sauver(); dessiner();
+      FILE = []; ecrire('topo-file', FILE); envoyer({t: 'eff'});
+      toast('Données effacées.');
+    });
+  }
+
+  // ---------- Export ----------
+  function enTete(){ return "Raisons d'appel du " + dateLisible(new Date()) + (S.nom ? ' – ' + S.nom : ''); }
+  function ligneTotal(n){ return 'Total : ' + n + ' raison' + (n > 1 ? 's' : '') + " d'appel"; }
+  function texteTout(){
+    var m = compteurs(), tot = S.journal.length, out = [enTete()];
+    S.categories.forEach(function(c){
+      var l = c.raisons.filter(function(r){ return m[r] > 0; }).sort(function(a, b){ return m[b] - m[a]; });
+      if (!l.length) return;
+      var st = l.reduce(function(s, r){ return s + m[r]; }, 0);
+      out.push('', c.nom + ' (' + st + ')');
+      l.forEach(function(r){ out.push('• ' + r + ' : ' + m[r]); });
+    });
+    out.push('', ligneTotal(tot));
+    return out.join('\n');
+  }
+  function texteTop3(){
+    var m = compteurs(), l = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 3);
+    var out = [enTete(), '', 'Top 3'];
+    l.forEach(function(r, i){ out.push((i + 1) + '. ' + r + ' : ' + m[r]); });
+    out.push('', ligneTotal(S.journal.length));
+    return out.join('\n');
+  }
+  function exporter(){
+    nouveauJour();
+    if (!S.journal.length){ toast("Aucune raison d'appel comptée aujourd'hui."); return; }
+    (S.nom ? Promise.resolve() : demanderNom(false)).then(function(){
+      boite('<h3>Ma journée</h3><div class="seg"><button data-s="1">Top 3</button><button data-s="0">Tout</button></div><pre></pre>' +
+        '<div class="acts"><button class="b" data-x>Fermer</button><button class="b" data-copy>Copier</button><button class="b f" data-send>Envoyer</button></div>', function(d, fermer){
+        function texte(){ return S.top3 ? texteTop3() : texteTout(); }
+        function maj(){
+          d.querySelectorAll('[data-s]').forEach(function(b){ b.classList.toggle('on', (b.dataset.s === '1') === !!S.top3); });
+          d.querySelector('pre').textContent = texte();
+        }
+        d.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ S.top3 = b.dataset.s === '1'; sauver(); maj(); }; });
+        d.querySelector('[data-x]').onclick = function(){ fermer(); };
+        d.querySelector('[data-copy]').onclick = function(){
+          var t = texte();
+          (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast('Copié !'); }, function(){
+            var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('Copié !');
+          });
+        };
+        d.querySelector('[data-send]').onclick = function(){
+          var t = texte(), sujet = "Raisons d'appel du " + dateLisible(new Date());
+          if (navigator.share) navigator.share({title: sujet, text: t}).catch(function(){});
+          else location.href = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(t);
+        };
+        maj();
+      });
+    });
+  }
+
+  // ---------- Affichage ----------
+  function dessiner(){
+    corrigerCible();
+    var m = compteurs(), tot = S.journal.length, now = new Date();
+    $('total').textContent = tot;
+    $('sous').textContent = 'raison' + (tot > 1 ? 's' : '') + " d'appel · " + dateLisible(now);
+    var der = S.journal[S.journal.length - 1];
+    $('last').textContent = der ? 'Dernière raison : ' + der.r + ' à ' + heure(new Date(der.at)) : 'Dernière raison : —';
+    $('zone').innerHTML = S.categories.map(function(c, ci){
+      var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
+      var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
+      if (!ouverte) return h;
+      if (!c.raisons.length) return h + '<div class="vide">Vide : ajoute un bouton avec la case en bas.</div>';
+      return h + '<div class="grid">' + c.raisons.map(function(r){
+        var n = m[r] || 0;
+        return '<button class="r' + (n ? ' on' : '') + '" data-r="' + esc(r) + '"><span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
+      }).join('') + '</div>';
+    }).join('');
+    $('cible').innerHTML = S.categories.map(function(c){ return '<option' + (c.nom === S.cible ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '<option value="+">＋ Nouvelle catégorie…</option>';
+    etat();
+  }
+
+  // Clic = +1 ; appui long ou clic droit = menu du bouton ; clic sur un titre = replier / déplier.
+  var appui = null, long = false;
+  $('zone').addEventListener('pointerdown', function(e){
+    var b = e.target.closest('.r'); if (!b) return;
+    long = false; clearTimeout(appui);
+    appui = setTimeout(function(){ long = true; if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {} menuRaison(b.dataset.r); }, 550);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(t){ $('zone').addEventListener(t, function(){ clearTimeout(appui); }, true); });
+  $('zone').addEventListener('scroll', function(){ clearTimeout(appui); });
+  $('zone').addEventListener('contextmenu', function(e){
+    var b = e.target.closest('.r'); if (!b) return;
+    e.preventDefault(); clearTimeout(appui);
+    if (!long) menuRaison(b.dataset.r);
+    long = true;
+  });
+  $('zone').addEventListener('click', function(e){
+    var b = e.target.closest('.r');
+    if (b){ if (long){ long = false; return; } ajouterAppel(b.dataset.r); return; }
+    var t = e.target.closest('.cat');
+    if (t){
+      var nom = S.categories[+t.dataset.c].nom;
+      if (S.fermees.indexOf(nom) < 0) S.fermees.push(nom); else S.fermees = S.fermees.filter(function(f){ return f !== nom; });
+      sauver(); dessiner();
+    }
+  });
+  $('cible').addEventListener('change', function(){
+    var v = this.value;
+    if (v === '+') nouvelleCategorie().then(function(n){ if (n) S.cible = n; sauver(); dessiner(); });
+    else { S.cible = v; sauver(); }
+  });
+  $('ajouter').addEventListener('click', ajouterNouvelle);
+  $('saisie').addEventListener('keydown', function(e){ if (e.key === 'Enter') ajouterNouvelle(); });
+  $('exporter').addEventListener('click', exporter);
+  $('menu').addEventListener('click', function(){
+    choisir('Menu', [
+      {v: 'cat', l: '📁 Gérer les catégories'},
+      {v: 'nom', l: '🙂 Mon prénom' + (S.nom ? ' (' + esc(S.nom) + ')' : '')},
+      {v: 'zero', l: '↺ Remettre la journée à zéro'},
+      {v: 'eff', l: '🗑️ Effacer mes données envoyées'}
+    ]).then(function(v){
+      if (v === 'cat') gererCategories();
+      if (v === 'nom') demanderNom(false);
+      if (v === 'zero') remettreAZero();
+      if (v === 'eff') effacer();
+    });
+  });
+
+  nouveauJour();
+  dessiner();
+  vider();
+  if (!S.nom && !lire('topo-vu', false)){ ecrire('topo-vu', true); demanderNom(true); }
+})();
+</script>
+</body>
+</html>
