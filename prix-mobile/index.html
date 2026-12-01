@@ -427,6 +427,14 @@
       </fieldset>
 
 
+      <fieldset id="videSet">
+        <div class="opts"><label><input type="checkbox" id="vide">Maison vide (visites)</label></div>
+        <div class="sub" id="videBox" hidden>
+          <div class="row" style="margin:0"><span>Consommation gardée :</span> <span id="videEw">élec <input type="text" inputmode="numeric" class="px" id="videE" value="10" maxlength="3" style="width:46px"> %</span> <span id="videGw">gaz <input type="text" inputmode="numeric" class="px" id="videG" value="25" maxlength="3" style="width:46px"> %</span></div>
+          <div class="hint">Estimation : chauffage au minimum (hors gel, un peu plus pendant les visites), presque pas d'eau chaude. Une consommation connue n'est pas réduite.</div>
+        </div>
+      </fieldset>
+
       <fieldset>
         <legend title="Économe : ménage attentif. Calories + : on chauffe beaucoup.">Profil</legend>
         <div class="opts">
@@ -910,6 +918,12 @@
       lines.push({label: 'Climatisation (' + input.climN + ' appareil' + (input.climN > 1 ? 's' : '') + ')', e: cl, g: 0});
       e += cl;
     }
+    // Maison vide (visites) : on ne garde qu'une part de la consommation estimée (10 % en électricité, 25 % en gaz, modifiable).
+    if (input.vide){
+      var vE = r100(e * input.videE / 100), vG = r100(g * input.videG / 100);
+      lines.push({label: 'Maison vide (visites)', e: vE - e, g: vG - g});
+      e = vE; g = vG;
+    }
     if (input.pv && (input.kwc > 0 || input.prodKnown > 0)){
       // Production et injection connues (relevés) : elles remplacent l'estimation (kWc × 900, 30 % / 65 % autoconsommés).
       var prod = input.prodKnown > 0 ? Math.round(input.prodKnown) : r100(input.kwc * K.pvKwhKwc);
@@ -948,7 +962,10 @@
       bat: val('bat') === '1',
       batKwh: num('batKwh'),
       comp: val('comp') === '1',
-      niv: parseFloat(val('niv') || '1')
+      niv: parseFloat(val('niv') || '1'),
+      vide: $('vide').checked,
+      videE: Math.min(100, pnum($('videE').value) === null ? 10 : pnum($('videE').value)),
+      videG: Math.min(100, pnum($('videG').value) === null ? 25 : pnum($('videG').value))
     };
   }
 
@@ -1429,6 +1446,7 @@
     document.getElementById('evBox').hidden = !inp.ev;
     $('evHomeBox').hidden = !inp.evHome;
     $('climSet').hidden = !showE; $('climBox').hidden = !inp.clim; $('commSet').hidden = !showE;
+    $('videBox').hidden = !inp.vide; $('videEw').hidden = !showE; $('videGw').hidden = !showG;
     $('batSet').hidden = !(showE && inp.pv); $('solarCard').hidden = !showE;
     inp.bat = inp.bat && inp.pv;
     $('batBox').hidden = !inp.bat;
