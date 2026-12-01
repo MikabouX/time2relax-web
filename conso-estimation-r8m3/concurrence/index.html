@@ -51,6 +51,7 @@
   .tt{font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid #ddd;background:#f6f6f6}
   .tt.fixe{background:#eaf5ee;border-color:#bfe0c9} .tt.dynamique{background:#f3ecfb;border-color:#d9c7ef}
   .pr{color:#7a4a00}
+  .maj{font-size:11px;color:var(--muted)} .maj.vieux{color:#a14d0c;font-weight:600}
   .mine{background:#f7f9fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 12px}
   .mine h3{margin:0 0 4px;font-size:15px}
   .mine button{font:inherit;padding:5px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -179,6 +180,12 @@
   function n(x){ return x === null || x === undefined ? null : +x; }
   function fr(x, d){ return x === null ? '–' : x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
   var CJ = null, q2 = new URLSearchParams(location.search);
+  // Date de dernière mise à jour de la ligne ; en orange si la carte n'est pas celle du mois affiché.
+  function majTxt(m){
+    if (!m) return '';
+    var old = m[1] !== CJ.mois;
+    return '<br><span class="maj' + (old ? ' vieux' : '') + '">maj ' + m[0].split('-').reverse().join('/') + ' · carte ' + new Date(m[1] + '-01T00:00:00').toLocaleDateString('fr-BE', {month: 'long'}) + '</span>';
+  }
   function drawCmp(){
     var hint = $('cmpHint'); try { mFill(); } catch (e){}
     if (!T || !CJ){ $('cmpE').innerHTML = $('cmpG').innerHTML = '<tr><td colspan="7" class="hint">Chargement des prix…</td></tr>'; return; }
@@ -213,7 +220,7 @@
       var best = rows.length ? rows[0] : null, eng = rows.filter(function(r){ return r.x[0] === 'ENGIE'; });
       $(e === 'e' ? 'cmpE' : 'cmpG').innerHTML = rows.map(function(r, i){
         var x = r.x, pr = x[11];
-        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
+        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
           '<td class="num">' + fr(x[4], 0) + '</td><td class="num">' + (x[10] ? '≈ ' : '') + fr(r.unit, 2) + (r.all !== null ? ' <span class="hint">(' + fr(r.all, 2) + ')</span>' : '') + '</td>' +
           '<td class="num"><b>' + fr(Math.round(r.cost), 0) + '</b>' + (r.tot !== null ? ' <span class="hint">(' + fr(Math.round(r.tot), 0) + ')</span>' : '') + '</td>' +
           '<td class="hint">' + (pr ? '<span class="pr">' + esc(pr.t) + '</span>' + (x[12] ? ' · ' : '') : '') + esc(x[12]) + '</td></tr>';

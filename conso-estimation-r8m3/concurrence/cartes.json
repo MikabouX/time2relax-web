@@ -1,7 +1,7 @@
 {
  "mois": "2026-12",
  "maj": "1er décembre 2026",
- "aide": "Prix TVAC 6 % (particuliers) relevés sur les cartes tarifaires officielles. Lignes : [fournisseur, contrat, type, durée, redevance €/an (frais mensuels compris), mono, jour, nuit, exclusif nuit, énergie verte facturée à part (c€/kWh, 0 si comprise), prix estimé sur 12 mois (1) ou prix du mois (0), promo 1re année {k: c€/kWh, p: %, f: €, n: kWh offerts au prix mono, t: texte avec dates}, remarque]",
+ "aide": "Prix TVAC 6 % (particuliers) relevés sur les cartes tarifaires officielles. Lignes : [fournisseur, contrat, type, durée, redevance €/an (frais mensuels compris), mono, jour, nuit, exclusif nuit, énergie verte facturée à part (c€/kWh, 0 si comprise), prix estimé sur 12 mois (1) ou prix du mois (0), promo 1re année {k: c€/kWh, p: %, f: €, n: kWh offerts au prix mono, t: texte avec dates}, remarque, [date de dernière mise à jour de la ligne, mois de la carte]]",
  "regions": {
   "Wallonie": {
    "e": [
@@ -18,7 +18,11 @@
      3.18,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -33,7 +37,11 @@
      3.18,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -48,7 +56,11 @@
      3.18,
      1,
      null,
-     "Formule garantie 2 ans"
+     "Formule garantie 2 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -63,7 +75,11 @@
      3.18,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -78,7 +94,11 @@
      3.18,
      1,
      null,
-     "En ligne, services réduits"
+     "En ligne, services réduits",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -93,7 +113,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -108,7 +132,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable ; énergie verte comprise"
+     "Prix fixe 12 mois puis révisable ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -123,7 +151,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -138,7 +170,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Pour voiture électrique ; énergie verte comprise"
+     "Pour voiture électrique ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -153,7 +189,11 @@
      0,
      0,
      null,
-     "En ligne ; énergie verte comprise"
+     "En ligne ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -168,7 +208,11 @@
      0,
      1,
      null,
-     "En ligne ; énergie verte comprise"
+     "En ligne ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -186,7 +230,11 @@
       "p": 20,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -204,7 +252,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Assistance dépannage comprise ; énergie verte comprise"
+     "Assistance dépannage comprise ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -222,7 +274,11 @@
       "p": 20,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -240,7 +296,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Assistance dépannage comprise ; énergie verte comprise"
+     "Assistance dépannage comprise ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -258,7 +318,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -276,7 +340,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -291,7 +359,11 @@
      0,
      1,
      null,
-     "Compteur communicant (prix au quart d'heure) ; énergie verte comprise"
+     "Compteur communicant (prix au quart d'heure) ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Eneco",
@@ -306,7 +378,11 @@
      3.35,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -324,7 +400,11 @@
       "k": 4.982,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -343,7 +423,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -362,7 +446,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -380,7 +468,11 @@
       "k": 7.42,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -398,7 +490,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -416,7 +512,11 @@
       "k": 5.3,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -434,7 +534,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -449,7 +553,11 @@
      3.03,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -464,7 +572,11 @@
      3.03,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -479,7 +591,11 @@
      3.03,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -494,7 +610,11 @@
      3.03,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -509,7 +629,11 @@
      3.03,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -524,7 +648,11 @@
      3.03,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -539,7 +667,11 @@
      3.2648,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -554,7 +686,11 @@
      3.2648,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -569,7 +705,11 @@
      3.2648,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -584,7 +724,11 @@
      3.2648,
      0,
      null,
-     "Prix fixe minimum 12 mois"
+     "Prix fixe minimum 12 mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -599,7 +743,11 @@
      3.2648,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -614,7 +762,11 @@
      3.2648,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -629,7 +781,11 @@
      3.2648,
      1,
      null,
-     "Compteur communicant (SMR3)"
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -644,7 +800,11 @@
      3.2648,
      1,
      null,
-     "Compteur communicant (SMR3)"
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -659,7 +819,11 @@
      3.05,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -674,7 +838,11 @@
      3.05,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -689,7 +857,11 @@
      3.05,
      0,
      null,
-     "Prix au quart d'heure"
+     "Prix au quart d'heure",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -704,7 +876,11 @@
      3.05,
      0,
      null,
-     "Prix au quart d'heure ; en ligne"
+     "Prix au quart d'heure ; en ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Sparki",
@@ -719,7 +895,11 @@
      3.095,
      1,
      null,
-     "Prix de novembre ; Prix au quart d'heure ; en ligne"
+     "Prix au quart d'heure ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Sparki",
@@ -734,7 +914,11 @@
      3.095,
      1,
      null,
-     "Prix de novembre ; Prix au quart d'heure"
+     "Prix au quart d'heure",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Sparki",
@@ -749,7 +933,11 @@
      3.095,
      1,
      null,
-     "Prix de novembre ; Prix au quart d'heure ; en ligne"
+     "Prix au quart d'heure ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ]
    ],
    "g": [
@@ -766,7 +954,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -781,7 +973,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -796,7 +992,11 @@
      0,
      1,
      null,
-     "Formule garantie 2 ans"
+     "Formule garantie 2 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -811,7 +1011,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -826,7 +1030,11 @@
      0,
      1,
      null,
-     "En ligne, services réduits"
+     "En ligne, services réduits",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -841,7 +1049,11 @@
      0,
      1,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -856,7 +1068,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable"
+     "Prix fixe 12 mois puis révisable",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -871,7 +1087,11 @@
      0,
      0,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -886,7 +1106,11 @@
      0,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -901,7 +1125,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -919,7 +1147,11 @@
       "p": 36,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −36 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -936,7 +1168,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     "Assistance dépannage comprise"
+     "Assistance dépannage comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -954,7 +1190,11 @@
       "p": 32,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −32 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -971,7 +1211,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     "Assistance dépannage comprise"
+     "Assistance dépannage comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -986,7 +1230,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -1001,7 +1249,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Eneco",
@@ -1016,7 +1268,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1034,7 +1290,11 @@
       "k": 1.272,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1053,7 +1313,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1072,7 +1336,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1090,7 +1358,11 @@
       "k": 2.65,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1108,7 +1380,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1126,7 +1402,11 @@
       "k": 1.378,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1144,7 +1424,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Mega",
@@ -1159,7 +1443,11 @@
      0,
      0,
      null,
-     "Avec le contrat électricité Off-peak Impact"
+     "Avec le contrat électricité Off-peak Impact",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -1174,7 +1462,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1189,7 +1481,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1204,7 +1500,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -1219,7 +1519,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1234,7 +1538,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1249,7 +1557,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1264,7 +1576,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1279,7 +1595,11 @@
      0,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1294,7 +1614,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1309,7 +1633,11 @@
      0,
      0,
      null,
-     "Prix fixe minimum 12 mois"
+     "Prix fixe minimum 12 mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1324,7 +1652,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -1339,7 +1671,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -1354,7 +1690,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -1369,7 +1709,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Sparki",
@@ -1384,7 +1728,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; En ligne"
+     "En ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Sparki",
@@ -1399,7 +1747,11 @@
      0,
      1,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Sparki",
@@ -1414,7 +1766,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; En ligne"
+     "En ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ]
    ]
   },
@@ -1433,7 +1789,11 @@
      2.652,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1448,7 +1808,11 @@
      2.652,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1463,7 +1827,11 @@
      2.652,
      1,
      null,
-     "Formule garantie 4 ans"
+     "Formule garantie 4 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1478,7 +1846,11 @@
      2.652,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1493,7 +1865,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1508,7 +1884,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable ; énergie verte comprise"
+     "Prix fixe 12 mois puis révisable ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1523,7 +1903,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1538,7 +1922,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Pour voiture électrique ; énergie verte comprise"
+     "Pour voiture électrique ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -1553,7 +1941,11 @@
      0,
      0,
      null,
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -1568,7 +1960,11 @@
      0,
      1,
      null,
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1586,7 +1982,11 @@
       "k": 4.982,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1605,7 +2005,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1624,7 +2028,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1642,7 +2050,11 @@
       "k": 7.42,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1660,7 +2072,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1678,7 +2094,11 @@
       "k": 5.3,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1696,7 +2116,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Mega",
@@ -1711,7 +2135,11 @@
      2.482,
      0,
      null,
-     "Prix de novembre ; Compteur communicant (prix au quart d'heure)"
+     "Compteur communicant (prix au quart d'heure)",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1726,7 +2154,11 @@
      2.69,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1741,7 +2173,11 @@
      2.69,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1756,7 +2192,11 @@
      2.69,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -1771,7 +2211,11 @@
      2.69,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1786,7 +2230,11 @@
      2.69,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -1801,7 +2249,11 @@
      2.69,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ]
    ],
    "g": [
@@ -1818,7 +2270,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1833,7 +2289,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1848,7 +2308,11 @@
      0,
      1,
      null,
-     "Formule garantie 2 ans"
+     "Formule garantie 2 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -1863,7 +2327,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1878,7 +2346,11 @@
      0,
      1,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1893,7 +2365,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable"
+     "Prix fixe 12 mois puis révisable",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -1908,7 +2384,11 @@
      0,
      0,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -1925,7 +2405,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -1942,7 +2426,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1960,7 +2448,11 @@
       "k": 1.272,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1979,7 +2471,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -1998,7 +2494,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2016,7 +2516,11 @@
       "k": 2.65,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2034,7 +2538,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2052,7 +2560,11 @@
       "k": 1.378,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2070,7 +2582,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2085,7 +2601,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2100,7 +2620,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2115,7 +2639,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -2130,7 +2658,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2145,7 +2677,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2160,7 +2696,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ]
    ]
   },
@@ -2179,7 +2719,11 @@
      1.582,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2194,7 +2738,11 @@
      1.582,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2209,7 +2757,11 @@
      1.582,
      1,
      null,
-     "Formule garantie 2 ans"
+     "Formule garantie 2 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2224,7 +2776,11 @@
      1.582,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2239,7 +2795,11 @@
      1.582,
      1,
      null,
-     "En ligne, services réduits"
+     "En ligne, services réduits",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2254,7 +2814,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2269,7 +2833,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable ; énergie verte comprise"
+     "Prix fixe 12 mois puis révisable ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2284,7 +2852,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2299,7 +2871,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Pour voiture électrique ; énergie verte comprise"
+     "Pour voiture électrique ; énergie verte comprise",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -2314,7 +2890,11 @@
      0,
      0,
      null,
-     "En ligne ; énergie verte comprise"
+     "En ligne ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2329,7 +2909,11 @@
      0,
      1,
      null,
-     "En ligne ; énergie verte comprise"
+     "En ligne ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2347,7 +2931,11 @@
       "p": 20,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2365,7 +2953,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Assistance dépannage comprise ; énergie verte comprise"
+     "Assistance dépannage comprise ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2383,7 +2975,11 @@
       "p": 20,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2401,7 +2997,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Assistance dépannage comprise ; énergie verte comprise"
+     "Assistance dépannage comprise ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2419,7 +3019,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2437,7 +3041,11 @@
       "n": 675,
       "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
      },
-     "Énergie verte comprise"
+     "Énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -2452,7 +3060,11 @@
      0,
      1,
      null,
-     "Compteur communicant (prix au quart d'heure) ; énergie verte comprise"
+     "Compteur communicant (prix au quart d'heure) ; énergie verte comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Eneco",
@@ -2467,7 +3079,11 @@
      1.51,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2485,7 +3101,11 @@
       "k": 4.982,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2504,7 +3124,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2523,7 +3147,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2541,7 +3169,11 @@
       "k": 7.42,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2559,7 +3191,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2577,7 +3213,11 @@
       "k": 5.3,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -2595,7 +3235,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Mega",
@@ -2610,7 +3254,11 @@
      1.554,
      0,
      null,
-     "Prix de novembre ; Compteur communicant (prix au quart d'heure)"
+     "Compteur communicant (prix au quart d'heure)",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2625,7 +3273,11 @@
      1.56,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2640,7 +3292,11 @@
      1.56,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2655,7 +3311,11 @@
      1.56,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -2670,7 +3330,11 @@
      1.56,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2685,7 +3349,11 @@
      1.56,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -2700,7 +3368,11 @@
      1.56,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois ; la carte cite une promo de −9,0 c€/kWh réservée aux contrats signés en novembre 2026 (dates dépassées)"
+     "Frais de plateforme 3,99 €/mois ; la carte cite une promo de −9,0 c€/kWh réservée aux contrats signés en novembre 2026 (dates dépassées)",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2715,7 +3387,11 @@
      1.596,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2730,7 +3406,11 @@
      1.596,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2745,7 +3425,11 @@
      1.596,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2760,7 +3444,11 @@
      1.596,
      0,
      null,
-     "Prix fixe minimum 12 mois"
+     "Prix fixe minimum 12 mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2775,7 +3463,11 @@
      1.596,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2790,7 +3482,11 @@
      1.596,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2805,7 +3501,11 @@
      1.596,
      1,
      null,
-     "Compteur communicant (SMR3)"
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -2820,7 +3520,11 @@
      1.596,
      1,
      null,
-     "Compteur communicant (SMR3)"
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -2835,7 +3539,11 @@
      1.6,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -2850,7 +3558,11 @@
      1.6,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -2865,7 +3577,11 @@
      1.6,
      0,
      null,
-     "Prix au quart d'heure"
+     "Prix au quart d'heure",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -2880,7 +3596,11 @@
      1.6,
      0,
      null,
-     "Prix au quart d'heure ; en ligne"
+     "Prix au quart d'heure ; en ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ]
    ],
    "g": [
@@ -2897,7 +3617,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2912,7 +3636,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2927,7 +3655,11 @@
      0,
      1,
      null,
-     "Formule garantie 2 ans"
+     "Formule garantie 2 ans",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2942,7 +3674,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "ENGIE",
@@ -2957,7 +3693,11 @@
      0,
      1,
      null,
-     "En ligne, services réduits"
+     "En ligne, services réduits",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2972,7 +3712,11 @@
      0,
      1,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -2987,7 +3731,11 @@
      0,
      0,
      null,
-     "Prix de novembre ; Prix fixe 12 mois puis révisable"
+     "Prix fixe 12 mois puis révisable",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "TotalEnergies",
@@ -3002,7 +3750,11 @@
      0,
      0,
      null,
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Luminus",
@@ -3017,7 +3769,11 @@
      0,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3032,7 +3788,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3050,7 +3810,11 @@
       "p": 36,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −36 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3067,7 +3831,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     "Assistance dépannage comprise"
+     "Assistance dépannage comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3085,7 +3853,11 @@
       "p": 32,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −32 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3102,7 +3874,11 @@
      {
       "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
-     "Assistance dépannage comprise"
+     "Assistance dépannage comprise",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3117,7 +3893,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Luminus",
@@ -3132,7 +3912,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Eneco",
@@ -3147,7 +3931,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3165,7 +3953,11 @@
       "k": 1.272,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3184,7 +3976,11 @@
       "f": 105,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3203,7 +3999,11 @@
       "f": 21.2,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3221,7 +4021,11 @@
       "k": 2.65,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
-     "Factures par e-mail"
+     "Factures par e-mail",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3239,7 +4043,11 @@
       "f": 175,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3257,7 +4065,11 @@
       "k": 1.378,
       "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Mega",
@@ -3275,7 +4087,11 @@
       "f": 144,
       "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
-     "Prix de novembre"
+     "",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -3290,7 +4106,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -3305,7 +4125,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 5,99 €/mois ; en ligne"
+     "Frais de plateforme 5,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -3320,7 +4144,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 8,99 €/mois"
+     "Frais de plateforme 8,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Bolt",
@@ -3335,7 +4163,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -3350,7 +4182,11 @@
      0,
      1,
      null,
-     "Prix de novembre ; Frais de plateforme 0,99 €/mois ; en ligne"
+     "Frais de plateforme 0,99 €/mois ; en ligne",
+     [
+      "2026-11-28",
+      "2026-11"
+     ]
     ],
     [
      "Bolt",
@@ -3365,7 +4201,11 @@
      0,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3380,7 +4220,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3395,7 +4239,11 @@
      0,
      0,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3410,7 +4258,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3425,7 +4277,11 @@
      0,
      0,
      null,
-     "Prix fixe minimum 12 mois"
+     "Prix fixe minimum 12 mois",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3440,7 +4296,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Octa+",
@@ -3455,7 +4315,11 @@
      0,
      0,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -3470,7 +4334,11 @@
      0,
      1,
      null,
-     ""
+     "",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ],
     [
      "Ecofix",
@@ -3485,7 +4353,11 @@
      0,
      1,
      null,
-     "En ligne"
+     "En ligne",
+     [
+      "2026-12-01",
+      "2026-12"
+     ]
     ]
    ]
   }
