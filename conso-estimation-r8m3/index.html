@@ -910,14 +910,14 @@
     else sel.value = cur;
   }
   // Petit cadre à côté de la date de mise à jour : les mois de prix disponibles.
-  var CONCM = '';
+  var CONCM = '', CONCP = false;
   function showDispo(){
     var L = ((T && T.mois_dispo) || []).map(function(m){ return String(m).slice(0, 10); }).sort(), el = $('dispo'), t = [];
     if (L.length) t.push('Prix ENGIE : ' + (L.length > 1 ? moisLbl(L[0]) + ' → ' : '') + moisLbl(L[L.length - 1]));
-    if (CONCM) t.push('concurrence : ' + moisLbl(CONCM));
+    if (CONCM) t.push('concurrence : ' + moisLbl(CONCM) + (CONCP ? ' (en partie)' : ''));
     el.textContent = t.join(' · '); el.hidden = !t.length;
   }
-  fetch('concurrence/cartes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(d){ CONCM = d.mois || ''; showDispo(); }).catch(function(){});
+  fetch('concurrence/cartes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(d){ CONCM = d.mois || ''; CONCP = !!d.partiel; showDispo(); }).catch(function(){});
   function fillLists(){
     showDispo();
     var has = !!(T && T.mois_dispo && T.mois_dispo.length);
