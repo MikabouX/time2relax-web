@@ -300,7 +300,9 @@
   .hubkwh .gaz3 input.gcf,[data-zone=est] input.gcf{width:58px}
   [data-zone=est] #knM3Row input.gm3{width:64px} [data-zone=est] #knM3Row input.gcf{width:58px}
   .gfnote{font-size:11.5px}
-  .mdpc{font-size:19px;font-weight:700;letter-spacing:1px;background:#f4f6f8;border:1px solid var(--line);border-radius:8px;padding:3px 10px;white-space:nowrap}
+  .toolcol{display:flex;flex-direction:column;gap:12px}
+  .mdptool{padding:6px 10px;gap:4px;align-content:flex-start} .tools .mdptool > strong{font-size:12px}
+  .mdpc{font-size:14px;font-weight:700;background:#f4f6f8;border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
 
   /* ===== Version mobile (prix-mobile) : générée par tools/build_prix_mobile.py ===== */
   .tools{display:none !important}
@@ -365,10 +367,12 @@
       <div class="hrout" id="hrOut">–</div>
       <span class="hint">4,5 → 4 h 30 min. Fonctionne aussi dans l'autre sens : 4h30 → 4,5.</span>
     </div>
-    <div class="tool mdptool" aria-label="Caractères spéciaux valides pour un mot de passe">
-      <strong>Mot de passe (MDP)</strong>
-      <span>Caractères spéciaux valides :</span>
-      <code class="mdpc">! @ # $ % ^ &amp; *</code>
+    <div class="toolcol">
+      <div class="tool mdptool" aria-label="Caractères spéciaux valides pour un mot de passe">
+        <strong>MDP : caractères spéciaux valides</strong>
+        <code class="mdpc">! @ # $ % ^ &amp; *</code>
+      </div>
+      <!-- Place réservée sous la case MDP pour un futur outil. -->
     </div>
   </div>
 
