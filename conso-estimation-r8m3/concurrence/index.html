@@ -118,7 +118,7 @@
         <li><b>Coût annuel</b> : redevance + consommation (énergie seule), et entre parenthèses tout compris (réseau, taxes et leurs frais fixes).</li>
         <li>Les contrats dynamiques (prix au quart d'heure, compteur communicant) sont masqués par défaut : choisissez « tous » ou « dynamique » dans Type.</li>
         <li><b>Contrats variables et dynamiques</b> : prix estimé sur 12 mois quand la carte le donne (marqué ≈), sinon prix du mois. Dynamique : prix moyen, la facture dépend des heures de consommation (compteur communicant).</li>
-        <li><b>Promos</b> : non comptées par défaut ; cochez « promos de la 1re année » pour les déduire (remises au kWh, en % ou en euros).</li>
+        <li><b>Promos</b> : non comptées par défaut ; cochez « promos de la 1re année » pour les déduire (remises au kWh, en %, en euros ou en kWh offerts). La remarque indique les dates de signature relevées sur les cartes ; les remises de fidélité ou liées au mode de paiement ne sont pas reprises.</li>
         <li>Sources : cartes tarifaires officielles des fournisseurs (<span id="cMois"></span>). Tarif social, Empower et contrats pour bâtiment vide non repris. À titre indicatif.</li>
       </ul>
     </details>
@@ -206,7 +206,7 @@
         var v = x[9] || 0, j = x[6] !== null ? x[6] : x[5], nt = x[7] !== null ? x[7] : x[5];
         var unit = (bi && x[2] !== 'dynamique' ? j * (1 - pn) + nt * pn : x[5]) + v;
         var cost = x[4] + kwh * unit / 100, pr = x[11];
-        if (promo && pr){ var du = (pr.k || 0) + (pr.p ? unit * pr.p / 100 : 0); unit -= du; cost -= du * kwh / 100 + (pr.f || 0); }
+        if (promo && pr){ var du = (pr.k || 0) + (pr.p ? unit * pr.p / 100 : 0); unit -= du; cost -= du * kwh / 100 + (pr.f || 0) + (pr.n || 0) * x[5] / 100; }
         var tot = netK === null ? null : cost + netF + kwh * netK / 100;
         return {x: x, unit: unit, cost: cost, tot: tot, all: netK === null ? null : unit + netK};
       }).sort(function(a, b){ return (srt === 'tot' && a.tot !== null ? a.tot - b.tot : a.cost - b.cost); });

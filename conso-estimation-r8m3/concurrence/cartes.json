@@ -1,7 +1,7 @@
 {
  "mois": "2026-12",
  "maj": "1er décembre 2026",
- "aide": "Prix TVAC 6 % (particuliers) relevés sur les cartes tarifaires officielles. Lignes : [fournisseur, contrat, type, durée, redevance €/an (frais mensuels compris), mono, jour, nuit, exclusif nuit, énergie verte facturée à part (c€/kWh, 0 si comprise), prix estimé sur 12 mois (1) ou prix du mois (0), promo 1re année {k: c€/kWh, p: %, f: €, t: texte}, remarque]",
+ "aide": "Prix TVAC 6 % (particuliers) relevés sur les cartes tarifaires officielles. Lignes : [fournisseur, contrat, type, durée, redevance €/an (frais mensuels compris), mono, jour, nuit, exclusif nuit, énergie verte facturée à part (c€/kWh, 0 si comprise), prix estimé sur 12 mois (1) ou prix du mois (0), promo 1re année {k: c€/kWh, p: %, f: €, n: kWh offerts au prix mono, t: texte avec dates}, remarque]",
  "regions": {
   "Wallonie": {
    "e": [
@@ -184,7 +184,7 @@
      0,
      {
       "p": 20,
-      "t": "−20 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
      "Énergie verte comprise"
     ],
@@ -200,7 +200,10 @@
      26.29,
      0,
      0,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Assistance dépannage comprise ; énergie verte comprise"
     ],
     [
@@ -217,7 +220,7 @@
      1,
      {
       "p": 20,
-      "t": "−20 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
      "Énergie verte comprise"
     ],
@@ -233,7 +236,10 @@
      25.65,
      0,
      1,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Assistance dépannage comprise ; énergie verte comprise"
     ],
     [
@@ -248,7 +254,10 @@
      23.1,
      0,
      0,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Énergie verte comprise"
     ],
     [
@@ -263,7 +272,10 @@
      22.9,
      0,
      1,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Énergie verte comprise"
     ],
     [
@@ -310,7 +322,7 @@
      0,
      {
       "k": 4.982,
-      "t": "−4,98 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -329,7 +341,7 @@
      {
       "k": 6.89,
       "f": 105,
-      "t": "−6,89 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -348,7 +360,7 @@
      {
       "k": 3.71,
       "f": 21.2,
-      "t": "−3,71 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -366,7 +378,7 @@
      0,
      {
       "k": 7.42,
-      "t": "−7,42 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -384,7 +396,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -402,7 +414,7 @@
      0,
      {
       "k": 5.3,
-      "t": "−5,30 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
      "En ligne"
     ],
@@ -420,7 +432,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
@@ -905,7 +917,7 @@
      0,
      {
       "p": 36,
-      "t": "−36 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −36 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
      ""
     ],
@@ -921,7 +933,9 @@
      null,
      0,
      0,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      "Assistance dépannage comprise"
     ],
     [
@@ -938,7 +952,7 @@
      1,
      {
       "p": 32,
-      "t": "−32 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −32 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
      ""
     ],
@@ -954,7 +968,9 @@
      null,
      0,
      1,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      "Assistance dépannage comprise"
     ],
     [
@@ -1016,7 +1032,7 @@
      0,
      {
       "k": 1.272,
-      "t": "−1,27 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -1035,7 +1051,7 @@
      {
       "k": 2.12,
       "f": 105,
-      "t": "−2,12 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -1054,7 +1070,7 @@
      {
       "k": 0.954,
       "f": 21.2,
-      "t": "−0,95 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -1072,7 +1088,7 @@
      0,
      {
       "k": 2.65,
-      "t": "−2,65 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -1090,7 +1106,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -1108,7 +1124,7 @@
      0,
      {
       "k": 1.378,
-      "t": "−1,38 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
      "En ligne"
     ],
@@ -1126,7 +1142,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
@@ -1568,7 +1584,7 @@
      0,
      {
       "k": 4.982,
-      "t": "−4,98 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -1587,7 +1603,7 @@
      {
       "k": 6.89,
       "f": 105,
-      "t": "−6,89 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -1606,7 +1622,7 @@
      {
       "k": 3.71,
       "f": 21.2,
-      "t": "−3,71 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -1624,7 +1640,7 @@
      0,
      {
       "k": 7.42,
-      "t": "−7,42 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -1642,7 +1658,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -1660,7 +1676,7 @@
      0,
      {
       "k": 5.3,
-      "t": "−5,30 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
      "En ligne"
     ],
@@ -1678,7 +1694,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
@@ -1906,7 +1922,9 @@
      null,
      0,
      0,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      ""
     ],
     [
@@ -1921,7 +1939,9 @@
      null,
      0,
      1,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      ""
     ],
     [
@@ -1938,7 +1958,7 @@
      0,
      {
       "k": 1.272,
-      "t": "−1,27 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -1957,7 +1977,7 @@
      {
       "k": 2.12,
       "f": 105,
-      "t": "−2,12 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -1976,7 +1996,7 @@
      {
       "k": 0.954,
       "f": 21.2,
-      "t": "−0,95 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -1994,7 +2014,7 @@
      0,
      {
       "k": 2.65,
-      "t": "−2,65 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -2012,7 +2032,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -2030,7 +2050,7 @@
      0,
      {
       "k": 1.378,
-      "t": "−1,38 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
      "En ligne"
     ],
@@ -2048,7 +2068,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
@@ -2325,7 +2345,7 @@
      0,
      {
       "p": 20,
-      "t": "−20 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
      "Énergie verte comprise"
     ],
@@ -2341,7 +2361,10 @@
      24.98,
      0,
      0,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Assistance dépannage comprise ; énergie verte comprise"
     ],
     [
@@ -2358,7 +2381,7 @@
      1,
      {
       "p": 20,
-      "t": "−20 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −20 % sur l'énergie pendant 12 mois (nouveau client)"
      },
      "Énergie verte comprise"
     ],
@@ -2374,7 +2397,10 @@
      23.79,
      0,
      1,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Assistance dépannage comprise ; énergie verte comprise"
     ],
     [
@@ -2389,7 +2415,10 @@
      21.52,
      0,
      0,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Énergie verte comprise"
     ],
     [
@@ -2404,7 +2433,10 @@
      20.9,
      0,
      1,
-     null,
+     {
+      "n": 675,
+      "t": "Promo, signature du 01/12 au 31/12/2026 : 675 kWh offerts (nouveau client, cashback après 12 mois, sans retard de paiement)"
+     },
      "Énergie verte comprise"
     ],
     [
@@ -2451,7 +2483,7 @@
      0,
      {
       "k": 4.982,
-      "t": "−4,98 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −4,98 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -2470,7 +2502,7 @@
      {
       "k": 6.89,
       "f": 105,
-      "t": "−6,89 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −6,89 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -2489,7 +2521,7 @@
      {
       "k": 3.71,
       "f": 21.2,
-      "t": "−3,71 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −3,71 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -2507,7 +2539,7 @@
      0,
      {
       "k": 7.42,
-      "t": "−7,42 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −7,42 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -2525,7 +2557,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -2543,7 +2575,7 @@
      0,
      {
       "k": 5.3,
-      "t": "−5,30 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −5,30 c€/kWh"
      },
      "En ligne"
     ],
@@ -2561,7 +2593,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
@@ -2668,7 +2700,7 @@
      1.56,
      0,
      null,
-     "Frais de plateforme 3,99 €/mois"
+     "Frais de plateforme 3,99 €/mois ; la carte cite une promo de −9,0 c€/kWh réservée aux contrats signés en novembre 2026 (dates dépassées)"
     ],
     [
      "Octa+",
@@ -3016,7 +3048,7 @@
      0,
      {
       "p": 36,
-      "t": "−36 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −36 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
      ""
     ],
@@ -3032,7 +3064,9 @@
      null,
      0,
      0,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      "Assistance dépannage comprise"
     ],
     [
@@ -3049,7 +3083,7 @@
      1,
      {
       "p": 32,
-      "t": "−32 % sur l'énergie pendant 12 mois (nouveau client)"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −32 % sur l'énergie pendant 12 mois (nouveau client) ; avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
      },
      ""
     ],
@@ -3065,7 +3099,9 @@
      null,
      0,
      1,
-     null,
+     {
+      "t": "Promo, signature du 01/12 au 31/12/2026 : avantage de 60 € au total sur l'entretien chaudière (service payant, non compté)"
+     },
      "Assistance dépannage comprise"
     ],
     [
@@ -3127,7 +3163,7 @@
      0,
      {
       "k": 1.272,
-      "t": "−1,27 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,27 c€/kWh"
      },
      "Factures par e-mail"
     ],
@@ -3146,7 +3182,7 @@
      {
       "k": 2.12,
       "f": 105,
-      "t": "−2,12 c€/kWh et −105 € la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,12 c€/kWh et −105 € la 1re année"
      },
      ""
     ],
@@ -3165,7 +3201,7 @@
      {
       "k": 0.954,
       "f": 21.2,
-      "t": "−0,95 c€/kWh et −21,20 €"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −0,95 c€/kWh et −21,20 €"
      },
      "En ligne"
     ],
@@ -3183,7 +3219,7 @@
      0,
      {
       "k": 2.65,
-      "t": "−2,65 c€/kWh la 1re année"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −2,65 c€/kWh la 1re année"
      },
      "Factures par e-mail"
     ],
@@ -3201,7 +3237,7 @@
      0,
      {
       "f": 175,
-      "t": "−175 € une fois"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −175 € une fois"
      },
      ""
     ],
@@ -3219,7 +3255,7 @@
      0,
      {
       "k": 1.378,
-      "t": "−1,38 c€/kWh"
+      "t": "Promo, signature du 01/12 au 31/12/2026 : −1,38 c€/kWh"
      },
      "En ligne"
     ],
@@ -3237,7 +3273,7 @@
      0,
      {
       "f": 144,
-      "t": "−144 € une fois"
+      "t": "Promo de novembre 2026 (à revérifier pour décembre) : −144 € une fois"
      },
      "Prix de novembre"
     ],
