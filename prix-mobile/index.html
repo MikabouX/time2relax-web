@@ -286,7 +286,10 @@
   [data-zone=est] .tot{padding:8px 10px} [data-zone=est] .tot .val{font-size:21px} [data-zone=est] .tot .lbl,[data-zone=est] .tot .unit{font-size:11.5px}
   [data-zone=est] .solar{font-size:12px;padding:8px 10px}
   [data-zone=est] .stephead h2{font-size:15.5px} [data-zone=est] .stephead .num{width:28px;height:28px;font-size:14px}
-  [data-zone=est] #knSet{background:var(--accent-soft);border-radius:9px;padding:6px 8px}
+  [data-zone=est] #knSet{padding:0}
+  #knSet .knb{border:1px solid;border-left-width:4px;border-radius:9px;padding:6px 8px 2px;margin-top:5px}
+  #knSet .knb.e{background:var(--elec-bg);border-color:var(--elec-bd);border-left-color:var(--elec)}
+  #knSet .knb.g{background:var(--gas-bg);border-color:var(--gas-bd);border-left-color:var(--gas)}
   [data-zone=est] #knSet .clbl, [data-zone=est] #knPRow .clbl{flex:0 0 34px;min-width:34px}
   [data-zone=est] #knPRow .clbl{flex-basis:52px;min-width:52px}
   [data-zone=est] #knSet legend{float:left;width:100%}
@@ -403,12 +406,16 @@
       <div class="card">
       <fieldset id="knSet">
         <legend>Consommation connue <span class="hint">(remplace l'estimation)</span></legend>
+        <div class="knb e" id="knBoxE">
         <div class="row" id="knERow"><span class="clbl">Élec</span><input type="text" inputmode="numeric" class="px" id="knE" maxlength="7"> <span>kWh pleines / total</span></div>
         <div class="row" id="knENRow"><span class="clbl"></span><input type="text" inputmode="numeric" class="px" id="knEN" maxlength="7"> <span>kWh creuses</span></div>
         <div class="hint" id="knEHint" style="margin:-2px 0 6px">Une seule valeur en bi-horaire : 50/50.</div>
+        </div>
+        <div class="knb g" id="knBoxG">
         <div class="row" id="knGRow"><span class="clbl">Gaz</span><input type="text" inputmode="numeric" class="px" id="knG" maxlength="7"> <span>kWh/an</span></div>
         <div class="row" id="knM3Row"><span class="clbl"></span><input type="text" inputmode="decimal" class="px gm3" id="knM3" maxlength="7"> <span>m³ × coef.</span> <input type="text" inputmode="decimal" class="px gcf" id="knGf" value="11,55" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></div>
         <div class="hint gfnote" id="knGfNote"></div>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Énergies</legend>
@@ -1440,6 +1447,7 @@
     var knEP = showE ? pnum($('knE').value) : null, knEN = showE ? pnum($('knEN').value) : null, knG = showG ? pnum($('knG').value) : null;
     // Bi-horaire : le compteur donne deux index séparés (pleines, creuses) ; leur somme = prélèvement total.
     var knE = knEP !== null ? knEP + (knEN || 0) : null;
+    $('knBoxE').hidden = !showE; $('knBoxG').hidden = !showG;
     $('knERow').hidden = $('knENRow').hidden = $('knEHint').hidden = !showE; $('knGRow').hidden = $('knM3Row').hidden = $('knGfNote').hidden = $('hubGfNote').hidden = !showG;
     if (knE !== null) knE = Math.round(knE); if (knG !== null) knG = Math.round(knG);
     var pctEl = $('pct'), autoPct = knE && knEN !== null && knEN <= knE;
@@ -2089,13 +2097,11 @@
     gm3Sync();
     framePost();
   }
-  // Une consommation tapée dans une case et l'autre case vide : l'autre énergie vaut 0 (pas affichée).
-  // 0 dans une case : cette énergie n'est pas calculée ; une valeur > 0 la remet.
+  // Case vide : estimation. 0 tapé dans une case : cette énergie n'est pas calculée ; une valeur > 0 la remet.
   function hubIn(en){
     var me = $(en === 'e' ? 'hubE' : 'hubG'), other = $(en === 'e' ? 'hubG' : 'hubE');
     var v = me.value.replace(/\D/g, ''), cur = val('en');
-    if (v !== '' && other.value.trim() === '') other.value = '0';
-    if (v === '' && other.value.trim() === '0'){ other.value = ''; document.querySelector('input[name="en"][value="both"]').checked = true; cur = 'both'; }
+    if (v === ''){ if (other.value.trim() === '0') other.value = ''; document.querySelector('input[name="en"][value="both"]').checked = true; cur = 'both'; }
     var e0 = $('hubE').value.trim() === '0', g0 = $('hubG').value.trim() === '0';
     var want = e0 && !g0 ? 'g' : g0 && !e0 ? 'e' : (cur === (en === 'e' ? 'g' : 'e') && +v > 0 ? 'both' : cur);
     if (want !== cur) document.querySelector('input[name="en"][value="' + want + '"]').checked = true;
@@ -2111,7 +2117,7 @@
     $('knEN').value = ''; $('hubEN').value = '';
   });
   ['knE', 'knEN'].forEach(function(id){ $(id).addEventListener('input', function(){ MONO = false; }); });
-  $('hubEN').addEventListener('input', function(){ MONO = false; var v = this.value.replace(/\D/g, ''); $('knEN').value = v; if (v && !$('hubE').value.trim()){ $('hubE').value = '0'; $('knE').value = '0'; } if (v && $('hubG').value.trim() === ''){ $('hubG').value = '0'; hubIn('g'); } });
+  $('hubEN').addEventListener('input', function(){ MONO = false; var v = this.value.replace(/\D/g, ''); $('knEN').value = v; if (v && $('hubE').value.trim() === '0'){ $('hubE').value = ''; hubIn('e'); } });
   $('hubG').addEventListener('input', function(){ hubIn('g'); });
   // Gaz en m³ : kWh = m³ × coefficient. Même coefficient partout (en haut, consommation connue, régularisation).
   function gfVal(){ var f = pnum($('rgGf').value); return f && f > 0 ? f : 11.55; }
