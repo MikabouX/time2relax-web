@@ -299,7 +299,14 @@
   /* Lexique : bouton ⓘ, zone et surbrillance */
   .margrid{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:820px){.margrid{grid-template-columns:1fr}}
   .marcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px}
-  .marcard h3{margin:0 0 8px;font-size:15px} .marcard p{margin:6px 0 0}
+  .marcard h3{margin:0 0 8px;font-size:15px} .marcard h4{margin:4px 0;font-size:14px}
+  .marcard.engie{border-color:#0071b5;border-width:2px}
+  /* Lexique et Marché : cartes code postal / consommation masquées, boutons en ligne */
+  body.zlarge .hub{grid-template-columns:1fr}
+  body.zlarge .hub > :not(.zbtns){display:none}
+  body.zlarge .zbtns{flex-direction:row;flex-wrap:wrap}
+  body.zlarge .zbtn{flex:1 1 auto}
+  body.zlarge .zbtn.zlex{margin-left:0} .marcard p{margin:6px 0 0}
   .chart svg{width:100%;height:auto;display:block} .chart .lg{font-size:12px;margin-top:4px} .chart .lg span{margin-right:12px;white-space:nowrap} .chart .lg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
   .marwhy{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
   .marnews{list-style:none;margin:0;padding:0} .marnews li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px} .marnews li:last-child{border-bottom:0} .marnews a{text-decoration:none;color:inherit;font-weight:600} .marnews a:hover{text-decoration:underline} .marnews .hint{display:block;font-size:12px}
@@ -791,6 +798,14 @@
   </section>
   <section class="step mar" data-zone="mar" aria-label="Marché de l'énergie" hidden>
     <div class="stephead"><span class="num">📈</span><div><h2>Marché de l'énergie</h2><p>Cours, indices ENGIE et actualité, pour expliquer pourquoi les prix bougent</p></div></div>
+    <div class="marcard engie"><h3>ENGIE · Easy variable et Easy fixe <span class="hint">(particuliers, prix de l'énergie en c€/kWh TVAC 6 %, 12 derniers mois)</span></h3>
+      <div class="margrid">
+        <div><h4><span class="dot e"></span>Électricité <span class="hint">(compteur simple)</span></h4><div id="marEngE" class="chart"></div></div>
+        <div><h4><span class="dot g"></span>Gaz</h4><div id="marEngG" class="chart"></div></div>
+      </div>
+      <p class="hint">Prix d'un contrat signé ce mois-là, selon la carte ENGIE : Easy fixe = prix bloqué 1 an ; Easy variable = prix du mois (formule × indice ENDEX101 ou ZTP101). Énergie seule, sans énergie verte, réseau ni taxes. Survolez un point pour le détail.</p>
+      <p class="hint" id="marEngN"></p>
+    </div>
     <div class="margrid">
       <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div id="marIdx" class="chart"></div>
         <p class="hint">Gaz : ZTP101 (prix à terme fixé le mois d'avant, Easy variable) et ZTPDAM (prix au jour le jour du mois, Flow, Direct Online). Électricité : ENDEX101 (à terme) et EPEXDAM (au jour le jour). Prix variable ENGIE ≈ fixe + coefficient × indice.</p></div>
@@ -2310,6 +2325,7 @@
   function showZone(z){
     if (['est', 'prix', 'reg', 'akw', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
     if (z === 'mar') marLoad();
+    document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex');
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
     if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
@@ -2319,10 +2335,11 @@
     ZONE = z;
   }
   // ---------- Marché : graphiques (indices ENGIE de la base + cours quotidiens) et fil d'actu (fonction Supabase conso-marche) ----------
-  function svgChart(series, unit){
+  function svgChart(series, unit, o){
+    o = o || {};
     series = series.filter(function(s){ return s.pts && s.pts.length; });
     if (!series.length) return '<p class="hint">Données indisponibles pour le moment.</p>';
-    var W = 520, H = 220, L = 40, R = 10, T = 10, B = 26, all = [];
+    var W = o.W || 520, H = o.H || 260, L = 40, R = 10, T = 10, B = 26, all = [];
     series.forEach(function(s){ s.pts.forEach(function(p){ all.push(p); }); });
     var ds = all.map(function(p){ return Date.parse(p[0]); }), vs = all.map(function(p){ return p[1]; });
     var x0 = Math.min.apply(null, ds), x1 = Math.max.apply(null, ds), y0 = Math.min(0, Math.min.apply(null, vs)), y1 = Math.max.apply(null, vs) * 1.08 || 1;
@@ -2334,12 +2351,35 @@
     while (m.getTime() <= x1){ if (n++ % every === 0){ var xx = X(m.toISOString()); g += '<text x="' + xx + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="#778">' + ['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'][m.getMonth()] + (m.getMonth() === 0 ? ' ' + String(m.getFullYear()).slice(2) : '') + '</text>'; } m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
     series.forEach(function(s){
       g += '<polyline fill="none" stroke="' + s.c + '" stroke-width="2" points="' + s.pts.map(function(p){ return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ') + '"/>';
+      if (o.dots) s.pts.forEach(function(p){ g += '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="3.5" fill="' + s.c + '"' + (p[2] ? ' stroke="#f0a500" stroke-width="2"' : '') + '><title>' + esc(s.n) + ' · ' + moisLbl(p[0]) + ' : ' + String(p[1]).replace('.', ',') + ' ' + unit + (p[2] ? ' (indice provisoire)' : '') + '</title></circle>'; });
       var lp = s.pts[s.pts.length - 1]; g += '<circle cx="' + X(lp[0]) + '" cy="' + Y(lp[1]) + '" r="3" fill="' + s.c + '"><title>' + esc(s.n) + ' : ' + lp[1] + ' ' + unit + ' (' + lp[0].split('-').reverse().join('/') + ')</title></circle>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Graphique">' + g + '</svg><div class="lg">' + series.map(function(s){ var lp = s.pts[s.pts.length - 1]; return '<span><i style="background:' + s.c + '"></i>' + esc(s.n) + ' <b>' + String(lp[1]).replace('.', ',') + '</b></span>'; }).join('') + '</div>';
   }
+  // ENGIE particuliers : prix du mois de signature, 12 derniers mois, TVAC 6 %.
+  function marEngie(){
+    if (!FQ) return;
+    var prov = [];
+    function S(en, cle){
+      var L = FQ.f.filter(function(f){ return f.segment === 'R' && f.energie === en && f.cle === cle; }).sort(function(a, b){ return String(a.mois) < String(b.mois) ? -1 : 1; }).slice(-12);
+      return L.map(function(f){
+        var m = String(f.mois).slice(0, 10), v = 0, pv = false;
+        if (f.param !== 'FIXE'){
+          var ix = FQ.ix[f.param] || {}; v = ix[m];
+          if (v === undefined){ var ks = Object.keys(ix).sort(); v = ks.length ? ix[ks[ks.length - 1]] : null; pv = true; if (prov.indexOf(f.param + ' ' + moisLbl(m)) < 0) prov.push(f.param + ' ' + moisLbl(m)); }
+          if (v === null) return null;
+        }
+        return [m, Math.round((+f.k_a + +f.k_b * v) * 1.06 * 100) / 100, pv];
+      }).filter(Boolean);
+    }
+    var o = {W: 620, H: 300, dots: true};
+    $('marEngE').innerHTML = svgChart([{n: 'Easy variable', c: '#0071b5', pts: S('e', 'Easy variable')}, {n: 'Easy fixe', c: '#00a37a', pts: S('e', 'Easy fixe')}], 'c€/kWh', o);
+    $('marEngG').innerHTML = svgChart([{n: 'Easy variable', c: '#0071b5', pts: S('g', 'Easy variable')}, {n: 'Easy fixe', c: '#00a37a', pts: S('g', 'Easy fixe')}], 'c€/kWh', o);
+    $('marEngN').innerHTML = prov.length ? '<span class="bang" style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#f0a500;color:#fff;font-weight:800;font-size:11px">!</span> Indice pas encore encodé (' + esc(prov.join(', ')) + ') : dernier connu utilisé, point entouré d\'orange.' : '';
+  }
   function marIdx(){
     if (!FQ) return;
+    marEngie();
     function S(p){ var o = FQ.ix[p] || {}; return Object.keys(o).sort().map(function(k){ return [k, o[k]]; }); }
     $('marIdx').innerHTML = svgChart([{n: 'Gaz ZTP101', c: '#1f77b4', pts: S('ZTP101')}, {n: 'Gaz ZTPDAM', c: '#7fb3e0', pts: S('ZTPDAM')}, {n: 'Élec ENDEX101', c: '#e8710a', pts: S('ENDEX101')}, {n: 'Élec EPEXDAM', c: '#f4b46e', pts: S('EPEXDAM')}], '€/MWh');
   }
