@@ -297,6 +297,12 @@
   .mdptool{padding:6px 10px;gap:4px;align-content:flex-start} .tools .mdptool > strong{font-size:12px}
   .mdpc{font-size:14px;font-weight:700;background:#f4f6f8;border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
   /* Lexique : bouton ⓘ, zone et surbrillance */
+  .margrid{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media (max-width:820px){.margrid{grid-template-columns:1fr}}
+  .marcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+  .marcard h3{margin:0 0 8px;font-size:15px} .marcard p{margin:6px 0 0}
+  .chart svg{width:100%;height:auto;display:block} .chart .lg{font-size:12px;margin-top:4px} .chart .lg span{margin-right:12px;white-space:nowrap} .chart .lg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+  .marwhy{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
+  .marnews{list-style:none;margin:0;padding:0} .marnews li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px} .marnews li:last-child{border-bottom:0} .marnews a{text-decoration:none;color:inherit;font-weight:600} .marnews a:hover{text-decoration:underline} .marnews .hint{display:block;font-size:12px}
   .lexi{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;padding:0;border-radius:50%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);font:italic 700 11px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
   .lexi:hover,.lexi:focus-visible{background:var(--accent);color:#fff;outline:none}
   .zbtn.zlex{margin-left:auto}
@@ -382,6 +388,7 @@
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte → kWh</button>
       <a class="zbtn zlink" id="lnkConc" href="concurrence/">Concurrence →</a>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
+      <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
     </div>
   </section>
   <section class="step" data-zone="est" aria-label="Estimation de la consommation">
@@ -781,6 +788,29 @@
         <p class="hint" id="akEmpty">Entrez le code postal en haut et l'acompte souhaité.</p>
       </div>
     </div>
+  </section>
+  <section class="step mar" data-zone="mar" aria-label="Marché de l'énergie" hidden>
+    <div class="stephead"><span class="num">📈</span><div><h2>Marché de l'énergie</h2><p>Cours, indices ENGIE et actualité, pour expliquer pourquoi les prix bougent</p></div></div>
+    <div class="margrid">
+      <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div id="marIdx" class="chart"></div>
+        <p class="hint">Gaz : ZTP101 (prix à terme fixé le mois d'avant, Easy variable) et ZTPDAM (prix au jour le jour du mois, Flow, Direct Online). Électricité : ENDEX101 (à terme) et EPEXDAM (au jour le jour). Prix variable ENGIE ≈ fixe + coefficient × indice.</p></div>
+      <div class="marcard"><h3>Cours au jour le jour <span class="hint">(€/MWh, 4 derniers mois)</span></h3><div id="marDay" class="chart"><p class="hint">Chargement…</p></div>
+        <p class="hint">Gaz européen TTF (Pays-Bas, référence de toute l'Europe, proche du ZTP belge) et électricité belge day-ahead (moyenne du jour). Sources : Yahoo Finance, energy-charts.info.</p></div>
+    </div>
+    <div class="marcard"><h3>Ce qui fait bouger les prix</h3>
+      <ul class="marwhy">
+        <li><b>Gaz TTF</b> : la base de tout ; le gaz fixe aussi souvent le prix de l'électricité (centrales au gaz).</li>
+        <li><b>CO₂ (quotas EU ETS)</b> : renchérit l'électricité produite au gaz et au charbon. <a href="https://fr.tradingeconomics.com/commodity/carbon" target="_blank" rel="noopener">Cours</a></li>
+        <li><b>Stocks de gaz européens</b> : bas en hiver = prix qui montent. <a href="https://agsi.gie.eu/" target="_blank" rel="noopener">AGSI</a></li>
+        <li><b>Météo</b> : froid (chauffage), vent et soleil (renouvelable bon marché), sécheresse (nucléaire français).</li>
+        <li><b>Pétrole Brent et GNL</b> : une partie du gaz arrive par bateau, au prix mondial.</li>
+        <li><b>Nucléaire belge et français</b> : arrêts ou prolongations changent l'offre. <a href="https://www.elia.be/fr/donnees-de-reseau" target="_blank" rel="noopener">Elia</a></li>
+        <li><b>Hors marché</b> : tarifs de réseau (souvent au 1er janvier), taxes et accises, coût énergie verte.</li>
+      </ul>
+      <p class="hint">Suivre aussi : <a href="https://fr.tradingeconomics.com/commodity/eu-natural-gas" target="_blank" rel="noopener">gaz TTF</a> · <a href="https://www.creg.be/fr/themas/evolution-prix" target="_blank" rel="noopener">CREG, évolution des prix</a> · <a href="https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=fr&c=BE" target="_blank" rel="noopener">prix spot belge</a></p>
+    </div>
+    <div class="marcard"><h3>Actualité énergie <span class="hint" id="marMaj"></span></h3><ul id="marNews" class="marnews"><li class="hint">Chargement…</li></ul>
+      <p class="hint">Articles de presse belge des 14 derniers jours (Google Actualités), mis à jour toutes les 30 minutes. À titre d'information.</p></div>
   </section>
   <section class="step lex" data-zone="lex" aria-label="Lexique">
     <div class="stephead"><span class="num">i</span><div><h2>Lexique</h2><p>Les termes de la facture et des fiches de prix, en clair</p></div></div>
@@ -1687,7 +1717,7 @@
   function trimLbl(q){ var p = q.split('-'); return 'T' + ((+p[1] + 2) / 3) + ' ' + p[0]; }
   // Formules des contrats variables (par mois de signature) et paramètres d'indexation mensuels.
   var FQ = null;
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; render(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; render(); if (typeof ZONE !== 'undefined' && ZONE === 'mar') marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -2278,14 +2308,56 @@
     setTimeout(function(){ var sg = $(en === 'e' ? 'rgSigE' : 'rgSigG'); if (mois && Array.prototype.some.call(sg.options, function(o){ return o.value === mois; })){ sg.value = mois; render(); } }, 0);
   }
   function showZone(z){
-    if (['est', 'prix', 'reg', 'akw', 'lex'].indexOf(z) < 0) z = 'est';
+    if (['est', 'prix', 'reg', 'akw', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (z === 'mar') marLoad();
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
     if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
     document.querySelectorAll('.zbtn').forEach(function(b){ var on = b.dataset.zone === z; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    if (z !== 'lex') try { localStorage.setItem('t2rZone', z); } catch (e){}
+    if (z !== 'lex' && z !== 'mar') try { localStorage.setItem('t2rZone', z); } catch (e){}
     if (z === 'prix') framePost();
     ZONE = z;
+  }
+  // ---------- Marché : graphiques (indices ENGIE de la base + cours quotidiens) et fil d'actu (fonction Supabase conso-marche) ----------
+  function svgChart(series, unit){
+    series = series.filter(function(s){ return s.pts && s.pts.length; });
+    if (!series.length) return '<p class="hint">Données indisponibles pour le moment.</p>';
+    var W = 520, H = 220, L = 40, R = 10, T = 10, B = 26, all = [];
+    series.forEach(function(s){ s.pts.forEach(function(p){ all.push(p); }); });
+    var ds = all.map(function(p){ return Date.parse(p[0]); }), vs = all.map(function(p){ return p[1]; });
+    var x0 = Math.min.apply(null, ds), x1 = Math.max.apply(null, ds), y0 = Math.min(0, Math.min.apply(null, vs)), y1 = Math.max.apply(null, vs) * 1.08 || 1;
+    function X(d){ return L + (x1 > x0 ? (Date.parse(d) - x0) / (x1 - x0) : 0.5) * (W - L - R); }
+    function Y(v){ return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); }
+    var g = '', st = Math.pow(10, Math.floor(Math.log10(y1 / 4))), step = [1, 2, 5, 10].map(function(k){ return k * st; }).filter(function(v){ return y1 / v <= 6; })[0] || st * 10;
+    for (var v = 0; v <= y1; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#e3e6ec"/><text x="' + (L - 4) + '" y="' + (Y(v) + 4) + '" font-size="11" text-anchor="end" fill="#778">' + v + '</text>';
+    var m = new Date(x0); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); var n = 0, span = (x1 - x0) / 86400000, every = span > 300 ? 3 : span > 150 ? 2 : 1;
+    while (m.getTime() <= x1){ if (n++ % every === 0){ var xx = X(m.toISOString()); g += '<text x="' + xx + '" y="' + (H - 8) + '" font-size="11" text-anchor="middle" fill="#778">' + ['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'][m.getMonth()] + (m.getMonth() === 0 ? ' ' + String(m.getFullYear()).slice(2) : '') + '</text>'; } m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+    series.forEach(function(s){
+      g += '<polyline fill="none" stroke="' + s.c + '" stroke-width="2" points="' + s.pts.map(function(p){ return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ') + '"/>';
+      var lp = s.pts[s.pts.length - 1]; g += '<circle cx="' + X(lp[0]) + '" cy="' + Y(lp[1]) + '" r="3" fill="' + s.c + '"><title>' + esc(s.n) + ' : ' + lp[1] + ' ' + unit + ' (' + lp[0].split('-').reverse().join('/') + ')</title></circle>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Graphique">' + g + '</svg><div class="lg">' + series.map(function(s){ var lp = s.pts[s.pts.length - 1]; return '<span><i style="background:' + s.c + '"></i>' + esc(s.n) + ' <b>' + String(lp[1]).replace('.', ',') + '</b></span>'; }).join('') + '</div>';
+  }
+  function marIdx(){
+    if (!FQ) return;
+    function S(p){ var o = FQ.ix[p] || {}; return Object.keys(o).sort().map(function(k){ return [k, o[k]]; }); }
+    $('marIdx').innerHTML = svgChart([{n: 'Gaz ZTP101', c: '#1f77b4', pts: S('ZTP101')}, {n: 'Gaz ZTPDAM', c: '#7fb3e0', pts: S('ZTPDAM')}, {n: 'Élec ENDEX101', c: '#e8710a', pts: S('ENDEX101')}, {n: 'Élec EPEXDAM', c: '#f4b46e', pts: S('EPEXDAM')}], '€/MWh');
+  }
+  var MAR = null, MART = 0;
+  function marLoad(){
+    marIdx();
+    if (MAR && Date.now() - MART < 30 * 60000) return;
+    MART = Date.now();
+    fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(d){
+      MAR = d;
+      var cut = new Date(Date.now() - 122 * 86400000).toISOString().slice(0, 10);
+      function last(a){ return (a || []).filter(function(p){ return p[0] >= cut; }); }
+      $('marDay').innerHTML = svgChart([{n: 'Gaz TTF', c: '#1f77b4', pts: last(d.ttf)}, {n: 'Électricité Belgique', c: '#e8710a', pts: last(d.be)}], '€/MWh');
+      $('marNews').innerHTML = (d.news || []).length ? d.news.map(function(i){
+        return '<li><a href="' + esc(/^https?:/.test(i.l) ? i.l : '#') + '" target="_blank" rel="noopener">' + esc(i.t) + '</a><span class="hint">' + esc(i.s || '') + ' · ' + new Date(i.d).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) + '</span></li>';
+      }).join('') : '<li class="hint">Actualité indisponible pour le moment.</li>';
+      $('marMaj').textContent = d.maj ? '· mis à jour à ' + new Date(d.maj).toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit'}) : '';
+    }).catch(function(){ MART = 0; $('marDay').innerHTML = '<p class="hint">Cours indisponibles pour le moment.</p>'; $('marNews').innerHTML = '<li class="hint">Actualité indisponible pour le moment.</li>'; });
   }
   // Lexique : bouton ⓘ → zone Lexique, défilement vers le terme et surbrillance ; « Retour » ramène où on était.
   var ZONE = 'est', LEXFROM = null;
@@ -2546,7 +2618,7 @@
     $('maj').textContent = 'mis à jour le ' + d.toLocaleDateString('fr-BE', {day: 'numeric', month: 'short'}) + ' à ' + d.toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit'}); })();
   window.addEventListener('hashchange', function(){ if (/^#lex-[a-z0-9-]+$/.test(location.hash)) lexGo(location.hash.slice(5)); });
   if (/^#lex-[a-z0-9-]+$/.test(location.hash) && $(location.hash.slice(1))) setTimeout(function(){ lexGo(location.hash.slice(5)); }, 300);
-  showZone(/^#(est|prix|reg|akw|lex)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
+  showZone(/^#(est|prix|reg|akw|lex|mar)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
   document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
