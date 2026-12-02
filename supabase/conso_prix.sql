@@ -477,3 +477,8 @@ revoke all on function public.conso_cp_admin_get(int) from public, anon;
 grant execute on function public.conso_cp_admin_get(int) to authenticated;
 revoke all on function public.conso_cp_admin_save(int, text[], text[], numeric) from public, anon;
 grant execute on function public.conso_cp_admin_save(int, text[], text[], numeric) to authenticated;
+
+-- 2026-12-02 : prix annuel estimé des contrats variables (cartes ENGIE), HTVA, sans énergie verte.
+-- conso_prix_get renvoie aussi est_kwh, est_jour, est_nuit, est_t1, est_t2, est_t3.
+alter table public.conso_prix add column if not exists est_kwh numeric, add column if not exists est_jour numeric, add column if not exists est_nuit numeric,
+  add column if not exists est_t1 numeric, add column if not exists est_t2 numeric, add column if not exists est_t3 numeric;

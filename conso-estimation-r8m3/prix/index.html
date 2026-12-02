@@ -153,6 +153,11 @@
   var FB = {k: ['prix_kwh'], j: ['prix_jour', 'prix_kwh'], n: ['prix_nuit', 'prix_kwh'], a: ['prix_t1', 'prix_jour', 'prix_kwh'], b: ['prix_t2', 'prix_nuit', 'prix_kwh'], c: ['prix_t3', 'prix_nuit', 'prix_kwh']};
   function tv(r, t){ if (!r) return null; for (var i = 0; i < FB[t].length; i++){ var x = r[FB[t][i]]; if (x !== null && x !== undefined) return +x; } return null; }
 
+  // Prix annuel estimé (cartes ENGIE des contrats variables) : colonnes est_* de conso_prix, HTVA, sans énergie verte.
+  var FBE = {k: ['est_kwh'], j: ['est_jour', 'est_kwh'], n: ['est_nuit', 'est_kwh'], a: ['est_t1', 'est_jour', 'est_kwh'], b: ['est_t2', 'est_nuit', 'est_kwh'], c: ['est_t3', 'est_nuit', 'est_kwh']};
+  function te(r, t){ if (!r || !FBE[t]) return null; for (var i = 0; i < FBE[t].length; i++){ var x = r[FBE[t][i]]; if (x !== null && x !== undefined) return +x; } return null; }
+  function hasEst(r){ return !!r && r.est_kwh !== null && r.est_kwh !== undefined; }
+  var EST_NOTE = "Prix annuel estimé : moyenne attendue sur 12 mois, calculée par ENGIE avec l'indice annuel estimé (méthode de la Vlaamse Nutsregulator) et imprimée sur la carte. Indicatif : le prix facturé suit l'indice de chaque mois.";
   // Composantes d'un contrat (HTVA) : énergie, énergie verte, réseau, taxes.
   function comps(en, cle, reg, grd, seg){
     var E = rowOf('energie', en, cle, reg, seg); if (!E) return null;
@@ -164,11 +169,12 @@
     var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg);
     var tri = en === 'e' && !!((E.prix_t1 !== null && E.prix_t1 !== undefined) || (R && R.prix_t1 !== null && R.prix_t1 !== undefined));
     var bi = en === 'e', T_ = en === 'e' ? (tri ? ['k', 'j', 'n', 'a', 'b', 'c'] : ['k', 'j', 'n']) : ['k'];
-    var o = {E: E, R: R, X: X, soc: soc, cols: T_, en: {}, vt: {}, re: {}, tx: {}, tot: {}, fix: {}};
+    var o = {E: E, R: R, X: X, soc: soc, cols: T_, en: {}, vt: {}, re: {}, tx: {}, tot: {}, fix: {}, est: hasEst(E) ? {} : null, estTot: {}};
     T_.forEach(function(t){
       var e = tv(E, t), r = R ? tv(R, t) : null, x = X ? (tv(X, t) !== null ? tv(X, t) : 0) : null;
       o.en[t] = e; o.vt[t] = vt; o.re[t] = r; o.tx[t] = x;
       o.tot[t] = e === null || r === null || x === null ? null : e + r + x + (vt || 0);
+      if (o.est){ var es = te(E, t); o.est[t] = es; o.estTot[t] = es === null || o.tot[t] === null ? null : o.tot[t] - e + es; }
     });
     o.fix.en = num(E.fixe_an); o.fix.re = R ? num(R.fixe_an) : null; o.fix.tx = X ? num(X.fixe_an) || 0 : null;
     o.fix.tot = o.fix.en === null || o.fix.re === null || o.fix.tx === null ? null : o.fix.en + o.fix.re + o.fix.tx;
@@ -206,12 +212,13 @@
     var cols = en === 'e' ? (rows.some(function(x){ return x.o.cols.length > 3; }) ? ['k', 'j', 'n', 'a', 'b', 'c'] : ['k', 'j', 'n']) : ['k'];
     // Tableau de comparaison (tout compris)
     var costs = rows.map(function(x){ var t = x.o.tot.k, f = x.o.fix.tot; return t === null || f === null ? null : (ref * t / 100 + f) * df; });
+    var ecosts = rows.map(function(x){ var t = x.o.est ? x.o.estTot.k : null, f = x.o.fix.tot; return t === null || t === undefined || f === null ? null : (ref * t / 100 + f) * df; });
     var best = Math.min.apply(null, costs.filter(function(v, i){ return v !== null && !rows[i].o.soc && rows[i].c !== 'Maison vide' && rows[i].c !== 'Bâtiment vide'; }));   // le tarif social et la maison vide ne sont pas des offres au choix
     var h = '<h2><span><span class="dot"></span>' + lblE + ' – ' + esc(G.nom) + ' (' + esc(reg) + ')</span><button type="button" class="btn" data-copy="' + en + '">Copier</button></h2>' +
       '<p class="hint">Gestionnaire de réseau : <b>' + esc(G.nom) + '</b> · prix ' + unit + ' de ' + moisLbl(T.mois) + ' · tout compris (énergie' + (en === 'e' ? ', énergie verte' : '') + ', réseau, taxes)</p>' +
       '<div class="tblwrap"><table><thead><tr><th>Contrat</th>' + cols.map(function(t){ return '<th>' + COL_LBL[t] + '<br>c€/kWh</th>'; }).join('') + '<th>Fixe<br>€/an</th><th>Coût annuel<br>' + fr(ref, 0) + ' kWh</th></tr></thead><tbody>' +
-      rows.map(function(x, i){ return '<tr data-pick="' + esc(x.c) + '" data-en="' + en + '"><td>' + esc(x.c) + '</td>' + cols.map(function(t){ return '<td>' + fr(x.o.tot[t] === undefined ? null : x.o.tot[t] * df, 3) + '</td>'; }).join('') + '<td>' + fr(x.o.fix.tot === null ? null : x.o.fix.tot * df, 2) + '</td><td' + (costs[i] === best ? ' class="best"' : '') + '>' + fr(costs[i], 0) + ' €</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="hint">Coût annuel calculé au prix simple ; en vert, le moins cher des contrats au choix (hors tarif social et maison vide). Cliquez sur un contrat ci-dessous pour le détail.</p>';
+      rows.map(function(x, i){ return '<tr data-pick="' + esc(x.c) + '" data-en="' + en + '"><td>' + esc(x.c) + '</td>' + cols.map(function(t){ return '<td>' + fr(x.o.tot[t] === undefined ? null : x.o.tot[t] * df, 3) + '</td>'; }).join('') + '<td>' + fr(x.o.fix.tot === null ? null : x.o.fix.tot * df, 2) + '</td><td' + (costs[i] === best ? ' class="best"' : '') + '>' + fr(costs[i], 0) + ' €' + (ecosts[i] !== null ? '<br><span class="hint" title="Au prix annuel estimé par ENGIE">estimé ' + fr(ecosts[i], 0) + ' €</span>' : '') + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="hint">Coût annuel calculé au prix simple (en dessous, pour les variables : au prix annuel estimé par ENGIE) ; en vert, le moins cher des contrats au choix (hors tarif social et maison vide). Cliquez sur un contrat ci-dessous pour le détail.</p>';
     // Détail par contrat, scindé comme sur les fiches
     rows.forEach(function(x){
       var o = x.o, cs = o.cols, url = docUrl(o.E.doc), fm = formule(en, x.c);
@@ -220,19 +227,20 @@
         (en === 'e' && !o.soc ? line('Coût énergie verte' + LX('energie-verte'), o.vt, null) : '') +
         (o.soc ? '<tr class="sub"><td>Réseau</td>' + cs.map(function(){ return '<td>compris</td>'; }).join('') + '<td>compris</td></tr>' : line('Réseau ' + esc(G.nom) + ' (distribution + transport)', o.re, o.fix.re, '', 2)) +
         line('Taxes et suppléments' + (o.soc ? ' (accise réduite)' + LX('accise') : LX('redevances')), o.tx, o.fix.tx, '', 4) +
-        line('Total', o.tot, o.fix.tot, 'tot');
+        line('Total', o.tot, o.fix.tot, 'tot') +
+        (o.est ? line('<i>Énergie : prix annuel estimé</i>', o.est, null, 'sub') + line('<i>Total au prix annuel estimé</i>', o.estTot, o.fix.tot, 'sub') : '');
       h += '<details class="ct"><summary>' + esc(x.c) + ' <span class="hint">simple ' + fr(o.tot.k === null ? null : o.tot.k * df, 3) + ' c€/kWh · fixe ' + fr(o.fix.tot === null ? null : o.fix.tot * df, 2) + ' €/an ' + unit + '</span></summary><div class="in">' +
         '<div class="tblwrap"><table><thead><tr><th>' + unit + '</th>' + cs.map(function(t){ return '<th>' + COL_LBL[t] + '<br>c€/kWh</th>'; }).join('') + '<th>Fixe<br>€/an</th></tr></thead><tbody>' + lines + '</tbody></table></div>' +
         (o.pros !== null && reg === 'Wallonie' && en === 'e' ? '<p class="hint">Tarif prosumer ' + esc(G.nom) + ' (compteur qui tourne à l\'envers) : ' + fr(o.pros * df, 2) + ' €/kVA/an.</p>' : '') +
         (o.soc ? '<p class="note">Tarif social : prix fixé par la CREG chaque trimestre, réseau compris, sans redevance fixe ni tarif prosumer.</p>' : '') +
-        (fm ? '<p class="hint">' + esc(fm) + '</p>' : '') +
+        (fm ? '<p class="hint">' + esc(fm) + '</p>' : '') + (o.est ? '<p class="hint">' + EST_NOTE + '</p>' : '') +
         (url ? '<p><a href="' + url + '" target="_blank" rel="noopener">Fiche ENGIE (PDF)</a></p>' : '') +
         '</div></details>';
     });
     box.innerHTML = h; box.hidden = false;
     // Texte compact pour le bouton Copier
     return lblE + ' – ' + G.nom + ' (' + reg + '), prix ' + unit + ' ' + moisLbl(T.mois) + ' :\n' + rows.map(function(x, i){
-      return '- ' + x.c + ' : ' + cols.map(function(t){ return COL_LBL[t].toLowerCase() + ' ' + fr(x.o.tot[t] === undefined ? null : x.o.tot[t] * df, 3); }).join(' / ') + ' c€/kWh, fixe ' + fr(x.o.fix.tot === null ? null : x.o.fix.tot * df, 2) + ' €/an' + (costs[i] !== null ? ', ≈ ' + fr(costs[i], 0) + ' €/an pour ' + fr(ref, 0) + ' kWh' : '');
+      return '- ' + x.c + ' : ' + cols.map(function(t){ return COL_LBL[t].toLowerCase() + ' ' + fr(x.o.tot[t] === undefined ? null : x.o.tot[t] * df, 3); }).join(' / ') + ' c€/kWh, fixe ' + fr(x.o.fix.tot === null ? null : x.o.fix.tot * df, 2) + ' €/an' + (costs[i] !== null ? ', ≈ ' + fr(costs[i], 0) + ' €/an pour ' + fr(ref, 0) + ' kWh' : '') + (ecosts[i] !== null ? ' (≈ ' + fr(ecosts[i], 0) + ' €/an au prix annuel estimé)' : '');
     }).join('\n');
   }
   // ---------- Particuliers : détail comme sur les fiches ----------
@@ -241,7 +249,8 @@
   var GAZ_T = [[0, 5000, '0 – 5 000 kWh'], [5000, 150000, '5 001 – 150 000 kWh'], [150000, Infinity, '> 150 000 kWh']];
   function iso(m){ return String(m).slice(0, 10); }
   function formOf(en, cle, m){ return FQ.f.filter(function(f){ return f.segment === SEG() && f.energie === en && f.cle === cle && iso(f.mois) === m; })[0] || null; }
-  function energy(en, cle, m, reg){
+  function energy(en, cle, m, reg){ var o = energy0(en, cle, m, reg); if (o){ var C = cardRow(en, cle, m, reg); if (hasEst(C)){ o.est = {}; ['k', 'j', 'n', 'a', 'b', 'c'].forEach(function(t){ o.est[t] = te(C, t); }); } } return o; }
+  function energy0(en, cle, m, reg){
     var F = formOf(en, cle, m), o = {F: F, src: F ? 'formule' : 'carte'};
     if (F){
       var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][m];
@@ -368,6 +377,8 @@
       o.fixE = E.fixe === null || E.fixe === undefined ? null : E.fixe * 1.06;
       o.fix = o.fixE === null ? null : o.fixE + fixTot(F, true);
       o.cost = o.tot.k === null || o.fix === null ? null : ref * o.tot.k / 100 + o.fix;
+      if (E.est){ o.est = {}; o.estTot = {}; cols.forEach(function(t){ var es = t === 'x' ? null : E.est[t]; o.est[t] = es === null || es === undefined ? null : es * 1.06; o.estTot[t] = o.est[t] === null || o.tot[t] === null ? null : o.tot[t] - o.en[t] + o.est[t]; });
+        o.estCost = o.estTot.k === null || o.fix === null ? null : ref * o.estTot.k / 100 + o.fix; }
       return o;
     }).filter(Boolean);
     var best = Math.min.apply(null, rows.filter(function(o){ return o.cost !== null && o.c !== 'Maison vide' && o.c !== 'Bâtiment vide'; }).map(function(o){ return o.cost; }));
@@ -376,9 +387,9 @@
     var h = head + '<p class="hint">Gestionnaire de réseau : <b>' + esc(G.nom) + '</b> · contrats signés en <b>' + moisLbl(m) + '</b> · prix TVAC (6 %) · réseau et taxes : fiche de ' + moisLbl(srcM) +
       (late ? ' (en vigueur jusqu\'à la fiche suivante)' : '') + '</p>';
     h += '<div class="tblwrap"><table><thead><tr><th>Contrat (tout compris)</th>' + cols.map(function(t){ return '<th>' + BL[t] + '<br>c€/kWh</th>'; }).join('') + '<th>Fixe<br>€/an</th><th>Coût annuel<br>' + fr(ref, 0) + ' kWh</th></tr></thead><tbody>' +
-      rows.map(function(o){ return '<tr data-pick="' + esc(o.c) + '" data-en="' + en + '"><td>' + esc(o.c) + (o.E.miss ? ' <span class="hint">(indice ' + esc(o.E.F.param) + ' de ' + moisLbl(m) + ' pas encore publié)</span>' : '') + '</td>' + cols.map(function(t){ return '<td>' + fr(o.tot[t], 3) + '</td>'; }).join('') + '<td>' + fr(o.fix, 2) + '</td><td' + (o.cost === best ? ' class="best"' : '') + '>' + (o.cost === null ? '–' : fr(o.cost, 0) + ' €') + '</td></tr>'; }).join('') +
+      rows.map(function(o){ return '<tr data-pick="' + esc(o.c) + '" data-en="' + en + '"><td>' + esc(o.c) + (o.E.miss ? ' <span class="hint">(indice ' + esc(o.E.F.param) + ' de ' + moisLbl(m) + ' pas encore publié)</span>' : '') + '</td>' + cols.map(function(t){ return '<td>' + fr(o.tot[t], 3) + '</td>'; }).join('') + '<td>' + fr(o.fix, 2) + '</td><td' + (o.cost === best ? ' class="best"' : '') + '>' + (o.cost === null ? '–' : fr(o.cost, 0) + ' €') + (o.estCost !== null && o.estCost !== undefined ? '<br><span class="hint" title="Au prix annuel estimé par ENGIE">estimé ' + fr(o.estCost, 0) + ' €</span>' : '') + '</td></tr>'; }).join('') +
       (SOC ? '<tr class="sub"><td>Tarif social <span class="hint">(prix CREG du trimestre, réseau compris)</span></td>' + cols.map(function(t){ var x = SOC.tot[t]; return '<td>' + fr(x === undefined || x === null ? null : x * 1.06, 3) + '</td>'; }).join('') + '<td>' + fr(SOC.fix.tot === null ? null : SOC.fix.tot * 1.06, 2) + '</td><td>' + (SOC.tot.k === null || SOC.fix.tot === null ? '–' : fr((ref * SOC.tot.k / 100 + SOC.fix.tot) * 1.06, 0) + ' €') + '</td></tr>' : '') +
-      '</tbody></table></div><p class="hint">Coût annuel au prix simple ; en vert, le moins cher (hors maison vide et tarif social). Détail de chaque contrat ci-dessous.<span class="pickhint"> Cliquez sur un contrat pour obtenir le coût annuel et l\'acompte.</span></p>';
+      '</tbody></table></div><p class="hint">Coût annuel au prix simple (en dessous, pour les variables : au prix annuel estimé par ENGIE) ; en vert, le moins cher (hors maison vide et tarif social). Détail de chaque contrat ci-dessous.<span class="pickhint"> Cliquez sur un contrat pour obtenir le coût annuel et l\'acompte.</span></p>';
     // Réseau, taxes et suppléments : comme sur la fiche
     var R = '<div class="tblwrap"><table><thead><tr><th>Distribution ' + esc(G.nom) + '</th>' + cols.map(function(t){ return '<th>' + BL[t] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       '<tr><td>Distribution (c€/kWh)</td>' + cols.map(function(t){ var x = F.dist[t] !== undefined ? F.dist[t] : F.dist.k; return '<td>' + fr(x, en === 'e' && reg === 'Flandre' ? 5 : 2) + '</td>'; }).join('') + '</tr>' +
@@ -414,10 +425,11 @@
         (F.transNote ? '<tr><td>Transport</td>' + cols.map(function(){ return '<td class="hint">compris</td>'; }).join('') + '<td></td></tr>' : line('Transport', trans, null)) +
         F.kwh.map(function(g){ return line(esc(g.name) + lxAuto(g.name) + (g.how ? ' <span class="hint">(' + esc(g.how) + ')</span>' : ''), g.val, null, '', 5); }).join('') +
         F.fixes.filter(function(x){ return x.inT && x.aff; }).map(function(x){ return fline(esc(x.lbl), x.v, x.d); }).join('') +
-        line('Total', function(t){ return o.tot[t]; }, o.fix, 'tot');
+        line('Total', function(t){ return o.tot[t]; }, o.fix, 'tot') +
+        (o.est ? line('<i>Énergie : prix annuel estimé</i>', function(t){ return o.est[t]; }, null, 'sub') + line('<i>Total au prix annuel estimé</i>', function(t){ return o.estTot[t]; }, o.fix, 'sub') : '');
       h += '<details class="ct"><summary>' + esc(o.c) + ' <span class="hint">simple ' + fr(o.tot.k, 3) + ' c€/kWh · fixe ' + fr(o.fix, 2) + ' €/an TVAC</span></summary><div class="in">' +
         '<div class="tblwrap"><table><thead><tr><th>TVAC</th>' + cols.map(function(t){ return '<th>' + BL[t] + '<br>c€/kWh</th>'; }).join('') + '<th>Fixe<br>€/an</th></tr></thead><tbody>' + tb + '</tbody></table></div>' +
-        '<p class="hint">' + esc(fm) + '</p>' + (url ? '<p><a href="' + url + '" target="_blank" rel="noopener">Fiche ENGIE (PDF)</a></p>' : '') + '</div></details>';
+        '<p class="hint">' + esc(fm) + '</p>' + (o.est ? '<p class="hint">' + EST_NOTE + '</p>' : '') + (url ? '<p><a href="' + url + '" target="_blank" rel="noopener">Fiche ENGIE (PDF)</a></p>' : '') + '</div></details>';
     });
     box.innerHTML = h; box.hidden = false;
     return lblE + ' – ' + G.nom + ' (' + reg + '), contrats signés en ' + moisLbl(m) + ', TVAC tout compris :\n' + rows.map(function(o){
@@ -548,6 +560,9 @@
     });
     F.fixes.filter(function(x){ return x.inT && x.aff; }).forEach(function(x){ h += vrow(esc(x.lbl), B.map(function(){ return ''; }), x.v, {cls: 'sm'}); });
     h += vrow('<b>Total</b>', tot.map(function(x){ return x === null ? '–' : '<b>' + fr(x, 3) + '</b>'; }), null, {cls: 'tot'}).replace(/<td><\/td><\/tr>$/, '<td><b>' + fr(fixAll, 2) + '</b></td></tr>');
+    var est_ = E.est ? B.map(function(t){ var x = t === 'x' ? null : E.est[t]; return x === null || x === undefined ? null : x * TVA; }) : null;
+    var estT = est_ ? B.map(function(t, i){ return est_[i] === null || tot[i] === null ? null : tot[i] - en_[i] + est_[i]; }) : null;
+    if (est_){ h += vrow('<i>Énergie ENGIE : prix annuel estimé</i>', est_, null, {cls: 'sm'}) + vrow('<i>Total au prix annuel estimé</i>', estT.map(function(x){ return x === null ? '–' : fr(x, 3); }), fixAll, {cls: 'sm'}); }
     h += '</tbody></table>';
     var cost = null, costLbl = '';
     if (B[0] === 'k' && tot[0] !== null && fixAll !== null && ref){ cost = ref * tot[0] / 100 + fixAll; costLbl = fr(ref, 0) + ' kWh'; }
@@ -555,13 +570,16 @@
       cost = (REFJN[0] * tot[0] + REFJN[1] * tot[1]) / 100 + fixAll; costLbl = fr(REFJN[0], 0) + ' kWh jour + ' + fr(REFJN[1], 0) + ' kWh nuit';
     }
     if (cost !== null) h += '<p class="vcost">≈ <b>' + fr(cost, 0) + ' €/an</b> pour ' + costLbl + (B.indexOf('x') >= 0 ? ' <span class="vn">(sans l\'exclusif nuit)</span>' : '') + '</p>';
+    var ecost = null;
+    if (estT && cost !== null){ ecost = B[0] === 'k' ? ref * estT[0] / 100 + fixAll : (REFJN[0] * estT[0] + REFJN[1] * estT[1]) / 100 + fixAll; if (isNaN(ecost)) ecost = null; }
+    if (ecost !== null) h += '<p class="vn">Au prix annuel estimé par ENGIE : ≈ <b>' + fr(ecost, 0) + ' €/an</b>. ' + EST_NOTE + '</p>';
     var fm = E.F && E.src === 'formule' ? (E.F.param === 'FIXE' ? 'Prix fixe signé en ' + moisLbl(m) + '.' : 'Variable : ' + B.map(function(t){ var p = {k: 'k', j: 'j', n: 'n', x: 'x', a: 't1', b: 't2', c: 't3'}[t]; var a = E.F[p + '_a'], b = E.F[p + '_b']; if ((a === null || a === undefined) && (t === 'j' || t === 'n')) p = 'k', a = E.F.k_a, b = E.F.k_b; return a === null || a === undefined ? '' : BL[t].toLowerCase() + ' ' + fr(+a, 4) + ' + ' + fr(+b, 4) + ' × ' + E.F.param; }).filter(Boolean).join(' ; ') + ' (HTVA' + (E.idx !== undefined ? ', ' + E.F.param + ' = ' + fr(E.idx, 2) : '') + ').') : 'Prix de la fiche de ' + moisLbl(m) + '.';
     var url = docUrl2(regDoc(E.doc, reg), m);
     h += '<p class="vn">' + esc(fm) + ' Réseau et taxes : fiche de ' + moisLbl(iso(D.mois)) + '.' + (url ? ' <a href="' + url + '" target="_blank" rel="noopener">Fiche PDF</a>' : '') + '</p>';
     if (F.pros !== null && en === 'e') h += '<p class="vn">Prosumer : ' + fr(F.pros, 2) + ' €/kVA/an.</p>';
     var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (signé en ' + moisLbl(m) + '), ' + G.nom + (TVA > 1 ? ', TVAC' : ', HTVA (TVA 21 % en plus)') + ' :\n' +
       B.map(function(t, i){ return '- ' + BL[t] + ' : ' + fr(tot[i], 3) + ' c€/kWh (énergie ' + fr(en_[i], 3) + (vt ? ' + verte ' + fr(vt, 3) : '') + ' + distribution ' + fr(F.bandes ? F.bandes[F.bi].prop : dist(t), 3) + ' + transport ' + (F.transNote ? 'compris' : fr(trans, 3)) + ' + taxes ' + fr(sk, 3) + ')'; }).join('\n') +
-      '\n- Fixe : ' + fr(fixAll, 2) + ' €/an' + (cost !== null ? '\n- ≈ ' + fr(cost, 0) + ' €/an pour ' + costLbl : '');
+      '\n- Fixe : ' + fr(fixAll, 2) + ' €/an' + (cost !== null ? '\n- ≈ ' + fr(cost, 0) + ' €/an pour ' + costLbl : '') + (ecost !== null ? '\n- ≈ ' + fr(ecost, 0) + ' €/an au prix annuel estimé par ENGIE' : '');
     return {html: h, txt: txt};
   }
   function vigP(en, G, cle, ref){
@@ -571,7 +589,8 @@
     var g = function(k){ return B.map(function(t){ return o[k][t]; }); };
     var h = '<table class="vt"><thead><tr><th>HTVA</th>' + B.map(function(t){ return '<th>' + BL[t] + '<br><small>c€/kWh</small></th>'; }).join('') + '<th>Fixe<br><small>€/an</small></th></tr></thead><tbody>' +
       vrow('Énergie ENGIE', g('en'), o.fix.en) + (en === 'e' ? vrow('Énergie verte' + LX('energie-verte'), g('vt'), null) : '') + vrow('Réseau (distribution + transport)', g('re'), o.fix.re) + vrow('Taxes et surcharges' + LX('redevances'), g('tx'), o.fix.tx) +
-      vrow('<b>Total</b>', g('tot').map(function(x){ return x === null ? '–' : '<b>' + fr(x, 3) + '</b>'; }), o.fix.tot, {cls: 'tot'}) + '</tbody></table>' +
+      vrow('<b>Total</b>', g('tot').map(function(x){ return x === null ? '–' : '<b>' + fr(x, 3) + '</b>'; }), o.fix.tot, {cls: 'tot'}) +
+      (o.est ? vrow('<i>Énergie ENGIE : prix annuel estimé</i>', g('est'), null, {cls: 'sm'}) + vrow('<i>Total au prix annuel estimé</i>', g('estTot'), o.fix.tot, {cls: 'sm'}) : '') + '</tbody></table>' +
       '<p class="vn">Professionnels : pas de fiche détaillée, prix regroupés (HTVA, TVA 21 % en plus).</p>';
     var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (pro), ' + G.nom + ', HTVA :\n' + B.map(function(t){ return '- ' + BL[t] + ' : ' + fr(o.tot[t], 3) + ' c€/kWh'; }).join('\n') + '\n- Fixe : ' + fr(o.fix.tot, 2) + ' €/an';
     return {html: h, txt: txt};
