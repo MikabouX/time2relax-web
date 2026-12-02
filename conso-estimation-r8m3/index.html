@@ -312,7 +312,7 @@
   .marnews{list-style:none;margin:0;padding:0} .marnews li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px} .marnews li:last-child{border-bottom:0} .marnews a{text-decoration:none;color:inherit;font-weight:600} .marnews a:hover{text-decoration:underline} .marnews .hint{display:block;font-size:12px}
   .lexi{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;padding:0;border-radius:50%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);font:italic 700 11px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
   .lexi:hover,.lexi:focus-visible{background:var(--accent);color:#fff;outline:none}
-  .zbtn.zlex{margin-left:auto}
+  .zbtn.zlex{margin-left:0}
   .lexwrap{max-width:860px}
   .lexback{position:fixed;left:16px;bottom:72px;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
   .lexback[hidden]{display:none}
@@ -329,17 +329,31 @@
   .provw .provt{display:none}
   .provw:hover .provt,.provw:focus .provt,.provw:active .provt{display:inline;color:#6b4500}
   .grdh{color:var(--muted,#667);font-size:.92em;white-space:nowrap} .grdo{color:#1a7f37;font-weight:600} .grdf{color:#9a3b2b}
+  /* En-tête réduit + volet Outils (TVA, HR, MDP, code postal, Time2Relax) */
+  header{padding:8px 20px 11px;display:flex;align-items:center;gap:12px}
+  header h1{flex:1}
+  header .dispo{display:none!important}
+  .toolsbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:9px;padding:5px 12px;font-weight:650;cursor:pointer}
+  .toolsbtn:hover{background:rgba(255,255,255,.28)}
+  .dback{position:fixed;inset:0;background:rgba(15,25,40,.35);z-index:40}
+  .dback[hidden],.drawer[hidden]{display:none}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg,#f4f6fa);z-index:41;overflow:auto;padding:12px 14px 20px;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
+  .dhead{display:flex;align-items:center;justify-content:space-between} .dhead h2{margin:0;font-size:18px}
+  .drawer .tools{grid-template-columns:1fr}
+  .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
+  .t2rlink:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <header>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
-  <p>Électricité et gaz naturel : petits outils, estimation de la consommation, détail des prix et acompte, régularisation</p>
+  <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
 </header>
-
-<main>
-  <div class="banner">Besoin d'un coup de main pour gérer votre temps de travail et vos pauses ? <a href="https://time2relax.app/" target="_blank" rel="noopener"><strong>Essayez Time2Relax →</strong></a></div>
-
+<div class="dback" id="dback" hidden></div>
+<aside class="drawer" id="outils" aria-label="Outils" hidden>
+  <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
+  <div class="dslot" id="cpSlot"></div>
   <div class="tools">
     <div class="tool tvacalc" aria-label="Calculateur de TVA">
       <strong>TVA</strong>
@@ -362,7 +376,10 @@
       <!-- Place réservée sous la case MDP pour un futur outil. -->
     </div>
   </div>
+  <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : gérer son temps de travail et ses pauses →</a>
+</aside>
 
+<main>
   <form id="f" class="steps" autocomplete="off">
   <section class="hub" aria-label="Code postal, consommation et outils">
     <div class="tool hubcp">
@@ -2399,6 +2416,25 @@
       $('marMaj').textContent = d.maj ? '· mis à jour à ' + new Date(d.maj).toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit'}) : '';
     }).catch(function(){ MART = 0; $('marDay').innerHTML = '<p class="hint">Cours indisponibles pour le moment.</p>'; $('marNews').innerHTML = '<li class="hint">Actualité indisponible pour le moment.</li>'; });
   }
+  // ---------- Volet Outils : le bloc code postal du haut y est déplacé tant que le volet est ouvert (même code, mêmes résultats) ----------
+  (function(){
+    var cpHome = null;
+    function open(){
+      var cp = document.querySelector('.hubcp');
+      if (cp && cp.parentNode !== $('cpSlot')){ cpHome = {p: cp.parentNode, n: cp.nextSibling}; $('cpSlot').appendChild(cp); }
+      $('outils').hidden = false; $('dback').hidden = false; $('toolsBtn').setAttribute('aria-expanded', 'true');
+      setTimeout(function(){ $('cp').focus(); }, 50);
+    }
+    function close(){
+      var cp = document.querySelector('.hubcp');
+      if (cp && cpHome) cpHome.p.insertBefore(cp, cpHome.n);
+      $('outils').hidden = true; $('dback').hidden = true; $('toolsBtn').setAttribute('aria-expanded', 'false');
+    }
+    $('toolsBtn').addEventListener('click', function(){ $('outils').hidden ? open() : close(); });
+    $('toolsClose').addEventListener('click', close);
+    $('dback').addEventListener('click', close);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('outils').hidden) close(); });
+  })();
   // Lexique : bouton ⓘ → zone Lexique, défilement vers le terme et surbrillance ; « Retour » ramène où on était.
   var ZONE = 'est', LEXFROM = null;
   function LX(k){ return '<button type="button" class="lexi" data-lex="' + k + '" title="Voir dans le lexique" aria-label="Voir dans le lexique">i</button>'; }
