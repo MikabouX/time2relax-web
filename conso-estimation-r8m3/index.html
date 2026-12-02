@@ -727,8 +727,8 @@
           <div class="ocrdrop" id="ocrDrop" tabindex="0">Collez ici la capture (<b>Ctrl+V</b>) ou glissez l'image<br><small>Sélectionnez les lignes des acomptes avec leurs frais (Win+Maj+S), ou <label class="ocrpick">choisissez une image<input type="file" accept="image/*" id="ocrFile" hidden></label></small></div>
           <p class="hint" id="ocrStatus"></p>
           <div id="ocrRes" hidden>
-            <table class="ocrt"><thead><tr><th></th><th>Payé</th><th>Frais de rappel</th><th>Acompte</th></tr></thead><tbody id="ocrRows"></tbody></table>
-            <p class="hint">Vérifiez les montants lus (corrigeables). Les lignes très différentes des autres (régularisation, remboursement) sont décochées.</p>
+            <table class="ocrt"><thead><tr><th></th><th>Payé</th><th>Frais de rappel</th><th>Acompte</th><th></th></tr></thead><tbody id="ocrRows"></tbody></table>
+            <p class="hint">Vérifiez les montants lus (corrigeables). Les lignes très différentes des autres (régularisation, remboursement) sont décochées ; ✕ supprime une ligne. <button type="button" class="sec" id="ocrClear">Tout effacer</button></p>
             <div class="svc"><b>Services compris dans les paiements</b> <span class="hint">(à retirer : Home Assistance, Home Maintenance…)</span>
               <div id="svcRows"></div>
               <button type="button" class="sec" id="svcAdd">+ Ajouter un service</button>
@@ -2432,11 +2432,12 @@
     var tot = sum - svc;
     $('ocrSum').innerHTML = n + ' paiement' + (n > 1 ? 's' : '') + ' : ' + money(sum + fees) + ' € − frais de rappel ' + money(fees) + ' €' + (svc ? ' − services ' + money(svc) + ' €' : '') +
       '<br><b>Acomptes énergie : ' + money(tot) + ' €</b> <span class="hint">(repris dans « Acomptes versés »)</span>';
+    if (!n){ $('rgAc').value = ''; $('rgAc').dispatchEvent(new Event('input', {bubbles: true})); }
     if (n){ $('rgAc').value = money(tot).replace(/\s| /g, ''); $('rgAc').dispatchEvent(new Event('input', {bubbles: true})); }
   }
   function ocrTable(){
     $('ocrRows').innerHTML = OCR.rows.map(function(r, i){
-      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" data-i="' + i + '"' + (r.on ? ' checked' : '') + '></td><td><input type="text" class="px" data-i="' + i + '" data-k="paid" value="' + money(r.paid) + '"></td><td><input type="text" class="px" data-i="' + i + '" data-k="fee" value="' + money(r.fee) + '"></td><td>' + money(r.paid - r.fee) + '</td></tr>';
+      return '<tr class="' + (r.on ? '' : 'off') + '"><td><input type="checkbox" data-i="' + i + '"' + (r.on ? ' checked' : '') + '></td><td><input type="text" class="px" data-i="' + i + '" data-k="paid" value="' + money(r.paid) + '"></td><td><input type="text" class="px" data-i="' + i + '" data-k="fee" value="' + money(r.fee) + '"></td><td>' + money(r.paid - r.fee) + '</td><td><button type="button" class="svcdel" data-del="' + i + '" title="Supprimer cette ligne" aria-label="Supprimer cette ligne">✕</button></td></tr>';
     }).join('');
     $('ocrRes').hidden = !OCR.rows.length;
     if (OCR.rows.length && !OCR.svcInit){ OCR.svcInit = true; svcRow('Home Assistance', '8,91'); }
@@ -2446,6 +2447,12 @@
     if (t.type === 'checkbox') r.on = t.checked; else { var v = pnum(t.value); if (v !== null) r[t.dataset.k] = v; }
     ocrTable(); });
   $('ocrRows').addEventListener('input', function(e){ e.stopPropagation(); });
+  $('ocrRows').addEventListener('click', function(e){ var b = e.target.closest('[data-del]'); if (!b) return; OCR.rows.splice(+b.dataset.del, 1); if (!OCR.rows.length) ocrClear(); else ocrTable(); });
+  function ocrClear(){   // efface les lignes lues, les services et le montant repris dans « Acomptes versés »
+    OCR.rows = []; OCR.svcInit = false; $('svcRows').innerHTML = ''; $('ocrStatus').textContent = ''; $('ocrRes').hidden = true;
+    $('rgAc').value = ''; $('rgAc').dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  $('ocrClear').addEventListener('click', ocrClear);
   $('svcRows').addEventListener('input', function(e){ e.stopPropagation(); ocrRender(); });
   $('svcRows').addEventListener('click', function(e){ var b = e.target.closest('.svcdel'); if (!b) return; b.closest('.svcrow').remove(); ocrRender(); });
   $('svcAdd').addEventListener('click', function(){ svcRow('', '').querySelector('.svcn').focus(); ocrRender(); });
