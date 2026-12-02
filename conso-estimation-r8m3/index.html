@@ -1536,7 +1536,14 @@
       .then(function(res){
         var d = res[0], locs = res[1];
         if (my !== cpSeq) return;
-        $('cpCity').textContent = nom || (locs && locs.length ? locs[0].nom + (locs.length > 1 ? '…' : '') : '');
+        // Ville : la ou les communes d'abord, leurs sections entre parenthèses (5000 → « Namur (Beez) »).
+        var city = nom || '';
+        if (!city && locs && locs.length){
+          var com = locs.filter(function(x){ return !x.commune; }).map(function(x){ return x.nom; }), sec = locs.filter(function(x){ return x.commune; }).map(function(x){ return x.nom; });
+          if (!com.length) com = locs.map(function(x){ return x.commune; }).filter(function(x, i, a){ return a.indexOf(x) === i; });
+          city = com.join(' / ') + (sec.length ? ' (' + sec.slice(0, 5).join(', ') + (sec.length > 5 ? '…' : '') + ')' : '');
+        }
+        $('cpCity').textContent = city; $('cpCity').title = locs && locs.length ? locs.map(function(x){ return x.nom; }).join(', ') : city;
         var place = nom ? '' : (locs && locs.length ? locs.slice(0, 4).map(function(x){ return x.nom; }).join(', ') + (locs.length > 4 ? '…' : '') : '');
         if (!d.connu){ h.textContent = (place ? place + ' · ' : '') + 'Code postal inconnu : choisissez le gestionnaire à la main.'; return; }
         var msgs = place ? [place] : [];
