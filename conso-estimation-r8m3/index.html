@@ -1332,10 +1332,16 @@
   }
   $('mois').addEventListener('change', function(e){ e.stopPropagation(); loadMonth(this.value); });
   // ---------- Code postal -> gestionnaire(s) de réseau ----------
-  // Mois du relevé annuel Sibelga par code postal (calendrier publié sur sibelga.be, relevé en novembre 2026).
-  var RELEVE_SIBELGA = {1000: 'février (Bruxelles centre) ou avril (quartier Ambiorix)', 1020: 'octobre', 1030: 'mai ou juillet selon la rue', 1040: 'août', 1050: 'septembre',
-    1060: 'décembre', 1070: 'janvier ou octobre selon la rue', 1080: 'mars, juillet ou août selon la rue', 1081: 'avril', 1082: 'mars', 1083: 'juin', 1090: 'avril',
-    1120: 'octobre', 1130: 'octobre', 1140: 'mars', 1150: 'juin', 1160: 'mars', 1170: 'mai', 1180: 'novembre', 1190: 'janvier', 1200: 'juin', 1210: 'février'};
+  // Mois du relevé annuel Sibelga par code postal (calendrier publié sur sibelga.be, vérifié le 2 décembre 2026).
+  // La facture de décompte arrive le mois qui suit le relevé. [mois du relevé (1-12), partie de la commune]
+  var RELEVE_SIBELGA = {1000: [[2, 'Bruxelles centre'], [4, 'quartier Ambiorix']], 1020: [[10]], 1030: [[5, 'partie 1'], [7, 'partie 2']], 1040: [[8]], 1050: [[9]],
+    1060: [[12]], 1070: [[1, 'partie 1'], [10, 'partie 2']], 1080: [[3, 'partie 1'], [7, 'partie 2'], [8, 'partie 3']], 1081: [[4]], 1082: [[3]], 1083: [[6]], 1090: [[4]],
+    1120: [[10]], 1130: [[10]], 1140: [[3]], 1150: [[6]], 1160: [[3]], 1170: [[5]], 1180: [[11]], 1190: [[1]], 1200: [[6]], 1210: [[2]]};
+  var MOIS_NOMS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  function releveTxt(cp){
+    var L = RELEVE_SIBELGA[cp]; if (!L) return '';
+    return 'Relevé Sibelga → facture de décompte : ' + L.map(function(x){ return MOIS_NOMS[x[0] - 1] + ' → ' + MOIS_NOMS[x[0] % 12] + (x[1] ? ' (' + x[1] + ')' : ''); }).join(' ou ') + (L.length > 1 ? ', selon la rue' : '');
+  }
   var cpSeq = 0, sugSeq = 0, sugT = null, CP_HINT = 'remplit le gestionnaire de réseau';
   function rpcPub(fn, body){ return fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function cpCode(){ var m = /^\s*(\d{4})(?!\d)/.exec($('cp').value); return m ? m[1] : ''; }
@@ -1425,7 +1431,7 @@
           else { if (list.indexOf(sel.value) < 0) sel.value = ''; msgs.push(lbl + ' : ' + names.join(' ou ') + ' (selon l\'adresse, à choisir)'); }
         }
         apply('e', d.e); apply('g', d.g);
-        if (RELEVE_SIBELGA[+v]) msgs.push('Relevé Sibelga : ' + RELEVE_SIBELGA[+v]);
+        if (RELEVE_SIBELGA[+v]) msgs.push(releveTxt(+v));
         h.textContent = msgs.join(' · ');
         fillContracts('e'); fillContracts('g'); applyPrices('e'); applyPrices('g'); render(); telShow();
       })
