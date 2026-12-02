@@ -227,11 +227,17 @@
   .hub .zbtns{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;order:-1}
   .hub .tool{padding:7px 12px;flex-wrap:nowrap}
   .hub .hubcp > strong, .hub #cpHint, .hub #cpTel, .hub .gfnote, .hub #hubHint{display:none!important}
-  .hub .hubcp .cpbox{flex:0 1 340px;position:relative}
-  .cpcity{font-weight:650;font-size:14px;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hub .hubcp .cpbox{position:relative}
+  .cpcity{font-weight:650;font-size:14px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cpgrd{margin-left:auto;font-size:13px;white-space:nowrap;color:var(--ink)}
+  .cpgrd .dot{margin:0 3px 0 10px}
+  .drawer .cpgrd{display:none}
+  @media (max-width:900px){ .hub .hubcp{flex-wrap:wrap!important} .cpcity{white-space:normal} }
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
-  .segpp{margin-left:auto;order:9}
+  .segpp{flex:0 0 auto}
+  .hub .hubcp .cpbox{flex:0 1 260px}
+  .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .drawer .cpcity, .drawer .grdbtn{display:none}
   .hubkwh{gap:6px 10px;flex-wrap:wrap!important;align-items:flex-end}
@@ -407,9 +413,10 @@
     <div class="tool hubcp">
       <strong>Code postal → gestionnaire de réseau</strong>
       <span class="cpbox"><input type="text" id="cp" maxlength="60" autocomplete="off" placeholder="Code postal ou localité"><span class="sug" id="cpSug" role="listbox" hidden></span></span>
+      <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button>
       <span class="cpcity" id="cpCity"></span>
+      <span class="cpgrd" id="cpGrd"></span>
       <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
-      <button type="button" class="grdbtn" id="grdBtn" title="Gestionnaire de réseau, téléphones, heures d'ouverture, mois du décompte">GRD ›</button>
       <span class="hint" id="cpHint">remplit le gestionnaire de réseau</span>
       <div class="cptel" id="cpTel" hidden></div>
     </div>
@@ -1462,7 +1469,7 @@
     clearTimeout(sugT);
     if (/^\d{4}$/.test(t)){ hideSug(); lookupCp(t, null); return; }      // code postal tapé
     if (code && /\D/.test(t.slice(4))){ hideSug(); return; }               // « 5000 Namur » déjà choisi
-    if (t.length < 2 || /^\d{1,3}$/.test(t)){ hideSug(); if (!code){ ++cpSeq; gfLookup(null); h.textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; } return; }
+    if (t.length < 2 || /^\d{1,3}$/.test(t)){ hideSug(); if (!code){ ++cpSeq; gfLookup(null); h.textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; $('cpGrd').innerHTML = ''; } return; }
     var my = ++sugSeq;
     sugT = setTimeout(function(){
       rpcPub('conso_cp_search', {p_q: t}).then(function(list){ if (my === sugSeq && $('cp').value.trim() === t) showSug(list); }).catch(function(){ if (my === sugSeq) hideSug(); });
@@ -1514,6 +1521,12 @@
       });
     });
     $('cpTel').innerHTML = out.join('<br>'); $('cpTel').hidden = !out.length;
+    // Ligne du haut : gestionnaires élec et gaz seulement (le détail est dans le volet).
+    $('cpGrd').innerHTML = [['grdE', 'e'], ['grdG', 'g']].map(function(x){
+      var sel = $(x[0]), codes = sel.value ? [sel.value] : (sel.dataset.choix || '').split(',').filter(Boolean);
+      if (!codes.length) return '';
+      return '<span class="dot ' + x[1] + '"></span>' + codes.map(function(c){ var g = grdOf(c); return esc(g ? g.nom : c); }).join(' ou ');
+    }).join('');
   }
   ['grdE', 'grdG'].forEach(function(id){ $(id).addEventListener('change', telShow); });
   function lookupCp(v, nom){
@@ -2759,7 +2772,7 @@
   showZone(/^#(est|prix|reg|akw|lex|mar)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
-  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
+  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; $('cpGrd').innerHTML = ''; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
   document.getElementById('copy').addEventListener('click', function(){
     var btn = this;
     function done(ok){ btn.textContent = ok ? 'Copié ✓' : 'Copie impossible'; setTimeout(function(){ btn.textContent = 'Copier le résultat'; }, 1500); }
