@@ -47,7 +47,7 @@
   .ctl select{font:inherit;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#fff}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.dot.e{background:var(--elec)}.dot.g{background:var(--gas)}
   table.cmp td{white-space:nowrap} table.cmp td:nth-child(7){white-space:normal;min-width:180px}
-  table.cmp tr.engie td{background:rgba(0,113,181,.08)} table.cmp tr.best td:nth-child(6) b{color:#1f7a3a}
+  table.cmp tr.engie td{background:rgba(0,113,181,.08)} table.cmp tr.best td:nth-child(6) b{color:#1f7a3a} table.cmp tr.lo td{background:#e3f4e8} table.cmp tr.hi td{background:#fbe4e4} table.cmp tr.lo td:nth-child(6) b{color:#1f7a3a} table.cmp tr.hi td:nth-child(6) b{color:#b42318}
   .tt{font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid #ddd;background:#f6f6f6}
   .tt.fixe{background:#eaf5ee;border-color:#bfe0c9} .tt.dynamique{background:#f3ecfb;border-color:#d9c7ef}
   .pr{color:#7a4a00}
@@ -230,10 +230,12 @@
         var tot = netK === null ? null : cost + netF + kwh * netK / 100;
         return {x: x, unit: unit, cost: cost, tot: tot, all: netK === null ? null : unit + netK};
       }).sort(function(a, b){ return (srt === 'tot' && a.tot !== null ? a.tot - b.tot : a.cost - b.cost); });
+      var LH = {};
+      ['fixe', 'variable'].forEach(function(t){ var k = rows.filter(function(r){ return r.x[2] === t; }); if (k.length > 1){ LH[rows.indexOf(k[0])] = ' lo'; LH[rows.indexOf(k[k.length - 1])] = ' hi'; } });
       var best = rows.length ? rows[0] : null, eng = rows.filter(function(r){ return r.x[0] === 'ENGIE'; });
       $(e === 'e' ? 'cmpE' : 'cmpG').innerHTML = rows.map(function(r, i){
         var x = r.x, pr = x[11];
-        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
+        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + (LH[i] || '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
           '<td class="num">' + fr(x[4], 0) + '</td><td class="num">' + (x[10] ? '≈ ' : '') + fr(r.unit, 2) + (r.all !== null ? ' <span class="hint">(' + fr(r.all, 2) + ')</span>' : '') + '</td>' +
           '<td class="num"><b>' + fr(Math.round(r.cost), 0) + '</b>' + (r.tot !== null ? ' <span class="hint">(' + fr(Math.round(r.tot), 0) + ')</span>' : '') + '</td>' +
           '<td class="hint">' + (pr ? '<span class="pr">' + esc(pr.t) + '</span>' + (x[12] ? ' · ' : '') : '') + esc(x[12]) + '</td></tr>';
