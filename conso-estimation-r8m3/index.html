@@ -311,6 +311,10 @@
   .lexflash{animation:lexflash 2.8s ease-out}
   @keyframes lexflash{0%,35%{background:#fff3a6;box-shadow:0 0 0 4px #ffd400,0 0 18px 4px rgba(255,212,0,.65)}100%{background:transparent;box-shadow:0 0 0 0 rgba(255,212,0,0)}}
   .lexe.lexflash{animation-name:lexflashc} @keyframes lexflashc{0%,35%{background:#fff3a6;box-shadow:0 0 0 4px #ffd400,0 0 18px 4px rgba(255,212,0,.65)}100%{background:var(--card);box-shadow:0 0 0 0 rgba(255,212,0,0)}}
+  .provw{color:#8a5a00;cursor:help}
+  .provw .bang{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f0a500;color:#fff;font-weight:800;font-size:12px;vertical-align:middle}
+  .provw .provt{display:none}
+  .provw:hover .provt,.provw:focus .provt,.provw:active .provt{display:inline;color:#6b4500}
 </style>
 </head>
 <body>
@@ -1669,8 +1673,20 @@
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
   // Prix d'un mois avec la formule : a + b × paramètre du mois (c€/kWh HTVA) + réseau, taxes et énergie verte du mois (ou de l'étape 2).
+  var PROV = [];   // indices provisoires utilisés pendant le calcul en cours
+  function provHtml(){
+    if (!PROV.length) return '';
+    var t = 'Il manque un indice dans l\'outil : le calcul utilise le dernier connu. Fais une capture d\'écran et envoie-la par mail à Michaël pour qu\'il le mette à jour.';
+    return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)'; }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
+  }
   function formSet(piece, en, F){
-    var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][piece.m]; if (v === undefined) return {miss: true};
+    var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][piece.m];
+    if (v === undefined){   // mois pas encore encodé : dernier indice connu (provisoire, signalé par un « ! »), jamais pour combler un trou dans le passé
+      var ks = Object.keys(FQ.ix[F.param] || {}).sort(), last = ks[ks.length - 1];
+      if (!last || last > piece.m) return {miss: true};
+      v = FQ.ix[F.param][last];
+      if (!PROV.some(function(x){ return x.p === F.param && x.m === piece.m; })) PROV.push({p: F.param, m: piece.m, de: last});
+    }
     var m = T && T.mois_dispo && T.mois_dispo.indexOf(piece.m) >= 0 ? piece.m : (T ? T.mois : null);
     var R = priceSet(m, en, true); if (R === 'load') return 'load'; if (!R) R = {};
     function p(a, b){ a = F[a]; b = F[b]; return a !== null && a !== undefined && b !== null && b !== undefined ? +a + +b * v : null; }
@@ -1905,6 +1921,7 @@
     }
     if (!pers.length) pers = [{m: T ? T.mois : null, d: 1}], sumD = 1;
     var rate = tvaRate(), out = '', totT = 0, ok = 0, miss = [], loading = false, cur = [];
+    PROV = [];
     function d(a, b){ var x = pnum($(a).value), y = pnum($(b).value); return x !== null && y !== null ? y - x : null; }
     function days(id){ var n = pnum($(id).value); return n && n > 0 ? n : 365; }
     var MULTI = {e: null, g: null};
@@ -2021,6 +2038,7 @@
         '<div class="hint">Quand le prix change en cours de période (contrat variable, tarif social), la consommation est répartie entre les mois selon les profils de consommation de Synergrid (RLP 2025-2026), comme le font les gestionnaires de réseau pour un compteur relevé une fois par an : davantage en hiver, surtout pour le gaz (janvier ≈ 18 % de l\'année, juillet ≈ 1,5 %). Les frais fixes restent au prorata des jours.</div>';
     }
     if (miss.length) out += '<div class="hint" style="color:#9a3b2b">Manque : ' + miss.join(', ') + '.</div>';
+    if (!loading && out) out = provHtml() + out;
     if (out !== REGHTML){ $('regOut').innerHTML = out; REGHTML = out; }   // pas de reconstruction inutile (sinon un clic qui suit un « change » se perd)
     $('regOut').hidden = !out; $('regEmpty').hidden = !!out;
   }
