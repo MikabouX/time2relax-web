@@ -223,12 +223,12 @@
   .dot.e{background:var(--elec)} .dot.g{background:var(--gas)}
   .zbtns{display:flex;flex-direction:column;gap:6px;justify-content:center}
   /* Barre du haut compacte : code postal (ville + bouton GRD) | consommation sur une rangée ; boutons de zones en dessous */
-  .hub{grid-template-columns:auto 1fr}
-  .hub .zbtns{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .hub{grid-template-columns:1fr;gap:8px}
+  .hub .zbtns{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;order:-1}
   .hub .tool{padding:7px 12px;flex-wrap:nowrap}
   .hub .hubcp > strong, .hub #cpHint, .hub #cpTel, .hub .gfnote, .hub #hubHint{display:none!important}
-  .hub .hubcp .cpbox{flex:0 0 150px;position:relative}
-  .cpcity{font-weight:650;font-size:14px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hub .hubcp .cpbox{flex:0 1 340px;position:relative}
+  .cpcity{font-weight:650;font-size:14px;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .drawer .cpcity, .drawer .grdbtn{display:none}
