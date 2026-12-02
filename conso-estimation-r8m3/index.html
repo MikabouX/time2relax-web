@@ -296,6 +296,21 @@
   .toolcol{display:flex;flex-direction:column;gap:12px}
   .mdptool{padding:6px 10px;gap:4px;align-content:flex-start} .tools .mdptool > strong{font-size:12px}
   .mdpc{font-size:14px;font-weight:700;background:#f4f6f8;border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
+  /* Lexique : bouton ⓘ, zone et surbrillance */
+  .lexi{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;padding:0;border-radius:50%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);font:italic 700 11px/1 Georgia,serif;cursor:pointer;vertical-align:middle}
+  .lexi:hover,.lexi:focus-visible{background:var(--accent);color:#fff;outline:none}
+  .zbtn.zlex{margin-left:auto}
+  .lexwrap{max-width:860px}
+  .lexback{position:fixed;left:16px;bottom:72px;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+  .lexback[hidden]{display:none}
+  .lexe{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px;scroll-margin-top:60px}
+  .lexe h3{margin:0 0 6px;font-size:15px}
+  .lexe p{margin:0 0 6px;font-size:13.5px;line-height:1.45} .lexe p:last-child{margin-bottom:0}
+  .lexe .lexsub{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);border-radius:0 8px 8px 0;scroll-margin-top:60px}
+  .lexe .lexsub h4{margin:0 0 4px;font-size:14px}
+  .lexflash{animation:lexflash 2.8s ease-out}
+  @keyframes lexflash{0%,35%{background:#fff3a6;box-shadow:0 0 0 4px #ffd400,0 0 18px 4px rgba(255,212,0,.65)}100%{background:transparent;box-shadow:0 0 0 0 rgba(255,212,0,0)}}
+  .lexe.lexflash{animation-name:lexflashc} @keyframes lexflashc{0%,35%{background:#fff3a6;box-shadow:0 0 0 4px #ffd400,0 0 18px 4px rgba(255,212,0,.65)}100%{background:var(--card);box-shadow:0 0 0 0 rgba(255,212,0,0)}}
 </style>
 </head>
 <body>
@@ -361,6 +376,7 @@
       <button type="button" class="zbtn" data-zone="reg" role="tab">La régularisation</button>
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte → kWh</button>
       <a class="zbtn zlink" id="lnkConc" href="concurrence/">Concurrence →</a>
+      <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
     </div>
   </section>
   <section class="step" data-zone="est" aria-label="Estimation de la consommation">
@@ -590,7 +606,7 @@
     <iframe id="prixFrame" src="prix/?embed=1" title="Détail des prix" loading="lazy"></iframe>
   </section>
   <section class="step prix" data-zone="prix" aria-label="Prix et acompte">
-    <div class="stephead" id="acHead"><span class="num">€</span><div><h2>Coût annuel et acompte</h2><p>Contrat, gestionnaire de réseau et prix → coût annuel et acompte mensuel</p></div></div>
+    <div class="stephead" id="acHead"><span class="num">€</span><div><h2>Coût annuel et acompte</h2><p>Contrat, gestionnaire de réseau et prix → coût annuel et acompte mensuel · Exonération art. 28<button type="button" class="lexi" data-lex="art28" title="Lexique : exonération art. 28 du code TVA" aria-label="Lexique : exonération art. 28 du code TVA">i</button></p></div></div>
     <div class="cols">
       <div class="card">
       <fieldset id="prixSet">
@@ -663,7 +679,7 @@
   </section>
 
   <section class="step regul" data-zone="reg" aria-label="Facture de régularisation">
-    <div class="stephead"><span class="num">3</span><div><h2>La régularisation</h2><p>Index de début et de fin, nombre de jours et acomptes versés → montant attendu de la régularisation, avec les prix du contrat choisi</p></div></div>
+    <div class="stephead"><span class="num">3</span><div><h2>La régularisation</h2><p>Index de début et de fin, nombre de jours et acomptes versés → montant attendu de la régularisation, avec les prix du contrat choisi · Exonération art. 28<button type="button" class="lexi" data-lex="art28" title="Lexique : exonération art. 28 du code TVA" aria-label="Lexique : exonération art. 28 du code TVA">i</button></p></div></div>
     <div class="cols">
       <div class="card">
       <fieldset id="regSet">
@@ -759,6 +775,40 @@
         <div class="cost" id="akOut" hidden></div>
         <p class="hint" id="akEmpty">Entrez le code postal en haut et l'acompte souhaité.</p>
       </div>
+    </div>
+  </section>
+  <section class="step lex" data-zone="lex" aria-label="Lexique">
+    <div class="stephead"><span class="num">i</span><div><h2>Lexique</h2><p>Les termes de la facture et des fiches de prix, en clair</p></div></div>
+    <div class="lexwrap">
+      <button type="button" class="sec lexback" id="lexBack" hidden>← Retour</button>
+      <div class="lexe" id="lex-energie-verte">
+        <h3>Coût énergie verte (et cogénération)</h3>
+        <p>Électricité uniquement. Chaque fournisseur doit remettre chaque année à sa Région un quota de <b>certificats verts</b> (et, en Flandre, de <b>certificats de cogénération</b>). Ces certificats financent la production d'électricité renouvelable (solaire, éolien, biomasse) et la cogénération.</p>
+        <p>Le fournisseur répercute ce coût sur chaque kWh consommé : montant en c€/kWh, différent selon la Région, repris sur la fiche tarifaire ENGIE du mois. Il s'ajoute au prix de l'énergie du contrat.</p>
+      </div>
+      <div class="lexe" id="lex-redevances">
+        <h3>Redevances, taxes et surcharges</h3>
+        <p>Montants fixés par les autorités (fédéral ou Région), et non par ENGIE ni par le gestionnaire de réseau. Ils sont identiques chez tous les fournisseurs et sont comptés par kWh.</p>
+        <div class="lexsub" id="lex-cotisation">
+          <h4>Cotisation sur l'énergie</h4>
+          <p>Taxe fédérale sur l'électricité et le gaz, en c€/kWh, même montant partout en Belgique. Elle est soumise à la TVA.</p>
+        </div>
+        <div class="lexsub" id="lex-accise">
+          <h4>Droit d'accise spécial <span class="hint">(« accise fédérale » sur les fiches ENGIE)</span></h4>
+          <p>Taxe fédérale sur l'électricité et le gaz, introduite fin 2021 en remplacement de l'ancienne cotisation fédérale. Contrairement à celle-ci, elle est soumise à la TVA.</p>
+          <p>Son tarif dépend de <b>tranches de consommation</b> annuelle : le simulateur fait la moyenne pondérée selon les kWh. Il est réduit pour les clients au tarif social, et les professionnels ont leurs propres tarifs.</p>
+        </div>
+        <div class="lexsub" id="lex-raccordement">
+          <h4>Redevance de raccordement</h4>
+          <p><b>Wallonie uniquement.</b> Redevance régionale wallonne sur l'électricité et le gaz, en c€/kWh, fixée par la Région et perçue via le gestionnaire de réseau. <b>Pas de TVA</b> sur ce montant.</p>
+        </div>
+      </div>
+      <div class="lexe" id="lex-art28">
+        <h3>Exonération art. 28 du code TVA</h3>
+        <p>Mention qui accompagne la partie de la facture sur laquelle <b>aucune TVA</b> n'est comptée. L'article 28 du Code de la TVA belge liste ce qui n'entre pas dans la base de calcul de la TVA : escomptes, rabais, intérêts de retard, sommes avancées au nom et pour le compte du client, et la TVA elle-même.</p>
+        <p>Ce n'est <b>pas une remise</b> : le montant est bien dû, simplement sans TVA. Sur une facture d'énergie, la redevance de raccordement wallonne en fait partie. Si le montant paraît élevé, vérifier dans le détail de la facture quels postes il reprend.</p>
+      </div>
+      <p class="hint">Définitions indicatives : la facture et la fiche ENGIE font foi.</p>
     </div>
   </section>
   </form>
@@ -1118,7 +1168,7 @@
     var html = '<table class="comp"><tr><th></th>' + fs.map(function(f){ return '<th class="n">' + FIELD_LBL[f] + '</th>'; }).join('') + '</tr>';
     COMPS.forEach(function(c){
       if (c.k === 'vt' && en === 'g') return;
-      var lbl = c.lbl + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
+      var lbl = c.lbl + (c.k === 'vt' ? LX('energie-verte') : c.k === 'tx' ? LX('redevances') : '') + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
       html += '<tr><td>' + lbl + '</td>' + fs.map(function(f){
         if (c.k === 'vt' && f === 'f') return '<td class="n hint">–</td>';
         var v = VAL[en][c.k][f];
@@ -2160,6 +2210,7 @@
   $('prixFrame').addEventListener('load', framePost);
   window.addEventListener('message', function(ev){
     var d = ev.data; if (!d || !d.t2rPrixUp || ev.source !== $('prixFrame').contentWindow) return;
+    if (d.lex){ lexGo(d.lex); return; }
     if (d.h) $('prixFrame').style.height = Math.max(420, d.h) + 'px';
     if (d.ready) framePost();
     if (d.set){   // choix faits dans « Les détails de prix » : client, compteur, contrats
@@ -2189,12 +2240,37 @@
     setTimeout(function(){ var sg = $(en === 'e' ? 'rgSigE' : 'rgSigG'); if (mois && Array.prototype.some.call(sg.options, function(o){ return o.value === mois; })){ sg.value = mois; render(); } }, 0);
   }
   function showZone(z){
-    if (['est', 'prix', 'reg', 'akw'].indexOf(z) < 0) z = 'est';
+    if (['est', 'prix', 'reg', 'akw', 'lex'].indexOf(z) < 0) z = 'est';
+    if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
+    if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
     document.querySelectorAll('.zbtn').forEach(function(b){ var on = b.dataset.zone === z; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    try { localStorage.setItem('t2rZone', z); } catch (e){}
+    if (z !== 'lex') try { localStorage.setItem('t2rZone', z); } catch (e){}
     if (z === 'prix') framePost();
+    ZONE = z;
   }
+  // Lexique : bouton ⓘ → zone Lexique, défilement vers le terme et surbrillance ; « Retour » ramène où on était.
+  var ZONE = 'est', LEXFROM = null;
+  function LX(k){ return '<button type="button" class="lexi" data-lex="' + k + '" title="Voir dans le lexique" aria-label="Voir dans le lexique">i</button>'; }
+  function lexGo(k){
+    var el = $('lex-' + k); if (!el) return;
+    if (ZONE !== 'lex') LEXFROM = {z: ZONE, y: window.scrollY};
+    showZone('lex');
+    $('lexBack').hidden = !LEXFROM;
+    var hub = document.querySelector('.hub'), off = (hub ? hub.getBoundingClientRect().height : 0) + 16;
+    window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth'});
+    document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
+    void el.offsetWidth; el.classList.add('lexflash');
+    clearTimeout(lexGo.t); lexGo.t = setTimeout(function(){ el.classList.remove('lexflash'); }, 2900);
+  }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('.lexi'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); lexGo(b.dataset.lex);
+  }, true);
+  $('lexBack').addEventListener('click', function(){
+    var f = LEXFROM; LEXFROM = null; if (!f) return;
+    showZone(f.z); window.scrollTo(0, f.y);
+  });
   document.querySelectorAll('.zbtn').forEach(function(b){ b.addEventListener('click', function(){ showZone(this.dataset.zone); }); });
   // Outil 4 : acompte souhaité → kWh par an. kWh = (acompte × 12 ÷ (1 + TVA) − frais fixes) ÷ prix du kWh (énergie + verte + réseau + taxes).
   function akCalc(){
@@ -2423,7 +2499,9 @@
   // Heure de mise à jour du site (date de la page publiée).
   (function(){ var d = new Date(document.lastModified); if (isNaN(d)) return;
     $('maj').textContent = 'mis à jour le ' + d.toLocaleDateString('fr-BE', {day: 'numeric', month: 'short'}) + ' à ' + d.toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit'}); })();
-  showZone(/^#(est|prix|reg|akw)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
+  window.addEventListener('hashchange', function(){ if (/^#lex-[a-z0-9-]+$/.test(location.hash)) lexGo(location.hash.slice(5)); });
+  if (/^#lex-[a-z0-9-]+$/.test(location.hash) && $(location.hash.slice(1))) setTimeout(function(){ lexGo(location.hash.slice(5)); }, 300);
+  showZone(/^#(est|prix|reg|akw|lex)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
   document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
