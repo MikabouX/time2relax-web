@@ -1300,7 +1300,11 @@
   });
 
   // Met à jour l'affichage et renvoie {e:{prixMoyen,fixe,detail}, g:{…}, txt}
+  // Gaz seul : « Même contrat » décoché par défaut ; il se recoche en revenant à « Élec + gaz ».
+  var SAME_EN = null;
   function prixUI(showE, showG){
+    var enNow = showE && showG ? 'both' : showG ? 'g' : 'e';
+    if (enNow !== SAME_EN){ if (enNow === 'g') $('same').checked = false; else if (enNow === 'both' && SAME_EN !== null) $('same').checked = true; SAME_EN = enNow; }
     var both = showE && showG, shared = both && $('same').checked;
     $('sameRow').hidden = !both;
     $('blkE').hidden = !showE; $('blkG').hidden = !showG;
