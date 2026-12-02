@@ -9,7 +9,11 @@
 <link rel="icon" href="/conso-estimation-r8m3/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/prix-mobile/icon-180.png">
 <title>Concurrence – fournisseurs d'énergie par région</title>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.className = 'embed';</script>
 <style>
+  .embed header{display:none}
+  .embed body{background:transparent}
+  .embed main{padding:0;max-width:none;margin:0}
   :root{--bg:#f5f6f4;--card:#fff;--ink:#1d2a24;--muted:#5d6b64;--line:#dde3df;--accent:#0071b5;--accent-soft:#e5f2fa;
     --elec:#f6852b;--gas:#009fe3;--elec-bg:#fef3ea;--elec-bd:#f9cfae;--gas-bg:#e6f5fc;--gas-bd:#a9dcf3}
   *{box-sizing:border-box}
@@ -48,7 +52,7 @@
   .ctl select{font:inherit;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:#fff}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.dot.e{background:var(--elec)}.dot.g{background:var(--gas)}
   table.cmp td{white-space:nowrap} table.cmp td:nth-child(7){white-space:normal;min-width:180px}
-  table.cmp tr.engie td{background:rgba(0,113,181,.08)} table.cmp tr.best td:nth-child(6) b{color:#1f7a3a}
+  table.cmp tr.engie td{background:rgba(0,113,181,.08)} table.cmp tr.best td:nth-child(6) b{color:#1f7a3a} table.cmp tr.lo td{background:#e3f4e8} table.cmp tr.hi td{background:#fbe4e4} table.cmp tr.lo td:nth-child(6) b{color:#1f7a3a} table.cmp tr.hi td:nth-child(6) b{color:#b42318}
   .tt{font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid #ddd;background:#f6f6f6}
   .tt.fixe{background:#eaf5ee;border-color:#bfe0c9} .tt.dynamique{background:#f3ecfb;border-color:#d9c7ef}
   .pr{color:#7a4a00}
@@ -82,7 +86,11 @@
   </section>
 
   <section class="card">
-    <h2>Comparaison des contrats <span class="hint" style="font-weight:400">· particuliers</span></h2>
+    <h2>Comparaison des contrats <span class="hint" style="font-weight:400" id="cSegL">· particuliers</span></h2>
+    <div class="tabs" id="segs" role="tablist">
+      <button type="button" data-s="R" aria-selected="true">Particulier</button>
+      <button type="button" data-s="P">Professionnel</button>
+    </div>
     <div class="ctl">
       <label>Gestionnaire de réseau <select id="cGrd"></select></label>
       <label><span class="dot e"></span>Électricité <input id="cKe" type="number" min="0" step="100" value="3500"> kWh/an</label>
@@ -103,7 +111,7 @@
         <label>Type <select id="mTyp"><option value="">?</option><option value="fixe">fixe</option><option value="variable">variable</option><option value="dynamique">dynamique</option></select></label>
       </div>
       <div class="ctl">
-        <label>Prix de l'énergie <input id="mPx" type="text" inputmode="decimal" placeholder="25,30" style="width:70px"> c€/kWh TVAC</label>
+        <label>Prix de l'énergie <input id="mPx" type="text" inputmode="decimal" placeholder="25,30" style="width:70px"> c€/kWh <span class="tvaL">TVAC</span></label>
         <label class="chk"><input id="mVert" type="checkbox"> énergie verte comprise</label>
         <label>Redevance <input id="mRd" type="text" inputmode="decimal" placeholder="65" style="width:60px"> €/an</label>
         <label>Souscrit en <input id="mDt" type="month"> <span class="hint">(facultatif)</span></label>
@@ -117,12 +125,12 @@
     <div class="cg" style="margin-top:14px"><h3>Gaz</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>#</th><th>Fournisseur · contrat</th><th>Type</th><th class="num">Redevance<br>€/an</th><th class="num">Prix c€/kWh<br><span class="hint">(tout compris)</span></th><th class="num">Coût annuel €<br><span class="hint">(tout compris)</span></th><th>Promo · remarque</th></tr></thead><tbody id="cmpG"></tbody></table></div></div>
     <details class="hint" style="margin-top:10px"><summary>Comment lire ce tableau</summary>
       <ul class="todo">
-        <li><b>Prix</b> : énergie du fournisseur + énergie verte, TVAC 6 %. Entre parenthèses : le prix « tout compris » avec le réseau et les taxes du gestionnaire choisi (les mêmes chez tous les fournisseurs).</li>
+        <li><b>Prix</b> : énergie du fournisseur + énergie verte, TVAC 6 % pour les particuliers, <b>HTVA pour les professionnels</b>. Entre parenthèses : le prix « tout compris » avec le réseau et les taxes du gestionnaire choisi (les mêmes chez tous les fournisseurs).</li>
         <li><b>Coût annuel</b> : redevance + consommation (énergie seule), et entre parenthèses tout compris (réseau, taxes et leurs frais fixes).</li>
         <li>Les contrats dynamiques (prix au quart d'heure, compteur communicant) sont masqués par défaut : choisissez « tous » ou « dynamique » dans Type.</li>
         <li><b>Contrats variables et dynamiques</b> : prix estimé sur 12 mois quand la carte le donne (marqué ≈), sinon prix du mois. Dynamique : prix moyen, la facture dépend des heures de consommation (compteur communicant).</li>
         <li><b>Promos</b> : non comptées par défaut ; cochez « promos de la 1re année » pour les déduire (remises au kWh, en %, en euros ou en kWh offerts). La remarque indique les dates de signature relevées sur les cartes ; les remises de fidélité ou liées au mode de paiement ne sont pas reprises.</li>
-        <li>Sources : cartes tarifaires officielles des fournisseurs (<span id="cMois"></span>). Tarif social, Empower et contrats pour bâtiment vide non repris. À titre indicatif.</li>
+        <li>Sources : cartes tarifaires officielles des fournisseurs (<span id="cMois"></span>). Tarif social, Empower et contrats pour bâtiment vide non repris. Professionnels : Luminus SmartFlex non repris, Luminus Dynamic Online sans prix pour Bruxelles ; contrats variables ENGIE estimés sur 12 mois avec l'indice annuel estimé imprimé sur la carte. À titre indicatif.</li>
       </ul>
     </details>
     <p class="hint">Comparateurs officiels : <a href="https://www.compacwape.be/" target="_blank" rel="noopener">CompaCWaPE</a> (Wallonie), <a href="https://www.brusim.be/" target="_blank" rel="noopener">BruSim</a> (Bruxelles), <a href="https://www.vtest.be/" target="_blank" rel="noopener">V-test</a> (Flandre).</p>
@@ -154,16 +162,17 @@
       ['TotalEnergies', 'eg', '078 48 64 64', 'https://totalenergies.be/fr/particuliers'],
       ['Luminus', 'eg', '078 155 100', 'https://www.luminus.be/'],
       ['Bolt', 'eg', '02 899 33 00', 'https://www.boltenergie.be/fr'],
-      ['Sparki', '?', '', ''],
+      ['Sparki', '', '', '', 'pas d\'offre pour les particuliers bruxellois (cartes Sparki : Wallonie seulement)'],
       ['Brusol (EnergyVision)', 'e', '', '']
     ]},
-    Flandre: {src: 'Source : Selectra (septembre 2026, 27 fournisseurs). Énergies et contacts à compléter depuis la liste de la Vlaamse Nutsregulator (vlaamsenutsregulator.be/nl/leveranciers).', l: [
+    Flandre: {src: 'Sources : Selectra (septembre 2026) et liste des licences de fourniture de la Vlaamse Nutsregulator (mise à jour du 29 octobre 2026, relevée le 2 décembre 2026). Une licence ne veut pas dire qu\'il y a une offre pour les ménages.', l: [
       ['ENGIE Electrabel', 'eg', '078 35 33 33', 'https://www.engie.be/'], ['Luminus', 'eg', '078 155 100', 'https://www.luminus.be/'], ['TotalEnergies', 'eg', '078 48 64 64', 'https://totalenergies.be/'],
       ['Eneco', 'eg', '', 'https://eneco.be/'], ['Mega', 'eg', '', 'https://www.mega.be/'], ['Octa+', 'eg', '', 'https://www.octaplus.be/'], ['Bolt', 'eg', '', 'https://www.boltenergie.be/'],
       ['Ecofix', 'eg', '', ''], ['EnergyVision', 'eg', '', ''], ['Ecopower', 'e', '', ''], ['Aspiravi Energy', 'e', '', ''],
-      ['Energie.be', '?', '', ''], ['Frank Energie', '?', '', ''], ['Energy Knights', '?', '', ''], ['Elegant', '?', '', ''], ['Belvus', '?', '', ''],
-      ['DATS 24', '?', '', '', 'ne vend plus de nouveaux contrats (selon Selectra)'], ['Dots', '?', '', ''], ['EBEM', '?', '', ''], ['Evident Energie', '?', '', ''], ['Hoa Energy', '?', '', ''],
-      ['Power2you', '?', '', ''], ['Servolt Energie', '?', '', ''], ['Smappee Smiles', '?', '', ''], ['Sparki', '?', '', ''], ['Trevion', '?', '', ''], ['Wase Wind', '?', '', ''], ['Wind voor A', '?', '', '']
+      ['Energie.be', 'eg', '', ''], ['Frank Energie', 'eg', '', ''], ['Energy Knights', 'e', '', ''], ['Elegant', 'eg', '', ''], ['Belvus', 'eg', '', ''],
+      ['DATS 24', 'eg', '', '', 'ne vend plus de nouveaux contrats (selon Selectra)'], ['Dots', 'eg', '', ''], ['EBEM (Elektriciteitsbedrijf Merksplas)', 'eg', '', ''], ['Sparki', 'eg', '', '', 'cartes de décembre 2026 publiées pour la Wallonie seulement'], ['Trevion', 'eg', '', ''], ['Wase Wind', 'e', '', ''],
+      ['Evident Energie', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Hoa Energy', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Power2you', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'],
+      ['Servolt Energie', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Smappee Smiles', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Wind voor A', '', '', '', 'absent de la liste des licences VNR (octobre 2026)']
     ]}
   };
   var q = new URLSearchParams(location.search), cur = REG[q.get('r')] ? q.get('r') : 'Wallonie', en = '', T = null;
@@ -181,7 +190,24 @@
   }
   function n(x){ return x === null || x === undefined ? null : +x; }
   function fr(x, d){ return x === null ? '–' : x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
-  var CJ = null, q2 = new URLSearchParams(location.search);
+  var CJ = null, q2 = new URLSearchParams(location.search), SEG = q2.get('seg') === 'P' ? 'P' : 'R';
+  // Dans le simulateur (?embed=1) : consommation et compteur repris de la barre du haut ; hauteur envoyée à la page parente.
+  if (+q2.get('ke') > 0) $('cKe').value = +q2.get('ke');
+  if (+q2.get('kg') > 0) $('cKg').value = +q2.get('kg');
+  if (q2.get('cpt') === 'b') $('cCpt').value = 'b';
+  if (document.documentElement.className === 'embed' && window.parent !== window){
+    var lastH = 0, sendH = function(){ var h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 4){ lastH = h; try { window.parent.postMessage({t2rConcUp: 1, h: h}, '*'); } catch (e){} } };
+    try { new ResizeObserver(sendH).observe(document.body); } catch (e){ setInterval(sendH, 800); }
+    window.addEventListener('load', sendH);
+  }
+  // Particuliers : CJ.regions (TVAC 6 %) ; professionnels : CJ.pro (HTVA).
+  function RG(){ return CJ ? ((SEG === 'P' ? CJ.pro : CJ.regions) || {})[cur] : null; }
+  function TVA(){ return SEG === 'P' ? 1 : 1.06; }
+  function segUi(){
+    document.querySelectorAll('#segs button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.s === SEG); });
+    $('cSegL').textContent = SEG === 'P' ? '· professionnels (prix HTVA)' : '· particuliers (prix TVAC)';
+    document.querySelectorAll('.tvaL').forEach(function(x){ x.textContent = SEG === 'P' ? 'HTVA' : 'TVAC'; });
+  }
   // Date de dernière mise à jour de la ligne ; en orange si la carte n'est pas celle du mois affiché.
   function majTxt(m){
     if (!m) return '';
@@ -192,7 +218,8 @@
     var hint = $('cmpHint'); try { mFill(); } catch (e){}
     if (!T || !CJ){ $('cmpE').innerHTML = $('cmpG').innerHTML = '<tr><td colspan="7" class="hint">Chargement des prix…</td></tr>'; return; }
     $('cMois').textContent = new Date(CJ.mois + '-01T00:00:00').toLocaleDateString('fr-BE', {month: 'long', year: 'numeric'}) + ', relevé du ' + CJ.maj;
-    var R = CJ.regions[cur], sel = $('cGrd'), gv = sel.value || q2.get('grd') || '';
+    segUi();
+    var R = RG(), sel = $('cGrd'), gv = sel.value || q2.get('grd') || '';
     // gestionnaires de la région
     var G = (T.grd || []).filter(function(g){ return g.region === cur; });
     var h = G.map(function(g){ return '<option value="' + esc(g.code) + '">' + esc(g.nom) + '</option>'; }).join('');
@@ -201,15 +228,15 @@
     $('cNuitL').hidden = $('cCpt').value !== 'b';
     if (!R){ hint.textContent = ''; $('cmpE').innerHTML = $('cmpG').innerHTML = '<tr><td colspan="7" class="hint">' + esc(cur) + ' : comparaison en préparation (les cartes sont téléchargées, le relevé des prix arrive).</td></tr>'; return; }
     var promo = $('cPromo').checked, typ = $('cTyp').value, srt = $('cSort').value, grd = sel.value;
-    function find(type, e, cle){ return (T.prix || []).filter(function(p){ return p.type === type && p.energie === e && p.cle === cle && p.region === cur && (type === 'reseau' ? p.segment === '*' : p.segment === 'R'); })[0] || null; }
+    function find(type, e, cle){ return (T.prix || []).filter(function(p){ return p.type === type && p.energie === e && p.cle === cle && p.region === cur && (type === 'reseau' ? p.segment === '*' : p.segment === SEG); })[0] || null; }
     ['e', 'g'].forEach(function(e){
       var kwh = Math.max(0, +$(e === 'e' ? 'cKe' : 'cKg').value || 0), bi = e === 'e' && $('cCpt').value === 'b', pn = bi ? Math.min(100, Math.max(0, +$('cNuit').value || 0)) / 100 : 0;
       var rs = grd ? find('reseau', e, grd) : null, tx = find('taxes', e, cur);
       var netK = null, netF = 0;
       if (rs && tx){
         var rj = n(rs.prix_jour) !== null ? n(rs.prix_jour) : n(rs.prix_kwh), rn = n(rs.prix_nuit) !== null ? n(rs.prix_nuit) : n(rs.prix_kwh);
-        netK = ((bi ? rj * (1 - pn) + rn * pn : n(rs.prix_kwh)) + n(tx.prix_kwh)) * 1.06;
-        netF = ((n(rs.fixe_an) || 0) + (n(tx.fixe_an) || 0)) * 1.06;
+        netK = ((bi ? rj * (1 - pn) + rn * pn : n(rs.prix_kwh)) + n(tx.prix_kwh)) * TVA();
+        netF = ((n(rs.fixe_an) || 0) + (n(tx.fixe_an) || 0)) * TVA();
       }
       var rows = (R[e] || []).filter(function(x){ return !typ || x[2] === typ || (typ === 'fv' && x[2] !== 'dynamique'); }).map(function(x){
         var v = x[9] || 0, j = x[6] !== null ? x[6] : x[5], nt = x[7] !== null ? x[7] : x[5];
@@ -219,16 +246,19 @@
         var tot = netK === null ? null : cost + netF + kwh * netK / 100;
         return {x: x, unit: unit, cost: cost, tot: tot, all: netK === null ? null : unit + netK};
       }).sort(function(a, b){ return (srt === 'tot' && a.tot !== null ? a.tot - b.tot : a.cost - b.cost); });
+      var LH = {};
+      ['fixe', 'variable'].forEach(function(t){ var k = rows.filter(function(r){ return r.x[2] === t; }); if (k.length > 1){ LH[rows.indexOf(k[0])] = ' lo'; LH[rows.indexOf(k[k.length - 1])] = ' hi'; } });
       var best = rows.length ? rows[0] : null, eng = rows.filter(function(r){ return r.x[0] === 'ENGIE'; });
       $(e === 'e' ? 'cmpE' : 'cmpG').innerHTML = rows.map(function(r, i){
         var x = r.x, pr = x[11];
-        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
+        return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + (LH[i] || '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
           '<td class="num">' + fr(x[4], 0) + '</td><td class="num">' + (x[10] ? '≈ ' : '') + fr(r.unit, 2) + (r.all !== null ? ' <span class="hint">(' + fr(r.all, 2) + ')</span>' : '') + '</td>' +
           '<td class="num"><b>' + fr(Math.round(r.cost), 0) + '</b>' + (r.tot !== null ? ' <span class="hint">(' + fr(Math.round(r.tot), 0) + ')</span>' : '') + '</td>' +
           '<td class="hint">' + (pr ? '<span class="pr">' + esc(pr.t) + '</span>' + (x[12] ? ' · ' : '') : '') + esc(x[12]) + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="hint">Aucun contrat pour ce filtre.</td></tr>';
       if (e === 'e') hint.innerHTML = rows.length ? 'Moins cher en électricité : <b>' + esc(best.x[0] + ' ' + best.x[1]) + '</b>' + (eng.length && eng[0] === best ? ' (ENGIE est le moins cher)' : eng.length ? ' · meilleur ENGIE : ' + esc(eng[0].x[1]) + ' (+' + fr(Math.round((srt === 'tot' && eng[0].tot !== null ? eng[0].tot - best.tot : eng[0].cost - best.cost)), 0) + ' €/an)' : '') + (netK === null ? ' · <span class="pr">réseau non disponible pour ce gestionnaire</span>' : '') : ''
-      if (e === 'e' && CJ.partiel) hint.innerHTML += '<br><span class="hint"><b>' + esc(CJ.partiel) + '</b></span>';
+      if (e === 'e' && SEG === 'P' && CJ.pro_note) hint.innerHTML += '<br><span class="hint"><b>' + esc(CJ.pro_note) + '</b></span>';
+      if (e === 'e' && SEG === 'R' && CJ.partiel) hint.innerHTML += '<br><span class="hint"><b>' + esc(CJ.partiel) + '</b></span>';
       if (e === 'e' && CJ.note_regions && CJ.note_regions[cur]) hint.innerHTML += '<br><span class="hint">' + esc(CJ.note_regions[cur]) + '</span>';
     });
   }
@@ -237,7 +267,7 @@
   function pn2(v){ v = String(v || '').replace(/\s/g, '').replace(',', '.'); return v === '' || isNaN(+v) ? null : +v; }
   function mFill(){
     if (!CJ) return;
-    var R = CJ.regions[cur] || {e: [], g: []}, e = mEn(), fs = [], sel = $('mFou'), v = sel.value;
+    var R = RG() || {e: [], g: []}, e = mEn(), fs = [], sel = $('mFou'), v = sel.value;
     (R[e] || []).forEach(function(x){ if (fs.indexOf(x[0]) < 0) fs.push(x[0]); });
     var h = '<option value="">Choisir…</option>' + fs.map(function(f){ return '<option>' + esc(f) + '</option>'; }).join('') + '<option value="Autre">Autre…</option>';
     if (sel.dataset.h !== h){ sel.innerHTML = h; sel.dataset.h = h; sel.value = v; }
@@ -248,8 +278,8 @@
   function mCompare(save){
     var out = $('mOut'), e = mEn(), px = pn2($('mPx').value), rd = pn2($('mRd').value), fou = $('mFou').value;
     if (fou === 'Autre') fou = $('mFouA').value.trim();
-    if (!fou || px === null || px <= 0 || px > 150){ out.innerHTML = '<span class="pr">Indiquez le fournisseur et le prix de l\'énergie (c€/kWh TVAC).</span>'; return; }
-    var R = CJ.regions[cur]; if (!R){ out.textContent = 'Comparaison indisponible pour cette région.'; return; }
+    if (!fou || px === null || px <= 0 || px > 150){ out.innerHTML = '<span class="pr">Indiquez le fournisseur et le prix de l\'énergie (c€/kWh ' + (SEG === 'P' ? 'HTVA' : 'TVAC') + ').</span>'; return; }
+    var R = RG(); if (!R){ out.textContent = 'Comparaison indisponible pour cette région.'; return; }
     var known = (R[e] || []).filter(function(x){ return x[0] === fou && x[1] === $('mCt').value.trim(); })[0];
     if (rd === null) rd = known ? known[4] : 0;
     var eng = (R[e] || []).filter(function(x){ return x[0] === 'ENGIE'; })[0], vAvg = e === 'e' && !$('mVert').checked ? (eng ? eng[9] : 0) : 0;
@@ -268,7 +298,7 @@
       else if (!bestE && fou !== 'ENGIE') h += 'Aucune offre ENGIE du mois n\'est moins chère pour ce profil.';
     }
     out.innerHTML = h;
-    if (!save) return;
+    if (!save || SEG === 'P') return;   // saisies anonymes : particuliers seulement (la table n'a pas de segment)
     var key = [cur, e, fou, $('mCt').value.trim(), px, rd, $('mDt').value].join('|'); if (key === mLast) return; mLast = key;
     var dt = $('mDt').value ? $('mDt').value + '-01' : null;
     fetch(SB_URL + '/rest/v1/rpc/conso_conc_saisir', {method: 'POST', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'},
@@ -276,12 +306,13 @@
       .then(function(r){ if (r.ok) out.insertAdjacentHTML('beforeend', '<div class="hint ok">✓ Enregistré, merci.</div>'); }).catch(function(){});
   }
   document.querySelectorAll('input[name=mEn]').forEach(function(r){ r.addEventListener('change', function(){ mFill(); $('mOut').innerHTML = ''; }); });
-  $('mFou').addEventListener('change', function(){ $('mFouA').hidden = $('mFou').value !== 'Autre'; mFill(); var R = CJ && CJ.regions[cur]; var ct = R ? (R[mEn()] || []).filter(function(x){ return x[0] === $('mFou').value; }) : []; if (ct.length === 1) $('mCt').value = ct[0][1]; });
-  $('mCt').addEventListener('change', function(){ var R = CJ && CJ.regions[cur], k = R ? (R[mEn()] || []).filter(function(x){ return x[0] === $('mFou').value && x[1] === $('mCt').value.trim(); })[0] : null; if (k){ $('mTyp').value = k[2]; if (!$('mRd').value) $('mRd').value = String(k[4]).replace('.', ','); } });
+  $('mFou').addEventListener('change', function(){ $('mFouA').hidden = $('mFou').value !== 'Autre'; mFill(); var R = RG(); var ct = R ? (R[mEn()] || []).filter(function(x){ return x[0] === $('mFou').value; }) : []; if (ct.length === 1) $('mCt').value = ct[0][1]; });
+  $('mCt').addEventListener('change', function(){ var R = RG(), k = R ? (R[mEn()] || []).filter(function(x){ return x[0] === $('mFou').value && x[1] === $('mCt').value.trim(); })[0] : null; if (k){ $('mTyp').value = k[2]; if (!$('mRd').value) $('mRd').value = String(k[4]).replace('.', ','); } });
   $('mGo').addEventListener('click', function(){ mCompare(true); });
   ['cKe', 'cKg'].forEach(function(id){ $(id).addEventListener('change', function(){ if ($('mOut').innerHTML) mCompare(false); }); });
   ['cGrd', 'cKe', 'cCpt', 'cNuit', 'cKg', 'cTyp', 'cPromo', 'cSort'].forEach(function(id){ $(id).addEventListener('input', drawCmp); $(id).addEventListener('change', drawCmp); });
   fetch('/conso-estimation-r8m3/concurrence/cartes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(d){ CJ = d; drawCmp(); }).catch(function(){ CJ = {mois: '', maj: '', regions: {}}; drawCmp(); });
+  $('segs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ SEG = b.dataset.s; $('mOut').innerHTML = ''; drawCmp(); } });
   $('regs').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ cur = b.dataset.r; drawList(); } });
   $('ens').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ en = b.dataset.en; drawList(); } });
   drawList();

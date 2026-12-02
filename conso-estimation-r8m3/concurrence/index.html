@@ -160,16 +160,17 @@
       ['TotalEnergies', 'eg', '078 48 64 64', 'https://totalenergies.be/fr/particuliers'],
       ['Luminus', 'eg', '078 155 100', 'https://www.luminus.be/'],
       ['Bolt', 'eg', '02 899 33 00', 'https://www.boltenergie.be/fr'],
-      ['Sparki', '?', '', ''],
+      ['Sparki', '', '', '', 'pas d\'offre pour les particuliers bruxellois (cartes Sparki : Wallonie seulement)'],
       ['Brusol (EnergyVision)', 'e', '', '']
     ]},
-    Flandre: {src: 'Source : Selectra (septembre 2026, 27 fournisseurs). Énergies et contacts à compléter depuis la liste de la Vlaamse Nutsregulator (vlaamsenutsregulator.be/nl/leveranciers).', l: [
+    Flandre: {src: 'Sources : Selectra (septembre 2026) et liste des licences de fourniture de la Vlaamse Nutsregulator (mise à jour du 29 octobre 2026, relevée le 2 décembre 2026). Une licence ne veut pas dire qu\'il y a une offre pour les ménages.', l: [
       ['ENGIE Electrabel', 'eg', '078 35 33 33', 'https://www.engie.be/'], ['Luminus', 'eg', '078 155 100', 'https://www.luminus.be/'], ['TotalEnergies', 'eg', '078 48 64 64', 'https://totalenergies.be/'],
       ['Eneco', 'eg', '', 'https://eneco.be/'], ['Mega', 'eg', '', 'https://www.mega.be/'], ['Octa+', 'eg', '', 'https://www.octaplus.be/'], ['Bolt', 'eg', '', 'https://www.boltenergie.be/'],
       ['Ecofix', 'eg', '', ''], ['EnergyVision', 'eg', '', ''], ['Ecopower', 'e', '', ''], ['Aspiravi Energy', 'e', '', ''],
-      ['Energie.be', '?', '', ''], ['Frank Energie', '?', '', ''], ['Energy Knights', '?', '', ''], ['Elegant', '?', '', ''], ['Belvus', '?', '', ''],
-      ['DATS 24', '?', '', '', 'ne vend plus de nouveaux contrats (selon Selectra)'], ['Dots', '?', '', ''], ['EBEM', '?', '', ''], ['Evident Energie', '?', '', ''], ['Hoa Energy', '?', '', ''],
-      ['Power2you', '?', '', ''], ['Servolt Energie', '?', '', ''], ['Smappee Smiles', '?', '', ''], ['Sparki', '?', '', ''], ['Trevion', '?', '', ''], ['Wase Wind', '?', '', ''], ['Wind voor A', '?', '', '']
+      ['Energie.be', 'eg', '', ''], ['Frank Energie', 'eg', '', ''], ['Energy Knights', 'e', '', ''], ['Elegant', 'eg', '', ''], ['Belvus', 'eg', '', ''],
+      ['DATS 24', 'eg', '', '', 'ne vend plus de nouveaux contrats (selon Selectra)'], ['Dots', 'eg', '', ''], ['EBEM (Elektriciteitsbedrijf Merksplas)', 'eg', '', ''], ['Sparki', 'eg', '', '', 'cartes de décembre 2026 publiées pour la Wallonie seulement'], ['Trevion', 'eg', '', ''], ['Wase Wind', 'e', '', ''],
+      ['Evident Energie', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Hoa Energy', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Power2you', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'],
+      ['Servolt Energie', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Smappee Smiles', '', '', '', 'absent de la liste des licences VNR (octobre 2026)'], ['Wind voor A', '', '', '', 'absent de la liste des licences VNR (octobre 2026)']
     ]}
   };
   var q = new URLSearchParams(location.search), cur = REG[q.get('r')] ? q.get('r') : 'Wallonie', en = '', T = null;

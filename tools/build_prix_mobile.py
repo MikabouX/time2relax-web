@@ -86,7 +86,6 @@ rep('</style>', CSS + '</style>')
 rep('data-zone="prix" role="tab">Les détails de prix</button>', 'data-zone="prix" role="tab">Prix</button>')
 rep('data-zone="reg" role="tab">La régularisation</button>', 'data-zone="reg" role="tab">Régul</button>')
 rep('data-zone="akw" role="tab">Acompte → kWh</button>', 'data-zone="akw" role="tab">Acompte → kWh</button>')
-rep('href="concurrence/">Concurrence →</a>', 'href="concurrence/">Concurrence</a>')
 
 # 5. Statistiques de visite séparées, service worker de l'appli
 rep('<script src="../visit.js" data-page="conso"></script>',
