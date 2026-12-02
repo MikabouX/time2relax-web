@@ -247,6 +247,7 @@
   .hub .hubcp{position:relative}
   .tva6pop{position:absolute;right:10px;top:100%;margin-top:4px;z-index:30;width:min(440px,92vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 14px;font-size:13px;line-height:1.45;white-space:normal}
   .tva6pop p{margin:6px 0 0}
+  .tva6pop .tva6warn{background:#fff6dc;border:1px solid #e6c766;border-radius:8px;padding:6px 9px}
   .drawer .tva6i, .drawer .tva6pop{display:none!important}
   .drawer .tva6{display:none}
   .drawer .cpcity, .drawer .grdbtn{display:none}
@@ -431,6 +432,7 @@
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
         <p>Client professionnel (il garde son contrat pro et son n° d'entreprise) dont la consommation est <b>principalement non professionnelle</b>, par point de fourniture (EAN). Il est alors taxé comme un particulier : <b>TVA 6 %</b> et <b>accises des usages non professionnels</b>, à partir du 1er jour du mois qui suit la demande. Les prix pros restent annoncés hors TVA.</p>
+        <p class="tva6warn"><b>À vérifier avant de conseiller :</b> la TVA baisse (6 % au lieu de 21 %) mais les accises montent à celles d'un particulier : environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz (HTVA, décembre 2026). L'attestation n'est donc pas toujours plus avantageuse : cocher « TVA 6 % » pour comparer le coût dans le simulateur.</p>
         <p class="hint">ENGIE ne peut pas juger si le client y a droit : c'est à lui de le décider, idéalement avec son comptable.</p>
         <p><b>1. Remplir</b> <a href="https://www.engie.be/dam/jcr:60ee304a-4156-407e-a8fd-b4f1a4a22f26/Declaration_TVA6_usage_non_professionnel.pdf" target="_blank" rel="noopener">le formulaire ENGIE (PDF)</a> : société, n° d'entreprise, n° client, codes EAN ; dater et faire signer par une personne habilitée.</p>
         <p><b>2. Le déposer</b> dans l'<a href="https://www.engie.be/fr/professionals/espace-client/informations-personnelles/mes-documents" target="_blank" rel="noopener">espace client Pro</a> : Informations personnelles → Vos documents → « Transmettre un document » → « Télécharger votre déclaration sur l'honneur pour les consommations non professionnelles ».</p>
