@@ -235,6 +235,7 @@
     ['e', 'g'].forEach(function(e){
       var kwh = Math.max(0, +$(e === 'e' ? 'cKe' : 'cKg').value || 0), bi = e === 'e' && $('cCpt').value === 'b', pn = bi ? Math.min(100, Math.max(0, +$('cNuit').value || 0)) / 100 : 0;
       var rs = grd ? find('reseau', e, grd) : null, tx = find('taxes', e, cur);
+      if (tx && SEG === 'P' && TV6){ var txP = (T.prix || []).filter(function(p){ return p.type === 'taxes' && p.energie === e && p.cle === cur && p.region === cur && p.segment === 'P'; })[0], tm = {}; for (var kx in tx) tm[kx] = tx[kx]; if (txP) tm.fixe_an = txP.fixe_an; tx = tm; }   // attestation : accises d'un particulier, fixes régionaux du pro
       var netK = null, netF = 0;
       if (rs && tx){
         var rj = n(rs.prix_jour) !== null ? n(rs.prix_jour) : n(rs.prix_kwh), rn = n(rs.prix_nuit) !== null ? n(rs.prix_nuit) : n(rs.prix_kwh);

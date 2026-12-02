@@ -481,7 +481,7 @@
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
         <p>Client professionnel (il garde son contrat pro et son n° d'entreprise) dont la consommation est <b>principalement non professionnelle</b>, par point de fourniture (EAN). Il est alors taxé comme un particulier : <b>TVA 6 %</b> et <b>accises des usages non professionnels</b>, à partir du 1er jour du mois qui suit la demande. Les prix pros restent annoncés hors TVA.</p>
-        <p class="tva6warn"><b>À vérifier avant de conseiller :</b> la TVA baisse (6 % au lieu de 21 %) mais les accises montent à celles d'un particulier : environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz (HTVA, décembre 2026). L'attestation n'est donc pas toujours plus avantageuse : cocher « TVA 6 % » pour comparer le coût dans le simulateur.</p>
+        <p class="tva6warn"><b>À vérifier avant de conseiller :</b> la TVA baisse (6 % au lieu de 21 %) mais les accises fédérales (cotisation sur l'énergie et droit d'accise spécial) montent à celles d'un particulier : environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz (HTVA, décembre 2026). L'attestation n'est donc pas toujours plus avantageuse : cocher « TVA 6 % » pour comparer le coût dans le simulateur.</p>
         <p class="hint">ENGIE ne peut pas juger si le client y a droit : c'est à lui de le décider, idéalement avec son comptable.</p>
         <p><b>1. Remplir</b> <a href="https://www.engie.be/dam/jcr:60ee304a-4156-407e-a8fd-b4f1a4a22f26/Declaration_TVA6_usage_non_professionnel.pdf" target="_blank" rel="noopener">le formulaire ENGIE (PDF)</a> : société, n° d'entreprise, n° client, codes EAN ; dater et faire signer par une personne habilitée.</p>
         <p><b>2. Le déposer</b> dans l'<a href="https://www.engie.be/fr/professionals/espace-client/informations-personnelles/mes-documents" target="_blank" rel="noopener">espace client Pro</a> : Informations personnelles → Vos documents → « Transmettre un document » → « Télécharger votre déclaration sur l'honneur pour les consommations non professionnelles ».</p>
@@ -1001,7 +1001,7 @@
       <div class="lexe" id="lex-tva6">
         <h3>Attestation TVA 6 % (contrat pro, usage non professionnel)</h3>
         <p>Un client <b>professionnel</b> (société, indépendant, ACP…) dont la consommation est <b>principalement non professionnelle</b> peut signer une déclaration sur l'honneur, par point de fourniture (EAN). Il garde son contrat pro et son n° d'entreprise, mais il est taxé <b>comme un particulier</b> : TVA à 6 % au lieu de 21 %, et accises des usages non professionnels. Effet : le 1er jour du mois qui suit la demande.</p>
-        <p><b>Attention :</b> les accises d'un particulier sont bien plus élevées que celles d'un pro (en décembre 2026, environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz, hors TVA). L'attestation n'est donc pas toujours avantageuse : cocher « TVA 6 % » à côté de Privé / Professionnel pour comparer dans le simulateur.</p>
+        <p><b>Attention :</b> les accises d'un particulier sont bien plus élevées que celles d'un pro (en décembre 2026, environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz, hors TVA). L'attestation n'est donc pas toujours avantageuse : cocher « TVA 6 % » à côté de Privé / Professionnel pour comparer dans le simulateur. Seules les accises fédérales (cotisation sur l'énergie et droit d'accise spécial) changent ; les montants fixes régionaux (OSP à Bruxelles, Fonds énergie en Flandre) restent ceux d'un pro. Source : <a href="https://eservices.minfin.fgov.be/myminfin-web/pages/public/fisconet/document/a9611779-427d-4316-9afa-6fb30c0198a7" target="_blank" rel="noopener">FAQ du SPF Finances (circulaire 2023/C/65)</a>.</p>
         <p><b>Démarche :</b> remplir <a href="https://www.engie.be/dam/jcr:60ee304a-4156-407e-a8fd-b4f1a4a22f26/Declaration_TVA6_usage_non_professionnel.pdf" target="_blank" rel="noopener">le formulaire ENGIE</a>, puis le déposer dans l'<a href="https://www.engie.be/fr/professionals/espace-client/informations-personnelles/mes-documents" target="_blank" rel="noopener">espace client Pro</a> (Informations personnelles → Vos documents → Transmettre un document). ENGIE ne peut pas juger si le client y a droit : à voir avec son comptable. Détails : <a href="https://www.engie.be/fr/professionals/taux-reduit-tva/" target="_blank" rel="noopener">page ENGIE « taux réduit de TVA »</a>.</p>
       </div>
       <p class="hint">Définitions indicatives : la facture et la fiche ENGIE font foi.</p>
@@ -1211,6 +1211,13 @@
   function minAc(){ return 5 * 12 / FACN(); }
   // Pro avec attestation d'usage non professionnel : taxes (accises) d'un particulier.
   function segOf(type){ return type === 'reseau' ? '*' : type === 'taxes' && TVA6() ? 'R' : SEG(); }
+  // Attestation d'usage privé (loi du 19/03/2023, FAQ SPF Finances circulaire 2023/C/65) : seules les accises fédérales
+  // (cotisation sur l'énergie et droit d'accise spécial, par kWh) passent au taux non professionnel ; les montants fixes
+  // régionaux (OSP, Fonds énergie…) restent ceux du professionnel.
+  function txMix(rows, cle){
+    var r = rows.filter(function(p){ return p.segment === 'R' && p.cle === cle; })[0] || null, pr = rows.filter(function(p){ return p.segment === 'P' && p.cle === cle; })[0] || null;
+    if (!r || !pr) return r || pr; var o = {}; for (var k in r) o[k] = r[k]; o.fixe_an = pr.fixe_an; return o;
+  }
   function fields(en){ return en === 'e' && tri() ? ['a', 'b', 'c', 'f'] : en === 'e' && bi() ? ['j', 'n', 'f'] : ['k', 'f']; }
   var FIELD_DB = {k: 'prix_kwh', j: 'prix_jour', n: 'prix_nuit', a: 'prix_t1', b: 'prix_t2', c: 'prix_t3', f: 'fixe_an'};
   // Sans prix tri-horaire : pleines = jour, creuses et super-creuses = nuit, sinon prix unique.
@@ -1272,7 +1279,9 @@
     return txt.value.trim();
   }
   var SOCIAL = {e: false, g: false};
-  function findRow(type, en, cle, reg){ var sg = segOf(type); return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
+  function findRow(type, en, cle, reg){ var sg = segOf(type);
+    if (type === 'taxes' && TVA6() && cle !== 'Tarif social') return txMix((T ? T.prix : []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), cle);
+    return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
 
   // Prend les valeurs de la liste pour une énergie ; garde ce que l'utilisateur a corrigé à la main.
   function applyPrices(en){
@@ -1999,7 +2008,7 @@
     var enR = name && reg ? find('energie', name, seg) : null; if (!enR && !noEn) return null;
     var soc = !!enR && (enR.cle === 'Tarif social' || /_SOCIAL_/.test(enR.doc || ''));
     var vt = en === 'e' && !soc ? (enR && enR.vert_kwh !== null && enR.vert_kwh !== undefined ? enR : (d.prix || []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0] || null) : null;
-    var rows = {en: enR, vt: vt, re: soc ? {prix_kwh: 0, prix_jour: 0, prix_nuit: 0, fixe_an: 0} : (grd ? find('reseau', grd, '*') : null), tx: find('taxes', soc ? 'Tarif social' : reg, segOf('taxes'))};
+    var rows = {en: enR, vt: vt, re: soc ? {prix_kwh: 0, prix_jour: 0, prix_nuit: 0, fixe_an: 0} : (grd ? find('reseau', grd, '*') : null), tx: !soc && TVA6() ? txMix((d.prix || []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), reg) : find('taxes', soc ? 'Tarif social' : reg, segOf('taxes'))};
     return fill(function(c, f){ return rv(rows[c], c, f); });
   }
   function kwhCost(S, en, tot, hp, hc, single){
@@ -2686,7 +2695,9 @@
     $('akMixGe').textContent = am !== null && am > 0 ? money(am * (100 - pE) / 100) + ' €/' + pw : '';
     $('akSoc').style.display = seg === 'P' ? 'none' : '';
     if (seg === 'P' && ct === 'Tarif social'){ document.querySelector('input[name="akCt"][value="Easy fixe"]').checked = true; ct = 'Easy fixe'; } $('akAmU').textContent = '€ / ' + pw + ' ' + (seg === 'P' ? 'HTVA' : 'TVAC');
-    function row(type, en, cle, reg){ var sg = type === 'reseau' ? '*' : type === 'taxes' && seg === 'P' && $('tva6').checked ? 'R' : seg; return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
+    function row(type, en, cle, reg){ var sg = type === 'reseau' ? '*' : type === 'taxes' && seg === 'P' && $('tva6').checked ? 'R' : seg;
+      if (type === 'taxes' && seg === 'P' && $('tva6').checked && cle !== 'Tarif social') return txMix((T ? T.prix : []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), cle);
+      return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
     function n(r, k){ return r && r[k] !== null && r[k] !== undefined ? +r[k] : null; }
     // Prix HTVA d'un contrat : c€/kWh (énergie + verte + réseau + taxes) et frais fixes €/an.
     function pr(en, c, g){
