@@ -315,6 +315,7 @@
   .provw .bang{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f0a500;color:#fff;font-weight:800;font-size:12px;vertical-align:middle}
   .provw .provt{display:none}
   .provw:hover .provt,.provw:focus .provt,.provw:active .provt{display:inline;color:#6b4500}
+  .grdh{color:var(--muted,#667);font-size:.92em;white-space:nowrap} .grdo{color:#1a7f37;font-weight:600} .grdf{color:#9a3b2b}
 </style>
 </head>
 <body>
@@ -1340,7 +1341,8 @@
   var MOIS_NOMS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   function releveTxt(cp){
     var L = RELEVE_SIBELGA[cp]; if (!L) return '';
-    return 'Relevé Sibelga → facture de décompte : ' + L.map(function(x){ return MOIS_NOMS[x[0] - 1] + ' → ' + MOIS_NOMS[x[0] % 12] + (x[1] ? ' (' + x[1] + ')' : ''); }).join(' ou ') + (L.length > 1 ? ', selon la rue' : '');
+    return L.length > 1 ? 'Décompte : ' + L.map(function(x){ return MOIS_NOMS[x[0] % 12]; }).join(' ou ') + ' selon la rue'
+                        : 'Décompte : ' + MOIS_NOMS[L[0][0] % 12] + ' (relevé ' + MOIS_NOMS[L[0][0] - 1] + ')';
   }
   var cpSeq = 0, sugSeq = 0, sugT = null, CP_HINT = 'remplit le gestionnaire de réseau';
   function rpcPub(fn, body){ return fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -1388,16 +1390,26 @@
     return '';
   }
   // Téléphones des gestionnaires de réseau (vérifiés en novembre 2026 : sites des GRD, CallMePower, Selectra).
+  // h : heures d'ouverture du service clients (vérifiées le 2 décembre 2026) ; o : plages [jour 1-6 (lundi-samedi), début, fin] en heures.
   var GRD_TEL = {
-    ores:    {c: '078 15 78 01', e: ['Panne', '078 78 78 00'], g: ['Odeur de gaz', '0800 87 087']},
-    resa:    {c: '04 220 12 11', e: ['Panne', '04 263 18 80'], g: ['Odeur de gaz', '04 362 98 38']},
-    aieg:    {c: '085 27 49 00'},
-    aiesh:   {c: '060 45 91 60', e: ['Panne', '060 41 10 10']},
-    rew:     {c: '010 22 26 53'},
-    sibelga: {c: '02 549 41 00', e: ['Panne', '02 274 40 66'], g: ['Odeur de gaz', '0800 19 400']},
-    fluvius: {c: '078 35 35 34', e: ['Panne', '078 35 35 00'], g: ['Odeur de gaz', '0800 65 065']}
+    ores:    {h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 15 78 01', e: ['Panne', '078 78 78 00'], g: ['Odeur de gaz', '0800 87 087']},
+    resa:    {h: 'lu-ve 8-18 h', o: [[1, 5, 8, 18]], c: '04 220 12 11', e: ['Panne', '04 263 18 80'], g: ['Odeur de gaz', '04 362 98 38']},
+    aieg:    {h: 'lu-ve 8-12 h, 13-16 h 30', o: [[1, 5, 8, 12], [1, 5, 13, 16.5]], c: '085 27 49 00'},
+    aiesh:   {h: 'lu-ve 7 h 30-12 h 15, 13-15 h', o: [[1, 5, 7.5, 12.25], [1, 5, 13, 15]], c: '060 45 91 60', e: ['Panne', '060 41 10 10']},
+    rew:     {h: 'lu-ve 8-12 h', o: [[1, 5, 8, 12]], c: '010 22 26 53'},
+    sibelga: {h: 'lu-ve 8-17 h', o: [[1, 5, 8, 17]], c: '02 549 41 00', e: ['Panne', '02 274 40 66'], g: ['Odeur de gaz', '0800 19 400']},
+    fluvius: {h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 35 35 34', e: ['Panne', '078 35 35 00'], g: ['Odeur de gaz', '0800 65 065']}
   };
   function telLink(n){ return '<a href="tel:+32' + n.replace(/\s/g, '').replace(/^0/, '') + '">' + n + '</a>'; }
+  // Ouvert maintenant ? (heure de Bruxelles ; jours fériés non gérés)
+  function grdOpen(t){
+    if (!t.o) return null;
+    try {
+      var P = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Brussels', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).forEach(function(x){ P[x.type] = x.value; });
+      var d = {Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7}[P.weekday], h = +P.hour + (+P.minute) / 60;
+      return t.o.some(function(r){ return d >= r[0] && d <= r[1] && h >= r[2] && h < r[3]; });
+    } catch (e){ return null; }
+  }
   function telShow(){
     var out = [];
     [['e', 'grdE', 'Électricité'], ['g', 'grdG', 'Gaz']].forEach(function(x){
@@ -1406,7 +1418,8 @@
       codes.forEach(function(code){
         var t = GRD_TEL[/^fl-/.test(code) ? 'fluvius' : code]; if (!t) return;
         var g = grdOf(code), urg = t[x[0]];
-        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
+        var op = grdOpen(t);
+        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + (t.h ? ' <span class="grdh">' + t.h + (op === null ? '' : op ? ' · <span class="grdo">ouvert</span>' : ' · <span class="grdf">fermé</span>') + '</span>' : '') + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
       });
     });
     $('cpTel').innerHTML = out.join('<br>'); $('cpTel').hidden = !out.length;
