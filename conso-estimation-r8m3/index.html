@@ -106,6 +106,8 @@
   .check input{accent-color:var(--accent);margin:0}
   input[type=number]{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px}
   .hint{color:var(--muted);font-size:12.5px}
+  .tvg{color:var(--muted);font-size:11.5px;font-weight:400;white-space:nowrap}
+  td.n .tvg{display:block;line-height:1.1}
   .totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .tot{border-radius:10px;padding:12px;border:1px solid var(--line)}
   .tot .lbl{font-size:13px;color:var(--muted)}
@@ -1273,6 +1275,9 @@
   var DEC = {en: 3, vt: 3, re: 2, tx: 4};
   function DF(){ return SEG() === 'P' ? 1 : 1 + tvaRate(); }
   function showv(v, c, f){ if (v === null || v === undefined || v === '') return ''; var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * DF() * m) / m).replace('.', ','); }
+  // Professionnel : montant TVAC en gris à côté du HTVA (TVA 21 %, ou 6 % avec l'attestation).
+  function tvx(v, c, f){ if (SEG() !== 'P' || v === null || v === undefined || v === '') return ''; var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * (1 + tvaRate()) * m) / m).replace('.', ','); }
+  function tvs(v, c, f){ var x = tvx(v, c, f); return x ? ' (' + x + ' TVAC)' : ''; }
   function isEdited(en, comp, f){ var r = SRC[en][comp], v = VAL[en][comp][f]; if (!r) return false; return showv(v, comp, f) !== showv(rv(r, comp, f), comp, f); }
 
   function sums(en){
@@ -1324,7 +1329,7 @@
         if (c.k === 'vt' && f === 'f') return '<td class="n hint">–</td>';
         var v = VAL[en][c.k][f];
         if ((f === 'j' || f === 'n') && (v === null || v === undefined) && VAL[en][c.k].k !== null && VAL[en][c.k].k !== undefined && !SRC[en][c.k]) v = null;
-        return '<td class="n"><input type="text" inputmode="decimal" class="px' + (isEdited(en, c.k, f) ? ' edit' : '') + '" data-en="' + en + '" data-c="' + c.k + '" data-f="' + f + '" value="' + showv(v, c.k, f) + '"' + ((f !== 'k' && f !== 'f') && (v === null || v === undefined) && VAL[en][c.k].k !== null && VAL[en][c.k].k !== undefined ? ' placeholder="' + showv(VAL[en][c.k].k, c.k, 'k') + '" title="Même prix pour toutes les heures"' : '') + '></td>';
+        return '<td class="n"><input type="text" inputmode="decimal" class="px' + (isEdited(en, c.k, f) ? ' edit' : '') + '" data-en="' + en + '" data-c="' + c.k + '" data-f="' + f + '" value="' + showv(v, c.k, f) + '"' + ((f !== 'k' && f !== 'f') && (v === null || v === undefined) && VAL[en][c.k].k !== null && VAL[en][c.k].k !== undefined ? ' placeholder="' + showv(VAL[en][c.k].k, c.k, 'k') + '" title="Même prix pour toutes les heures"' : '') + '>' + (SEG() === 'P' ? '<span class="tvg" data-tvg></span>' : '') + '</td>';
       }).join('') + '</tr>';
       if (c.k === 'vt' && en === 'e') html += '<tr class="subtot"><td>Énergie + énergie verte</td>' + fs.map(function(f){ return '<td class="n" data-sub="' + f + '"></td>'; }).join('') + '</tr>';
     });
@@ -1345,6 +1350,10 @@
     box.querySelectorAll('[data-tvac]').forEach(function(td){ var f = td.getAttribute('data-tvac'); td.textContent = s[f] === null ? '–' : num2(s[f] * t); });
     box.querySelectorAll('[data-sub]').forEach(function(td){ var f = td.getAttribute('data-sub'); if (f === 'f'){ td.textContent = ''; return; } var a = g('en', f), b = g('vt', f); td.textContent = a === null && b === null ? '–' : num2(((a || 0) + (b || 0)) * df); });
     box.querySelectorAll('[data-tva]').forEach(function(sp){ sp.textContent = '(' + Math.round(tvaRate() * 100) + ' %)'; });
+    if (SEG() === 'P'){
+      box.querySelectorAll('input[data-f]').forEach(function(inp){ var sp = inp.nextElementSibling; if (!sp || !sp.hasAttribute('data-tvg')) return; var f = inp.dataset.f, v = VAL[en][inp.dataset.c][f]; if (v === null || v === undefined) v = g(inp.dataset.c, f); var x = tvx(v, inp.dataset.c, f); sp.textContent = x ? '(' + x + ' TVAC)' : ''; });
+      box.querySelectorAll('[data-sub]').forEach(function(td){ var f = td.getAttribute('data-sub'); if (f === 'f') return; var a = g('en', f), b = g('vt', f); if (a === null && b === null) return; td.innerHTML = num2((a || 0) + (b || 0)) + '<span class="tvg">(' + num2(((a || 0) + (b || 0)) * t) + ' TVAC)</span>'; });
+    }
   }
   ['tabE', 'tabG'].forEach(function(id){
     $(id).addEventListener('input', function(e){
@@ -1387,12 +1396,12 @@
         if (SRC[en][c.k]) anyList = true;
         if (en === 'e' && bi()){
           var j = v.j !== null && v.j !== undefined ? v.j : v.k, n = v.n !== null && v.n !== undefined ? v.n : v.k;
-          if (j !== null && j !== undefined) bits.push(showv(j, c.k, 'j') + ' / ' + showv(n, c.k, 'n') + ' c€/kWh');
+          if (j !== null && j !== undefined) bits.push(showv(j, c.k, 'j') + ' / ' + showv(n, c.k, 'n') + ' c€/kWh' + (SEG() === 'P' ? ' (' + tvx(j, c.k, 'j') + ' / ' + tvx(n, c.k, 'n') + ' TVAC)' : ''));
         } else if (en === 'e' && tri()){
           var g3 = ['a', 'b', 'c'].map(function(f){ var x = v[f]; if (x === null || x === undefined){ x = v[f === 'a' ? 'j' : 'n']; if (x === null || x === undefined) x = v.k; } return x; });
-          if (g3[0] !== null && g3[0] !== undefined) bits.push(g3.map(function(x, i){ return showv(x, c.k, 'abc'[i]); }).join(' / ') + ' c€/kWh');
-        } else if (v.k !== null && v.k !== undefined) bits.push(showv(v.k, c.k, 'k') + ' c€/kWh');
-        if (v.f) bits.push(showv(v.f, c.k, 'f') + ' €/an');
+          if (g3[0] !== null && g3[0] !== undefined) bits.push(g3.map(function(x, i){ return showv(x, c.k, 'abc'[i]); }).join(' / ') + ' c€/kWh' + (SEG() === 'P' ? ' (' + g3.map(function(x, i){ return tvx(x, c.k, 'abc'[i]); }).join(' / ') + ' TVAC)' : ''));
+        } else if (v.k !== null && v.k !== undefined) bits.push(showv(v.k, c.k, 'k') + ' c€/kWh' + tvs(v.k, c.k, 'k'));
+        if (v.f) bits.push(showv(v.f, c.k, 'f') + ' €/an' + tvs(v.f, c.k, 'f'));
         var edited = fs.some(function(f){ return isEdited(en, c.k, f); });
         if (c.k === 'vt' && (en === 'g' || !bits.length)) return;  // énergie verte : électricité seulement, facultative
         if (c.k === 're' && SOCIAL[en]){ parts.push({lbl: c.lbl, txt: 'compris dans le tarif social', edited: edited, list: true, manual: false}); return; }
@@ -1740,7 +1749,8 @@
     function costLine(lbl, kwh, pr, fixe){
       if (pr === null){ nMiss++; html += '<div class="line"><span>' + lbl + '</span><span class="hint">prix à compléter</span></div>'; costTxt += '\n' + lbl + ' : prix non renseigné'; return; }
       var c = kwh * pr / 100 + (fixe || 0), df = DF(), u = SEG() === 'P' ? 'HTVA' : 'TVAC', k = lbl === 'Gaz' ? 'g' : 'e'; tot += c; nOk++; totEn[k] += c; okEn[k] = true;
-      html += '<div class="line"><span>' + lbl + ' : ' + fmt(kwh) + ' kWh × ' + num2(pr * df) + ' c€' + (fixe ? ' + ' + fmt(fixe * df) + ' €' : '') + '</span><span>' + fmt(c * df) + ' € ' + u + '</span></div>';
+      var tP = SEG() === 'P' ? 1 + tvaRate() : 0;
+      html += '<div class="line"><span>' + lbl + ' : ' + fmt(kwh) + ' kWh × ' + num2(pr * df) + ' c€' + (tP ? ' <span class="tvg">(' + num2(pr * tP) + ' TVAC)</span>' : '') + (fixe ? ' + ' + fmt(fixe * df) + ' €' + (tP ? ' <span class="tvg">(' + fmt(fixe * tP) + ' TVAC)</span>' : '') : '') + '</span><span>' + fmt(c * df) + ' € ' + u + (tP ? ' <span class="tvg">(' + fmt(c * tP) + ' € TVAC)</span>' : '') + '</span></div>';
       var o = lbl === 'Gaz' ? P.g : P.e;
       html += '<div class="hint used">' + (o.source ? esc(o.source) + '<br>' : '') + o.parts.map(function(p){ return esc(p.lbl) + ' : ' + esc(p.txt) + (p.edited ? ' <b style="color:var(--edit)">(corrigé)</b>' : p.manual && o.anyList ? ' <i>(saisi à la main)</i>' : ''); }).join('<br>') + '</div>';
       var miss = o.parts.filter(function(p){ return p.txt === 'non renseigné'; }).map(function(p){ return p.lbl.toLowerCase(); });
@@ -1771,7 +1781,7 @@
       var plbl = comm ? 'Réseau sur les kWh compensés' : 'Tarif prosumer';
       if (comm){ html += '<div class="line"><span>Tarif prosumer</span><span class="hint">pas de tarif prosumer (compteur communicant)</span></div>'; costTxt += '\nTarif prosumer : pas de tarif prosumer (compteur communicant)'; }
       if (pros === null){ nMiss++; html += '<div class="line"><span>' + plbl + '</span><span class="hint">' + (comm ? 'coût du réseau à compléter' : 'tarif €/kVA à compléter') + '</span></div>'; costTxt += '\n' + plbl + ' : non renseigné'; }
-      else { var pu = SEG() === 'P' ? 'HTVA' : 'TVAC'; tot += pros; totEn.e += pros; prosAn = pros; html += '<div class="line"><span>' + plbl + ' : ' + esc(how) + '</span><span>' + fmt(pros * DF()) + ' € ' + pu + '</span></div>'; costTxt += '\n' + plbl + ' : ' + how + ' = ' + fmt(pros * DF()) + ' €/an ' + pu; }
+      else { var pu = SEG() === 'P' ? 'HTVA' : 'TVAC'; tot += pros; totEn.e += pros; prosAn = pros; html += '<div class="line"><span>' + plbl + ' : ' + esc(how) + '</span><span>' + fmt(pros * DF()) + ' € ' + pu + (SEG() === 'P' ? ' <span class="tvg">(' + fmt(pros * (1 + tvaRate())) + ' € TVAC)</span>' : '') + '</span></div>'; costTxt += '\n' + plbl + ' : ' + how + ' = ' + fmt(pros * DF()) + ' €/an ' + pu; }
       var ps = $('prosSrc'); ps.textContent = rate === null ? 'Tarif non encodé pour ce gestionnaire : à compléter.' : ($('prosRate').value === ($('prosRate').dataset.src || '') ? 'Tarif de la liste' + (T && T.mois ? ' – ' + moisLbl(T.mois) : '') + '.' : 'Tarif corrigé à la main.');
     }
     if (showG) costLine('Gaz', knG !== null ? knG : r.g, P.g.prixMoyen, P.g.fixe);
@@ -1795,7 +1805,7 @@
         });
       }
       if (pro){
-        html += '<div class="line"><span>Total HTVA</span><span>' + fmt(tot) + ' €/an</span></div>';
+        html += '<div class="line"><span>Total HTVA</span><span>' + fmt(tot) + ' €/an <span class="tvg">(' + fmt(ttc) + ' € TVAC)</span></span></div>';
         html += '<div class="line"><span>TVA ' + Math.round(rate * 100) + ' % (professionnel' + (TVA6() ? ', attestation usage privé' : '') + ')</span><span>' + fmt(tva) + ' €/an</span></div>';
         html += '<div class="line"><span>Total TVAC</span><span>' + fmt(ttc) + ' €/an</span></div>';
       } else {
@@ -2667,7 +2677,7 @@
     var R0 = rec(ct);
     if (R0){
       var pp = function(x){ return (x.en === 'e' ? 'électricité ' : 'gaz ') + fmt(x.m) + ' €' + (x.m ? ' (' + fmt(x.an) + ' €/an)' : ' (aucun frais fixe)'); };
-      recHtml = '<div class="line acompte"><span>Acompte minimum (' + esc(ct) + ')</span><span>' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + '</span></div>' +
+      recHtml = '<div class="line acompte"><span>Acompte minimum (' + esc(ct) + ')</span><span>' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + (seg === 'P' ? ' <span class="tvg">(' + fmt(R0.tot * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>' +
         '<div class="hint">Frais fixes seuls, à 0 kWh (abonnement, réseau, taxes) : ' + R0.parts.map(pp).join(' + ') + '</div>' +
         (am !== null && am > 0 && am < R0.tot ? '<div class="hint" style="color:#9a3b2b;font-weight:600">L\'acompte souhaité (' + money(am) + ' €) ne couvre pas les frais fixes.</div>' : '');
       recTxt = 'Acompte minimum (' + ct + ', frais fixes à 0 kWh) : ' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + ' (' + R0.parts.map(pp).join(' + ') + ')';
@@ -2684,8 +2694,8 @@
       if (!q){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">prix ' + ct + ' non disponible (' + esc(reg) + ')</span></div>'; return; }
       var prix = q.prix, fixe = q.fixe;
       var a = both ? am * part(en) : am, anHT = seg === 'P' ? a * nF : a * nF / (1 + tva), kwh = (anHT - fixe) / (prix / 100), df = seg === 'P' ? 1 : 1 + tva, u = seg === 'P' ? 'HTVA' : 'TVAC';
-      html += '<div class="line"' + (html ? ' style="margin-top:12px"' : '') + '><span><b>' + lbl + '</b> : ' + money(a) + ' €/' + pw + ' × ' + nF + '</span><span>' + fmt(a * nF) + ' €/an ' + u + '</span></div>';
-      html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + '</div>';
+      html += '<div class="line"' + (html ? ' style="margin-top:12px"' : '') + '><span><b>' + lbl + '</b> : ' + money(a) + ' €/' + pw + ' × ' + nF + '</span><span>' + fmt(a * nF) + ' €/an ' + u + (seg === 'P' ? ' <span class="tvg">(' + fmt(a * nF * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>';
+      html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + (seg === 'P' ? ' (TVAC : ' + num2(prix * (1 + tva)) + ' c€/kWh + ' + fmt(fixe * (1 + tva)) + ' €/an)' : '') + '</div>';
       if (kwh <= 0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ne couvre pas les frais fixes (' + fmt(fixe * df) + ' €/an)'); return; }
       var f3 = pnum($('rgGf').value) || 11.55, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
       html += '<div class="line acompte"><span>' + lbl + ' : kWh par an</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
@@ -2712,7 +2722,7 @@
       if (cur) c.classList.add(cur);
     });
   }
-  render = (function(o){ return function(){ o.apply(this, arguments); try { var rg = regionOf('e') || regionOf('g'); var gq = $('grdE').value || $('grdG').value; CONC_Q = 'seg=' + SEG() + (rg ? '&r=' + encodeURIComponent(rg) + (gq ? '&grd=' + encodeURIComponent(gq) : '') : '') + (HUB.e ? '&ke=' + HUB.e : '') + (HUB.g ? '&kg=' + HUB.g : '') + (val('cpt') === 'bi' ? '&cpt=b' : ''); if (ZONE === 'conc'){ clearTimeout(CONC_T); CONC_T = setTimeout(concLoad, 700); } } catch (e){} try { akCalc(); } catch (e){} try { ['cost', 'regOut', 'akOut', 'akRecOut'].forEach(colorLines); } catch (e){} }; })(render);
+  render = (function(o){ return function(){ o.apply(this, arguments); try { var rg = regionOf('e') || regionOf('g'); var gq = $('grdE').value || $('grdG').value; CONC_Q = 'seg=' + SEG() + (TVA6() ? '&tva6=1' : '') + (rg ? '&r=' + encodeURIComponent(rg) + (gq ? '&grd=' + encodeURIComponent(gq) : '') : '') + (HUB.e ? '&ke=' + HUB.e : '') + (HUB.g ? '&kg=' + HUB.g : '') + (val('cpt') === 'bi' ? '&cpt=b' : ''); if (ZONE === 'conc'){ clearTimeout(CONC_T); CONC_T = setTimeout(concLoad, 700); } } catch (e){} try { akCalc(); } catch (e){} try { ['cost', 'regOut', 'akOut', 'akRecOut'].forEach(colorLines); } catch (e){} }; })(render);
   // Outil 3 : lire une capture d'écran des paiements (lecture dans le navigateur avec Tesseract.js ; l'image ne quitte pas le PC).
   // Chaque ligne : montant payé (1re colonne) − frais de rappel (2e colonne) = acompte. Les services (Home Assistance…)
   // compris dans les paiements sont retirés : montant × nombre de mensualités.

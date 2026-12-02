@@ -546,17 +546,17 @@
      "variable",
      "indéterminée",
      107.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      3.03,
      1,
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -565,17 +565,17 @@
      "variable",
      "indéterminée",
      71.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      3.03,
      1,
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -603,17 +603,17 @@
      "variable",
      "indéterminée",
      47.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      3.03,
      1,
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -622,17 +622,17 @@
      "variable",
      "indéterminée",
      11.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      3.03,
      1,
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -1455,7 +1455,7 @@
      "variable",
      "indéterminée",
      107.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -1464,8 +1464,8 @@
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -1474,7 +1474,7 @@
      "variable",
      "indéterminée",
      71.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -1483,8 +1483,8 @@
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -1512,7 +1512,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -1521,8 +1521,8 @@
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -1531,7 +1531,7 @@
      "variable",
      "indéterminée",
      11.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -1540,8 +1540,8 @@
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2147,17 +2147,17 @@
      "variable",
      "indéterminée",
      107.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      2.69,
      1,
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2166,17 +2166,17 @@
      "variable",
      "indéterminée",
      71.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      2.69,
      1,
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2204,17 +2204,17 @@
      "variable",
      "indéterminée",
      47.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      2.69,
      1,
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2223,17 +2223,17 @@
      "variable",
      "indéterminée",
      11.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      2.69,
      1,
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2594,7 +2594,7 @@
      "variable",
      "indéterminée",
      107.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -2603,8 +2603,8 @@
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2613,7 +2613,7 @@
      "variable",
      "indéterminée",
      71.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -2622,8 +2622,8 @@
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2651,7 +2651,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -2660,8 +2660,8 @@
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -2670,7 +2670,7 @@
      "variable",
      "indéterminée",
      11.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -2679,8 +2679,8 @@
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -3266,17 +3266,17 @@
      "variable",
      "indéterminée",
      107.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      1.56,
      1,
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -3285,17 +3285,17 @@
      "variable",
      "indéterminée",
      71.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      1.56,
      1,
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -3323,17 +3323,17 @@
      "variable",
      "indéterminée",
      47.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      1.56,
      1,
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -3342,17 +3342,17 @@
      "variable",
      "indéterminée",
      11.88,
-     24.08,
-     24.08,
-     24.08,
-     24.08,
+     22.67,
+     22.67,
+     22.67,
+     22.67,
      1.56,
      1,
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -4099,7 +4099,7 @@
      "variable",
      "indéterminée",
      107.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -4108,8 +4108,8 @@
      null,
      "Frais de plateforme 8,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -4118,7 +4118,7 @@
      "variable",
      "indéterminée",
      71.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -4127,8 +4127,8 @@
      null,
      "Frais de plateforme 5,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -4156,7 +4156,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -4165,8 +4165,8 @@
      null,
      "Frais de plateforme 3,99 €/mois",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -4175,7 +4175,7 @@
      "variable",
      "indéterminée",
      11.88,
-     10.99,
+     9.81,
      null,
      null,
      null,
@@ -4184,8 +4184,8 @@
      null,
      "Frais de plateforme 0,99 €/mois ; en ligne",
      [
-      "2026-11-28",
-      "2026-11"
+      "2026-12-02",
+      "2026-12"
      ]
     ],
     [
@@ -4366,7 +4366,7 @@
   "Bruxelles": "Octa+, Eneco, Ecofix et Sparki ne proposent pas ces contrats aux particuliers bruxellois.",
   "Flandre": "Sparki et les petits fournisseurs flamands (Ecopower, Frank Energie…) ne sont pas encore repris."
  },
- "partiel": "Décembre presque complet : les contrats variables de Bolt (Online, Plenty, Plenty Online, Variable) et TotalEnergies myDrive affichent encore les prix de novembre (cartes de décembre pas disponibles au 2 décembre).",
+ "partiel": "Décembre presque complet : seul TotalEnergies myDrive affiche encore les prix de novembre (carte de décembre introuvable au 2 décembre).",
  "pro": {
   "Wallonie": {
    "e": [
@@ -4720,17 +4720,17 @@
      "variable",
      "indéterminée",
      143.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.86,
      1,
      null,
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -4739,17 +4739,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.86,
      1,
      null,
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -4758,17 +4758,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.86,
      1,
      null,
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -4777,17 +4777,17 @@
      "variable",
      "indéterminée",
      47.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.86,
      1,
      null,
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5340,7 +5340,7 @@
      "variable",
      "indéterminée",
      143.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -5350,7 +5350,7 @@
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5359,7 +5359,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -5369,7 +5369,7 @@
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5378,7 +5378,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -5388,7 +5388,7 @@
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5397,7 +5397,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -5407,7 +5407,7 @@
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5886,17 +5886,17 @@
      "variable",
      "indéterminée",
      143.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.54,
      1,
      null,
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5905,17 +5905,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.54,
      1,
      null,
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5924,17 +5924,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.54,
      1,
      null,
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -5943,17 +5943,17 @@
      "variable",
      "indéterminée",
      47.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      2.54,
      1,
      null,
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6449,7 +6449,7 @@
      "variable",
      "indéterminée",
      143.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -6459,7 +6459,7 @@
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6468,7 +6468,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -6478,7 +6478,7 @@
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6487,7 +6487,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -6497,7 +6497,7 @@
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6506,7 +6506,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -6516,7 +6516,7 @@
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6957,17 +6957,17 @@
      "variable",
      "indéterminée",
      143.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      1.46,
      1,
      null,
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6976,17 +6976,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      1.46,
      1,
      null,
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -6995,17 +6995,17 @@
      "variable",
      "indéterminée",
      95.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      1.46,
      1,
      null,
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7014,17 +7014,17 @@
      "variable",
      "indéterminée",
      47.88,
-     22.26,
-     22.26,
-     22.26,
-     22.26,
+     20.96,
+     20.96,
+     20.96,
+     20.96,
      1.46,
      1,
      null,
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7539,7 +7539,7 @@
      "variable",
      "indéterminée",
      143.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -7549,7 +7549,7 @@
      "Frais de plateforme 11,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7558,7 +7558,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -7568,7 +7568,7 @@
      "Frais de plateforme 7,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7577,7 +7577,7 @@
      "variable",
      "indéterminée",
      95.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -7587,7 +7587,7 @@
      "Frais de plateforme 7,99 €/mois",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7596,7 +7596,7 @@
      "variable",
      "indéterminée",
      47.88,
-     10.29,
+     9.19,
      null,
      null,
      null,
@@ -7606,7 +7606,7 @@
      "Frais de plateforme 3,99 €/mois ; en ligne",
      [
       "2026-12-02",
-      "2026-11"
+      "2026-12"
      ]
     ],
     [
@@ -7696,5 +7696,5 @@
    ]
   }
  },
- "pro_note": "Professionnels (HTVA) : cartes de décembre pour tous les fournisseurs, sauf les contrats variables de Bolt (encore aux prix de novembre)."
+ "pro_note": "Professionnels (HTVA) : cartes de décembre pour tous les fournisseurs."
 }

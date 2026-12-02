@@ -28,6 +28,8 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
   h2{margin:0 0 6px;font-size:18px}
   .hint{color:var(--muted);font-size:13px}
+  .tvg{color:var(--muted);font-size:11.5px;font-weight:400;white-space:nowrap}
+  td.num .tvg{display:block;line-height:1.15}
   .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
   .tabs button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
   .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -190,7 +192,7 @@
   }
   function n(x){ return x === null || x === undefined ? null : +x; }
   function fr(x, d){ return x === null ? '–' : x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
-  var CJ = null, q2 = new URLSearchParams(location.search), SEG = q2.get('seg') === 'P' ? 'P' : 'R';
+  var CJ = null, q2 = new URLSearchParams(location.search), SEG = q2.get('seg') === 'P' ? 'P' : 'R', TV6 = q2.get('tva6') === '1';   // TV6 : pro avec attestation d'usage privé (TVA 6 %, accises d'un particulier)
   // Dans le simulateur (?embed=1) : consommation et compteur repris de la barre du haut ; hauteur envoyée à la page parente.
   if (+q2.get('ke') > 0) $('cKe').value = +q2.get('ke');
   if (+q2.get('kg') > 0) $('cKg').value = +q2.get('kg');
@@ -203,9 +205,12 @@
   // Particuliers : CJ.regions (TVAC 6 %) ; professionnels : CJ.pro (HTVA).
   function RG(){ return CJ ? ((SEG === 'P' ? CJ.pro : CJ.regions) || {})[cur] : null; }
   function TVA(){ return SEG === 'P' ? 1 : 1.06; }
+  // Professionnel : TVAC en gris à côté du HTVA (21 %, ou 6 % avec l'attestation d'usage privé).
+  function TT(){ return TV6 ? 1.06 : 1.21; }
+  function tg(v, d, sfx){ return SEG === 'P' && v !== null && v !== undefined && !isNaN(v) ? '<span class="tvg">(' + fr(v * TT(), d) + (sfx || '') + ' TVAC)</span>' : ''; }
   function segUi(){
     document.querySelectorAll('#segs button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.s === SEG); });
-    $('cSegL').textContent = SEG === 'P' ? '· professionnels (prix HTVA)' : '· particuliers (prix TVAC)';
+    $('cSegL').textContent = SEG === 'P' ? '· professionnels (prix HTVA ; TVAC ' + (TV6 ? '6 %, attestation d\'usage privé' : '21 %') + ' en gris)' : '· particuliers (prix TVAC)';
     document.querySelectorAll('.tvaL').forEach(function(x){ x.textContent = SEG === 'P' ? 'HTVA' : 'TVAC'; });
   }
   // Date de dernière mise à jour de la ligne ; en orange si la carte n'est pas celle du mois affiché.
@@ -228,7 +233,7 @@
     $('cNuitL').hidden = $('cCpt').value !== 'b';
     if (!R){ hint.textContent = ''; $('cmpE').innerHTML = $('cmpG').innerHTML = '<tr><td colspan="7" class="hint">' + esc(cur) + ' : comparaison en préparation (les cartes sont téléchargées, le relevé des prix arrive).</td></tr>'; return; }
     var promo = $('cPromo').checked, typ = $('cTyp').value, srt = $('cSort').value, grd = sel.value;
-    function find(type, e, cle){ return (T.prix || []).filter(function(p){ return p.type === type && p.energie === e && p.cle === cle && p.region === cur && (type === 'reseau' ? p.segment === '*' : p.segment === SEG); })[0] || null; }
+    function find(type, e, cle){ return (T.prix || []).filter(function(p){ return p.type === type && p.energie === e && p.cle === cle && p.region === cur && (type === 'reseau' ? p.segment === '*' : p.segment === (type === 'taxes' && SEG === 'P' && TV6 ? 'R' : SEG)); })[0] || null; }
     ['e', 'g'].forEach(function(e){
       var kwh = Math.max(0, +$(e === 'e' ? 'cKe' : 'cKg').value || 0), bi = e === 'e' && $('cCpt').value === 'b', pn = bi ? Math.min(100, Math.max(0, +$('cNuit').value || 0)) / 100 : 0;
       var rs = grd ? find('reseau', e, grd) : null, tx = find('taxes', e, cur);
@@ -252,8 +257,8 @@
       $(e === 'e' ? 'cmpE' : 'cmpG').innerHTML = rows.map(function(r, i){
         var x = r.x, pr = x[11];
         return '<tr class="' + (x[0] === 'ENGIE' ? 'engie' : '') + (i === 0 ? ' best' : '') + (LH[i] || '') + '"><td class="hint">' + (i + 1) + '</td><td><b>' + esc(x[0]) + '</b> · ' + esc(x[1]) + majTxt(x[13]) + '</td><td><span class="tt ' + x[2] + '">' + x[2] + '</span> <span class="hint">' + esc(x[3]) + '</span></td>' +
-          '<td class="num">' + fr(x[4], 0) + '</td><td class="num">' + (x[10] ? '≈ ' : '') + fr(r.unit, 2) + (r.all !== null ? ' <span class="hint">(' + fr(r.all, 2) + ')</span>' : '') + '</td>' +
-          '<td class="num"><b>' + fr(Math.round(r.cost), 0) + '</b>' + (r.tot !== null ? ' <span class="hint">(' + fr(Math.round(r.tot), 0) + ')</span>' : '') + '</td>' +
+          '<td class="num">' + fr(x[4], 0) + tg(x[4], 0) + '</td><td class="num">' + (x[10] ? '≈ ' : '') + fr(r.unit, 2) + (r.all !== null ? ' <span class="hint">(' + fr(r.all, 2) + ')</span>' : '') + (SEG === 'P' ? '<span class="tvg">(' + fr(r.unit * TT(), 2) + (r.all !== null ? ' ; ' + fr(r.all * TT(), 2) : '') + ' TVAC)</span>' : '') + '</td>' +
+          '<td class="num"><b>' + fr(Math.round(r.cost), 0) + '</b>' + (r.tot !== null ? ' <span class="hint">(' + fr(Math.round(r.tot), 0) + ')</span>' : '') + (SEG === 'P' ? '<span class="tvg">(' + fr(Math.round(r.cost * TT()), 0) + (r.tot !== null ? ' ; ' + fr(Math.round(r.tot * TT()), 0) : '') + ' TVAC)</span>' : '') + '</td>' +
           '<td class="hint">' + (pr ? '<span class="pr">' + esc(pr.t) + '</span>' + (x[12] ? ' · ' : '') : '') + esc(x[12]) + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="hint">Aucun contrat pour ce filtre.</td></tr>';
       if (e === 'e') hint.innerHTML = rows.length ? 'Moins cher en électricité : <b>' + esc(best.x[0] + ' ' + best.x[1]) + '</b>' + (eng.length && eng[0] === best ? ' (ENGIE est le moins cher)' : eng.length ? ' · meilleur ENGIE : ' + esc(eng[0].x[1]) + ' (+' + fr(Math.round((srt === 'tot' && eng[0].tot !== null ? eng[0].tot - best.tot : eng[0].cost - best.cost)), 0) + ' €/an)' : '') + (netK === null ? ' · <span class="pr">réseau non disponible pour ce gestionnaire</span>' : '') : ''
@@ -288,11 +293,11 @@
     var offers = (R[e] || []).filter(function(x){ return x[2] !== 'dynamique'; }).map(function(x){ return {x: x, c: x[4] + kwh * (x[5] + (x[9] || 0)) / 100}; })
       .filter(function(o){ return o.c < mine - 1; }).sort(function(a, b){ return a.c - b.c; });
     var bestE = offers.filter(function(o){ return o.x[0] === 'ENGIE'; })[0];
-    var h = 'Pour ' + fr(kwh, 0) + ' kWh/an, ce contrat coûte environ <b>' + fr(Math.round(mine), 0) + ' €/an</b> (énergie' + (vAvg ? ' + énergie verte' : '') + ', hors réseau et taxes, qui ne changent pas avec le fournisseur).';
+    var h = 'Pour ' + fr(kwh, 0) + ' kWh/an, ce contrat coûte environ <b>' + fr(Math.round(mine), 0) + ' €/an</b>' + (SEG === 'P' ? ' HTVA ' + tg(mine, 0, ' €') : '') + ' (énergie' + (vAvg ? ' + énergie verte' : '') + ', hors réseau et taxes, qui ne changent pas avec le fournisseur).';
     if (!offers.length) h += '<br><span class="ok">Aucune offre fixe ou variable du mois n\'est moins chère : c\'est un bon contrat.</span>';
     else {
       h += '<br>' + offers.length + ' offre' + (offers.length > 1 ? 's' : '') + ' du mois moins chère' + (offers.length > 1 ? 's' : '') + ' (sans promo) :<ol>' + offers.slice(0, 5).map(function(o){
-        return '<li><b>' + esc(o.x[0]) + '</b> · ' + esc(o.x[1]) + ' <span class="hint">(' + o.x[2] + ')</span> : ' + fr(Math.round(o.c), 0) + ' €/an, <span class="sv">−' + fr(Math.round(mine - o.c), 0) + ' €</span></li>';
+        return '<li><b>' + esc(o.x[0]) + '</b> · ' + esc(o.x[1]) + ' <span class="hint">(' + o.x[2] + ')</span> : ' + fr(Math.round(o.c), 0) + ' €/an' + (SEG === 'P' ? ' ' + tg(o.c, 0, ' €') : '') + ', <span class="sv">−' + fr(Math.round(mine - o.c), 0) + ' €</span></li>';
       }).join('') + '</ol>';
       if (bestE && offers.indexOf(bestE) >= 5) h += 'Meilleure offre ENGIE : <b>' + esc(bestE.x[1]) + '</b>, ' + fr(Math.round(bestE.c), 0) + ' €/an (<span class="sv">−' + fr(Math.round(mine - bestE.c), 0) + ' €</span>).';
       else if (!bestE && fou !== 'ENGIE') h += 'Aucune offre ENGIE du mois n\'est moins chère pour ce profil.';
