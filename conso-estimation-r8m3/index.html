@@ -239,6 +239,10 @@
   .hub .hubcp .cpbox{flex:0 1 260px}
   .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
+  .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
+  .tva6[hidden]{display:none}
+  .tva6 input{width:auto;margin:0}
+  .drawer .tva6{display:none}
   .drawer .cpcity, .drawer .grdbtn{display:none}
   .hubkwh{gap:6px 10px;flex-wrap:wrap!important;align-items:flex-end}
   .hubkwh .kt{font-weight:650;font-size:13px;align-self:center;color:var(--muted)}
@@ -417,6 +421,7 @@
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
       <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
+      <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur : usage non professionnel (logement privé). La TVA est alors de 6 % au lieu de 21 %."><input type="checkbox" id="tva6"> TVA 6 % <span class="hint">(attestation usage privé)</span></label>
       <span class="hint" id="cpHint">remplit le gestionnaire de réseau</span>
       <div class="cptel" id="cpTel" hidden></div>
     </div>
@@ -660,7 +665,7 @@
         <li>Climatisation : 300 kWh par an et par appareil par défaut (modifiable).</li>
         <li>Voiture électrique : 18 kWh pour 100 km par défaut (modifiable par véhicule), pertes de recharge comprises. Hybride rechargeable : km roulés en électrique × 20 kWh pour 100 km par défaut.</li>
         <li>Panneaux solaires : 900 kWh produits par kWc et par an en Belgique. Part consommée directement : 30 % sans batterie, 65 % avec batterie de capacité inconnue. Capacité connue : 30 % + 220 kWh par an et par kWh utile, plafonné à 80 % de la production. Avec batterie, les panneaux couvrent au plus 80 % de la consommation (estimation). Une injection relevée remplace ces estimations.</li>
-        <li>Prix encodés HTVA ; TVA de 6 % pour les particuliers et de 21 % pour les professionnels. Coût : kWh facturés × prix du kWh + frais fixes annuels ; acompte = coût annuel TVAC ÷ 12 (÷ 6 tous les 2 mois, ÷ 4 par trimestre, ÷ 2 par semestre), arrondi à l'euro, avec le minimum ENGIE de 5 € par mois et par énergie. Avec panneaux solaires, on facture la consommation nette (compensation) ou l'électricité prélevée (injection), sans compter le revenu de l'injection. Compteur bi-horaire : prix moyen selon la part de nuit indiquée.</li>
+        <li>Prix encodés HTVA ; TVA de 6 % pour les particuliers et de 21 % pour les professionnels (6 % avec une attestation sur l'honneur d'usage non professionnel). Coût : kWh facturés × prix du kWh + frais fixes annuels ; acompte = coût annuel TVAC ÷ 12 (÷ 6 tous les 2 mois, ÷ 4 par trimestre, ÷ 2 par semestre), arrondi à l'euro, avec le minimum ENGIE de 5 € par mois et par énergie. Avec panneaux solaires, on facture la consommation nette (compensation) ou l'électricité prélevée (injection), sans compter le revenu de l'injection. Compteur bi-horaire : prix moyen selon la part de nuit indiquée.</li>
         <li>Tarif prosumer (Wallonie, compensation) : compteur classique = puissance de l'onduleur (kVA) × tarif du gestionnaire en €/kVA ; compteur double flux ou communicant = kWh prélevés compensés par l'injection × coûts de réseau (distribution + transport), sans dépasser le forfait (ristourne de la différence) ; ces kWh compensés ne paient pas l'énergie. Les kWh consommés au-delà de la production paient énergie, réseau et taxes. Électricité prélevée estimée avec la même part d'autoconsommation (30 % sans batterie, 65 % avec).</li>
         <li>Les cinq personnes et plus utilisent la ligne « 5 personnes ». La cuisson n'est pas comptée à part.</li>
       </ul>
@@ -1104,7 +1109,9 @@
   // Répartition tri-horaire (pleines / creuses / super-creuses), ramenée à 100 %.
   function triShares(){ var a = pnum($('t1p').value), b = pnum($('t2p').value), c = pnum($('t3p').value); a = a === null ? 40 : a; b = b === null ? 40 : b; c = c === null ? 20 : c; var t = a + b + c || 1; return [a / t, b / t, c / t]; }
   function SEG(){ return document.querySelector('input[name="seg"]:checked').value; }
-  function tvaRate(){ return SEG() === 'P' ? 0.21 : 0.06; }
+  // Professionnel : 21 %, sauf attestation sur l'honneur d'usage non professionnel (case « TVA 6 % » en haut).
+  function TVA6(){ return SEG() === 'P' && $('tva6').checked; }
+  function tvaRate(){ return SEG() === 'P' && !TVA6() ? 0.21 : 0.06; }
   // Fréquence des factures d'acompte : 12 (mensuelle, par défaut), 6, 4 ou 2 par an. Minimum ENGIE : 5 € par mois et par énergie.
   var FREQ = {12: ['mois', 'mensuel'], 6: ['2 mois', 'bimestriel'], 4: ['trimestre', 'trimestriel'], 2: ['semestre', 'semestriel']};
   function FACN(){ var v = +(document.getElementById('acFreq') || {}).value; return FREQ[v] ? v : 12; }
@@ -1745,7 +1752,7 @@
       }
       if (pro){
         html += '<div class="line"><span>Total HTVA</span><span>' + fmt(tot) + ' €/an</span></div>';
-        html += '<div class="line"><span>TVA 21 % (professionnel)</span><span>' + fmt(tva) + ' €/an</span></div>';
+        html += '<div class="line"><span>TVA ' + Math.round(rate * 100) + ' % (professionnel' + (TVA6() ? ', attestation usage privé' : '') + ')</span><span>' + fmt(tva) + ' €/an</span></div>';
         html += '<div class="line"><span>Total TVAC</span><span>' + fmt(ttc) + ' €/an</span></div>';
       } else {
         html += '<div class="line"><span>Total TVAC</span><span>' + fmt(ttc) + ' €/an</span></div>';
@@ -1761,7 +1768,7 @@
       if (pro) html += '<div class="line"><span>soit hors TVA</span><span>' + fmt(acompteH) + ' €/' + pw + ' HTVA</span></div>';
       acTxt = (both ? 'électricité ' + fmt(acE) + ' € + gaz ' + fmt(acG) + ' € = ' : '') + fmt(acompte) + ' €/' + pw + ' TVAC' + (nMiss ? ' (partiel)' : '');
       if (r.solar && r.solar.mode === 'inj') html += '<div class="hint">Revenu de l\'injection non déduit.</div>';
-      costTxt = '\n\nCoût estimé (' + (pro ? 'HTVA' : 'TVAC') + ') :' + costTxt + (pro ? '\nTotal : ' + fmt(tot) + ' €/an HTVA + TVA 21 % ' + fmt(tva) + ' € = ' + fmt(ttc) + ' €/an TVAC' : '\nTotal : ' + fmt(ttc) + ' €/an TVAC (dont TVA 6 % : ' + fmt(tva) + ' €)') +
+      costTxt = '\n\nCoût estimé (' + (pro ? 'HTVA' : 'TVAC') + ') :' + costTxt + (pro ? '\nTotal : ' + fmt(tot) + ' €/an HTVA + TVA ' + Math.round(rate * 100) + ' % ' + fmt(tva) + ' € = ' + fmt(ttc) + ' €/an TVAC' : '\nTotal : ' + fmt(ttc) + ' €/an TVAC (dont TVA 6 % : ' + fmt(tva) + ' €)') +
         (both ? '\nAcompte électricité : ' + fmt(acE) + ' €/' + pw + ' TVAC' + (pro ? ' (' + fmt(acEH) + ' € HTVA)' : '') + '\nAcompte gaz : ' + fmt(acG) + ' €/' + pw + ' TVAC' + (pro ? ' (' + fmt(acGH) + ' € HTVA)' : '') : '') +
         '\nACOMPTE ' + perAdj().toUpperCase() + ' ESTIMÉ' + (both ? ' (TOTAL)' : okEn.g ? ' GAZ' : ' ÉLECTRICITÉ') + ' : ' + fmt(acompte) + ' € TVAC' + (pro ? ' (' + fmt(acompteH) + ' € HTVA)' : '') + (nMiss ? ' (partiel : un prix manque)' : '');
     } else costTxt = '';
@@ -1787,7 +1794,7 @@
     var acS = pnum($('acSouh').value);
     var pvTxt = inp.pv ? 'oui, ' + String(inp.kwc).replace('.', ',') + ' kVA/kWc, ' + (inp.comp ? 'compensation (certifié avant 2024)' : 'sans compensation (injection)') : 'non';
     lastText = 'Demande : ' + ($('dem').value || 'non précisée') + (etatTxt ? ', ' + etatTxt : '') +
-      '\nClient : ' + (SEG() === 'P' ? 'professionnel' : 'particulier') +
+      '\nClient : ' + (SEG() === 'P' ? 'professionnel' + (TVA6() ? ' (TVA 6 %, attestation usage privé)' : '') : 'particulier') +
       '\nÉnergies : ' + enLbl + P.txt +
       '\nMénage : ' + inp.persons + (inp.persons >= 5 ? '+' : '') + ' pers., ' + typeLbl + ' ; chauffage ' + heatLbl + ' ; eau chaude ' + waterLbl +
       (showE ? '\nCompteur communicant : ' + (val('pcpt') === 'comm' ? 'oui' : 'non') + '\nPanneaux solaires : ' + pvTxt + (knP !== null || knI !== null ? ' ; relevés : ' + [knP !== null ? 'production ' + fmt(knP) + ' kWh/an' : '', knI !== null ? 'injection ' + fmt(knI) + ' kWh/an' : ''].filter(Boolean).join(', ') : '') + '\nVéhicule électrique : ' + evLbl + '\nClimatisation : ' + (inp.clim ? 'oui, ' + inp.climN + ' appareil' + (inp.climN > 1 ? 's' : '') : 'non') + (inp.pv ? '\nBatterie domestique : ' + (inp.bat ? 'oui' + (inp.batKwh ? ', ' + String(inp.batKwh).replace('.', ',') + ' kWh utiles' : '') : 'non') : '') : '') +
@@ -2330,12 +2337,15 @@
   document.querySelectorAll('.segpp button').forEach(function(b){ b.addEventListener('click', function(){
     var r = document.querySelector('input[name="seg"][value="' + b.dataset.seg + '"]'); if (r.checked) return; r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true}));
   }); });
+  $('tva6').addEventListener('input', function(e){ e.stopPropagation(); });
+  $('tva6').addEventListener('change', function(e){ e.stopPropagation(); render(); });
   function hubCtl(){
     var en = val('en'), cpt = val('cpt');
     $('hubOnE').checked = en !== 'g'; $('hubOnG').checked = en !== 'e';
     $('kgE').classList.toggle('off', en === 'g'); $('kgG').classList.toggle('off', en === 'e');
     document.querySelectorAll('.seg2 button[data-cpt]').forEach(function(b){ b.classList.toggle('on', b.dataset.cpt === cpt); });
     document.querySelectorAll('.segpp button').forEach(function(b){ b.classList.toggle('on', b.dataset.seg === SEG()); });
+    $('tva6Row').hidden = SEG() !== 'P';
     document.querySelector('.hubkwh').classList.toggle('mono', cpt === 'simple');
     $('grdBtn').disabled = !cpCode();
   }
@@ -2547,7 +2557,7 @@
   // Outil 4 : acompte souhaité → kWh par an. kWh = (acompte × 12 ÷ (1 + TVA) − frais fixes) ÷ prix du kWh (énergie + verte + réseau + taxes).
   function akCalc(){
     var seg = document.querySelector('input[name="akSeg"]:checked').value, en0 = document.querySelector('input[name="akEn"]:checked').value;
-    var ct = document.querySelector('input[name="akCt"]:checked').value, am = pnum($('akAm').value), tva = seg === 'P' ? 0.21 : 0.06;
+    var ct = document.querySelector('input[name="akCt"]:checked').value, am = pnum($('akAm').value), tva = seg === 'P' && !$('tva6').checked ? 0.21 : 0.06;
     var both = en0 === 'both', out = $('akOut'), html = '', txt = [];
     // Répartition électricité / gaz choisie avec le curseur (50/50 par défaut).
     var nF = FACN(), pw = perW(), mA = minAc();
