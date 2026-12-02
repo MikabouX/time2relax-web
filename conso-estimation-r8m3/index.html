@@ -1507,6 +1507,7 @@
         }
         apply('e', d.e); apply('g', d.g);
         if (RELEVE_SIBELGA[+v]) msgs.push(releveTxt(+v));
+        else if (d.e.length || d.g.length) msgs.push('Décompte : le mois dépend de la rue (voir la dernière facture de décompte, ou l\'espace client ' + (d.e.concat(d.g).some(function(c){ return /^fl-/.test(c); }) ? 'Mijn Fluvius' : d.e.concat(d.g).indexOf('resa') >= 0 ? 'RESA' : 'myORES') + ')');
         h.textContent = msgs.join(' · ');
         fillContracts('e'); fillContracts('g'); applyPrices('e'); applyPrices('g'); render(); telShow();
       })

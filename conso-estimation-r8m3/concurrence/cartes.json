@@ -4911,6 +4911,82 @@
       "2026-12-02",
       "2026-11"
      ]
+    ],
+    [
+     "ENGIE",
+     "Dynamic",
+     "dynamique",
+     "1 an",
+     125,
+     17.587,
+     null,
+     null,
+     null,
+     3.0,
+     1,
+     null,
+     "Compteur communicant (prix au quart d'heure) ; moyenne estimée par ENGIE",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Dynamic",
+     "dynamique",
+     "indéterminée",
+     70,
+     18.42,
+     null,
+     null,
+     null,
+     3.08,
+     1,
+     null,
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Eco Dynamic",
+     "dynamique",
+     "indéterminée",
+     120,
+     19.42,
+     null,
+     null,
+     null,
+     3.08,
+     1,
+     null,
+     "Compteur communicant (SMR3) ; 100 % vert",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Luminus",
+     "Dynamic Online",
+     "dynamique",
+     "1 an",
+     100,
+     17.92,
+     null,
+     null,
+     null,
+     2.86,
+     1,
+     null,
+     "Compteur communicant (prix à l'heure) ; en ligne",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
     ]
    ],
    "g": [
@@ -5963,6 +6039,63 @@
       "2026-12-02",
       "2026-11"
      ]
+    ],
+    [
+     "ENGIE",
+     "Dynamic",
+     "dynamique",
+     "1 an",
+     125,
+     17.587,
+     null,
+     null,
+     null,
+     2.502,
+     1,
+     null,
+     "Compteur communicant (prix au quart d'heure) ; moyenne estimée par ENGIE",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Dynamic",
+     "dynamique",
+     "indéterminée",
+     70,
+     18.42,
+     null,
+     null,
+     null,
+     2.394,
+     1,
+     null,
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Eco Dynamic",
+     "dynamique",
+     "indéterminée",
+     120,
+     19.42,
+     null,
+     null,
+     null,
+     2.394,
+     1,
+     null,
+     "Compteur communicant (SMR3) ; 100 % vert",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
     ]
    ],
    "g": [
@@ -6976,6 +7109,82 @@
      [
       "2026-12-02",
       "2026-11"
+     ]
+    ],
+    [
+     "ENGIE",
+     "Dynamic",
+     "dynamique",
+     "1 an",
+     125,
+     17.587,
+     null,
+     null,
+     null,
+     1.492,
+     1,
+     null,
+     "Compteur communicant (prix au quart d'heure) ; moyenne estimée par ENGIE",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Dynamic",
+     "dynamique",
+     "indéterminée",
+     70,
+     18.42,
+     null,
+     null,
+     null,
+     1.506,
+     1,
+     null,
+     "Compteur communicant (SMR3)",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Octa+",
+     "Eco Dynamic",
+     "dynamique",
+     "indéterminée",
+     120,
+     19.42,
+     null,
+     null,
+     null,
+     1.506,
+     1,
+     null,
+     "Compteur communicant (SMR3) ; 100 % vert",
+     [
+      "2026-12-02",
+      "2026-12"
+     ]
+    ],
+    [
+     "Luminus",
+     "Dynamic Online",
+     "dynamique",
+     "1 an",
+     100,
+     17.92,
+     null,
+     null,
+     null,
+     1.46,
+     1,
+     null,
+     "Compteur communicant (prix à l'heure) ; en ligne",
+     [
+      "2026-12-02",
+      "2026-12"
      ]
     ]
    ],
