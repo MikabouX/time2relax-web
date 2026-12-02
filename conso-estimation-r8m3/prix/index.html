@@ -154,6 +154,7 @@
   function tv(r, t){ if (!r) return null; for (var i = 0; i < FB[t].length; i++){ var x = r[FB[t][i]]; if (x !== null && x !== undefined) return +x; } return null; }
 
   // Prix annuel estimé (cartes ENGIE des contrats variables) : colonnes est_* de conso_prix, HTVA, sans énergie verte.
+  var TV6 = false;   // pro avec attestation d'usage non professionnel (case « TVA 6 % » du simulateur)
   var FBE = {k: ['est_kwh'], j: ['est_jour', 'est_kwh'], n: ['est_nuit', 'est_kwh'], a: ['est_t1', 'est_jour', 'est_kwh'], b: ['est_t2', 'est_nuit', 'est_kwh'], c: ['est_t3', 'est_nuit', 'est_kwh']};
   function te(r, t){ if (!r || !FBE[t]) return null; for (var i = 0; i < FBE[t].length; i++){ var x = r[FBE[t][i]]; if (x !== null && x !== undefined) return +x; } return null; }
   function hasEst(r){ return !!r && r.est_kwh !== null && r.est_kwh !== undefined; }
@@ -166,7 +167,7 @@
     if (en === 'e' && !soc){ vt = E.vert_kwh !== null && E.vert_kwh !== undefined ? +E.vert_kwh : null;
       if (vt === null){ var any = T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0]; vt = any ? +any.vert_kwh : null; } }
     var R = soc ? {prix_kwh: 0, fixe_an: 0} : (grd ? rowOf('reseau', en, grd, reg, '*') : null);
-    var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg);
+    var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg === 'P' && TV6 ? 'R' : seg);   // attestation d'usage non professionnel : accises d'un particulier
     var tri = en === 'e' && !!((E.prix_t1 !== null && E.prix_t1 !== undefined) || (R && R.prix_t1 !== null && R.prix_t1 !== undefined));
     var bi = en === 'e', T_ = en === 'e' ? (tri ? ['k', 'j', 'n', 'a', 'b', 'c'] : ['k', 'j', 'n']) : ['k'];
     var o = {E: E, R: R, X: X, soc: soc, cols: T_, en: {}, vt: {}, re: {}, tx: {}, tot: {}, fix: {}, est: hasEst(E) ? {} : null, estTot: {}};
@@ -467,7 +468,7 @@
     window.addEventListener('message', function(ev){
       var d = ev.data; if (!d || !d.t2rPrix || ev.source !== window.parent) return;
       var r = document.querySelector('input[name="seg"][value="' + (d.seg === 'P' ? 'P' : 'R') + '"]'), segCh = !r.checked; r.checked = true;
-      EN = d.en || 'both';
+      EN = d.en || 'both'; TV6 = !!d.tva6;
       if (d.cpt){ var rc = document.querySelector('input[name="cpt"][value="' + d.cpt + '"]'); if (rc && !rc.disabled) rc.checked = true; }
       if (d.refE !== null && d.refE !== undefined) $('refE').value = d.refE;
       REFJN = [d.refEj, d.refEn];
@@ -577,7 +578,7 @@
     var url = docUrl2(regDoc(E.doc, reg), m);
     h += '<p class="vn">' + esc(fm) + ' Réseau et taxes : fiche de ' + moisLbl(iso(D.mois)) + '.' + (url ? ' <a href="' + url + '" target="_blank" rel="noopener">Fiche PDF</a>' : '') + '</p>';
     if (F.pros !== null && en === 'e') h += '<p class="vn">Prosumer : ' + fr(F.pros, 2) + ' €/kVA/an.</p>';
-    var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (signé en ' + moisLbl(m) + '), ' + G.nom + (TVA > 1 ? ', TVAC' : ', HTVA (TVA 21 % en plus)') + ' :\n' +
+    var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (signé en ' + moisLbl(m) + '), ' + G.nom + (TVA > 1 ? ', TVAC' : ', HTVA (TVA ' + (TV6 ? '6 %, attestation usage privé' : '21 %') + ' en plus)') + ' :\n' +
       B.map(function(t, i){ return '- ' + BL[t] + ' : ' + fr(tot[i], 3) + ' c€/kWh (énergie ' + fr(en_[i], 3) + (vt ? ' + verte ' + fr(vt, 3) : '') + ' + distribution ' + fr(F.bandes ? F.bandes[F.bi].prop : dist(t), 3) + ' + transport ' + (F.transNote ? 'compris' : fr(trans, 3)) + ' + taxes ' + fr(sk, 3) + ')'; }).join('\n') +
       '\n- Fixe : ' + fr(fixAll, 2) + ' €/an' + (cost !== null ? '\n- ≈ ' + fr(cost, 0) + ' €/an pour ' + costLbl : '') + (ecost !== null ? '\n- ≈ ' + fr(ecost, 0) + ' €/an au prix annuel estimé par ENGIE' : '');
     return {html: h, txt: txt};
@@ -591,7 +592,7 @@
       vrow('Énergie ENGIE', g('en'), o.fix.en) + (en === 'e' ? vrow('Énergie verte' + LX('energie-verte'), g('vt'), null) : '') + vrow('Réseau (distribution + transport)', g('re'), o.fix.re) + vrow('Taxes et surcharges' + LX('redevances'), g('tx'), o.fix.tx) +
       vrow('<b>Total</b>', g('tot').map(function(x){ return x === null ? '–' : '<b>' + fr(x, 3) + '</b>'; }), o.fix.tot, {cls: 'tot'}) +
       (o.est ? vrow('<i>Énergie ENGIE : prix annuel estimé</i>', g('est'), null, {cls: 'sm'}) + vrow('<i>Total au prix annuel estimé</i>', g('estTot'), o.fix.tot, {cls: 'sm'}) : '') + '</tbody></table>' +
-      '<p class="vn">Professionnels : pas de fiche détaillée, prix regroupés (HTVA, TVA 21 % en plus).</p>';
+      '<p class="vn">Professionnels : pas de fiche détaillée, prix regroupés (HTVA, TVA ' + (TV6 ? '6 % en plus ; attestation d\'usage privé : accises d\'un particulier' : '21 % en plus') + ').</p>';
     var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (pro), ' + G.nom + ', HTVA :\n' + B.map(function(t){ return '- ' + BL[t] + ' : ' + fr(o.tot[t], 3) + ' c€/kWh'; }).join('\n') + '\n- Fixe : ' + fr(o.fix.tot, 2) + ' €/an';
     return {html: h, txt: txt};
   }

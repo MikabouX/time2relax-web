@@ -2359,7 +2359,7 @@
   $('tva6Btn').addEventListener('click', function(e){ e.stopPropagation(); var o = $('tva6Info').hidden; $('tva6Info').hidden = !o; this.setAttribute('aria-expanded', String(o)); });
   document.addEventListener('click', function(e){ if (!$('tva6Info').hidden && !e.target.closest('#tva6Info')) { $('tva6Info').hidden = true; $('tva6Btn').setAttribute('aria-expanded', 'false'); } });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('tva6Info').hidden = true; });
-  $('tva6').addEventListener('change', function(e){ e.stopPropagation(); applyPrices('e'); applyPrices('g'); render(); });
+  $('tva6').addEventListener('change', function(e){ e.stopPropagation(); applyPrices('e'); applyPrices('g'); render(); try { framePost(); } catch (x){} });
   function hubCtl(){
     var en = val('en'), cpt = val('cpt');
     $('hubOnE').checked = en !== 'g'; $('hubOnG').checked = en !== 'e';
@@ -2421,7 +2421,7 @@
   ['hubG', 'knG'].forEach(function(id){ $(id).addEventListener('input', function(){ M3SRC = false; gm3Sync(); }); });
   function framePost(){
     var fr = $('prixFrame'); if (!fr || !fr.contentWindow) return;
-    try { fr.contentWindow.postMessage({t2rPrix: 1, cp: cpCode(), grdE: $('grdE').value, grdG: $('grdG').value, refE: HUB.e, refG: HUB.g, refEj: HUB.ej, refEn: HUB.en, same: $('same').checked, en: val('en'), cpt: document.querySelector('input[name="cpt"]:checked').value, seg: SEG(), hint: $('cpHint').textContent}, '*'); } catch (e){}
+    try { fr.contentWindow.postMessage({t2rPrix: 1, cp: cpCode(), grdE: $('grdE').value, grdG: $('grdG').value, refE: HUB.e, refG: HUB.g, refEj: HUB.ej, refEn: HUB.en, same: $('same').checked, en: val('en'), cpt: document.querySelector('input[name="cpt"]:checked').value, seg: SEG(), tva6: TVA6(), hint: $('cpHint').textContent}, '*'); } catch (e){}
   }
   $('prixFrame').addEventListener('load', framePost);
   window.addEventListener('message', function(ev){
