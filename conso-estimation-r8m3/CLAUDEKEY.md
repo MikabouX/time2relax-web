@@ -21,8 +21,11 @@ https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seul
 - Copie du SQL aussi dans `MikabouX/appli-pauses`, `docs/sql/2026-11-20-conso-prix.sql` (branche `v1.9`,
   puis fusionner `v1.9` dans `proto-partage` et pousser — consigne du CLAUDE.md de ce dépôt).
 - Supabase : projet `gxftbzbvbveocwpdavtt` (clé publique dans les pages ; admin = compte Supabase de Michaël).
-- Mac mini : `~/Claude/Tarifs/AAAA-MM/` (cartes PDF ENGIE), `Tarifs/a trier/` (dépôt de Michaël),
-  `Tarifs/Synergrid/` (profils RLP), `Tarifs/_outils/` (scripts de lecture des cartes).
+- Mac mini : `~/Claude/Tarifs/AAAA-MM/` (cartes PDF ENGIE du mois en cours seulement), `Tarifs/Concurrence/AAAA-MM/`,
+  `Tarifs/a trier/` (dépôt de Michaël), `Tarifs/_outils/` (scripts de lecture des cartes).
+- Archives (depuis le 2 décembre 2026) : OneDrive « Stock Claude/Tarifs/ » = `~/Library/CloudStorage/OneDrive-Personnel/Stock Claude/Tarifs/`
+  (cartes ENGIE août 2025 → novembre 2026, Concurrence 2026-11, Synergrid). Chaque mois : déplacer le mois écoulé
+  vers ce dossier (copie + contrôle md5, puis suppression sur le Mac avec l'accord de Michaël).
   Archive figée : `~/Claude/20261126 Simulateur énergie/`.
 
 ## Données (Supabase, tout en HTVA sauf `conso_detail` R)
