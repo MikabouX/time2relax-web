@@ -437,7 +437,7 @@
         <p><b>1. Remplir</b> <a href="https://www.engie.be/dam/jcr:60ee304a-4156-407e-a8fd-b4f1a4a22f26/Declaration_TVA6_usage_non_professionnel.pdf" target="_blank" rel="noopener">le formulaire ENGIE (PDF)</a> : société, n° d'entreprise, n° client, codes EAN ; dater et faire signer par une personne habilitée.</p>
         <p><b>2. Le déposer</b> dans l'<a href="https://www.engie.be/fr/professionals/espace-client/informations-personnelles/mes-documents" target="_blank" rel="noopener">espace client Pro</a> : Informations personnelles → Vos documents → « Transmettre un document » → « Télécharger votre déclaration sur l'honneur pour les consommations non professionnelles ».</p>
         <p>Plus d'infos : <a href="https://www.engie.be/fr/professionals/taux-reduit-tva/" target="_blank" rel="noopener">page ENGIE « taux réduit de TVA »</a>.</p>
-        <p class="hint">Le client doit prévenir ENGIE si sa consommation devient principalement professionnelle.</p>
+        <p class="hint">Le client doit prévenir ENGIE si sa consommation devient principalement professionnelle. <button type="button" class="lexi" data-lex="tva6" title="Voir dans le lexique" aria-label="Voir dans le lexique">i</button> Lexique</p>
       </div>
       <span class="hint" id="cpHint">remplit le gestionnaire de réseau</span>
       <div class="cptel" id="cpTel" hidden></div>
@@ -929,6 +929,27 @@
         <h3>Exonération art. 28 du code TVA</h3>
         <p>Mention qui accompagne la partie de la facture sur laquelle <b>aucune TVA</b> n'est comptée. L'article 28 du Code de la TVA belge liste ce qui n'entre pas dans la base de calcul de la TVA : escomptes, rabais, intérêts de retard, sommes avancées au nom et pour le compte du client, et la TVA elle-même.</p>
         <p>Ce n'est <b>pas une remise</b> : le montant est bien dû, simplement sans TVA. Sur une facture d'énergie, la redevance de raccordement wallonne en fait partie. Si le montant paraît élevé, vérifier dans le détail de la facture quels postes il reprend.</p>
+      </div>
+      <div class="lexe" id="lex-indices">
+        <h3>Indices des prix variables (ZTP101, ENDEX101, ZTPDAM, EPEXDAM)</h3>
+        <p>Un contrat <b>variable</b> change de prix chaque mois selon un indice de marché, en €/MWh. La carte ENGIE donne la formule : <b>prix (c€/kWh hors TVA) = a + b × indice</b>, avec a et b fixés au contrat.</p>
+        <ul>
+          <li><b>ZTP101</b> (gaz) : ZTP = Zeebrugge Trading Point, la bourse belge du gaz. « 101 » = moyenne, sur 1 mois, des cotations pour le gaz livré le mois suivant. Le prix de décembre se fonde donc sur les cotations de novembre.</li>
+          <li><b>ENDEX101</b> (électricité) : même principe, sur la bourse belge de l'électricité.</li>
+          <li><b>ZTPDAM</b> / <b>EPEXDAM</b> : moyenne des prix au jour le jour (day-ahead) pendant le mois de consommation. Ils suivent le marché de plus près, mais ne sont connus qu'après le mois.</li>
+        </ul>
+        <p>Le prix facturé d'un mois n'est connu qu'une fois l'indice publié : si un indice manque, le simulateur reprend le dernier connu et l'indique par un « ! ».</p>
+      </div>
+      <div class="lexe" id="lex-prix-estime">
+        <h3>Prix annuel estimé</h3>
+        <p>Sur chaque carte d'un contrat variable, ENGIE imprime, à côté du prix du mois, un <b>prix annuel estimé</b> : le prix moyen attendu sur 12 mois, calculé avec l'indice annuel estimé (méthode de la Vlaamse Nutsregulator, basée sur les cotations des mois à venir).</p>
+        <p>Il sert à <b>comparer</b> un variable à un fixe sur un an. Ce n'est pas un engagement : le prix réellement facturé suit l'indice de chaque mois. Dans « Les détails de prix », il apparaît sous le total (« Total au prix annuel estimé ») et sous le coût annuel (« estimé … € »).</p>
+      </div>
+      <div class="lexe" id="lex-tva6">
+        <h3>Attestation TVA 6 % (contrat pro, usage non professionnel)</h3>
+        <p>Un client <b>professionnel</b> (société, indépendant, ACP…) dont la consommation est <b>principalement non professionnelle</b> peut signer une déclaration sur l'honneur, par point de fourniture (EAN). Il garde son contrat pro et son n° d'entreprise, mais il est taxé <b>comme un particulier</b> : TVA à 6 % au lieu de 21 %, et accises des usages non professionnels. Effet : le 1er jour du mois qui suit la demande.</p>
+        <p><b>Attention :</b> les accises d'un particulier sont bien plus élevées que celles d'un pro (en décembre 2026, environ 4,2 c€/kWh au lieu de 1,1 en électricité, 1,03 au lieu de 0,17 en gaz, hors TVA). L'attestation n'est donc pas toujours avantageuse : cocher « TVA 6 % » à côté de Privé / Professionnel pour comparer dans le simulateur.</p>
+        <p><b>Démarche :</b> remplir <a href="https://www.engie.be/dam/jcr:60ee304a-4156-407e-a8fd-b4f1a4a22f26/Declaration_TVA6_usage_non_professionnel.pdf" target="_blank" rel="noopener">le formulaire ENGIE</a>, puis le déposer dans l'<a href="https://www.engie.be/fr/professionals/espace-client/informations-personnelles/mes-documents" target="_blank" rel="noopener">espace client Pro</a> (Informations personnelles → Vos documents → Transmettre un document). ENGIE ne peut pas juger si le client y a droit : à voir avec son comptable. Détails : <a href="https://www.engie.be/fr/professionals/taux-reduit-tva/" target="_blank" rel="noopener">page ENGIE « taux réduit de TVA »</a>.</p>
       </div>
       <p class="hint">Définitions indicatives : la facture et la fiche ENGIE font foi.</p>
     </div>
