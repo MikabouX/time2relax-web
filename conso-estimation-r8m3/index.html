@@ -242,6 +242,12 @@
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
   .tva6 input{width:auto;margin:0}
+  .tva6i{font:inherit;font-size:12.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;white-space:nowrap}
+  .tva6i[hidden], .tva6pop[hidden]{display:none}
+  .hub .hubcp{position:relative}
+  .tva6pop{position:absolute;right:10px;top:100%;margin-top:4px;z-index:30;width:min(440px,92vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 14px;font-size:13px;line-height:1.45;white-space:normal}
+  .tva6pop p{margin:6px 0 0}
+  .drawer .tva6i, .drawer .tva6pop{display:none!important}
   .drawer .tva6{display:none}
   .drawer .cpcity, .drawer .grdbtn{display:none}
   .hubkwh{gap:6px 10px;flex-wrap:wrap!important;align-items:flex-end}
@@ -421,7 +427,14 @@
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
       <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
-      <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur : usage non professionnel (logement privé). La TVA est alors de 6 % au lieu de 21 %."><input type="checkbox" id="tva6"> TVA 6 % <span class="hint">(attestation usage privé)</span></label>
+      <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur : usage non professionnel (logement privé). La TVA est alors de 6 % au lieu de 21 %."><input type="checkbox" id="tva6"> TVA 6 %</label><button type="button" class="tva6i" id="tva6Btn" hidden aria-expanded="false" aria-controls="tva6Info">attestation usage privé ⓘ</button>
+      <div class="tva6pop" id="tva6Info" hidden>
+        <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
+        <p>Pour un client pro (ACP, indépendant à domicile…) dont la consommation est surtout privée : ENGIE applique alors la TVA à 6 % et l'accise des usages non professionnels, à partir du 1er jour du mois qui suit la déclaration.</p>
+        <p><b>Le formulaire :</b> <a href="https://assets.engie.be/image/upload/v1727776359/jcr_60ee304a-4156-407e-a8fd-b4f1a4a22f26.pdf" target="_blank" rel="noopener">déclaration sur l'honneur ENGIE (PDF)</a>. À compléter (société, n° d'entreprise, n° client, codes EAN), dater, signer par une personne habilitée et renvoyer à ENGIE.</p>
+        <p><b>Par l'espace client Pro :</b> Aide et contact → dans le chat, taper « attestation TVA 6 % » → cliquer sur le lien proposé.</p>
+        <p class="hint">Le client doit prévenir ENGIE si la consommation devient principalement professionnelle.</p>
+      </div>
       <span class="hint" id="cpHint">remplit le gestionnaire de réseau</span>
       <div class="cptel" id="cpTel" hidden></div>
     </div>
@@ -2338,6 +2351,9 @@
     var r = document.querySelector('input[name="seg"][value="' + b.dataset.seg + '"]'); if (r.checked) return; r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true}));
   }); });
   $('tva6').addEventListener('input', function(e){ e.stopPropagation(); });
+  $('tva6Btn').addEventListener('click', function(e){ e.stopPropagation(); var o = $('tva6Info').hidden; $('tva6Info').hidden = !o; this.setAttribute('aria-expanded', String(o)); });
+  document.addEventListener('click', function(e){ if (!$('tva6Info').hidden && !e.target.closest('#tva6Info')) { $('tva6Info').hidden = true; $('tva6Btn').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') $('tva6Info').hidden = true; });
   $('tva6').addEventListener('change', function(e){ e.stopPropagation(); render(); });
   function hubCtl(){
     var en = val('en'), cpt = val('cpt');
@@ -2345,7 +2361,7 @@
     $('kgE').classList.toggle('off', en === 'g'); $('kgG').classList.toggle('off', en === 'e');
     document.querySelectorAll('.seg2 button[data-cpt]').forEach(function(b){ b.classList.toggle('on', b.dataset.cpt === cpt); });
     document.querySelectorAll('.segpp button').forEach(function(b){ b.classList.toggle('on', b.dataset.seg === SEG()); });
-    $('tva6Row').hidden = SEG() !== 'P';
+    $('tva6Row').hidden = $('tva6Btn').hidden = SEG() !== 'P'; if (SEG() !== 'P') $('tva6Info').hidden = true;
     document.querySelector('.hubkwh').classList.toggle('mono', cpt === 'simple');
     $('grdBtn').disabled = !cpCode();
   }
