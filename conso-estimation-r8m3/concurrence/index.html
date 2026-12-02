@@ -8,7 +8,11 @@
 <link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <title>Concurrence – fournisseurs d'énergie par région</title>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.className = 'embed';</script>
 <style>
+  .embed header{display:none}
+  .embed body{background:transparent}
+  .embed main{padding:0;max-width:none;margin:0}
   :root{--bg:#f5f6f4;--card:#fff;--ink:#1d2a24;--muted:#5d6b64;--line:#dde3df;--accent:#0071b5;--accent-soft:#e5f2fa;
     --elec:#f6852b;--gas:#009fe3;--elec-bg:#fef3ea;--elec-bd:#f9cfae;--gas-bg:#e6f5fc;--gas-bd:#a9dcf3}
   *{box-sizing:border-box}
@@ -184,6 +188,15 @@
   function n(x){ return x === null || x === undefined ? null : +x; }
   function fr(x, d){ return x === null ? '–' : x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
   var CJ = null, q2 = new URLSearchParams(location.search), SEG = q2.get('seg') === 'P' ? 'P' : 'R';
+  // Dans le simulateur (?embed=1) : consommation et compteur repris de la barre du haut ; hauteur envoyée à la page parente.
+  if (+q2.get('ke') > 0) $('cKe').value = +q2.get('ke');
+  if (+q2.get('kg') > 0) $('cKg').value = +q2.get('kg');
+  if (q2.get('cpt') === 'b') $('cCpt').value = 'b';
+  if (document.documentElement.className === 'embed' && window.parent !== window){
+    var lastH = 0, sendH = function(){ var h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 4){ lastH = h; try { window.parent.postMessage({t2rConcUp: 1, h: h}, '*'); } catch (e){} } };
+    try { new ResizeObserver(sendH).observe(document.body); } catch (e){ setInterval(sendH, 800); }
+    window.addEventListener('load', sendH);
+  }
   // Particuliers : CJ.regions (TVAC 6 %) ; professionnels : CJ.pro (HTVA).
   function RG(){ return CJ ? ((SEG === 'P' ? CJ.pro : CJ.regions) || {})[cur] : null; }
   function TVA(){ return SEG === 'P' ? 1 : 1.06; }

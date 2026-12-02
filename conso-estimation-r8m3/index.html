@@ -264,6 +264,7 @@
   .zbtn{font-weight:650;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);background:#fff;white-space:nowrap}
   .zbtn.on{background:var(--accent);color:#fff}
   #prixFrame{width:100%;border:0;min-height:420px;display:block;border-radius:10px;background:var(--bg)}
+  #concFrame{width:100%;border:0;min-height:600px;display:block;border-radius:10px;background:var(--bg)}
   @media (max-width:820px){
     .hub{grid-template-columns:1fr;position:static}
     .zbtns{grid-column:1/-1;flex-direction:row}
@@ -464,7 +465,7 @@
       <button type="button" class="zbtn" data-zone="prix" role="tab">Les détails de prix</button>
       <button type="button" class="zbtn" data-zone="reg" role="tab">La régularisation</button>
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte → kWh</button>
-      <a class="zbtn zlink" id="lnkConc" href="concurrence/">Concurrence →</a>
+      <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">Concurrence</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
     </div>
@@ -691,6 +692,10 @@
     </div>
   </section>
 
+  <section class="step conc" data-zone="conc" aria-label="Concurrence" hidden>
+    <div class="stephead"><span class="num">⚖</span><div><h2>Concurrence</h2><p>Fournisseurs actifs et comparaison des contrats connus · <a href="concurrence/" target="_blank" rel="noopener">ouvrir dans un onglet</a></p></div></div>
+    <iframe id="concFrame" title="Concurrence" loading="lazy"></iframe>
+  </section>
   <section class="step prixdet" data-zone="prix" aria-label="Détail des prix">
     <div class="stephead"><span class="num">2</span><div><h2>Les détails de prix</h2><p>Client, compteur, mois de signature et contrat → prix détaillés comme sur la fiche. Coût annuel et acompte juste en dessous.</p></div></div>
     <iframe id="prixFrame" src="prix/?embed=1" title="Détail des prix" loading="lazy"></iframe>
@@ -2476,8 +2481,13 @@
     sel.value = cle; sel.dispatchEvent(new Event('change', {bubbles: true}));
     setTimeout(function(){ var sg = $(en === 'e' ? 'rgSigE' : 'rgSigG'); if (mois && Array.prototype.some.call(sg.options, function(o){ return o.value === mois; })){ sg.value = mois; render(); } }, 0);
   }
+  // Concurrence : même page qu'avant, affichée sous les boutons ; rechargée seulement si le contexte (client, région, réseau, kWh) change.
+  var CONC_Q = 'seg=R', CONC_T = 0;   // rechargement différé pendant la frappe
+  function concLoad(){ var src = 'concurrence/?embed=1&' + CONC_Q, f = $('concFrame'); if (f.getAttribute('src') !== src) f.setAttribute('src', src); }
+  window.addEventListener('message', function(ev){ var d = ev.data; if (d && d.t2rConcUp && ev.source === $('concFrame').contentWindow && d.h) $('concFrame').style.height = Math.max(600, d.h + 10) + 'px'; });
   function showZone(z){
-    if (['est', 'prix', 'reg', 'akw', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (['est', 'prix', 'reg', 'akw', 'conc', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (z === 'conc') concLoad();
     if (z === 'mar') marLoad();
     document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex');
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
@@ -2702,7 +2712,7 @@
       if (cur) c.classList.add(cur);
     });
   }
-  render = (function(o){ return function(){ o.apply(this, arguments); try { var rg = regionOf('e') || regionOf('g'); var gq = $('grdE').value || $('grdG').value; $('lnkConc').href = 'concurrence/?seg=' + SEG() + (rg ? '&r=' + encodeURIComponent(rg) + (gq ? '&grd=' + encodeURIComponent(gq) : '') : ''); } catch (e){} try { akCalc(); } catch (e){} try { ['cost', 'regOut', 'akOut', 'akRecOut'].forEach(colorLines); } catch (e){} }; })(render);
+  render = (function(o){ return function(){ o.apply(this, arguments); try { var rg = regionOf('e') || regionOf('g'); var gq = $('grdE').value || $('grdG').value; CONC_Q = 'seg=' + SEG() + (rg ? '&r=' + encodeURIComponent(rg) + (gq ? '&grd=' + encodeURIComponent(gq) : '') : '') + (HUB.e ? '&ke=' + HUB.e : '') + (HUB.g ? '&kg=' + HUB.g : '') + (val('cpt') === 'bi' ? '&cpt=b' : ''); if (ZONE === 'conc'){ clearTimeout(CONC_T); CONC_T = setTimeout(concLoad, 700); } } catch (e){} try { akCalc(); } catch (e){} try { ['cost', 'regOut', 'akOut', 'akRecOut'].forEach(colorLines); } catch (e){} }; })(render);
   // Outil 3 : lire une capture d'écran des paiements (lecture dans le navigateur avec Tesseract.js ; l'image ne quitte pas le PC).
   // Chaque ligne : montant payé (1re colonne) − frais de rappel (2e colonne) = acompte. Les services (Home Assistance…)
   // compris dans les paiements sont retirés : montant × nombre de mensualités.
