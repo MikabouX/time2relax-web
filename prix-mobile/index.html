@@ -857,6 +857,11 @@
           <div class="hint" style="margin:-2px 0 4px">Un seul index (ancien compteur mono-horaire) : laissez « heures creuses » vide.</div>
           <div class="row" id="rgENRow"><span class="clbl">Heures creuses</span><input type="text" inputmode="decimal" class="px" id="rgN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgN1t"></span></div>
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
+          <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
+          <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
+          <div class="row" id="rgIRow" hidden><span class="clbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
+          <div class="row" id="rgPIRow" hidden><span class="clbl">Prix d'injection</span><input type="text" inputmode="decimal" class="px" id="rgPI" placeholder="c€/kWh" style="width:70px"> <span class="hint">c€/kWh, carte ENGIE du contrat (« injection »)</span></div>
+          <div class="hint" id="rgPvHint" hidden style="margin:-2px 0 4px"></div>
           <div class="ctrs" data-en="e"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
         </div>
         <div id="regG" style="margin-top:10px">
@@ -1830,9 +1835,7 @@
     if (showE && r.solar && r.solar.mode === 'comp' && !SOCIAL.e){
       var kwe = pnum($('kwe').value); if (kwe === null) kwe = inp.kwc;
       var rate = pnum($('prosRate').value), comm = val('pcpt') === 'comm';
-      var reS = sums('e'), reK = (VAL.e.re.k !== null && VAL.e.re.k !== undefined) ? +VAL.e.re.k : null;
-      if (tri()){ var sh3 = triShares(), r3 = ['a', 'b', 'c'].map(function(f){ var x = VAL.e.re[f]; if (x === null || x === undefined){ x = VAL.e.re[f === 'a' ? 'j' : 'n']; if (x === null || x === undefined) x = VAL.e.re.k; } return x === null || x === undefined ? null : +x; }); reK = r3.indexOf(null) < 0 ? r3[0] * sh3[0] + r3[1] * sh3[1] + r3[2] * sh3[2] : null; }
-      else if (bi()){ var rj = VAL.e.re.j !== undefined && VAL.e.re.j !== null ? +VAL.e.re.j : reK, rn = VAL.e.re.n !== undefined && VAL.e.re.n !== null ? +VAL.e.re.n : reK, pc = pnum($('pct').value); if (pc === null || pc > 100) pc = 50; reK = rj !== null && rn !== null ? rj * (1 - pc / 100) + rn * pc / 100 : null; }
+      var reK = reseauKwh();
       // Compteur communicant : les kWh compensés ne paient pas l'énergie mais bien le réseau (prélèvement × coûts de réseau),
       // plafonné au tarif prosumer (ristourne de la différence). Les kWh au-delà de la production (consommation nette) paient
       // énergie + réseau + taxes, déjà comptés dans la ligne électricité.
@@ -2164,7 +2167,32 @@
     if (a && b){ var n = Math.round((Date.parse(b) - Date.parse(a)) / 86400000); if (n > 0){ d.value = n; d.readOnly = true; d.title = 'Calculé à partir des dates'; return; } }
     if (d.readOnly){ d.readOnly = false; d.title = ''; }
   }
+  // Coûts de réseau électricité (distribution + transport) en c€/kWh HTVA, moyenne selon le compteur : réseau des kWh compensés.
+  function reseauKwh(){
+    var reK = (VAL.e.re.k !== null && VAL.e.re.k !== undefined) ? +VAL.e.re.k : null;
+    if (tri()){ var sh3 = triShares(), r3 = ['a', 'b', 'c'].map(function(f){ var x = VAL.e.re[f]; if (x === null || x === undefined){ x = VAL.e.re[f === 'a' ? 'j' : 'n']; if (x === null || x === undefined) x = VAL.e.re.k; } return x === null || x === undefined ? null : +x; }); reK = r3.indexOf(null) < 0 ? r3[0] * sh3[0] + r3[1] * sh3[1] + r3[2] * sh3[2] : null; }
+    else if (bi()){ var rj = VAL.e.re.j !== undefined && VAL.e.re.j !== null ? +VAL.e.re.j : reK, rn = VAL.e.re.n !== undefined && VAL.e.re.n !== null ? +VAL.e.re.n : reK, pc = pnum($('pct').value); if (pc === null || pc > 100) pc = 50; reK = rj !== null && rn !== null ? rj * (1 - pc / 100) + rn * pc / 100 : null; }
+    return reK;
+  }
+  // Panneaux dans l'étape 3 : mêmes réponses que l'étape 1 (panneaux, compensation, compteur communicant).
+  function rgPvMode(){ return val('pv') !== '1' ? '0' : val('comp') === '1' ? 'comp' : 'inj'; }
+  function rgPvSync(){
+    var m = rgPvMode(), comm = val('pcpt') === 'comm';
+    if (document.activeElement !== $('rgPv')) $('rgPv').value = m;
+    $('rgPc').value = comm ? 'comm' : 'classique';
+    $('rgPcRow').hidden = m !== 'comp';
+    $('rgIRow').hidden = !(m === 'inj' || (m === 'comp' && comm));
+    $('rgPIRow').hidden = m !== 'inj';
+    var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement ; les kWh compensés paient seulement le réseau (plafonné au tarif prosumer).' : 'Compteur qui tourne à l\'envers : index nets ci-dessus, + tarif prosumer (kVA × tarif) au prorata des jours.')
+      : m === 'inj' ? 'Index « prélèvement » ci-dessus (énergie, réseau et taxes) ; l\'injection est déduite au prix d\'injection du contrat.' : '';
+    $('rgPvHint').textContent = h; $('rgPvHint').hidden = !h;
+    var a = pnum($('rgI1').value), b = pnum($('rgI2').value); $('rgI1t').textContent = a !== null && b !== null ? '= ' + fmt(b - a) + ' kWh' : '';
+  }
+  $('rgPv').addEventListener('change', function(e){ e.stopPropagation(); var m = this.value; setRadio('pv', m === '0' ? '0' : '1'); if (m !== '0') setRadio('comp', m === 'comp' ? '1' : '0'); if (m === 'inj') setRadio('pcpt', 'comm'); render(); });
+  $('rgPc').addEventListener('change', function(e){ e.stopPropagation(); setRadio('pcpt', this.value); render(); });
+  ['rgPv', 'rgPc'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); }); });
   function regul(showE, showG, P, prosAn){
+    rgPvSync();
     regDays('E'); regDays('G');
     $('regE').hidden = !showE; $('regG').hidden = !showG;
     regSync(showE, showG);
@@ -2249,16 +2277,48 @@
       if (Me){
         hp = Me.hp; hc = Me.hc;
         var tot = hp + (hc || 0), perdu = 0, back = inp_pvClassic();
+        var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), preleve = tot, kComp = 0, injRev = null, pvTxt = '';
+        if (pvM === 'comp' && pvComm){   // compensation, compteur communicant : prélèvement − injection = kWh nets facturés
+          if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
+          else {
+            var net = Math.max(0, tot - inj), fk = tot > 0 ? net / tot : 0; kComp = Math.min(tot, inj);
+            if (inj > tot) perdu = inj - tot;
+            hp = hp * fk; hc = hc !== null ? hc * fk : null; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp *= fk; r.hc = r.hc !== null ? r.hc * fk : null; });
+            pvTxt = 'prélevé ' + fmt(tot) + ' − injecté ' + fmt(inj) + ' = '; tot = net;
+          }
+        }
+        if (pvM === 'inj'){
+          var pI = pnum($('rgPI').value);
+          if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
+          else if (pI === null) miss.push('électricité : prix d\'injection (c€/kWh)');
+          else injRev = inj * pI / 100;
+        }
         // Compteur qui tourne à l'envers (panneaux, compensation) : un index en baisse est normal ; le surplus est perdu.
         if (back && tot < 0){ perdu = -tot; hp = 0; hc = hc !== null ? 0 : null; tot = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp = 0; r.hc = r.hc !== null ? 0 : null; }); }
         var R = periodsCost('e', tot, hp, hc, dE);
         if (R){
           if (R.rows) dE = R.days;
-          var prE = (prosAn || 0) * dE / 365, tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
+          var prE = (prosAn || 0) * dE / 365, prHow = '';
+          if (pvM === 'comp' && pvComm){   // réseau des kWh compensés, plafonné au tarif prosumer au prorata des jours
+            prE = 0;
+            if (!SOCIAL.e && kComp > 0){
+              var reKr = reseauKwh(), kweR = pnum($('kwe').value); if (kweR === null) kweR = num('kwc');
+              var rateR = pnum($('prosRate').value), forfR = rateR !== null ? kweR * rateR * dE / 365 : null, propR = reKr !== null ? kComp * reKr / 100 : null;
+              prE = propR !== null && forfR !== null ? Math.min(propR, forfR) : (propR !== null ? propR : (forfR || 0));
+              prHow = fmt(kComp) + ' kWh compensés × ' + (reKr !== null ? num2(reKr * (1 + rate)) : '?') + ' c€' + (forfR !== null && propR !== null && propR > forfR ? ', plafonné au tarif prosumer' : '');
+            }
+          }
+          var tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
           cur.push({en: 'e', per: perLbl('E', dE), contrat: segContrat('e'), kwh: tot, cost: tE});
-          var det = hc !== null ? fmt(hp) + ' kWh pleines + ' + fmt(hc) + ' kWh creuses' + (bi() || tri() ? '' : ' (additionnés, compteur simple)') : fmt(tot) + ' kWh (index unique)';
+          var det = (pvTxt ? pvTxt : '') + (hc !== null ? fmt(hp) + ' kWh pleines + ' + fmt(hc) + ' kWh creuses' + (bi() || tri() ? '' : ' (additionnés, compteur simple)') : fmt(tot) + ' kWh' + (pvTxt ? ' nets' : ' (index unique)'));
           out += '<div class="line"><span>Électricité : ' + det + ' sur ' + fmt(dE) + ' jours' + (!back && (hp < 0 || (hc !== null && hc < 0)) ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + '</span><span>' + fmt(tE) + ' € TVAC</span></div>';
-          out += '<div class="hint used">Consommation ' + fmt(R.c * (1 + rate)) + ' € + frais fixes ' + fmt(R.fx * (1 + rate)) + ' € (' + fmt(dE) + '/365 jours)' + (prE ? (val('pcpt') === 'comm' ? ' + réseau des kWh compensés ' : ' + prosumer ') + fmt(prE * (1 + rate)) + ' €' : '') + ' TVAC' + (R.det.length && !R.rows ? ' · ' + R.det.join(', ') : '') + '</div>' + (R.rows ? R.det.map(function(x){ return '<div class="hint">• ' + esc(x) + '</div>'; }).join('') : '');
+          out += '<div class="hint used">Consommation ' + fmt(R.c * (1 + rate)) + ' € + frais fixes ' + fmt(R.fx * (1 + rate)) + ' € (' + fmt(dE) + '/365 jours)' + (prE ? (val('pcpt') === 'comm' ? ' + réseau des kWh compensés ' + (prHow ? '(' + prHow + ') ' : '') : ' + prosumer ') + fmt(prE * (1 + rate)) + ' €' : '') + ' TVAC' + (R.det.length && !R.rows ? ' · ' + R.det.join(', ') : '') + '</div>' + (R.rows ? R.det.map(function(x){ return '<div class="hint">• ' + esc(x) + '</div>'; }).join('') : '');
+          if (injRev !== null){   // injection : revenu déduit (particulier : sans TVA ; professionnel : + TVA)
+            var injT = injRev * (SEG() === 'P' ? 1 + rate : 1); totT -= injT;
+            cur.push({en: 'e', per: perLbl('E', dE), contrat: 'Injection', kwh: -inj, cost: -injT});
+            out += '<div class="line"><span>Injection : ' + fmt(inj) + ' kWh × ' + num2(pnum($('rgPI').value)) + ' c€</span><span>− ' + fmt(injT) + ' €' + (SEG() === 'P' ? ' TVAC' : '') + '</span></div>';
+            out += '<div class="hint used">Électricité injectée sur le réseau, rachetée au prix d\'injection du contrat' + (SEG() === 'P' ? ' (+ TVA)' : ' (sans TVA pour un particulier)') + ', déduite de la facture.</div>';
+          }
           if (perdu) out += '<div class="hint" style="color:#9a5b00">Production supérieure à la consommation : ' + fmt(perdu) + ' kWh de surplus, non compensés (perdus pour le client).</div>';
           else if (back && tot >= 0) out += '<div class="hint">Compteur qui tourne à l\'envers : index nets (consommation − production).</div>';
         }
