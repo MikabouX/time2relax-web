@@ -32,6 +32,9 @@
   .cpbox{margin-top:6px} .cpbox[hidden]{display:none}
   .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
+  .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
+  .cpacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
   body.embed{max-width:none}
   #zone{flex:1;overflow-y:auto;padding:0 10px 6px}
@@ -99,9 +102,9 @@
   <b id="total">0</b>
   <small id="sous"></small>
   <div class="last" id="last">Dernière raison : —</div>
-  <div class="cpbox" id="cpbox" hidden>
-    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)" placeholder="Texte à copier" title="Copié et gardé en note de la raison d'appel. Pas de nom ni de numéro de client."></textarea>
-    <button type="button" class="copier" id="copier">📋 Copier la raison d'appel</button>
+  <div class="cpbox" id="cpbox">
+    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)"  placeholder="Clique d'abord sur une raison d'appel" title="Copié et gardé en note de la raison d'appel. Pas de nom ni de numéro de client."></textarea>
+    <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier la raison d'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
   </div>
 </div>
 <div id="zone"></div>
@@ -238,7 +241,7 @@
     if (!S.nom){ return demanderNom(true).then(function(){ if (S.nom) ajouterAppel(r); }); }
     nouveauJour();
     var c = catDe(r), now = new Date(), e = {id: uuid(), r: r, c: c ? c.nom : '', at: now.toISOString()};
-    S.journal.push(e); sauver(); dessiner();
+    S.journal.push(e); S.cur = e.id; sauver(); dessiner();
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
     envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at});
   }
@@ -442,8 +445,11 @@
     $('sous').textContent = 'raison' + (tot > 1 ? 's' : '') + " d'appel · " + dateLisible(now);
     var der = S.journal[S.journal.length - 1];
     $('last').textContent = der ? 'Dernière raison : ' + der.r + ' à ' + heure(new Date(der.at)) : 'Dernière raison : —';
-    $('cpbox').hidden = !der;
-    if (der && $('cptxt').dataset.id !== der.id){ $('cptxt').dataset.id = der.id; $('cptxt').value = der.r; }
+    // Appel en cours : la dernière raison cliquée depuis « Nouvel appel ». Sans elle, « Copier » est désactivé.
+    var cur = S.cur ? S.journal.filter(function(x){ return x.id === S.cur; })[0] : null;
+    $('copier').disabled = !cur; $('nouvel').disabled = !cur && !$('cptxt').value;
+    if (cur && $('cptxt').dataset.id !== cur.id){ $('cptxt').dataset.id = cur.id; $('cptxt').value = cur.n || cur.r; }
+    if (!cur && $('cptxt').dataset.id){ $('cptxt').dataset.id = ''; $('cptxt').value = ''; }
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
@@ -496,8 +502,10 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
   }
+  $('nouvel').addEventListener('click', function(){ $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier la raison d'appel"; S.cur = null; sauver(); $('cptxt').value = ''; dessiner(); toast('Nouvel appel : clique sur sa raison'); });
+  $('cptxt').addEventListener('input', function(){ $('nouvel').disabled = !S.cur && !this.value; });
   $('copier').addEventListener('click', function(){
-    var b = this, t = $('cptxt').value;
+    var b = this, t = $('cptxt').value; if (b.disabled) return;
     // Le texte copié est gardé comme note de cette raison d'appel (aussi chez le chef), sauf s'il n'est que le nom de la raison.
     var e = S.journal.filter(function(x){ return x.id === $('cptxt').dataset.id; })[0];
     if (e){ var n = t.trim() === e.r ? '' : t.trim(); if ((e.n || '') !== n){ e.n = n; sauver(); envoyer({t: 'note', id: e.id, n: n}); } }
