@@ -817,7 +817,8 @@
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
           <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
-          <div class="row" id="rgIRow" hidden><span class="clbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
+          <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
+          <div class="row" id="rgINRow" hidden><span class="clbl">Injection creuses</span><input type="text" inputmode="decimal" class="px" id="rgIN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgIN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgIN1t"></span></div>
           <div class="row" id="rgPIRow" hidden><span class="clbl">Prix d'injection</span><input type="text" inputmode="decimal" class="px" id="rgPI" placeholder="c€/kWh" style="width:70px"> <span class="hint">c€/kWh, carte ENGIE du contrat (« injection »)</span></div>
           <div class="hint" id="rgPvHint" hidden style="margin:-2px 0 4px"></div>
           <div class="ctrs" data-en="e"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
@@ -2142,8 +2143,11 @@
     $('rgPc').value = comm ? 'comm' : 'classique';
     $('rgPcRow').hidden = m !== 'comp';
     $('rgIRow').hidden = !(m === 'inj' || (m === 'comp' && comm));
+    var biI = !$('rgIRow').hidden && !$('rgENRow').hidden;   // compteur bi-horaire : injection en heures pleines et en heures creuses
+    $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
+    var c1 = pnum($('rgIN1').value), c2 = pnum($('rgIN2').value); $('rgIN1t').textContent = c1 !== null && c2 !== null ? '= ' + fmt(c2 - c1) + ' kWh' : '';
     $('rgPIRow').hidden = m !== 'inj';
-    var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement ; les kWh compensés paient seulement le réseau (plafonné au tarif prosumer).' : 'Compteur qui tourne à l\'envers : index nets ci-dessus, + tarif prosumer (kVA × tarif) au prorata des jours.')
+    var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement, heures pleines et heures creuses séparément ; les kWh compensés paient seulement le réseau (plafonné au tarif prosumer).' : 'Compteur qui tourne à l\'envers : index nets ci-dessus (heures pleines et creuses compensées séparément), + tarif prosumer (kVA × tarif) au prorata des jours.')
       : m === 'inj' ? 'Index « prélèvement » ci-dessus (énergie, réseau et taxes) ; l\'injection est déduite au prix d\'injection du contrat.' : '';
     $('rgPvHint').textContent = h; $('rgPvHint').hidden = !h;
     var a = pnum($('rgI1').value), b = pnum($('rgI2').value); $('rgI1t').textContent = a !== null && b !== null ? '= ' + fmt(b - a) + ' kWh' : '';
@@ -2259,25 +2263,40 @@
       if (Me){
         hp = Me.hp; hc = Me.hc;
         var tot = hp + (hc || 0), perdu = 0, back = inp_pvClassic();
-        var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), preleve = tot, kComp = 0, injRev = null, pvTxt = '';
+        var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), injN = !$('rgINRow').hidden ? d('rgIN1', 'rgIN2') : null, preleve = tot, kComp = 0, injRev = null, pvTxt = '';
+        if (!$('rgINRow').hidden && inj !== null && injN === null && hc !== null) { miss.push('électricité : index d\'injection en heures creuses (début et fin)'); inj = null; }
+        if (PFe && injN !== null) injN = injN * PFe.fpv;
         if (PFe && inj !== null){ var inj0 = inj; inj = inj * PFe.fpv; projTxtE += ' ; injection ' + fmt(inj0) + ' → ' + fmt(inj) + ' kWh estimés'; }
         if (pvM === 'comp' && pvComm){   // compensation, compteur communicant : prélèvement − injection = kWh nets facturés
           if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
           else {
-            var net = Math.max(0, tot - inj), fk = tot > 0 ? net / tot : 0; kComp = Math.min(tot, inj);
-            if (inj > tot) perdu = inj - tot;
-            hp = hp * fk; hc = hc !== null ? hc * fk : null; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp *= fk; r.hc = r.hc !== null ? r.hc * fk : null; });
-            pvTxt = 'prélevé ' + fmt(tot) + ' − injecté ' + fmt(inj) + ' = '; tot = net;
+            // Compensation par période tarifaire : l'injection des heures pleines compense les heures pleines, celle des heures creuses les heures creuses.
+            var parT = bi() || tri();   // tarif mono-horaire : tout est additionné, la compensation se fait sur le total
+            if (!parT && hc !== null){ hp += hc; hc = null; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp += (r.hc || 0); r.hc = null; }); }
+            var iP = inj, iC = hc !== null ? (injN || 0) : 0; if (hc === null && injN !== null) iP += injN;
+            var nP = Math.max(0, hp - iP), nC = hc !== null ? Math.max(0, hc - iC) : null;
+            kComp = Math.min(hp, iP) + (hc !== null ? Math.min(hc, iC) : 0);
+            perdu = Math.max(0, iP - hp) + (hc !== null ? Math.max(0, iC - hc) : 0);
+            var fkP = hp > 0 ? nP / hp : 0, fkC = hc !== null && hc > 0 ? nC / hc : 0;
+            if (MULTI.e) MULTI.e.forEach(function(r){ r.hp *= fkP; r.hc = r.hc !== null ? r.hc * fkC : null; });
+            pvTxt = 'prélevé ' + fmt(tot) + ' − injecté ' + fmt(iP + iC) + (hc !== null ? ' (par période tarifaire)' : '') + ' = ';
+            hp = nP; hc = nC; tot = nP + (nC || 0);
           }
         }
         if (pvM === 'inj'){
           var pI = pnum($('rgPI').value);
           if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
           else if (pI === null) miss.push('électricité : prix d\'injection (c€/kWh)');
-          else injRev = inj * pI / 100;
+          else { if (injN !== null) inj += injN; injRev = inj * pI / 100; }
         }
         // Compteur qui tourne à l'envers (panneaux, compensation) : un index en baisse est normal ; le surplus est perdu.
-        if (back && tot < 0){ perdu = -tot; hp = 0; hc = hc !== null ? 0 : null; tot = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp = 0; r.hc = r.hc !== null ? 0 : null; }); }
+        // Compensation par période tarifaire : un registre en négatif (surplus) est perdu, il ne compense pas l'autre.
+        if (back && !(bi() || tri()) && hc !== null && (hp < 0 || hc < 0)){ hp = tot; hc = null; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp += (r.hc || 0); r.hc = null; }); }   // mono-horaire : total
+        if (back && (hp < 0 || (hc !== null && hc < 0))){
+          if (hp < 0){ perdu += -hp; hp = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp = 0; }); }
+          if (hc !== null && hc < 0){ perdu += -hc; hc = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hc = r.hc !== null ? 0 : null; }); }
+          tot = hp + (hc || 0);
+        }
         var R = periodsCost('e', tot, hp, hc, dE);
         if (R){
           if (R.rows) dE = R.days;
@@ -2303,7 +2322,7 @@
             out += '<div class="line"><span>Injection : ' + fmt(inj) + ' kWh × ' + num2(pnum($('rgPI').value)) + ' c€</span><span>− ' + fmt(injT) + ' €' + (SEG() === 'P' ? ' TVAC' : '') + '</span></div>';
             out += '<div class="hint used">Électricité injectée sur le réseau, rachetée au prix d\'injection du contrat' + (SEG() === 'P' ? ' (+ TVA)' : ' (sans TVA pour un particulier)') + ', déduite de la facture.</div>';
           }
-          if (perdu) out += '<div class="hint" style="color:#9a5b00">Production supérieure à la consommation : ' + fmt(perdu) + ' kWh de surplus, non compensés (perdus pour le client).</div>';
+          if (perdu) out += '<div class="hint" style="color:#9a5b00">' + (hc !== null ? 'Surplus d\'une période tarifaire (heures pleines ou creuses)' : 'Production supérieure à la consommation') + ' : ' + fmt(perdu) + ' kWh, non compensés (perdus pour le client)' + (hc !== null ? ' : l\'excédent des heures pleines ne compense pas les heures creuses, et inversement' : '') + '.</div>';
           else if (back && tot >= 0) out += '<div class="hint">Compteur qui tourne à l\'envers : index nets (consommation − production).</div>';
         }
       }
