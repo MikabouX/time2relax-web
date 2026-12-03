@@ -880,7 +880,7 @@
           <div class="row"><span class="clbl">Prix</span><span class="hint" id="perHint">prix de l'étape 2</span></div>
           <div id="perList" hidden></div>
         </div>
-        <div class="row rgPrj" hidden style="margin-top:10px"><span class="clbl">Acompte actuel</span><input type="text" inputmode="decimal" class="px" id="rgAcM" style="width:90px"> <span>€ TVAC par mois (électricité + gaz) : remplit le total ci-dessous pour toute la période</span></div>
+        <div class="row rgPrj" hidden style="margin-top:10px"><span class="clbl">Acompte actuel</span><input type="text" inputmode="decimal" class="px" id="rgAcM" style="width:90px"> <span>€ TVAC par mois (électricité + gaz) : remplit le total ci-dessous (11 acomptes sur 1 an, la 12e facture est la régularisation)</span></div>
         <div class="row" style="margin-top:10px"><span class="clbl">Acomptes versés</span><input type="text" inputmode="decimal" class="px" id="rgAc" style="width:90px"> <span id="rgAcU">€ TVAC au total sur la période</span></div>
         <details class="explain ocr" id="ocrBox">
           <summary>Calculer les acomptes depuis une capture d'écran des paiements</summary>
@@ -2221,7 +2221,7 @@
     $('rgProjHint').hidden = !PJ; document.querySelectorAll('.rgPrj').forEach(function(r){ r.hidden = !PJ; });
     if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
     $('rgAcU').textContent = PJ ? '€ TVAC au total sur toute la période (versés + à venir)' : '€ TVAC au total sur la période';
-    if (PJ && document.activeElement === $('rgAcM')){ var am = pnum($('rgAcM').value), dd = showE ? pnum($('rgEd').value) : pnum($('rgGd').value); if (am !== null && dd) $('rgAc').value = String(Math.round(am * Math.round(dd / 365 * 12))); }
+    if (PJ && document.activeElement === $('rgAcM')){ var am = pnum($('rgAcM').value), dd = showE ? pnum($('rgEd').value) : pnum($('rgGd').value); if (am !== null && dd) $('rgAc').value = String(Math.round(am * Math.max(1, Math.round(dd / 365 * 12) - 1))); }   // 11 acomptes sur 1 an : la 12e facture est la régularisation
     regDays('E'); regDays('G');
     $('rgBoxE').hidden = !showE; $('rgBoxG').hidden = !showG;
     regSync(showE, showG);
@@ -2406,7 +2406,7 @@
         var diff = totT - ac;
         out += '<div class="line"><span>Acomptes versés</span><span>− ' + fmt(ac) + ' €</span></div>';
         out += '<div class="line acompte big ' + (Math.abs(diff) < 0.5 ? '' : diff > 0 ? 'apayer' : 'arembourser') + '"><span>' + (PJ ? 'Régularisation prévue' : 'Régularisation') + (Math.abs(diff) < 0.5 ? ' : rien à payer ni à rembourser' : diff > 0 ? ' : à payer' : ' : à rembourser') + '</span><span>' + fmt(Math.abs(diff)) + ' €</span></div>';
-        if (PJ && Math.abs(diff) >= 0.5){ var PFx = projF(showE ? 'E' : 'G'); if (PFx && !PFx.err){ var nR = Math.round((Date.parse(PFx.au) - Date.parse(PFx.le)) / DAY / 30.44); if (nR > 0) out += '<div class="hint">Pour éviter cette régularisation : ' + (diff > 0 ? 'augmenter' : 'baisser') + ' l\'acompte d\'environ <b>' + fmt(Math.ceil(Math.abs(diff) / nR)) + ' € par mois</b> pendant les ' + nR + ' mois restants (jusqu\'au ' + dmy(PFx.au) + ').</div>'; } }
+        if (PJ && Math.abs(diff) >= 0.5){ var PFx = projF(showE ? 'E' : 'G'); if (PFx && !PFx.err){ var nR = Math.round((Date.parse(PFx.au) - Date.parse(PFx.le)) / DAY / 30.44) - 1; if (nR > 0) out += '<div class="hint">Pour éviter cette régularisation : ' + (diff > 0 ? 'augmenter' : 'baisser') + ' l\'acompte d\'environ <b>' + fmt(Math.ceil(Math.abs(diff) / nR)) + ' € par mois</b> sur les ' + nR + ' acomptes restants (avant la régularisation du ' + dmy(PFx.au) + ').</div>'; } }
       } else out += '<div class="hint">Entrez le total des acomptes versés pour obtenir le montant de la régularisation.</div>';
       out += '<div class="hint">Estimation : ' + ((showE && ctrRows('e')) || (showG && ctrRows('g')) ? 'contrats successifs : prix de chaque contrat mois par mois (formule ou prix fixe du mois de signature s\'il est connu, sinon carte du mois)' : ((fmE && monthPieces('e')) || (fmG && monthPieces('g')) ? 'formule du contrat et paramètre de chaque mois ; réseau et taxes du mois quand ils sont encodés, sinon de l\'étape 2' + (perRows().length ? ' ; prix de chaque période pour l\'autre énergie' : '') : (socE && socialPieces('e')) || (socG && socialPieces('g')) ? 'tarif social CREG de chaque trimestre' + (perRows().length ? ' et prix de chaque période' : '') : perRows().length ? 'prix de chaque période' : 'prix de l\'étape 2' + (T && T.mois ? ' (' + moisLbl(T.mois) + ')' : ''))) + ', frais fixes au prorata des jours. La facture réelle peut différer (index estimés, primes, dates exactes des changements de prix).</div>' +
         '<div class="hint">Quand le prix change en cours de période (contrat variable, tarif social), la consommation est répartie entre les mois selon les profils de consommation de Synergrid (RLP 2025-2026), comme le font les gestionnaires de réseau pour un compteur relevé une fois par an : davantage en hiver, surtout pour le gaz (janvier ≈ 18 % de l\'année, juillet ≈ 1,5 %). Les frais fixes restent au prorata des jours.</div>';
