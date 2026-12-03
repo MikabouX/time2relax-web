@@ -37,6 +37,13 @@
   td.del button{border:0;background:none;cursor:pointer;opacity:.55} td.del button:hover{opacity:1}
   .hint{font-size:12px;color:var(--muted)}
   .login{max-width:380px}
+  .top3 ol{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:8px}
+  .top3 li{display:flex;align-items:center;gap:10px;font-size:17px}
+  .top3 li b.m{font-size:24px;width:32px;text-align:center}
+  .top3 li span.n{margin-left:auto;font-weight:700;font-size:18px}
+  .top3 li small, .var{color:#6b7480;font-size:12px}
+  .nt{font-size:12px;color:#5b6575;margin-top:2px;white-space:pre-wrap}
+  body:not(.admin) td.del, body:not(.admin) th.del{display:none}
   tr.sel td{background:#eef4fd}
   [hidden]{display:none!important}
   .nt{font-size:12px;color:#5b6575;margin-top:2px;white-space:pre-wrap}
@@ -48,9 +55,10 @@
   <h1>Topo Admin</h1>
   <span id="who"></span>
   <button id="logout" hidden>Se déconnecter</button>
+  <button id="loginBtn" title="Connexion administrateur (pour supprimer des lignes)">🔒 Admin</button>
 </header>
 <main>
-  <section class="card login" id="loginCard">
+  <section class="card login" id="loginCard" hidden>
     <h2>Connexion administrateur</h2>
     <p class="hint">Même compte que T2R Admin.</p>
     <form id="loginForm">
@@ -61,7 +69,11 @@
     </form>
   </section>
 
-  <div id="app" hidden style="display:grid;gap:14px">
+  <div id="app" style="display:grid;gap:14px">
+    <section class="card top3">
+      <h2>🏆 Top 3 des raisons d'appel du jour <span class="hint">(toutes les personnes)</span></h2>
+      <ol id="top3"></ol>
+    </section>
     <section class="card">
       <div class="row">
         <label>Du <input type="date" id="du"></label>
@@ -147,8 +159,8 @@
   function enter(){
     return rpc('t2r_is_admin', {}).then(function(ok){
       if (ok !== true) throw new Error("Ce compte n'est pas administrateur.");
-      $('loginCard').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('who').textContent = S.email;
-      periode(0);
+      $('loginCard').hidden = true; $('logout').hidden = false; $('loginBtn').hidden = true; $('who').textContent = S.email;
+      document.body.classList.add('admin'); afficher();
     });
   }
   $('loginForm').addEventListener('submit', function(e){
@@ -157,6 +169,7 @@
       S.access = d.access_token; S.refresh = d.refresh_token; store(); $('pwd').value = ''; return enter();
     }).then(function(){ msg('loginMsg', ''); }).catch(function(e){ msg('loginMsg', e.message, 'err'); });
   });
+  $('loginBtn').addEventListener('click', function(){ $('loginCard').hidden = !$('loginCard').hidden; if (!$('loginCard').hidden) $('email').focus(); });
   $('logout').addEventListener('click', function(){ try { sessionStorage.removeItem('topo-admin'); } catch (e) {} location.reload(); });
 
   // ---------- Période ----------
@@ -173,10 +186,50 @@
 
   function charger(){
     msg('msg', 'Chargement…');
-    return rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}).then(function(l){
-      DATA = (l || []).map(function(x){ x.d = new Date(x.at); return x; });
+    var auj = iso(new Date());
+    return Promise.all([
+      rpc('topo_list_pub', {p_du: $('du').value, p_au: $('au').value}),
+      $('du').value === auj && $('au').value === auj ? null : rpc('topo_list_pub', {p_du: auj, p_au: auj})
+    ]).then(function(r){
+      DATA = prep(r[0] || []);
+      top3(r[1] ? prep(r[1]) : DATA);
       remplirFiltres(); afficher(); msg('msg', 'Mis à jour à ' + hm(new Date()), 'ok');
     }).catch(function(e){ msg('msg', e.message, 'err'); });
+  }
+  // ---------- Raisons qui se ressemblent : regroupées (majuscules, accents, ponctuation, pluriels, petites fautes de frappe) ----------
+  function cle(t){
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+      .split(' ').filter(function(w){ return w && !/^(de|du|des|la|le|les|d|l|un|une|pour|sur|a|au|aux|en|et)$/.test(w); })
+      .map(function(w){ return w.length > 3 ? w.replace(/(s|x)$/, '') : w; }).join(' ');
+  }
+  function lev(a, b){
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++){ var c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+    return p[b.length];
+  }
+  // Ajoute à chaque ligne x.g (nom du groupe = variante la plus fréquente) et x.gv (variantes regroupées)
+  function prep(l){
+    l.forEach(function(x){ x.d = new Date(x.at); x.k = cle(x.raison) || x.raison; });
+    var nb = {}; l.forEach(function(x){ nb[x.k] = (nb[x.k] || 0) + 1; });
+    var ks = Object.keys(nb).sort(function(a, b){ return nb[b] - nb[a]; }), chef = {};
+    ks.forEach(function(k){   // une clé proche d'une clé plus fréquente la rejoint (1 faute ; 2 pour les textes longs)
+      for (var i = 0; i < ks.length && ks[i] !== k; i++){ var c = ks[i]; if (chef[c] !== c) continue; if (k.length >= 5 && lev(k, c) <= (k.length >= 12 ? 2 : 1)){ chef[k] = c; return; } }
+      chef[k] = k;
+    });
+    var noms = {}; l.forEach(function(x){ var g = chef[x.k]; (noms[g] = noms[g] || {})[x.raison] = (noms[g][x.raison] || 0) + 1; });
+    var lib = {}, vars = {}; Object.keys(noms).forEach(function(g){ var v = Object.keys(noms[g]).sort(function(a, b){ return noms[g][b] - noms[g][a]; }); lib[g] = v[0]; vars[g] = v; });
+    l.forEach(function(x){ var g = chef[x.k]; x.g = lib[g]; x.gv = vars[g]; });
+    return l;
+  }
+  function varTxt(v){ return v && v.length > 1 ? ' <span class="var" title="' + esc(v.join(' · ')) + '">(+' + (v.length - 1) + ' variante' + (v.length > 2 ? 's' : '') + ')</span>' : ''; }
+  // Top 3 du jour, toutes les personnes confondues
+  function top3(l){
+    var g = grouper(l, function(x){ return x.g; }).slice(0, 3), m = ['🥇', '🥈', '🥉'];
+    $('top3').innerHTML = g.length ? g.map(function(t, i){
+      var lx = l.filter(function(x){ return x.g === t[0]; }), who = grouper(lx, function(x){ return nom(x.agent); }).length;
+      return '<li><b class="m">' + m[i] + '</b><span>' + esc(t[0]) + varTxt(lx[0].gv) + ' <small>' + who + ' personne' + (who > 1 ? 's' : '') + '</small></span><span class="n">' + t[1] + '</span></li>';
+    }).join('') : '<li class="hint">Aucune raison d\'appel encodée aujourd\'hui.</li>';
   }
   function remplirFiltres(){
     [['fAgent', 'agent', 'Toutes les personnes'], ['fCat', 'categorie', 'Toutes les catégories']].forEach(function(f){
@@ -196,26 +249,26 @@
 
   function afficher(){
     var l = filtre(), tot = l.length;
-    var agents = grouper(l, function(x){ return x.agent; }), raisons = grouper(l, function(x){ return x.categorie + '\u0001' + x.raison; });
+    var agents = grouper(l, function(x){ return x.agent; }), raisons = grouper(l, function(x){ return x.g; });
     var jours = grouper(l, function(x){ return x.jour; }).length || 1;
     $('kpis').innerHTML = [
       [tot, "raisons d'appel encodées"],
       [agents.length, 'personne(s)'],
-      [raisons.length ? esc(raisons[0][0].split('\u0001')[1]) : '—', 'raison la plus fréquente'],
+      [raisons.length ? esc(raisons[0][0]) : '—', 'raison la plus fréquente'],
       [l.length ? hm(l[0].d) : '—', 'dernier encodage' + (l.length ? ' (' + esc(nom(l[0].agent)) + ')' : '')],
       [jours > 1 ? Math.round(tot / jours) : tot, jours > 1 ? 'par jour en moyenne' : 'sur la journée']
     ].map(function(k){ return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
 
     var max = raisons.length ? raisons[0][1] : 1;
     $('tRaison').innerHTML = '<tr><th>Raison</th><th>Catégorie</th><th class="n">Nb</th><th class="n">%</th><th style="width:30%"></th></tr>' + raisons.map(function(r){
-      var p = r[0].split('\u0001');
-      return '<tr><td>' + esc(p[1]) + '</td><td>' + esc(p[0]) + '</td><td class="n">' + r[1] + '</td><td class="n">' + Math.round(r[1] * 100 / tot) + '</td><td><div class="bar" style="width:' + (r[1] * 100 / max) + '%"></div></td></tr>';
+      var lx = l.filter(function(x){ return x.g === r[0]; }), cats = grouper(lx, function(x){ return x.categorie; }).map(function(c){ return c[0]; });
+      return '<tr><td>' + esc(r[0]) + varTxt(lx[0].gv) + '</td><td>' + esc(cats.join(', ')) + '</td><td class="n">' + r[1] + '</td><td class="n">' + Math.round(r[1] * 100 / tot) + '</td><td><div class="bar" style="width:' + (r[1] * 100 / max) + '%"></div></td></tr>';
     }).join('');
 
     var sel = $('fAgent').value;
     $('tAgent').innerHTML = '<tr><th>Personne</th><th class="n">Nb</th><th>Top 3</th><th>Dernier</th></tr>' + agents.map(function(a){
       var la = l.filter(function(x){ return x.agent === a[0]; });
-      var top = grouper(la, function(x){ return x.raison; }).slice(0, 3).map(function(t){ return esc(t[0]) + ' (' + t[1] + ')'; }).join(', ');
+      var top = grouper(la, function(x){ return x.g; }).slice(0, 3).map(function(t){ return esc(t[0]) + ' (' + t[1] + ')'; }).join(', ');
       return '<tr data-a="' + esc(a[0]) + '" style="cursor:pointer"' + ('v:' + a[0] === sel ? ' class="sel"' : '') + '><td>' + esc(nom(a[0])) + '</td><td class="n">' + a[1] + '</td><td>' + top + '</td><td>' + hm(la[0].d) + '</td></tr>';
     }).join('');
     $('tAgent').querySelectorAll('[data-a]').forEach(function(tr){ tr.onclick = function(){
@@ -233,8 +286,8 @@
     var plusieursJours = $('du').value !== $('au').value;
     $('nbList').textContent = '(' + tot + ')';
     var vis = l.slice(0, 2000);
-    $('tList').innerHTML = '<tr>' + (plusieursJours ? '<th>Jour</th>' : '') + '<th>Heure</th><th>Personne</th><th>Catégorie</th><th>Raison</th><th></th></tr>' + vis.map(function(x){
-      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + '</td><td class="del"><button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
+    $('tList').innerHTML = '<tr>' + (plusieursJours ? '<th>Jour</th>' : '') + '<th>Heure</th><th>Personne</th><th>Catégorie</th><th>Raison</th><th class="del"></th></tr>' + vis.map(function(x){
+      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + (x.note ? '<div class="nt">📝 ' + esc(x.note) + '</div>' : '') + '</td><td class="del"><button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
     }).join('') + (l.length > vis.length ? '<tr><td colspan="6" class="hint">… ' + (l.length - vis.length) + ' de plus dans le CSV</td></tr>' : '');
     $('tList').querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){
       if (!confirm('Supprimer cette ligne ?')) return;
@@ -252,13 +305,14 @@
   });
   var URL_ = window.URL;
   $('copy').addEventListener('click', function(){
-    var l = filtre(), r = grouper(l, function(x){ return x.raison; });
+    var l = filtre(), r = grouper(l, function(x){ return x.g; });
     var t = "Raisons d'appel du " + ($('du').value === $('au').value ? jl($('du').value) : jl($('du').value) + ' au ' + jl($('au').value)) +
       ($('fAgent').value ? ' – ' + nom($('fAgent').value.slice(2)) : '') + '\n\n' + r.map(function(x, i){ return (i + 1) + '. ' + x[0] + ' : ' + x[1]; }).join('\n') + '\n\nTotal : ' + l.length;
     navigator.clipboard.writeText(t).then(function(){ msg('msg', 'Résumé copié.', 'ok'); }, function(){ msg('msg', 'Copie impossible.', 'err'); });
   });
 
   restore();
+  periode(0);
   if (S.refresh) enter().catch(function(e){ msg('loginMsg', e.message, 'err'); });
 })();
 </script>

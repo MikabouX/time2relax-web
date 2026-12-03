@@ -18,3 +18,7 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Note : le texte copié devient la note de la raison d'appel (colonne `note`, RPC `topo_note`, 500 caractères max ;
   vide s'il n'est que le nom de la raison). Visible dans Topo Admin (📝 sous la raison) et dans le CSV.
 - Case « Autre raison… » : dès 2 lettres, propositions parmi les raisons existantes juste au-dessus (sans accents, tous les mots) ; clic = +1.
+- Topo Admin (3/12/2026) : consultable sans mot de passe (RPC `topo_list_pub`, lecture seule, 3 mois max par demande) ;
+  bouton « 🔒 Admin » pour se connecter et pouvoir supprimer. Rubrique « 🏆 Top 3 du jour » (toutes les personnes).
+  Raisons qui se ressemblent regroupées dans les stats (majuscules, accents, ponctuation, pluriels, mots vides,
+  1 faute de frappe, 2 au-delà de 12 lettres) ; nom affiché = variante la plus fréquente, « (+n variantes) » au survol.

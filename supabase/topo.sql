@@ -160,3 +160,17 @@ end $$;
 revoke all on function public.topo_list(date, date) from public;
 revoke execute on function public.topo_list(date, date) from anon;
 grant execute on function public.topo_list(date, date) to authenticated;
+
+
+-- 3 décembre 2026 : Topo Admin consultable sans mot de passe (lecture seule, 92 jours max par demande).
+-- La suppression (topo_admin_del) reste réservée aux administrateurs.
+create or replace function public.topo_list_pub(p_du date, p_au date)
+returns table(id uuid, at timestamptz, jour date, agent text, categorie text, raison text, note text)
+language sql stable security definer set search_path to 'public' as $$
+  select a.id, a.at, a.jour, a.agent, a.categorie, a.raison, a.note from public.topo_appels a
+   where a.jour between coalesce(p_du, current_date) and coalesce(p_au, current_date)
+     and coalesce(p_au, current_date) - coalesce(p_du, current_date) <= 92
+   order by a.at desc limit 20000;
+$$;
+revoke all on function public.topo_list_pub(date, date) from public;
+grant execute on function public.topo_list_pub(date, date) to anon, authenticated;
