@@ -125,9 +125,9 @@
   .tot.e{border-top:4px solid var(--elec)} .tot.g{border-top:4px solid var(--gas)}
   /* Code couleur des cartes ENGIE : fond orange pâle pour l'électricité, bleu pâle pour le gaz */
   :root{--elec-bg:#fef3ea;--elec-bd:#f9cfae;--gas-bg:#e6f5fc;--gas-bd:#a9dcf3}
-  .tot.e,#blkE,#regSet div#regE{background:var(--elec-bg);border-color:var(--elec-bd)}
-  .tot.g,#blkG,#regSet #regG{background:var(--gas-bg);border-color:var(--gas-bd)}
-  #regSet div#regE,#regSet #regG{border-width:1px;border-style:solid;border-radius:10px;padding:8px 12px}
+  .tot.e,#blkE,#regSet #rgBoxE{background:var(--elec-bg);border-color:var(--elec-bd)}
+  .tot.g,#blkG,#regSet #rgBoxG{background:var(--gas-bg);border-color:var(--gas-bd)}
+  #regSet #rgBoxE,#regSet #rgBoxG{border-width:1px;border-style:solid;border-radius:10px;padding:8px 12px}
   .ctrs{margin-top:6px} .ctr{padding:6px 0 2px;margin-top:6px;border-top:1px dashed rgba(0,0,0,.22)}
   .ecols-eg td:nth-child(2),.ecols-eg th:nth-child(2),.ecols-e td:nth-child(2),.ecols-e th:nth-child(2){background:var(--elec-bg)}
   .ecols-eg td:nth-child(3),.ecols-eg th:nth-child(3),.ecols-g td:nth-child(2),.ecols-g th:nth-child(2){background:var(--gas-bg)}
@@ -850,7 +850,7 @@
           <div class="row" id="rgSigGRow" hidden><span class="clbl">Signé en</span><select id="rgSigG"></select> <span class="hint">prix ou formule de la carte de ce mois</span></div>
           <div class="hint" style="margin:0 0 8px">Mêmes choix qu'à l'étape 2 (mis à jour des deux côtés). Prix tapé à la main : prix de l'énergie seul, comme sur la carte (TVAC particulier, HTVA professionnel) ; réseau, taxes et énergie verte viennent du code postal.</div>
         </div>
-        <div id="regE">
+        <div id="rgBoxE">
           <legend>Électricité</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgEs"> au <input type="date" id="rgEe"> <span class="hint">ou</span> <input type="number" id="rgEd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row"><span class="clbl" id="rgELbl">Heures pleines</span><input type="text" inputmode="decimal" class="px" id="rgE1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgE2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgE1t"></span></div>
@@ -864,7 +864,7 @@
           <div class="hint" id="rgPvHint" hidden style="margin:-2px 0 4px"></div>
           <div class="ctrs" data-en="e"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
         </div>
-        <div id="regG" style="margin-top:10px">
+        <div id="rgBoxG" style="margin-top:10px">
           <legend>Gaz</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
@@ -2194,7 +2194,7 @@
   function regul(showE, showG, P, prosAn){
     rgPvSync();
     regDays('E'); regDays('G');
-    $('regE').hidden = !showE; $('regG').hidden = !showG;
+    $('rgBoxE').hidden = !showE; $('rgBoxG').hidden = !showG;
     regSync(showE, showG);
     $('rgGfRow').hidden = $('rgGu').value !== 'm3';
     document.querySelectorAll('#perList .perM').forEach(perOptions);
