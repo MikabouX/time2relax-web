@@ -375,6 +375,8 @@
   header{padding:8px 20px 11px;display:flex;align-items:center;gap:12px}
   header h1{flex:1}
   header .dispo{display:none!important}
+  .rstbtn{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:50%;cursor:pointer}
+  .rstbtn:hover{background:rgba(255,255,255,.28)} .rstbtn.spin svg{transition:transform .5s;transform:rotate(360deg)}
   .toolsbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:9px;padding:5px 12px;font-weight:650;cursor:pointer}
   .toolsbtn:hover{background:rgba(255,255,255,.28)}
   .dback{position:fixed;inset:0;background:rgba(15,25,40,.35);z-index:40}
@@ -389,6 +391,7 @@
 </head>
 <body>
 <header>
+  <button type="button" class="rstbtn" id="reset" title="Tout recommencer" aria-label="Tout recommencer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
   <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
 </header>
@@ -963,10 +966,6 @@
   </section>
   </form>
 
-  <div class="actions bar">
-    <button type="button" id="reset">Recommencer</button>
-    <button type="button" id="copy">Copier le résultat</button>
-  </div>
   <a class="avis" href="avis/">
     <svg width="34" height="31" viewBox="0 0 34 31" aria-hidden="true"><path d="M17 1.5 L32.5 29.5 H1.5 Z" fill="#ffd400" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/><rect x="15.4" y="10" width="3.2" height="11" rx="1.6" fill="#111"/><circle cx="17" cy="25" r="1.9" fill="#111"/></svg>
     <span><strong>Enquête de satisfaction</strong><br>Donnez votre avis</span>
@@ -2871,13 +2870,7 @@
   showZone(/^#(est|prix|reg|akw|lex|mar)$/.test(location.hash) ? location.hash.slice(1) : (function(){ try { return localStorage.getItem('t2rZone'); } catch (e){ return null; } })());
   document.getElementById('f').addEventListener('input', render);
   document.getElementById('f').addEventListener('change', render);
-  document.getElementById('reset').addEventListener('click', function(){ document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; $('cpGrd').innerHTML = ''; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
-  document.getElementById('copy').addEventListener('click', function(){
-    var btn = this;
-    function done(ok){ btn.textContent = ok ? 'Copié ✓' : 'Copie impossible'; setTimeout(function(){ btn.textContent = 'Copier le résultat'; }, 1500); }
-    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(lastText).then(function(){ done(true); }, function(){ done(false); }); }
-    else { done(false); }
-  });
+  document.getElementById('reset').addEventListener('click', function(){ var rb = this; rb.classList.remove('spin'); void rb.offsetWidth; rb.classList.add('spin'); setTimeout(function(){ rb.classList.remove('spin'); }, 600); window.scrollTo(0, 0); document.getElementById('f').reset(); $('grdE').dataset.choix = $('grdG').dataset.choix = ''; M3SRC = false; GF_MANUEL = false; GF_CP = null; gfSeq++; setFreq('12'); $('cpHint').textContent = CP_HINT; $('cpTel').hidden = true; $('cpCity').textContent = ''; $('cpGrd').innerHTML = ''; hideSug(); resetPrices(); SEGS = []; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; }); onDebut(); render(); });
   // ---------- Copier le contenu d'une zone, en bref ----------
   function zoneText(z){
     function clean(t){ return String(t || '').replace(/\s+/g, ' ').trim(); }

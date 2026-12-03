@@ -73,7 +73,6 @@ CSS = r'''
   .zbtns .zlink::before{content:"🔎"}
   .zbtns .zbtn.on,.zbtns .zbtn[aria-selected=true]{color:var(--accent);background:var(--accent-soft,#e5f2fa)}
   .zbtns .zlink small{display:none}
-  .actions.bar{bottom:calc(58px + env(safe-area-inset-bottom)) !important}
   .step{padding:10px 8px;border-radius:12px}
   .cols,.grid2,.two{grid-template-columns:1fr !important}
   .card.result{position:static !important}
