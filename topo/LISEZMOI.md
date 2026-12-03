@@ -7,7 +7,7 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
   Supabase (table `topo_appels`, RPC `topo_add/del/maj/agent/effacer`, voir `supabase/topo.sql`).
   File d'attente `topo-file` si pas de connexion. Identifiant secret du navigateur : `topo-appareil`.
 - Données envoyées : prénom saisi, catégorie, raison, heure. Aucune donnée client. Gardé 6 mois (cron).
-- `admin/` : connexion compte admin T2R (`t2r_is_admin`), période, filtres personne / catégorie,
+- `admin-gp1izb/` (adresse non listée, déplacée le 3/12/2026 ; l'ancienne /topo/admin/ n'existe plus) : connexion compte admin T2R (`t2r_is_admin`), période, filtres personne / catégorie,
   totaux par raison, par personne, par heure, liste complète, CSV, suppression d'une ligne.
 - L'APK Topo (Mac mini, `~/Claude/topo`) n'envoie rien : seule la version web alimente l'admin.
 - Case modifiable sous la dernière raison (préremplie avec son nom à chaque nouvelle raison) + bouton « 📋 Copier la raison d'appel » qui copie tout le texte de la case.
