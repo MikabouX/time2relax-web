@@ -391,6 +391,9 @@
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg,#f4f6fa);z-index:41;overflow:auto;padding:12px 14px 20px;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
   .dhead{display:flex;align-items:center;justify-content:space-between} .dhead h2{margin:0;font-size:18px}
   .drawer .tools{grid-template-columns:1fr}
+  .topopan{padding-bottom:0;gap:6px;overflow:hidden} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
+  .toolsbtn{white-space:nowrap}
+  @media (max-width:560px){ #topoBtn .lgx{display:none} }
   .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
   .t2rlink:hover{text-decoration:underline}
@@ -438,9 +441,14 @@
 <header>
   <button type="button" class="rstbtn" id="reset" title="Tout recommencer" aria-label="Tout recommencer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
+  <button type="button" class="toolsbtn" id="topoBtn" aria-controls="topoPan" aria-expanded="false" title="Encoder la raison de l'appel (Topo)">＋ Log<span class="lgx"> raison d'appel</span></button>
   <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
 </header>
 <div class="dback" id="dback" hidden></div>
+<aside class="drawer topopan" id="topoPan" aria-label="Raisons d'appel" hidden>
+  <div class="dhead"><h2>📞 Raisons d'appel</h2><button type="button" class="sec" id="topoClose" aria-label="Fermer">✕</button></div>
+  <iframe id="topoFrame" title="Topo : raisons d'appel" allow="clipboard-write"></iframe>
+</aside>
 <aside class="drawer" id="outils" aria-label="Outils" hidden>
   <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
   <div class="dslot" id="cpSlot"></div>
@@ -2650,6 +2658,18 @@
     $('toolsClose').addEventListener('click', close);
     $('dback').addEventListener('click', close);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('outils').hidden) close(); });
+  })();
+  // ---------- Volet « Log raison d'appel » : l'outil Topo (/topo/) dans un volet ; prénom demandé la 1re fois, statistiques vers Topo Admin ----------
+  (function(){
+    function open(){
+      if (!$('topoFrame').src) $('topoFrame').src = '/topo/?embed=1';
+      $('topoPan').hidden = false; $('dback').hidden = false; $('topoBtn').setAttribute('aria-expanded', 'true');
+    }
+    function close(){ $('topoPan').hidden = true; if ($('outils').hidden) $('dback').hidden = true; $('topoBtn').setAttribute('aria-expanded', 'false'); }
+    $('topoBtn').addEventListener('click', function(){ $('topoPan').hidden ? open() : close(); });
+    $('topoClose').addEventListener('click', close);
+    $('dback').addEventListener('click', close);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('topoPan').hidden) close(); });
   })();
   // Lexique : bouton ⓘ → zone Lexique, défilement vers le terme et surbrillance ; « Retour » ramène où on était.
   var ZONE = 'est', LEXFROM = null;

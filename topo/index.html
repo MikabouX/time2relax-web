@@ -28,6 +28,11 @@
   .total b{display:block;font-size:30px;line-height:1.15}
   .total small{font-size:12px}
   .total .last{font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .copier{margin-top:6px;border:0;border-radius:18px;background:var(--pri);color:#fff;font:600 14px inherit;padding:8px 16px;cursor:pointer}
+  .copier[hidden]{display:none}
+  .copier.ok{background:#1f8a4c}
+  body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
+  body.embed{max-width:none}
   #zone{flex:1;overflow-y:auto;padding:0 10px 6px}
   .cat{display:flex;align-items:center;gap:4px;padding:8px 4px 4px;cursor:pointer;color:var(--pri);font-weight:700;font-size:13px;user-select:none}
   .cat .fl{width:16px;display:inline-block;text-align:center}
@@ -93,6 +98,7 @@
   <b id="total">0</b>
   <small id="sous"></small>
   <div class="last" id="last">Dernière raison : —</div>
+  <button type="button" class="copier" id="copier" hidden>📋 Copier la raison d'appel</button>
 </div>
 <div id="zone"></div>
 <div class="hint">Appui long (ou clic droit) sur un bouton : retirer 1, catégorie, renommer, supprimer</div>
@@ -116,6 +122,8 @@
     {nom: 'Divers', raisons: ['Réclamation']}
   ];
   function $(id){ return document.getElementById(id); }
+  var EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) document.body.classList.add('embed');
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function deux(n){ return String(n).padStart(2, '0'); }
   function cleJour(d){ return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
@@ -222,6 +230,7 @@
 
   // ---------- Raisons d'appel ----------
   function ajouterAppel(r){
+    if (!S.nom){ return demanderNom(true).then(function(){ if (S.nom) ajouterAppel(r); }); }
     nouveauJour();
     var c = catDe(r), now = new Date(), e = {id: uuid(), r: r, c: c ? c.nom : '', at: now.toISOString()};
     S.journal.push(e); sauver(); dessiner();
@@ -428,6 +437,7 @@
     $('sous').textContent = 'raison' + (tot > 1 ? 's' : '') + " d'appel · " + dateLisible(now);
     var der = S.journal[S.journal.length - 1];
     $('last').textContent = der ? 'Dernière raison : ' + der.r + ' à ' + heure(new Date(der.at)) : 'Dernière raison : —';
+    $('copier').hidden = !der; if (der) $('copier').dataset.r = der.r;
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
@@ -475,6 +485,16 @@
   $('ajouter').addEventListener('click', ajouterNouvelle);
   $('saisie').addEventListener('keydown', function(e){ if (e.key === 'Enter') ajouterNouvelle(); });
   $('exporter').addEventListener('click', exporter);
+  // Copier la dernière raison d'appel (pour la coller dans l'outil de travail)
+  function copierTexte(t){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
+  }
+  $('copier').addEventListener('click', function(){
+    var b = this, t = b.dataset.r || '';
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié : ' + t; }, function(){ b.textContent = 'Copie impossible'; })
+      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier la raison d'appel"; }, 1600); });
+  });
   $('menu').addEventListener('click', function(){
     choisir('Menu', [
       {v: 'cat', l: '📁 Gérer les catégories'},
@@ -492,7 +512,7 @@
   nouveauJour();
   dessiner();
   vider();
-  if (!S.nom && !lire('topo-vu', false)){ ecrire('topo-vu', true); demanderNom(true); }
+  if (!S.nom && (EMBED || !lire('topo-vu', false))){ ecrire('topo-vu', true); demanderNom(true); }
 })();
 </script>
 </body>

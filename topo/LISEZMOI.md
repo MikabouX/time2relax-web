@@ -10,3 +10,7 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - `admin/` : connexion compte admin T2R (`t2r_is_admin`), période, filtres personne / catégorie,
   totaux par raison, par personne, par heure, liste complète, CSV, suppression d'une ligne.
 - L'APK Topo (Mac mini, `~/Claude/topo`) n'envoie rien : seule la version web alimente l'admin.
+- Bouton « 📋 Copier la raison d'appel » sous la dernière raison : copie son nom (à coller dans l'outil de travail).
+- Prénom demandé avant la première raison encodée s'il manque.
+- `?embed=1` : version intégrée dans le simulateur (bouton « ＋ Log raison d'appel » à côté de 🧰 Outils,
+  volet `#topoPan` de conso-estimation-r8m3, aussi dans prix-mobile). Même navigateur = mêmes données que /topo/.
