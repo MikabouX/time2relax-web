@@ -100,7 +100,7 @@
   <small id="sous"></small>
   <div class="last" id="last">Dernière raison : —</div>
   <div class="cpbox" id="cpbox" hidden>
-    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)" placeholder="Texte à copier"></textarea>
+    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)" placeholder="Texte à copier" title="Copié et gardé en note de la raison d'appel. Pas de nom ni de numéro de client."></textarea>
     <button type="button" class="copier" id="copier">📋 Copier la raison d'appel</button>
   </div>
 </div>
@@ -175,6 +175,7 @@
       case 'maj': return rpc('topo_maj', {p_appareil: APPAREIL, p_ancien: op.ancien, p_nouveau: op.nouveau, p_categorie: op.c});
       case 'agent': return rpc('topo_agent', {p_appareil: APPAREIL, p_agent: op.a});
       case 'eff': return rpc('topo_effacer', {p_appareil: APPAREIL});
+      case 'note': return rpc('topo_note', {p_appareil: APPAREIL, p_id: op.id, p_note: op.n});
     }
     return Promise.resolve();
   }
@@ -497,6 +498,9 @@
   }
   $('copier').addEventListener('click', function(){
     var b = this, t = $('cptxt').value;
+    // Le texte copié est gardé comme note de cette raison d'appel (aussi chez le chef), sauf s'il n'est que le nom de la raison.
+    var e = S.journal.filter(function(x){ return x.id === $('cptxt').dataset.id; })[0];
+    if (e){ var n = t.trim() === e.r ? '' : t.trim(); if ((e.n || '') !== n){ e.n = n; sauver(); envoyer({t: 'note', id: e.id, n: n}); } }
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
       .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier la raison d'appel"; }, 1600); });
   });

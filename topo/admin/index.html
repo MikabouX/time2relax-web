@@ -39,6 +39,7 @@
   .login{max-width:380px}
   tr.sel td{background:#eef4fd}
   [hidden]{display:none!important}
+  .nt{font-size:12px;color:#5b6575;margin-top:2px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@
 
   $('csv').addEventListener('click', function(){
     var q = function(v){ v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lignes = ['jour;heure;personne;categorie;raison'].concat(filtre().slice().reverse().map(function(x){ return [x.jour, hm(x.d), x.agent, x.categorie, x.raison].map(q).join(';'); }));
+    var lignes = ['jour;heure;personne;categorie;raison;note'].concat(filtre().slice().reverse().map(function(x){ return [x.jour, hm(x.d), x.agent, x.categorie, x.raison, x.note || ''].map(q).join(';'); }));
     var a = document.createElement('a');
     a.href = URL_.createObjectURL(new Blob(['﻿' + lignes.join('\r\n')], {type: 'text/csv;charset=utf-8'}));
     a.download = 'topo_' + $('du').value + ($('du').value !== $('au').value ? '_' + $('au').value : '') + '.csv';

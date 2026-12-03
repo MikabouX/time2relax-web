@@ -14,3 +14,5 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Prénom demandé avant la première raison encodée s'il manque.
 - `?embed=1` : version intégrée dans le simulateur (bouton « ＋ Log raison d'appel » à côté de 🧰 Outils,
   volet `#topoPan` de conso-estimation-r8m3, aussi dans prix-mobile). Même navigateur = mêmes données que /topo/.
+- Note : le texte copié devient la note de la raison d'appel (colonne `note`, RPC `topo_note`, 500 caractères max ;
+  vide s'il n'est que le nom de la raison). Visible dans Topo Admin (📝 sous la raison) et dans le CSV.
