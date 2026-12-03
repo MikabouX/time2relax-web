@@ -1682,6 +1682,10 @@
   document.querySelectorAll('input[name="akSeg"]').forEach(function(r){ r.addEventListener('change', function(){
     var m = document.querySelector('input[name="seg"][value="' + r.value + '"]'); if (r.checked && !m.checked){ m.checked = true; m.dispatchEvent(new Event('change', {bubbles: true})); }
   }); });
+  // Idem pour l'énergie : Élec / Gaz du haut ↔ « Énergie » de l'acompte → kWh.
+  document.querySelectorAll('input[name="akEn"]').forEach(function(r){ r.addEventListener('change', function(){
+    var m = document.querySelector('input[name="en"][value="' + r.value + '"]'); if (r.checked && !m.checked){ m.checked = true; m.dispatchEvent(new Event('change', {bubbles: true})); }
+  }); });
   document.querySelectorAll('input[name="seg"]').forEach(function(r){ r.addEventListener('change', function(e){ e.stopPropagation(); var ak = document.querySelector('input[name="akSeg"][value="' + SEG() + '"]'); if (ak) ak.checked = true; onDebut(); fillContracts('e'); fillContracts('g'); applyPrices('e'); applyPrices('g'); render(); }); });
   function debutIso(){ return /^\d{4}-\d{2}/.test($('debut').value) ? $('debut').value.slice(0, 7) + '-01' : null; }
   function debutLbl(x){ var v = x || $('debut').value, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? (+m[3]) + ' ' + moisLbl(m[1] + '-' + m[2] + '-01') : ''; }
@@ -2454,6 +2458,7 @@
   function hubCtl(){
     var en = val('en'), cpt = val('cpt');
     $('hubOnE').checked = en !== 'g'; $('hubOnG').checked = en !== 'e';
+    var akr = document.querySelector('input[name="akEn"][value="' + en + '"]'); if (akr) akr.checked = true;
     $('kgE').classList.toggle('off', en === 'g'); $('kgG').classList.toggle('off', en === 'e');
     document.querySelectorAll('.seg2 button[data-cpt]').forEach(function(b){ b.classList.toggle('on', b.dataset.cpt === cpt); });
     document.querySelectorAll('.segpp button').forEach(function(b){ b.classList.toggle('on', b.dataset.seg === SEG()); });
