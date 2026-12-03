@@ -17,3 +17,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - « 🆕 Nouvel appel » : vide la case ; « Copier » reste grisé tant qu'aucune raison n'a été cliquée ou ajoutée pour cet appel (`S.cur`).
 - Note : le texte copié devient la note de la raison d'appel (colonne `note`, RPC `topo_note`, 500 caractères max ;
   vide s'il n'est que le nom de la raison). Visible dans Topo Admin (📝 sous la raison) et dans le CSV.
+- Case « Autre raison… » : dès 2 lettres, propositions parmi les raisons existantes juste au-dessus (sans accents, tous les mots) ; clic = +1.
