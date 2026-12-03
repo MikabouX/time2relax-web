@@ -44,10 +44,10 @@ rep('<div class="tools">', '<div class="tools" hidden>')
 CSS = r'''
   /* ===== Version mobile (prix-mobile) : générée par tools/build_prix_mobile.py ===== */
   .tools{display:none !important}
-  #offl{display:none;position:sticky;top:0;z-index:50;background:#fff3cd;color:#7a5a00;font-size:12.5px;text-align:center;padding:5px 10px;border-bottom:1px solid #efd98a}
+  #offl{display:none;position:relative;z-index:50;background:#fff3cd;color:#7a5a00;font-size:12.5px;text-align:center;padding:5px 10px;border-bottom:1px solid #efd98a}
   #offl.on{display:block}
   @media (max-width:820px){
-  html,body{overflow-x:hidden}
+  html,body{overflow-x:clip}
   body{font-size:15px;-webkit-text-size-adjust:100%}
   input,select,textarea{font-size:16px !important}
   header{padding:calc(8px + env(safe-area-inset-top)) 14px 12px}
