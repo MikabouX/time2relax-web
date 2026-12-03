@@ -29,7 +29,8 @@
   .total small{font-size:12px}
   .total .last{font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .copier{margin-top:6px;border:0;border-radius:18px;background:var(--pri);color:#fff;font:600 14px inherit;padding:8px 16px;cursor:pointer}
-  .copier[hidden]{display:none}
+  .cpbox{margin-top:6px} .cpbox[hidden]{display:none}
+  .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
   body.embed{max-width:none}
@@ -83,7 +84,7 @@
     :root{--bg:#12161d;--card:#1b212b;--ink:#e6eaf0;--muted:#97a0ae;--line:#2c3441;--pri:#5c9cf0;--pri-soft:#1f3657;--pri-soft-ink:#d6e6ff;--btn:#232b37;--btn-on:#25436b;--badge:#3a4453}
     .r .n{color:#cfd6e0}
     dialog{background:#1b212b;color:var(--ink)} dialog p{color:#c4cbd6}
-    .add select,.add input,dialog input[type=text],.seg button{background:#1b212b;color:var(--ink)}
+    .cpbox textarea,.add select,.add input,dialog input[type=text],.seg button{background:#1b212b;color:var(--ink)}
     pre{background:#232b37}
   }
 </style>
@@ -98,7 +99,10 @@
   <b id="total">0</b>
   <small id="sous"></small>
   <div class="last" id="last">Dernière raison : —</div>
-  <button type="button" class="copier" id="copier" hidden>📋 Copier la raison d'appel</button>
+  <div class="cpbox" id="cpbox" hidden>
+    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)" placeholder="Texte à copier"></textarea>
+    <button type="button" class="copier" id="copier">📋 Copier la raison d'appel</button>
+  </div>
 </div>
 <div id="zone"></div>
 <div class="hint">Appui long (ou clic droit) sur un bouton : retirer 1, catégorie, renommer, supprimer</div>
@@ -437,7 +441,8 @@
     $('sous').textContent = 'raison' + (tot > 1 ? 's' : '') + " d'appel · " + dateLisible(now);
     var der = S.journal[S.journal.length - 1];
     $('last').textContent = der ? 'Dernière raison : ' + der.r + ' à ' + heure(new Date(der.at)) : 'Dernière raison : —';
-    $('copier').hidden = !der; if (der) $('copier').dataset.r = der.r;
+    $('cpbox').hidden = !der;
+    if (der && $('cptxt').dataset.id !== der.id){ $('cptxt').dataset.id = der.id; $('cptxt').value = der.r; }
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
@@ -491,8 +496,8 @@
     return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
   }
   $('copier').addEventListener('click', function(){
-    var b = this, t = b.dataset.r || '';
-    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié : ' + t; }, function(){ b.textContent = 'Copie impossible'; })
+    var b = this, t = $('cptxt').value;
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
       .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier la raison d'appel"; }, 1600); });
   });
   $('menu').addEventListener('click', function(){
