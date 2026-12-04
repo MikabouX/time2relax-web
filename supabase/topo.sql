@@ -174,3 +174,7 @@ language sql stable security definer set search_path to 'public' as $$
 $$;
 revoke all on function public.topo_list_pub(date, date) from public;
 grant execute on function public.topo_list_pub(date, date) to anon, authenticated;
+
+
+-- 4 décembre 2026 : retour à l'accès réservé aux administrateurs (Topo Admin lit via topo_list).
+drop function if exists public.topo_list_pub(date, date);

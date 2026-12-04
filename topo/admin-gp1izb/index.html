@@ -55,10 +55,9 @@
   <h1>Topo Admin</h1>
   <span id="who"></span>
   <button id="logout" hidden>Se déconnecter</button>
-  <button id="loginBtn" title="Connexion administrateur (pour supprimer des lignes)">🔒 Admin</button>
 </header>
 <main>
-  <section class="card login" id="loginCard" hidden>
+  <section class="card login" id="loginCard">
     <h2>Connexion administrateur</h2>
     <p class="hint">Même compte que T2R Admin.</p>
     <form id="loginForm">
@@ -69,7 +68,7 @@
     </form>
   </section>
 
-  <div id="app" style="display:grid;gap:14px">
+  <div id="app" hidden style="display:grid;gap:14px">
     <section class="card top3">
       <h2>🏆 Top 3 des raisons d'appel du jour <span class="hint">(toutes les personnes)</span></h2>
       <ol id="top3"></ol>
@@ -113,6 +112,7 @@
         <h2 style="margin:0;flex:1">Toutes les raisons encodées <span class="hint" id="nbList"></span></h2>
         <button class="sec" id="csv">Télécharger (CSV)</button>
         <button class="sec" id="copy">Copier le résumé</button>
+        <button class="main" id="send" title="Envoyer le résumé et le détail de ce qui est affiché (période et filtres choisis)">✉️ Envoyer</button>
       </div>
       <div class="tw"><table id="tList"></table></div>
       <p class="hint">🗑️ supprime une ligne encodée par erreur (définitif). Données gardées 6 mois.</p>
@@ -159,8 +159,8 @@
   function enter(){
     return rpc('t2r_is_admin', {}).then(function(ok){
       if (ok !== true) throw new Error("Ce compte n'est pas administrateur.");
-      $('loginCard').hidden = true; $('logout').hidden = false; $('loginBtn').hidden = true; $('who').textContent = S.email;
-      document.body.classList.add('admin'); afficher();
+      $('loginCard').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('who').textContent = S.email;
+      document.body.classList.add('admin'); periode(0);
     });
   }
   $('loginForm').addEventListener('submit', function(e){
@@ -169,7 +169,6 @@
       S.access = d.access_token; S.refresh = d.refresh_token; store(); $('pwd').value = ''; return enter();
     }).then(function(){ msg('loginMsg', ''); }).catch(function(e){ msg('loginMsg', e.message, 'err'); });
   });
-  $('loginBtn').addEventListener('click', function(){ $('loginCard').hidden = !$('loginCard').hidden; if (!$('loginCard').hidden) $('email').focus(); });
   $('logout').addEventListener('click', function(){ try { sessionStorage.removeItem('topo-admin'); } catch (e) {} location.reload(); });
 
   // ---------- Période ----------
@@ -188,8 +187,8 @@
     msg('msg', 'Chargement…');
     var auj = iso(new Date());
     return Promise.all([
-      rpc('topo_list_pub', {p_du: $('du').value, p_au: $('au').value}),
-      $('du').value === auj && $('au').value === auj ? null : rpc('topo_list_pub', {p_du: auj, p_au: auj})
+      rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}),
+      $('du').value === auj && $('au').value === auj ? null : rpc('topo_list', {p_du: auj, p_au: auj})
     ]).then(function(r){
       DATA = prep(r[0] || []);
       top3(r[1] ? prep(r[1]) : DATA);
@@ -287,7 +286,7 @@
     $('nbList').textContent = '(' + tot + ')';
     var vis = l.slice(0, 2000);
     $('tList').innerHTML = '<tr>' + (plusieursJours ? '<th>Jour</th>' : '') + '<th>Heure</th><th>Personne</th><th>Catégorie</th><th>Raison</th><th class="del"></th></tr>' + vis.map(function(x){
-      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + (x.note ? '<div class="nt">📝 ' + esc(x.note) + '</div>' : '') + '</td><td class="del"><button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
+      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + (x.note ? '<div class="nt">📝 ' + esc(x.note) + '</div>' : '') + '</td><td class="del"><button class="env" data-env="' + x.id + '" title="Envoyer cette raison d\'appel" aria-label="Envoyer">✉️</button> <button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
     }).join('') + (l.length > vis.length ? '<tr><td colspan="6" class="hint">… ' + (l.length - vis.length) + ' de plus dans le CSV</td></tr>' : '');
     $('tList').querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){
       if (!confirm('Supprimer cette ligne ?')) return;
@@ -304,15 +303,33 @@
     document.body.appendChild(a); a.click(); a.remove();
   });
   var URL_ = window.URL;
-  $('copy').addEventListener('click', function(){
+  function resume(){
     var l = filtre(), r = grouper(l, function(x){ return x.g; });
-    var t = "Raisons d'appel du " + ($('du').value === $('au').value ? jl($('du').value) : jl($('du').value) + ' au ' + jl($('au').value)) +
+    return "Raisons d'appel du " + ($('du').value === $('au').value ? jl($('du').value) : jl($('du').value) + ' au ' + jl($('au').value)) +
       ($('fAgent').value ? ' – ' + nom($('fAgent').value.slice(2)) : '') + '\n\n' + r.map(function(x, i){ return (i + 1) + '. ' + x[0] + ' : ' + x[1]; }).join('\n') + '\n\nTotal : ' + l.length;
+  }
+  function ligne(x){ return jl(x.jour) + ' ' + hm(x.d) + ' – ' + nom(x.agent) + ' – ' + x.categorie + ' – ' + x.raison + (x.note ? '\n   📝 ' + x.note : ''); }
+  // Envoi au cas par cas : partage du téléphone/ordinateur s'il existe, sinon e-mail (texte complet aussi copié).
+  function envoyer(sujet, texte){
+    if (navigator.share) return navigator.share({title: sujet, text: texte}).catch(function(){});
+    var corps = texte.length > 1800 ? texte.slice(0, 1800) + '\n… (texte complet copié : coller ici)' : texte;
+    if (navigator.clipboard) navigator.clipboard.writeText(texte).catch(function(){});
+    location.href = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
+  }
+  $('send').addEventListener('click', function(){
+    var l = filtre().slice().reverse();
+    envoyer('Topo : ' + resume().split('\n')[0], resume() + '\n\nDétail :\n' + l.map(ligne).join('\n'));
+  });
+  $('tList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-env]'); if (!b) return;
+    var x = DATA.filter(function(y){ return y.id === b.dataset.env; })[0]; if (x) envoyer('Topo : raison d\'appel de ' + nom(x.agent), ligne(x));
+  });
+  $('copy').addEventListener('click', function(){
+    var t = resume();
     navigator.clipboard.writeText(t).then(function(){ msg('msg', 'Résumé copié.', 'ok'); }, function(){ msg('msg', 'Copie impossible.', 'err'); });
   });
 
   restore();
-  periode(0);
   if (S.refresh) enter().catch(function(e){ msg('loginMsg', e.message, 'err'); });
 })();
 </script>
