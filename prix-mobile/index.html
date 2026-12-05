@@ -614,6 +614,14 @@
           <label><input type="radio" name="w" value="autre">Mazout / autre</label>
         </div>
       </fieldset>
+      <fieldset>
+        <legend title="Plaques gaz : environ 250 kWh de gaz par an au lieu de 210 kWh d'électricité. Cuisinière gaz complète (plaques + four) : environ 500 kWh de gaz au lieu de 350 kWh d'électricité (ADEME, via Selectra).">Cuisson</legend>
+        <div class="opts">
+          <label><input type="radio" name="ck" value="elec" checked>Électrique</label>
+          <label><input type="radio" name="ck" value="plaques">Plaques gaz</label>
+          <label><input type="radio" name="ck" value="gaz">Cuisinière gaz</label>
+        </div>
+      </fieldset>
       <fieldset id="evSet">
         <legend>Voiture électrique / hybride</legend>
         <div class="opts">
@@ -743,7 +751,7 @@
         <li>Panneaux solaires : 900 kWh produits par kWc et par an en Belgique. Part consommée directement : 30 % sans batterie, 65 % avec batterie de capacité inconnue. Capacité connue : 30 % + 220 kWh par an et par kWh utile, plafonné à 80 % de la production. Avec batterie, les panneaux couvrent au plus 80 % de la consommation (estimation). Une injection relevée remplace ces estimations.</li>
         <li>Prix encodés HTVA ; TVA de 6 % pour les particuliers et de 21 % pour les professionnels (6 % avec une attestation sur l'honneur d'usage non professionnel). Coût : kWh facturés × prix du kWh + frais fixes annuels ; acompte = coût annuel TVAC ÷ 12 (÷ 6 tous les 2 mois, ÷ 4 par trimestre, ÷ 2 par semestre), arrondi à l'euro, avec le minimum ENGIE de 5 € par mois et par énergie. Avec panneaux solaires, on facture la consommation nette (compensation) ou l'électricité prélevée (injection), sans compter le revenu de l'injection. Compteur bi-horaire : prix moyen selon la part de nuit indiquée.</li>
         <li>Tarif prosumer (Wallonie, compensation) : compteur classique = puissance de l'onduleur (kVA) × tarif du gestionnaire en €/kVA ; compteur double flux ou communicant = kWh prélevés compensés par l'injection × coûts de réseau (distribution + transport), sans dépasser le forfait (ristourne de la différence) ; ces kWh compensés ne paient pas l'énergie. Les kWh consommés au-delà de la production paient énergie, réseau et taxes. Électricité prélevée estimée avec la même part d'autoconsommation (30 % sans batterie, 65 % avec).</li>
-        <li>Les cinq personnes et plus utilisent la ligne « 5 personnes ». La cuisson n'est pas comptée à part.</li>
+        <li>Les cinq personnes et plus utilisent la ligne « 5 personnes ». La base compte une cuisson électrique. Cuisson au gaz (ADEME, via Selectra) : plaques ≈ 250 kWh de gaz au lieu de 200 kWh d'électricité ; cuisinière complète ≈ 500 kWh de gaz au lieu de 350 kWh d'électricité.</li>
       </ul>
     </details>
       </div>
@@ -861,6 +869,7 @@
           <div class="row" id="rgENRow"><span class="clbl">Heures creuses</span><input type="text" inputmode="decimal" class="px" id="rgN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgN1t"></span></div>
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
           <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
+          <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
           <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
           <div class="row" id="rgINRow" hidden><span class="clbl">Injection creuses</span><input type="text" inputmode="decimal" class="px" id="rgIN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgIN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgIN1t"></span></div>
@@ -872,6 +881,7 @@
           <legend>Gaz</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgGm"></div>
+          <div class="row rgPrj" hidden><span class="clbl">Chauffage</span><select id="rgGch"><option value="oui">Chauffage au gaz (plus en hiver)</option><option value="non">Pas de chauffage au gaz (cuisson, eau chaude : régulier)</option></select></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
           <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,55" style="width:60px"> <span>kWh par m³ <span class="hint">(celui du décompte est le plus précis)</span></span> <span class="hint gfnote"></span></div>
           <div class="ctrs" data-en="g"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
@@ -1122,6 +1132,11 @@
       lines.push({label: "Eau chaude mazout / autre", e: 0, g: -ecsGas});
       g -= ecsGas;
     }
+    // Cuisson au gaz : la base compte une cuisson électrique (ADEME : plaques 210 kWh élec ou 250 kWh gaz ; cuisinière complète 350 kWh élec ou 500 kWh gaz).
+    if (input.cook === 'plaques' || input.cook === 'gaz'){
+      var ck = input.cook === 'gaz' ? {e: 350, g: 500, l: 'Cuisinière gaz (plaques + four)'} : {e: 200, g: 250, l: 'Plaques de cuisson au gaz'};
+      lines.push({label: ck.l, e: -ck.e, g: ck.g}); e -= ck.e; g += ck.g;
+    }
     // Profil de consommation : Économe −20 %, Relax −10 %, Calories + +10 % (sur le ménage, le chauffage et les équipements).
     var niv = input.niv || 1;
     if (niv !== 1){
@@ -1177,6 +1192,7 @@
       energies: val('en'),
       heating: val('h'),
       water: val('w'),
+      cook: val('ck'),
       ev: val('ev') === '1',
       km: num('km'),
       vehicles: (function(){ var n = +($('evN') ? $('evN').value : 1), out = []; for (var i = 1; i <= n; i++) out.push({t: $('ev' + i + 't').value, km: num(i === 1 ? 'km' : 'km' + i), c: num('ev' + i + 'c') || (($('ev' + i + 't').value === 'h') ? 20 : 18)}); return out; })(),
@@ -2187,6 +2203,8 @@
     if (document.activeElement !== $('rgPv')) $('rgPv').value = m;
     $('rgPc').value = comm ? 'comm' : 'classique';
     $('rgPcRow').hidden = m !== 'comp';
+    $('rgKvaRow').hidden = m === '0';
+    if (document.activeElement !== $('rgKva')) $('rgKva').value = $('kwe').value || $('kwc').value || '';
     $('rgIRow').hidden = !(m === 'inj' || (m === 'comp' && comm));
     var biI = !$('rgIRow').hidden && !$('rgENRow').hidden;   // compteur bi-horaire : injection en heures pleines et en heures creuses
     $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
@@ -2198,6 +2216,8 @@
     var a = pnum($('rgI1').value), b = pnum($('rgI2').value); $('rgI1t').textContent = a !== null && b !== null ? '= ' + fmt(b - a) + ' kWh' : '';
   }
   $('rgPv').addEventListener('change', function(e){ e.stopPropagation(); var m = this.value; setRadio('pv', m === '0' ? '0' : '1'); if (m !== '0') setRadio('comp', m === 'comp' ? '1' : '0'); if (m === 'inj') setRadio('pcpt', 'comm'); render(); });
+  $('rgGch').addEventListener('change', function(e){ e.stopPropagation(); this.dataset.set = '1'; render(); });
+  $('rgKva').addEventListener('input', function(e){ e.stopPropagation(); var v = this.value; if ($('kwe').value) $('kwe').value = v; else $('kwc').value = v; render(); });
   $('rgPc').addEventListener('change', function(e){ e.stopPropagation(); setRadio('pcpt', this.value); render(); });
   ['rgPv', 'rgPc'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); }); });
   // ---------- Régularisation future : index du jour → extrapolation jusqu'à la fin de la période ----------
@@ -2213,13 +2233,14 @@
     var s0 = Date.parse(a), m0 = Date.parse(m), e0 = Date.parse(b);
     if (!(s0 < m0 && m0 <= e0)) return {err: (en === 'e' ? 'électricité' : 'gaz') + ' : la date des index du jour doit être entre le début et la fin'};
     var w1 = profW(en, s0, m0), w2 = profW(en, s0, e0);
-    return {f: w1 > 0 ? w2 / w1 : (e0 - s0) / (m0 - s0), fpv: solW(s0, e0) / Math.max(solW(s0, m0), 1e-6), du: a, au: b, le: m, part: w1 / w2};
+    if (en === 'g' && $('rgGch').value === 'non'){ w1 = m0 - s0; w2 = e0 - s0; }   // gaz sans chauffage : consommation régulière, au prorata des jours
+    return {s0: s0, m0: m0, e0: e0, f: w1 > 0 ? w2 / w1 : (e0 - s0) / (m0 - s0), fpv: solW(s0, e0) / Math.max(solW(s0, m0), 1e-6), du: a, au: b, le: m, part: w1 / w2};
   }
   function regul(showE, showG, P, prosAn){
     rgPvSync();
     var PJ = proj();
     $('rgProjHint').hidden = !PJ; document.querySelectorAll('.rgPrj').forEach(function(r){ r.hidden = !PJ; });
-    if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
+    if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); if (!$('rgGch').dataset.set){ $('rgGch').dataset.set = '1'; $('rgGch').value = val('h') === 'gaz' || val('h') === 'poelegaz' ? 'oui' : 'non'; } }
     $('rgAcU').textContent = PJ ? '€ TVAC au total sur toute la période (versés + à venir)' : '€ TVAC au total sur la période';
     if (PJ && document.activeElement === $('rgAcM')){ var am = pnum($('rgAcM').value), dd = showE ? pnum($('rgEd').value) : pnum($('rgGd').value); if (am !== null && dd) $('rgAc').value = String(Math.round(am * Math.max(1, Math.round(dd / 365 * 12) - 1))); }   // 11 acomptes sur 1 an : la 12e facture est la régularisation
     regDays('E'); regDays('G');
@@ -2303,6 +2324,15 @@
     if (showE){
       var dE = days('rgEd'), hp = d('rgE1', 'rgE2'), hc = d('rgN1', 'rgN2'), PFe = projF('E'), projTxtE = '';
       if (PFe && (PFe.err || ctrRows('e'))){ miss.push(PFe.err || 'électricité : estimation future avec une seule période'); hp = null; }
+      else if (PFe && hp !== null && inp_pvClassic()){
+        // Index nets = consommation − production : chaque partie a son propre profil (la production est surtout en été).
+        if (!(bi() || tri()) && hc !== null){ hp += hc; hc = null; }
+        var kv = pnum($('kwe').value) || num('kwc') || 4.5, Py = kv * K.pvKwhKwc, solSo = solW(PFe.s0, PFe.m0), solTot = solW(PFe.s0, PFe.e0), bas = false, n0 = hp + (hc || 0);
+        var est = function(N, sh){ var Pso = Py * sh * solSo, Cso = N + Pso; if (Cso < 0){ bas = true; Cso = 0; } return {n: Cso * PFe.f - Py * sh * solTot, c: Cso * PFe.f}; };
+        var rP = est(hp, hc !== null ? 0.71 : 1), rC = hc !== null ? est(hc, 0.29) : null;   // bi-horaire : production ≈ 71 % en heures pleines (jours de semaine), 29 % en creuses (week-end)
+        hp = rP.n; hc = rC ? rC.n : null;
+        projTxtE = 'index nets ' + fmt(n0) + ' kWh du ' + dmy(PFe.du) + ' au ' + dmy(PFe.le) + ' ; production estimée ' + String(kv).replace('.', ',') + ' kVA × ' + K.pvKwhKwc + ' = ' + fmt(Py) + ' kWh/an (' + Math.round(solSo / solTot * 100) + ' % déjà produits, ' + Math.round(PFe.part * 100) + ' % de la consommation déjà faite) → consommation ≈ ' + fmt(rP.c + (rC ? rC.c : 0)) + ' kWh/an, index nets estimés ' + fmt(hp + (hc || 0)) + ' kWh au ' + dmy(PFe.au) + (bas ? ' ⚠️ index nets plus bas que la production estimée : vérifier les kVA' : '');
+      }
       else if (PFe && hp !== null){ var hp0 = hp + (hc || 0); hp *= PFe.f; hc = hc !== null ? hc * PFe.f : null; projTxtE = fmt(hp0) + ' kWh relevés du ' + dmy(PFe.du) + ' au ' + dmy(PFe.le) + ' (' + Math.round(PFe.part * 100) + ' % de la consommation de l\'année selon le profil) → ' + fmt(hp + (hc || 0)) + ' kWh estimés au ' + dmy(PFe.au); }
       var Me = hp !== null ? multi('e', hp, hc) : null;
       if (Me){
@@ -2357,7 +2387,7 @@
           }
           var tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
           cur.push({en: 'e', per: perLbl('E', dE), contrat: segContrat('e'), kwh: tot, cost: tE});
-          var det = (pvTxt ? pvTxt : '') + (hc !== null ? fmt(hp) + ' kWh pleines + ' + fmt(hc) + ' kWh creuses' + (bi() || tri() ? '' : ' (additionnés, compteur simple)') : fmt(tot) + ' kWh' + (pvTxt ? ' nets' : ' (index unique)'));
+          var det = (pvTxt ? pvTxt : '') + (hc !== null ? fmt(hp) + ' kWh pleines + ' + fmt(hc) + ' kWh creuses' + (bi() || tri() ? '' : ' (additionnés, compteur simple)') : fmt(tot) + ' kWh' + (pvTxt || back ? ' nets' : $('rgN1').value || $('rgN2').value ? ' (registres additionnés, tarif mono-horaire)' : ' (index unique)'));
           out += '<div class="line"><span>Électricité : ' + det + ' sur ' + fmt(dE) + ' jours' + (!back && (hp < 0 || (hc !== null && hc < 0)) ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + '</span><span>' + fmt(tE) + ' € TVAC</span></div>';
           out += '<div class="hint used">Consommation ' + fmt(R.c * (1 + rate)) + ' € + frais fixes ' + fmt(R.fx * (1 + rate)) + ' € (' + fmt(dE) + '/365 jours)' + (prE ? (val('pcpt') === 'comm' ? ' + réseau des kWh compensés ' + (prHow ? '(' + prHow + ') ' : '') : ' + prosumer ') + fmt(prE * (1 + rate)) + ' €' : '') + ' TVAC' + (R.det.length && !R.rows ? ' · ' + R.det.join(', ') : '') + '</div>' + (R.rows ? R.det.map(function(x){ return '<div class="hint">• ' + esc(x) + '</div>'; }).join('') : '');
           if (projTxtE) out += '<div class="hint used">📅 Estimation future : ' + esc(projTxtE) + '.</div>';
@@ -2375,7 +2405,7 @@
     if (showG){
       var dG = days('rgGd'), g = d('rgG1', 'rgG2'), PFg = projF('G'), projTxtG = '';
       if (PFg && (PFg.err || ctrRows('g'))){ miss.push(PFg.err || 'gaz : estimation future avec une seule période'); g = null; }
-      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + ' % de l\'année selon le profil) → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
+      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + ($('rgGch').value === 'non' ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil, chauffage au gaz)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
       var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1, Mg = g !== null ? multi('g', g * f, null) : null;
       if (Mg){
         var kG = Mg.hp, RG; g = kG / f; RG = periodsCost('g', kG, null, null, dG);
@@ -3011,7 +3041,7 @@
   // Outil 3 : consommation entre les index (fin − début), à côté des index.
   function idxTotals(){
     function diff(a, b){ var x = pnum($(a).value), y = pnum($(b).value); return x === null || y === null ? null : y - x; }
-    function show(id, d, unit, extra){ var el = $(id); el.classList.toggle('bad', d !== null && d < 0); el.textContent = d === null ? '' : d < 0 ? 'fin plus petite que le début' : '= ' + (unit === 'm³' ? (Math.round(d * 10) / 10).toLocaleString('fr-BE') : fmt(d)) + ' ' + unit + (extra || ''); }
+    function show(id, d, unit, extra){ var el = $(id), envers = unit === 'kWh' && id !== 'rgG1t' && inp_pvClassic(); el.classList.toggle('bad', d !== null && d < 0 && !envers); el.textContent = d === null ? '' : d < 0 ? (envers ? '= ' + fmt(d) + ' kWh (compteur qui a reculé)' : 'fin plus petite que le début') : '= ' + (unit === 'm³' ? (Math.round(d * 10) / 10).toLocaleString('fr-BE') : fmt(d)) + ' ' + unit + (extra || ''); }
     var e = diff('rgE1', 'rgE2'), n = diff('rgN1', 'rgN2');
     show('rgE1t', e, 'kWh'); show('rgN1t', n, 'kWh');
     var both = e !== null && n !== null && e >= 0 && n >= 0;
