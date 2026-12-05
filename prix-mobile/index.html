@@ -860,6 +860,12 @@
         </div>
         <label class="check" style="margin:2px 0 8px"><input type="checkbox" id="rgProj"> Estimer une régularisation future (avec les index d'aujourd'hui)</label>
         <div class="hint" id="rgProjHint" hidden style="margin:-4px 0 8px">Début de la période, index de début, index du jour et leur date ; fin de la période = date de la future facture (1 an après le début si vide). La consommation jusqu'à la fin est extrapolée selon les profils Synergrid (et la production solaire selon un profil belge moyen). Mois futurs : prix connus les plus récents.</div>
+        <div class="row rgPrj" hidden style="margin:-2px 0 8px;flex-wrap:wrap;gap:4px 14px"><span class="clbl">Chauffage</span>
+          <label class="check"><input type="checkbox" class="rgCh" value="gaz" checked> Gaz</label>
+          <label class="check"><input type="checkbox" class="rgCh" value="elec"> Électrique</label>
+          <label class="check"><input type="checkbox" class="rgCh" value="pac"> Pompe à chaleur</label>
+          <label class="check"><input type="checkbox" class="rgCh" value="autre"> Autre (mazout, bois, pellets)</label>
+          <span class="hint" style="width:100%">Plusieurs choix possibles s'il combine. Le chauffage pèse surtout en hiver (profil Synergrid du gaz) ; sans chauffage au gaz, le gaz (cuisson, eau chaude) est régulier.</span></div>
         <div id="rgBoxE">
           <legend>Électricité</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgEs"> au <input type="date" id="rgEe"> <span class="hint">ou</span> <input type="number" id="rgEd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
@@ -881,7 +887,6 @@
           <legend>Gaz</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgGm"></div>
-          <div class="row rgPrj" hidden><span class="clbl">Chauffage</span><select id="rgGch"><option value="oui">Profil Synergrid (par défaut)</option><option value="non">Client sans chauffage au gaz (cuisson, eau chaude) : au prorata des jours</option></select></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
           <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,55" style="width:60px"> <span>kWh par m³ <span class="hint">(celui du décompte est le plus précis)</span></span> <span class="hint gfnote"></span></div>
           <div class="ctrs" data-en="g"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
@@ -2216,7 +2221,10 @@
     var a = pnum($('rgI1').value), b = pnum($('rgI2').value); $('rgI1t').textContent = a !== null && b !== null ? '= ' + fmt(b - a) + ' kWh' : '';
   }
   $('rgPv').addEventListener('change', function(e){ e.stopPropagation(); var m = this.value; setRadio('pv', m === '0' ? '0' : '1'); if (m !== '0') setRadio('comp', m === 'comp' ? '1' : '0'); if (m === 'inj') setRadio('pcpt', 'comm'); render(); });
-  $('rgGch').addEventListener('change', function(e){ e.stopPropagation(); this.dataset.set = '1'; render(); });
+  document.querySelectorAll('.rgCh').forEach(function(c){ c.addEventListener('change', function(e){ e.stopPropagation(); render(); }); });
+  function chauf(v){ var c = document.querySelector('.rgCh[value="' + v + '"]'); return !!(c && c.checked); }
+  // Part de l'électricité qui sert au chauffage (estimation) : radiateurs 60 %, pompe à chaleur 50 % ; moitié s'il combine avec le gaz ou un autre moyen.
+  function partChaufElec(){ var h = chauf('elec') ? 0.6 : chauf('pac') ? 0.5 : 0; if (h && (chauf('gaz') || chauf('autre'))) h /= 2; return h; }
   $('rgKva').addEventListener('input', function(e){ e.stopPropagation(); var v = this.value; if ($('kwe').value) $('kwe').value = v; else $('kwc').value = v; render(); });
   $('rgPc').addEventListener('change', function(e){ e.stopPropagation(); setRadio('pcpt', this.value); render(); });
   ['rgPv', 'rgPc'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); }); });
@@ -2233,7 +2241,11 @@
     var s0 = Date.parse(a), m0 = Date.parse(m), e0 = Date.parse(b);
     if (!(s0 < m0 && m0 <= e0)) return {err: (en === 'e' ? 'électricité' : 'gaz') + ' : la date des index du jour doit être entre le début et la fin'};
     var w1 = profW(en, s0, m0), w2 = profW(en, s0, e0);
-    if (en === 'g' && $('rgGch').value === 'non'){ w1 = m0 - s0; w2 = e0 - s0; }   // gaz sans chauffage : consommation régulière, au prorata des jours
+    if (en === 'g' && !chauf('gaz')){ w1 = m0 - s0; w2 = e0 - s0; }   // gaz sans chauffage : consommation régulière, au prorata des jours
+    if (en === 'e' && partChaufElec() > 0){   // chauffage électrique : cette part suit le profil de chauffage (Synergrid gaz)
+      var hE = partChaufElec(), sE = w2 > 0 ? w1 / w2 : 0, gw2 = profW('g', s0, e0), sG = gw2 > 0 ? profW('g', s0, m0) / gw2 : sE;
+      w1 = (1 - hE) * sE + hE * sG; w2 = 1;
+    }
     return {s0: s0, m0: m0, e0: e0, f: w1 > 0 ? w2 / w1 : (e0 - s0) / (m0 - s0), fpv: solW(s0, e0) / Math.max(solW(s0, m0), 1e-6), du: a, au: b, le: m, part: w1 / w2};
   }
   function regul(showE, showG, P, prosAn){
@@ -2333,7 +2345,7 @@
         hp = rP.n; hc = rC ? rC.n : null;
         projTxtE = 'index nets ' + fmt(n0) + ' kWh du ' + dmy(PFe.du) + ' au ' + dmy(PFe.le) + ' ; production estimée ' + String(kv).replace('.', ',') + ' kVA × ' + K.pvKwhKwc + ' = ' + fmt(Py) + ' kWh/an (' + Math.round(solSo / solTot * 100) + ' % déjà produits, ' + Math.round(PFe.part * 100) + ' % de la consommation déjà faite) → consommation ≈ ' + fmt(rP.c + (rC ? rC.c : 0)) + ' kWh/an, index nets estimés ' + fmt(hp + (hc || 0)) + ' kWh au ' + dmy(PFe.au) + (bas ? ' ⚠️ index nets plus bas que la production estimée : vérifier les kVA' : '');
       }
-      else if (PFe && hp !== null){ var hp0 = hp + (hc || 0); hp *= PFe.f; hc = hc !== null ? hc * PFe.f : null; projTxtE = fmt(hp0) + ' kWh relevés du ' + dmy(PFe.du) + ' au ' + dmy(PFe.le) + ' (' + Math.round(PFe.part * 100) + ' % de la consommation de l\'année selon le profil) → ' + fmt(hp + (hc || 0)) + ' kWh estimés au ' + dmy(PFe.au); }
+      else if (PFe && hp !== null){ var hp0 = hp + (hc || 0); hp *= PFe.f; hc = hc !== null ? hc * PFe.f : null; projTxtE = fmt(hp0) + ' kWh relevés du ' + dmy(PFe.du) + ' au ' + dmy(PFe.le) + ' (' + Math.round(PFe.part * 100) + ' % de la consommation de l\'année selon le profil' + (partChaufElec() ? ', dont ' + Math.round(partChaufElec() * 100) + ' % de chauffage électrique au rythme de l\'hiver' : '') + ') → ' + fmt(hp + (hc || 0)) + ' kWh estimés au ' + dmy(PFe.au); }
       var Me = hp !== null ? multi('e', hp, hc) : null;
       if (Me){
         hp = Me.hp; hc = Me.hc;
@@ -2405,7 +2417,7 @@
     if (showG){
       var dG = days('rgGd'), g = d('rgG1', 'rgG2'), PFg = projF('G'), projTxtG = '';
       if (PFg && (PFg.err || ctrRows('g'))){ miss.push(PFg.err || 'gaz : estimation future avec une seule période'); g = null; }
-      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + ($('rgGch').value === 'non' ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil Synergrid)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
+      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + (!chauf('gaz') ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil Synergrid)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
       var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1, Mg = g !== null ? multi('g', g * f, null) : null;
       if (Mg){
         var kG = Mg.hp, RG; g = kG / f; RG = periodsCost('g', kG, null, null, dG);
