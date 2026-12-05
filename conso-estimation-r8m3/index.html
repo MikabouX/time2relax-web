@@ -819,7 +819,9 @@
           <label class="check"><input type="checkbox" class="rgCh" value="gaz" checked> Gaz</label>
           <label class="check"><input type="checkbox" class="rgCh" value="elec"> Électrique</label>
           <label class="check"><input type="checkbox" class="rgCh" value="pac"> Pompe à chaleur</label>
+          <label class="check"><input type="checkbox" class="rgCh" value="clim"> Clim réversible</label>
           <label class="check"><input type="checkbox" class="rgCh" value="autre"> Autre (mazout, bois, pellets)</label>
+          <span class="row" id="rgChPctRow" hidden style="width:100%;margin:2px 0 0"><span class="clbl">Part chauffage</span><input type="text" inputmode="decimal" class="px" id="rgChPct" style="width:60px"> <span>% de l'électricité</span> <span class="hint" id="rgChPctH"></span></span>
           <span class="hint" style="width:100%">Plusieurs choix possibles s'il combine. Le chauffage pèse surtout en hiver (profil Synergrid du gaz) ; sans chauffage au gaz, le gaz (cuisson, eau chaude) est régulier.</span></div>
         <div id="rgBoxE">
           <legend>Électricité</legend>
@@ -2179,7 +2181,14 @@
   document.querySelectorAll('.rgCh').forEach(function(c){ c.addEventListener('change', function(e){ e.stopPropagation(); render(); }); });
   function chauf(v){ var c = document.querySelector('.rgCh[value="' + v + '"]'); return !!(c && c.checked); }
   // Part de l'électricité qui sert au chauffage (estimation) : radiateurs 60 %, pompe à chaleur 50 % ; moitié s'il combine avec le gaz ou un autre moyen.
-  function partChaufElec(){ var h = chauf('elec') ? 0.6 : chauf('pac') ? 0.5 : 0; if (h && (chauf('gaz') || chauf('autre'))) h /= 2; return h; }
+  // Moyenne des moyens électriques cochés (radiateurs 60 %, PAC 50 %, clim réversible 40 %), moitié s'il combine avec le gaz ou un autre moyen ; ou % choisi au jugé.
+  function partChaufAuto(){ var v = [chauf('elec') ? 0.6 : null, chauf('pac') ? 0.5 : null, chauf('clim') ? 0.4 : null].filter(function(x){ return x !== null; }); if (!v.length) return 0; var h = v.reduce(function(a, b){ return a + b; }, 0) / v.length; if (chauf('gaz') || chauf('autre')) h /= 2; return h; }
+  function partChaufElec(){
+    var a = partChaufAuto(), r = $('rgChPctRow'); r.hidden = !a; if (!a) return 0;
+    $('rgChPct').placeholder = Math.round(a * 100); $('rgChPctH').textContent = 'vide = ' + Math.round(a * 100) + ' % (moyenne des appareils cochés' + (chauf('gaz') || chauf('autre') ? ', divisée par 2 car combiné' : '') + ') ; sinon au jugé selon ce qu\'il utilise le plus';
+    var m = pnum($('rgChPct').value); return m !== null && m >= 0 && m <= 100 ? m / 100 : a;
+  }
+  $('rgChPct').addEventListener('input', function(e){ e.stopPropagation(); render(); });
   $('rgKva').addEventListener('input', function(e){ e.stopPropagation(); var v = this.value; if ($('kwe').value) $('kwe').value = v; else $('kwc').value = v; render(); });
   $('rgPc').addEventListener('change', function(e){ e.stopPropagation(); setRadio('pcpt', this.value); render(); });
   ['rgPv', 'rgPc'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); }); });
