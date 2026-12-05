@@ -710,7 +710,7 @@
             <details class="explain" style="margin-top:6px"><summary><strong>Comment l'expliquer au client</strong></summary>
               <p><strong>Le principe de la compensation</strong> : sur l'année, l'électricité que vos panneaux envoient sur le réseau est déduite de celle que vous prenez au réseau. Vous ne payez l'énergie que sur la différence, si vous avez consommé plus que produit. Ce régime vaut pour les installations certifiées avant 2024 et reste d'application jusqu'à fin 2030.</p>
               <p><strong>Avec un compteur classique (qui tourne à l'envers)</strong> : vous payez chaque année un forfait réseau, le tarif prosumer, calculé sur la puissance de votre onduleur (kVA × tarif du gestionnaire). Il est le même quelle que soit votre consommation.</p>
-              <p><strong>Avec un compteur communicant</strong> : le compteur mesure séparément ce que vous prenez au réseau et ce que vous y envoyez. L'énergie compensée reste gratuite, mais vous payez le transport par le réseau de l'électricité que vous avez réellement prise. Ce montant ne peut jamais dépasser l'ancien forfait prosumer : si vous consommez surtout pendant que vos panneaux produisent, vous payez moins que le forfait (c'est une ristourne). Si vous consommez plus que ce que vous produisez, chaque kWh en plus est payé normalement : énergie, réseau et taxes.</p>
+              <p><strong>Avec un compteur communicant</strong> : le compteur mesure séparément ce que vous prenez au réseau et ce que vous y envoyez. Il n'y a pas de tarif prosumer : l'énergie compensée reste gratuite, mais les coûts de réseau sont facturés sur toute l'électricité réellement prise au réseau. Si vous consommez plus que ce que vous produisez, chaque kWh en plus est payé normalement : énergie, réseau et taxes.</p>
               <p><strong>En pratique</strong> : plus on consomme au moment où les panneaux produisent (en journée, au soleil), plus on économise avec un compteur communicant.</p>
             </details>
           </div>
@@ -761,7 +761,7 @@
         <li>Voiture électrique : 18 kWh pour 100 km par défaut (modifiable par véhicule), pertes de recharge comprises. Hybride rechargeable : km roulés en électrique × 20 kWh pour 100 km par défaut.</li>
         <li>Panneaux solaires : 900 kWh produits par kWc et par an en Belgique. Part consommée directement : 30 % sans batterie, 65 % avec batterie de capacité inconnue. Capacité connue : 30 % + 220 kWh par an et par kWh utile, plafonné à 80 % de la production. Avec batterie, les panneaux couvrent au plus 80 % de la consommation (estimation). Une injection relevée remplace ces estimations.</li>
         <li>Prix encodés HTVA ; TVA de 6 % pour les particuliers et de 21 % pour les professionnels (6 % avec une attestation sur l'honneur d'usage non professionnel). Coût : kWh facturés × prix du kWh + frais fixes annuels ; acompte = coût annuel TVAC ÷ 12 (÷ 6 tous les 2 mois, ÷ 4 par trimestre, ÷ 2 par semestre), arrondi à l'euro, avec le minimum ENGIE de 5 € par mois et par énergie. Avec panneaux solaires, on facture la consommation nette (compensation) ou l'électricité prélevée (injection), sans compter le revenu de l'injection. Compteur bi-horaire : prix moyen selon la part de nuit indiquée.</li>
-        <li>Tarif prosumer (Wallonie, compensation) : compteur classique = puissance de l'onduleur (kVA) × tarif du gestionnaire en €/kVA ; compteur double flux ou communicant = kWh prélevés compensés par l'injection × coûts de réseau (distribution + transport), sans dépasser le forfait (ristourne de la différence) ; ces kWh compensés ne paient pas l'énergie. Les kWh consommés au-delà de la production paient énergie, réseau et taxes. Électricité prélevée estimée avec la même part d'autoconsommation (30 % sans batterie, 65 % avec).</li>
+        <li>Tarif prosumer (Wallonie, compensation) : compteur classique = puissance de l'onduleur (kVA) × tarif du gestionnaire en €/kVA ; compteur double flux ou communicant = pas de tarif prosumer : coûts de réseau (distribution + transport) sur tout le prélèvement, donc aussi sur les kWh compensés par l'injection ; ces kWh compensés ne paient pas l'énergie. Les kWh consommés au-delà de la production paient énergie, réseau et taxes. Électricité prélevée estimée avec la même part d'autoconsommation (30 % sans batterie, 65 % avec).</li>
         <li>Les cinq personnes et plus utilisent la ligne « 5 personnes ». La base compte une cuisson électrique. Cuisson au gaz (ADEME, via Selectra) : plaques ≈ 250 kWh de gaz au lieu de 200 kWh d'électricité ; cuisinière complète ≈ 500 kWh de gaz au lieu de 350 kWh d'électricité.</li>
       </ul>
     </details>
@@ -1885,14 +1885,13 @@
       var kwe = pnum($('kwe').value); if (kwe === null) kwe = inp.kwc;
       var rate = pnum($('prosRate').value), comm = val('pcpt') === 'comm';
       var reK = reseauKwh();
-      // Compteur communicant : les kWh compensés ne paient pas l'énergie mais bien le réseau (prélèvement × coûts de réseau),
-      // plafonné au tarif prosumer (ristourne de la différence). Les kWh au-delà de la production (consommation nette) paient
+      // Compteur communicant : pas de tarif prosumer ; le réseau est dû sur tout le prélèvement : les kWh compensés ne paient pas l'énergie
+      // mais bien le réseau (kWh compensés × coûts de réseau, sans plafond). Les kWh au-delà de la production (consommation nette) paient
       // énergie + réseau + taxes, déjà comptés dans la ligne électricité.
       var kComp = knE !== null ? Math.min(knE, injU) : Math.max(0, kRes - kE);
       var forfait = rate !== null ? kwe * rate : null, prop = comm && reK !== null ? kComp * reK / 100 : null, pros = null, how = '', rist = 0;
-      if (comm){ pros = prop !== null && forfait !== null ? Math.min(prop, forfait) : (prop !== null ? prop : forfait);
-        if (prop !== null && forfait !== null && prop < forfait) rist = forfait - prop;
-        how = fmt(kComp) + ' kWh × ' + (reK !== null ? num2(reK * DF()) : '?') + ' c€' + (forfait !== null && !rist ? ' (plafonné à ' + fmt(forfait * DF()) + ' €)' : ''); }
+      if (comm){ pros = prop;
+        how = fmt(kComp) + ' kWh × ' + (reK !== null ? num2(reK * DF()) : '?') + ' c€'; }
       else { pros = forfait; how = num2(kwe) + ' kVA × ' + (rate !== null ? num2(rate * DF()) : '?') + ' €/kVA'; }
       // Compteur communicant : pas de tarif prosumer ; seul le réseau des kWh compensés (pris au réseau puis compensés) est dû.
       var plbl = comm ? 'Réseau sur les kWh compensés' : 'Tarif prosumer';
@@ -2238,7 +2237,7 @@
     $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
     var c1 = pnum($('rgIN1').value), c2 = pnum($('rgIN2').value); $('rgIN1t').textContent = c1 !== null && c2 !== null ? '= ' + fmt(c2 - c1) + ' kWh' : '';
     $('rgPIRow').hidden = m !== 'inj';
-    var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement, heures pleines et heures creuses séparément ; les kWh compensés paient seulement le réseau (plafonné au tarif prosumer).' : 'Compteur qui tourne à l\'envers : index nets ci-dessus (heures pleines et creuses compensées séparément), + tarif prosumer (kVA × tarif) au prorata des jours.')
+    var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement, heures pleines et heures creuses séparément ; pas de tarif prosumer : le réseau est payé sur tout le prélèvement (les kWh compensés paient seulement le réseau, pas l\'énergie).' : 'Compteur qui tourne à l\'envers : index nets ci-dessus (heures pleines et creuses compensées séparément), + tarif prosumer (kVA × tarif) au prorata des jours.')
       : m === 'inj' ? 'Index « prélèvement » ci-dessus (énergie, réseau et taxes) ; l\'injection est déduite au prix d\'injection du contrat.' : '';
     $('rgPvHint').textContent = h; $('rgPvHint').hidden = !h;
     var a = pnum($('rgI1').value), b = pnum($('rgI2').value); $('rgI1t').textContent = a !== null && b !== null ? '= ' + fmt(b - a) + ' kWh' : '';
@@ -2410,7 +2409,7 @@
         var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), injN = !$('rgINRow').hidden ? d('rgIN1', 'rgIN2') : null, preleve = tot, kComp = 0, injRev = null, pvTxt = '';
         if (!$('rgINRow').hidden && inj !== null && injN === null && hc !== null) { miss.push('électricité : index d\'injection en heures creuses (début et fin)'); inj = null; }
         if (PFe && injN !== null) injN = injN * PFe.fpv;
-        if (PFe && inj !== null){ var inj0 = inj; inj = inj * PFe.fpv; projTxtE += ' ; injection ' + fmt(inj0) + ' → ' + fmt(inj) + ' kWh estimés'; }
+        if (PFe && inj !== null){ var inj0 = inj, injN0 = injN !== null ? injN / PFe.fpv : null; inj = inj * PFe.fpv; projTxtE += ' ; injection ' + (injN !== null ? 'pleines ' + fmt(inj0) + ' + creuses ' + fmt(injN0) + ' = ' + fmt(inj0 + injN0) : fmt(inj0)) + ' kWh relevés (' + Math.round(100 / PFe.fpv) + ' % de la production de l\'année selon le profil solaire) → ' + fmt(inj + (injN || 0)) + ' kWh estimés'; }
         if (pvM === 'comp' && pvComm){   // compensation, compteur communicant : prélèvement − injection = kWh nets facturés
           if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
           else {
@@ -2446,13 +2445,12 @@
         if (R){
           if (R.rows) dE = R.days;
           var prE = (prosAn || 0) * dE / 365, prHow = '';
-          if (pvM === 'comp' && pvComm){   // réseau des kWh compensés, plafonné au tarif prosumer au prorata des jours
+          if (pvM === 'comp' && pvComm){   // compteur communicant : pas de tarif prosumer, réseau sur tout le prélèvement (kWh compensés × coûts de réseau, sans plafond)
             prE = 0;
             if (!SOCIAL.e && kComp > 0){
-              var reKr = reseauKwh(), kweR = pnum($('kwe').value); if (kweR === null) kweR = num('kwc');
-              var rateR = pnum($('prosRate').value), forfR = rateR !== null ? kweR * rateR * dE / 365 : null, propR = reKr !== null ? kComp * reKr / 100 : null;
-              prE = propR !== null && forfR !== null ? Math.min(propR, forfR) : (propR !== null ? propR : (forfR || 0));
-              prHow = fmt(kComp) + ' kWh compensés × ' + (reKr !== null ? num2(reKr * (1 + rate)) : '?') + ' c€' + (forfR !== null && propR !== null && propR > forfR ? ', plafonné au tarif prosumer' : '');
+              var reKr = reseauKwh();
+              if (reKr === null) miss.push('électricité : coûts de réseau du gestionnaire (pour les kWh compensés)');
+              else { prE = kComp * reKr / 100; prHow = fmt(kComp) + ' kWh compensés × ' + num2(reKr * (1 + rate)) + ' c€ ; pas de tarif prosumer'; }
             }
           }
           var tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
