@@ -3119,10 +3119,35 @@
     }
     if (z === 'regul'){
       if ($('regOut').hidden) return '';
-      out.push('Régularisation estimée');
-      Array.prototype.forEach.call($('regOut').querySelectorAll('table.segt tr'), function(tr, i){ if (!i) return; var t = Array.prototype.map.call(tr.children, function(td){ return clean(td.textContent); }); out.push('- ' + t[0] + ' ' + t[1] + ', ' + t[2] + ', ' + t[3] + ' kWh : ' + t[4] + ' €'); });
-      CURSEG.forEach(function(sg){ out.push('- ' + (sg.en === 'e' ? 'Électricité' : 'Gaz') + ' ' + sg.per + ', ' + sg.contrat + ', ' + fmt(sg.kwh) + ' kWh : ' + fmt(sg.cost) + ' €'); });
-      out = out.concat(lines($('regOut')).filter(function(l){ return /^(Coût total|Acomptes|Régularisation)/.test(l); }));
+      // Compte rendu détaillé : ce qui a été encodé, puis le calcul (et, en estimation future, ce qui a été pris en compte).
+      var vis = function(el){ return el && el.offsetParent !== null; };
+      var rowTxt = function(r){
+        var c = r.cloneNode(true), src = r.querySelectorAll('input, select'), dst = c.querySelectorAll('input, select');
+        Array.prototype.forEach.call(dst, function(d, k){ var o = src[k], t = o.type === 'hidden' ? '' : o.tagName === 'SELECT' ? (o.selectedIndex >= 0 ? o.options[o.selectedIndex].text : '') : o.type === 'checkbox' ? (o.checked ? '☑' : '') : o.type === 'date' && o.value ? dmy(o.value) : o.value; d.replaceWith(document.createTextNode(' ' + t + ' ')); });
+        Array.prototype.forEach.call(c.querySelectorAll('.hint:not(.idxtot)'), function(h){ h.remove(); });
+        var cl = c.querySelector('.clbl'), lb = cl ? clean(cl.textContent) : ''; if (cl) cl.remove();
+        var v = clean(c.textContent).replace(/^(du|ou)\s+$/, '').replace(/(\s\+)+$/, '').replace(/\s+\+\s+(?=\+|$)/g, ''); return v && !/^(→|\+|du|au|ou|kWh|m³)?$/.test(v) ? (lb ? lb + ' : ' : '') + v : '';
+      };
+      var dump = function(box){ var l = []; Array.prototype.forEach.call(box.querySelectorAll('.row'), function(r){ if (!vis(r)) return; var t = rowTxt(r); if (t) l.push('  ' + t); }); Array.prototype.forEach.call(box.querySelectorAll(':scope > label.check, :scope > .row ~ label.check'), function(c){ var i = c.querySelector('input'); if (vis(c) && i && i.checked && i.id !== 'rgProj') l.push('  ☑ ' + clean(c.textContent)); }); return l; };
+      var PJr = $('rgProj').checked;
+      out.push('RÉGULARISATION ' + (PJr ? 'PRÉVUE (estimation future)' : 'ATTENDUE') + ' – compte rendu du ' + new Date().toLocaleDateString('fr-BE'));
+      out.push('');
+      out.push('Client : ' + ($('cp').value ? 'code postal ' + $('cp').value + (clean($('cpCity').textContent) ? ' ' + clean($('cpCity').textContent) : '') : '') + (clean($('rgCpHint').textContent) ? ' – ' + clean($('rgCpHint').textContent) : ''));
+      out = out.concat(dump($('regCtx')));
+      if (PJr){
+        out.push(''); out.push('Estimation future : index du jour extrapolés jusqu\'à la fin de la période (profils Synergrid, production solaire selon un profil belge moyen, mois futurs aux derniers prix connus).');
+        out.push('  Chauffage : ' + clean($('rgChSum').textContent) + (!$('rgChPctRow').hidden ? ' ; part du chauffage dans l\'électricité : ' + ($('rgChPct').value || $('rgChPct').placeholder) + ' %' + ($('rgChPct').value ? ' (au jugé)' : ' (moyenne des appareils)') : ''));
+      }
+      if (vis($('rgBoxE'))){ out.push(''); out.push('ÉLECTRICITÉ'); out = out.concat(dump($('rgBoxE'))); }
+      if (vis($('rgBoxG'))){ out.push(''); out.push('GAZ'); out = out.concat(dump($('rgBoxG'))); }
+      var acR = [$('rgAcM') && vis($('rgAcM')) && $('rgAcM').value ? '  Acompte actuel : ' + $('rgAcM').value + ' € TVAC par mois' : '', $('rgAc').value ? '  Acomptes ' + (PJr ? 'sur toute la période' : 'versés') + ' : ' + $('rgAc').value + ' € TVAC' : ''].filter(Boolean);
+      if (acR.length){ out.push(''); out.push('ACOMPTES'); out = out.concat(acR); }
+      out.push(''); out.push('CALCUL');
+      var skip = /^(\+ Ajouter ce segment|puis encodez|Estimation : |Quand le prix change|Copier$)/;
+      $('regOut').innerText.split('\n').map(clean).filter(function(l){ return l && !skip.test(l); }).forEach(function(l){
+        if (/^[−-]?\s?[\d\s\u202f]+(,\d+)?\s?€( TVAC| HTVA)?$/.test(l) && out.length) { out[out.length - 1] += ' : ' + l; return; }   // montant d'une ligne : sur la même ligne que son libellé
+        out.push(/^(Électricité|Gaz|Coût total|Acomptes|Régularisation)/.test(l) ? l : '  ' + l);
+      });
     }
     return out.join('\n');
   }
