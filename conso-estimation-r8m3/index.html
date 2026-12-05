@@ -42,7 +42,7 @@
   .card.result{position:sticky;top:calc(var(--hh,0px) + 12px)}
   .card.result h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
   #regSet.proj .ctr .ctrFin, #regSet.proj .ctr .ctrIdxRow, #regSet.proj .ctr .ctrNRow, #regSet.proj .ctr .ctrGfRow, #regSet.proj .ctr .ctrDuL{display:none !important}
-  .kvaWarn{color:#c0392b;font-weight:600;font-size:12.5px}
+  .kvaWarn, .kva10{color:#c0392b;font-weight:600;font-size:12.5px}
   .zcopy{font-size:12px;padding:3px 10px;font-weight:600;flex:0 0 auto}
   .simfile{display:flex;flex-direction:column;gap:6px;margin:0 0 12px} .simfile button{text-align:left}
   .card h3{margin:0 0 12px;font-size:15.5px}
@@ -649,7 +649,7 @@
           <label><input type="radio" name="pv" value="1">Oui</label>
         </div>
         <div class="sub" id="pvBox" hidden>
-          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span></div>
+          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="kva10" hidden>⚠️ Plus de 10 kVA : pas de compensation en Wallonie (injection seulement)</span></div>
           <div>
             <div class="hint" style="margin-bottom:4px">Compensation (avant 2024)</div>
             <div class="opts">
@@ -852,7 +852,7 @@
           <div class="row" id="rgENRow"><span class="clbl">Heures creuses</span><input type="text" inputmode="decimal" class="px" id="rgN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgN1t"></span></div>
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
           <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
-          <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
+          <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="kva10" hidden>⚠️ Plus de 10 kVA : pas de compensation (ni tarif prosumer, ni ristourne) : choisir « Injection »</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
           <label class="check" id="rgVZRow" hidden style="margin:2px 0 4px"><input type="checkbox" id="rgVZ"> Il consomme son surplus pour arriver à zéro (ex. chauffage par clims au lieu du gaz)</label>
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
           <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
@@ -2190,6 +2190,8 @@
     $('rgKvaRow').hidden = m !== 'comp';
     if (document.activeElement !== $('rgKva')) $('rgKva').value = kvaSaisi() ? ($('kwe').value || $('kwc').value) : '';
     document.querySelectorAll('.kvaWarn').forEach(function(w){ w.hidden = kvaSaisi(); });
+    var plus10 = kvaVal() > 10 && val('pv') === '1' && val('comp') === '1';   // compensation réservée aux installations ≤ 10 kVA (onduleur)
+    document.querySelectorAll('.kva10').forEach(function(w){ w.hidden = !plus10; });
     $('rgIRow').hidden = !(m === 'inj' || (m === 'comp' && comm));
     var biI = !$('rgIRow').hidden && !$('rgENRow').hidden;   // compteur bi-horaire : injection en heures pleines et en heures creuses
     $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
@@ -2372,6 +2374,7 @@
         if (!$('rgINRow').hidden && inj !== null && injN === null && hc !== null) { miss.push('électricité : index d\'injection en heures creuses (début et fin)'); inj = null; }
         if (PFe && injN !== null) injN = injN * PFe.fpv;
         if (PFe && inj !== null){ var inj0 = inj, injN0 = injN !== null ? injN / PFe.fpv : null; inj = inj * PFe.fpv; projTxtE += ' ; injection ' + (injN !== null ? 'pleines ' + fmt(inj0) + ' + creuses ' + fmt(injN0) + ' = ' + fmt(inj0 + injN0) : fmt(inj0)) + ' kWh relevés (' + Math.round(100 / PFe.fpv) + ' % de la production de l\'année selon le profil solaire) → ' + fmt(inj + (injN || 0)) + ' kWh estimés'; }
+        if (pvM === 'comp' && kvaVal() > 10){ miss.push('électricité : plus de 10 kVA, pas de compensation en Wallonie : choisir « Injection » dans Panneaux'); }
         if (pvM === 'comp' && pvComm){   // compensation, compteur communicant : prélèvement − injection = kWh nets facturés
           if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
           else {
@@ -2403,7 +2406,7 @@
           if (hc !== null && hc < 0){ perdu += -hc; hc = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hc = r.hc !== null ? 0 : null; }); }
           tot = hp + (hc || 0);
         }
-        var R = periodsCost('e', tot, hp, hc, dE);
+        var R = pvM === 'comp' && kvaVal() > 10 ? null : periodsCost('e', tot, hp, hc, dE);
         if (R){
           if (R.rows) dE = R.days;
           var prE = (prosAn || 0) * dE / 365, prHow = '';
