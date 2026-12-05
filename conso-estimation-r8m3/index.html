@@ -42,6 +42,7 @@
   .card.result{position:sticky;top:calc(var(--hh,0px) + 12px)}
   .card.result h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .zcopy{font-size:12px;padding:3px 10px;font-weight:600;flex:0 0 auto}
+  .simfile{display:flex;flex-direction:column;gap:6px;margin:0 0 12px} .simfile button{text-align:left}
   .card h3{margin:0 0 12px;font-size:15.5px}
   .actions.bar{justify-content:center;position:sticky;bottom:0;z-index:15;padding:8px;margin:0 -8px;background:rgba(246,247,250,.94);backdrop-filter:blur(4px);border-top:1px solid var(--line)}
   .actions.bar button{font-size:14.5px;padding:9px 16px}
@@ -409,6 +410,13 @@
 <aside class="drawer" id="outils" aria-label="Outils" hidden>
   <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
   <div class="dslot" id="cpSlot"></div>
+  <div class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
+    <strong>Simulation</strong>
+    <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
+    <button type="button" class="sec" id="simOpen">📂 Ouvrir un fichier</button>
+    <input type="file" id="simFile" accept=".json,application/json" hidden>
+    <span class="hint">Tous les paramètres (code postal, ménage, contrats, index, périodes, panneaux…) pour refaire la même simulation plus tard. Pas de nom ni de numéro de client dans le fichier.</span>
+  </div>
   <div class="tools">
     <div class="tool tvacalc" aria-label="Calculateur de TVA">
       <strong>TVA</strong>
@@ -882,7 +890,7 @@
       </fieldset>
       </div>
       <div class="card result" aria-live="polite">
-        <h3>Régularisation attendue <button type="button" class="zcopy sec" data-z="regul">Copier</button></h3>
+        <h3>Régularisation attendue <button type="button" class="zcopy sec" data-z="regul">Copier</button> <button type="button" class="zcopy sec simSave2" title="Enregistrer la simulation dans un fichier">💾</button> <button type="button" class="zcopy sec simOpen2" title="Ouvrir une simulation enregistrée">📂</button></h3>
         <div class="cost" id="regOut" hidden></div>
         <p class="hint" id="regEmpty">Entrez le code postal, le contrat (ou les prix) et les index de début et de fin pour estimer la facture de régularisation.</p>
       </div>
@@ -2819,6 +2827,64 @@
   })();
   // Barre de titre toujours visible : sa hauteur (--hh) place les barres collantes juste en dessous.
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
+  // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
+  (function(){
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1};
+    function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
+    function lire(){
+      var v = {}, r = {}, ctr = {};
+      champs().forEach(function(el){ if (el.type === 'radio'){ if (el.checked) r[el.name] = el.value; } else v[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+      document.querySelectorAll('.rgCh, .rgSol').forEach(function(c){ v[(c.classList.contains('rgSol') ? 'sol_' : 'ch_') + c.value] = c.checked; });
+      ['e', 'g'].forEach(function(en){ ctr[en] = Array.prototype.map.call(ctrBox(en).querySelectorAll('.ctr'), function(row){ var o = {}; row.querySelectorAll('input, select').forEach(function(x){ var k = (x.className.match(/ctr[A-Z][A-Za-z0-9]*/) || [])[0]; if (k) o[k] = x.value; }); return o; }); });
+      return {app: 'simulateur-energie', version: 1, cree: new Date().toISOString(), cp: $('cp').value.trim(), zone: (document.querySelector('.zbtn.on') || {}).dataset ? document.querySelector('.zbtn.on').dataset.zone : '', champs: v, radios: r, periodes: ctr};
+    }
+    function enregistrer(){
+      var d = lire(), nom = 'Simulation ' + (d.cp.replace(/[^\w\- ]+/g, ' ').trim() || 'energie') + ' ' + new Date().toISOString().slice(0, 10) + '.json';
+      var a = document.createElement('a'); a.href = window.URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})); a.download = nom;
+      document.body.appendChild(a); a.click(); setTimeout(function(){ window.URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    function poser(el, val){
+      if (!el || val === undefined || val === null) return;
+      if (el.type === 'checkbox'){ if (el.checked === !!val) return; el.checked = !!val; }
+      else { if (el.value === String(val)) return; if (el.tagName === 'SELECT' && !Array.prototype.some.call(el.options, function(o){ return o.value === String(val); })) return; el.value = val; }
+      el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    function appliquer(d){
+      Object.keys(d.radios || {}).forEach(function(n){ var el = document.querySelector('input[name="' + n + '"][value="' + d.radios[n] + '"]'); if (el && !el.checked){ el.checked = true; el.dispatchEvent(new Event('change', {bubbles: true})); } });
+      Object.keys(d.champs || {}).forEach(function(id){
+        var m = id.match(/^(ch|sol)_(.+)$/);
+        if (m) poser(document.querySelector('.' + (m[1] === 'ch' ? 'rgCh' : 'rgSol') + '[value="' + m[2] + '"]'), d.champs[id]);
+        else poser($(id), d.champs[id]);
+      });
+    }
+    function ouvrir(f){
+      var rd = new FileReader();
+      rd.onload = function(){
+        var d; try { d = JSON.parse(rd.result); } catch (e) { d = null; }
+        if (!d || d.app !== 'simulateur-energie'){ alertBox('Ce fichier n\'est pas une simulation enregistrée.'); return; }
+        $('reset').click();
+        $('cp').value = d.cp || ''; $('cp').dispatchEvent(new Event('input'));
+        var essais = 0;
+        (function attendre(){   // le code postal charge les gestionnaires et les prix : on attend avant de poser les contrats
+          if (++essais < 40 && (!T || /Recherche/.test($('cpHint').textContent))) return setTimeout(attendre, 150);
+          appliquer(d);
+          ['e', 'g'].forEach(function(en){
+            var l = (d.periodes || {})[en] || [], box = ctrBox(en);
+            while (box.querySelectorAll('.ctr').length < l.length) ctrAddRow(en);
+            Array.prototype.forEach.call(box.querySelectorAll('.ctr'), function(row, i){ var o = l[i] || {}; Object.keys(o).forEach(function(k){ poser(row.querySelector('.' + k), o[k]); }); });
+          });
+          setTimeout(function(){ appliquer(d); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); }, 600);   // 2e passage : listes remplies après les prix du mois
+        })();
+      };
+      rd.readAsText(f);
+    }
+    function alertBox(t){ var h = $('cpHint'); h.textContent = t; }
+    $('simSave').addEventListener('click', enregistrer);
+    $('simOpen').addEventListener('click', function(){ $('simFile').click(); });
+    document.querySelectorAll('.simSave2').forEach(function(b){ b.addEventListener('click', enregistrer); });
+    document.querySelectorAll('.simOpen2').forEach(function(b){ b.addEventListener('click', function(){ $('simFile').click(); }); });
+    $('simFile').addEventListener('change', function(e){ e.stopPropagation(); if (this.files[0]) ouvrir(this.files[0]); this.value = ''; });
+  })();
   // ---------- Volet « Log raison d'appel » : l'outil Topo (/topo/) dans un volet ; prénom demandé la 1re fois, statistiques vers Topo Admin ----------
   (function(){
     function open(){
