@@ -397,6 +397,8 @@
   .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
   .t2rlink:hover{text-decoration:underline}
+  .chdet summary{cursor:pointer;font-size:13.5px} .chdet[open] summary .hint{display:none}
+  .chdet label.sol{font-size:12.5px;color:var(--muted)} .chdet label.sol.off{opacity:.4}
 
   /* ===== Version mobile (prix-mobile) : générée par tools/build_prix_mobile.py ===== */
   .tools{display:none !important}
@@ -860,14 +862,22 @@
         </div>
         <label class="check" style="margin:2px 0 8px"><input type="checkbox" id="rgProj"> Estimer une régularisation future (avec les index d'aujourd'hui)</label>
         <div class="hint" id="rgProjHint" hidden style="margin:-4px 0 8px">Début de la période, index de début, index du jour et leur date ; fin de la période = date de la future facture (1 an après le début si vide). La consommation jusqu'à la fin est extrapolée selon les profils Synergrid (et la production solaire selon un profil belge moyen). Mois futurs : prix connus les plus récents.</div>
-        <div class="row rgPrj" hidden style="margin:-2px 0 8px;flex-wrap:wrap;gap:4px 14px"><span class="clbl">Chauffage</span>
-          <label class="check"><input type="checkbox" class="rgCh" value="gaz" checked> Gaz</label>
-          <label class="check"><input type="checkbox" class="rgCh" value="elec"> Électrique</label>
-          <label class="check"><input type="checkbox" class="rgCh" value="pac"> Pompe à chaleur</label>
-          <label class="check"><input type="checkbox" class="rgCh" value="clim"> Clim réversible</label>
-          <label class="check"><input type="checkbox" class="rgCh" value="autre"> Autre (mazout, bois, pellets)</label>
-          <span class="row" id="rgChPctRow" hidden style="width:100%;margin:2px 0 0"><span class="clbl">Part chauffage</span><input type="text" inputmode="decimal" class="px" id="rgChPct" style="width:60px"> <span>% de l'électricité</span> <span class="hint" id="rgChPctH"></span></span>
-          <span class="hint" style="width:100%">Plusieurs choix possibles s'il combine. Le chauffage pèse surtout en hiver (profil Synergrid du gaz) ; sans chauffage au gaz, le gaz (cuisson, eau chaude) est régulier.</span></div>
+        <details class="rgPrj chdet" id="rgChDet" hidden style="margin:-2px 0 8px">
+          <summary>🔥 Chauffage : <b id="rgChSum">gaz</b> <span class="hint">· préciser l'installation</span></summary>
+          <div class="row" style="flex-wrap:wrap;gap:4px 14px;margin-top:6px">
+            <label class="check"><input type="checkbox" class="rgCh" value="gaz" checked> Gaz</label> <label class="check sol"><input type="checkbox" class="rgSol" value="gaz"> au sol</label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:4px 14px">
+            <label class="check"><input type="checkbox" class="rgCh" value="pac"> Pompe à chaleur</label> <label class="check sol"><input type="checkbox" class="rgSol" value="pac"> au sol</label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:4px 14px">
+            <label class="check"><input type="checkbox" class="rgCh" value="elec"> Électrique</label>
+            <label class="check"><input type="checkbox" class="rgCh" value="clim"> Clim réversible</label>
+            <label class="check"><input type="checkbox" class="rgCh" value="autre"> Autre (mazout, bois, pellets)</label>
+          </div>
+          <div class="row" id="rgChPctRow" hidden style="width:100%;margin:2px 0 0"><span class="clbl">Part chauffage</span><input type="text" inputmode="decimal" class="px" id="rgChPct" style="width:60px"> <span>% de l'électricité</span> <span class="hint" id="rgChPctH"></span></div>
+          <div class="hint">Plusieurs choix possibles s'il combine. Le chauffage pèse surtout en hiver (profil Synergrid du gaz) ; sans chauffage au gaz, le gaz (cuisson, eau chaude) est régulier. Au sol (eau basse température) : chaudière gaz à condensation rendement ≈ 1 (au lieu de 0,9), pompe à chaleur ≈ 4 (au lieu de 3).</div>
+        </details>
         <div id="rgBoxE">
           <legend>Électricité</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgEs"> au <input type="date" id="rgEe"> <span class="hint">ou</span> <input type="number" id="rgEd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
@@ -2226,6 +2236,14 @@
   $('rgPv').addEventListener('change', function(e){ e.stopPropagation(); var m = this.value; setRadio('pv', m === '0' ? '0' : '1'); if (m !== '0') setRadio('comp', m === 'comp' ? '1' : '0'); if (m === 'inj') setRadio('pcpt', 'comm'); render(); });
   document.querySelectorAll('.rgCh').forEach(function(c){ c.addEventListener('change', function(e){ e.stopPropagation(); render(); }); });
   function chauf(v){ var c = document.querySelector('.rgCh[value="' + v + '"]'); return !!(c && c.checked); }
+  function sol(v){ var c = document.querySelector('.rgSol[value="' + v + '"]'); return !!(c && c.checked && chauf(v)); }
+  function chSum(){
+    var n = {gaz: 'gaz', pac: 'pompe à chaleur', elec: 'électrique', clim: 'clim réversible', autre: 'autre'}, l = [];
+    ['gaz', 'pac', 'elec', 'clim', 'autre'].forEach(function(v){ if (chauf(v)) l.push(n[v] + (sol(v) ? ' au sol' : '')); });
+    $('rgChSum').textContent = l.length ? l.join(' + ') : 'aucun (pas de chauffage au gaz ni électrique)';
+    document.querySelectorAll('.rgSol').forEach(function(c){ var on = chauf(c.value); c.disabled = !on; c.parentNode.classList.toggle('off', !on); });
+  }
+  document.querySelectorAll('.rgSol').forEach(function(c){ c.addEventListener('change', function(e){ e.stopPropagation(); render(); }); });
   // Part de l'électricité qui sert au chauffage (estimation) : radiateurs 60 %, pompe à chaleur 50 % ; moitié s'il combine avec le gaz ou un autre moyen.
   // Moyenne des moyens électriques cochés (radiateurs 60 %, PAC 50 %, clim réversible 40 %), moitié s'il combine avec le gaz ou un autre moyen ; ou % choisi au jugé.
   function partChaufAuto(){ var v = [chauf('elec') ? 0.6 : null, chauf('pac') ? 0.5 : null, chauf('clim') ? 0.4 : null].filter(function(x){ return x !== null; }); if (!v.length) return 0; var h = v.reduce(function(a, b){ return a + b; }, 0) / v.length; if (chauf('gaz') || chauf('autre')) h /= 2; return h; }
@@ -2265,7 +2283,7 @@
   function regul(showE, showG, P, prosAn){
     rgPvSync();
     var PJ = proj(), VZ = null;   // VZ : surplus d'électricité que le client consomme volontairement (pour arriver à zéro)
-    $('rgVZRow').hidden = !(PJ && inp_pvClassic());
+    $('rgVZRow').hidden = !(PJ && inp_pvClassic()); chSum();
     $('rgProjHint').hidden = !PJ; document.querySelectorAll('.rgPrj').forEach(function(r){ r.hidden = !PJ; });
     if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
     $('rgAcU').textContent = PJ ? '€ TVAC au total sur toute la période (versés + à venir)' : '€ TVAC au total sur la période';
@@ -2428,9 +2446,10 @@
           // Estimation future : surplus encore utilisable sans payer (le client peut consommer plus, ex. chauffer à l'électricité, jusqu'à arriver à zéro).
           if (PFe && !PFe.err && perdu > 0 && back && $('rgVZ').checked){
             // Le client consomme son surplus : rien de perdu, index nets à zéro ; la chaleur ainsi produite remplace du gaz (calcul dans le bloc gaz).
-            var copV = chauf('clim') || chauf('pac') ? 3 : 1;
+            var cops = []; if (chauf('pac')) cops.push(sol('pac') ? 4 : 3); if (chauf('clim')) cops.push(3); if (chauf('elec')) cops.push(1);
+            var copV = cops.length ? cops.reduce(function(a, b){ return a + b; }, 0) / cops.length : 1;
             VZ = {kwh: perdu, cop: copV};
-            out += '<div class="hint used" style="color:#1f6b3a">✅ Hypothèse : il consomme son surplus de ' + fmt(perdu) + ' kWh d\'ici au ' + dmy(PFe.au) + ' (index nets à zéro, rien de perdu, même montant d\'électricité)' + (chauf('gaz') ? ' ; chaleur produite ≈ ' + fmt(perdu * copV) + ' kWh (' + (copV === 3 ? 'clim / pompe à chaleur, rendement ≈ 3' : 'radiateurs, rendement 1') + ') en moins sur le gaz' : '') + '.</div>';
+            out += '<div class="hint used" style="color:#1f6b3a">✅ Hypothèse : il consomme son surplus de ' + fmt(perdu) + ' kWh d\'ici au ' + dmy(PFe.au) + ' (index nets à zéro, rien de perdu, même montant d\'électricité)' + (chauf('gaz') ? ' ; chaleur produite ≈ ' + fmt(perdu * copV) + ' kWh (' + 'rendement ≈ ' + String(Math.round(copV * 10) / 10).replace('.', ',') + (sol('pac') ? ', pompe à chaleur au sol' : '') + ') en moins sur le gaz' : '') + '.</div>';
             perdu = 0;
           }
           if (PFe && !PFe.err && perdu > 0 && back && typeof pPl !== 'undefined') out += '<div class="hint used" style="color:#1f6b3a">💡 Marge avant de payer : il peut encore consommer environ <b>' + fmt(perdu) + ' kWh</b> d\'ici au ' + dmy(PFe.au) + (pCr && pPl ? ' (' + fmt(pPl) + ' kWh en heures pleines et ' + fmt(pCr) + ' kWh en heures creuses : chaque plage séparément)' : hc !== null && pPl ? ' en heures pleines' : hc !== null && pCr ? ' en heures creuses' : '') + ' sans payer plus d\'électricité (ex. chauffer avec les clims plutôt qu\'au gaz). Au-delà, chaque kWh est facturé. Le gaz économisé ainsi n\'est pas déduit : décoche « Gaz » ou baisse ses index si le gaz ne sert plus au chauffage.</div>';
@@ -2445,8 +2464,8 @@
       else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + (!chauf('gaz') ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil Synergrid)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
       var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1;
       if (VZ && PFg && !PFg.err && g !== null && chauf('gaz')){   // gaz remplacé par la chaleur du surplus d'électricité (chaudière : rendement 0,9) ; plafond : 80 % du gaz restant (cuisson, eau chaude gardées)
-        var resteU = Math.max(0, g - g0), econU = Math.min(0.8 * resteU, VZ.kwh * VZ.cop / 0.9 / f);
-        g -= econU; projTxtG += ' ; − ' + fmt(econU) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' remplacés par le chauffage électrique gratuit (surplus) → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh');
+        var resteU = Math.max(0, g - g0), econU = Math.min(0.8 * resteU, VZ.kwh * VZ.cop / (sol('gaz') ? 1 : 0.9) / f);
+        g -= econU; projTxtG += ' ; − ' + fmt(econU) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' remplacés par le chauffage électrique gratuit (surplus, chaudière ' + (sol('gaz') ? 'au sol, rendement 1' : 'rendement 0,9') + ') → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh');
       }
       var Mg = g !== null ? multi('g', g * f, null) : null;
       if (Mg){
