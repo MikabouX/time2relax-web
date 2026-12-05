@@ -3228,7 +3228,10 @@
       // Compte rendu détaillé : ce qui a été encodé, puis le calcul (et, en estimation future, ce qui a été pris en compte).
       var vis = function(el){ return el && el.offsetParent !== null; };
       var rowTxt = function(r){
-        var c = r.cloneNode(true), src = r.querySelectorAll('input, select'), dst = c.querySelectorAll('input, select');
+        var c = r.cloneNode(true), oAll = r.querySelectorAll('*'), cAll = c.querySelectorAll('*');
+        for (var q = oAll.length - 1; q >= 0; q--){ if (oAll[q].tagName === 'BUTTON' || (oAll[q].getClientRects().length === 0 && oAll[q].tagName !== 'OPTION')) cAll[q].remove(); }   // éléments masqués et boutons : pas dans le compte rendu
+        var keep = Array.prototype.filter.call(r.querySelectorAll('input, select'), function(o){ return o.getClientRects().length > 0; });
+        var src = keep, dst = c.querySelectorAll('input, select');
         Array.prototype.forEach.call(dst, function(d, k){ var o = src[k], t = o.type === 'hidden' ? '' : o.tagName === 'SELECT' ? (o.selectedIndex >= 0 ? o.options[o.selectedIndex].text : '') : o.type === 'checkbox' ? (o.checked ? '☑' : '') : o.type === 'date' && o.value ? dmy(o.value) : o.value; d.replaceWith(document.createTextNode(' ' + t + ' ')); });
         Array.prototype.forEach.call(c.querySelectorAll('.hint:not(.idxtot)'), function(h){ h.remove(); });
         var cl = c.querySelector('.clbl'), lb = cl ? clean(cl.textContent) : ''; if (cl) cl.remove();
