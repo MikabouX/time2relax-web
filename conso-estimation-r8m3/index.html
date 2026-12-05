@@ -42,6 +42,7 @@
   .card.result{position:sticky;top:calc(var(--hh,0px) + 12px)}
   .card.result h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
   #regSet.proj .ctr .ctrFin, #regSet.proj .ctr .ctrIdxRow, #regSet.proj .ctr .ctrNRow, #regSet.proj .ctr .ctrGfRow, #regSet.proj .ctr .ctrDuL{display:none !important}
+  .kvaWarn{color:#c0392b;font-weight:600;font-size:12.5px}
   .zcopy{font-size:12px;padding:3px 10px;font-weight:600;flex:0 0 auto}
   .simfile{display:flex;flex-direction:column;gap:6px;margin:0 0 12px} .simfile button{text-align:left}
   .card h3{margin:0 0 12px;font-size:15.5px}
@@ -648,7 +649,7 @@
           <label><input type="radio" name="pv" value="1">Oui</label>
         </div>
         <div class="sub" id="pvBox" hidden>
-          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span></div>
+          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span></div>
           <div>
             <div class="hint" style="margin-bottom:4px">Compensation (avant 2024)</div>
             <div class="opts">
@@ -851,7 +852,7 @@
           <div class="row" id="rgENRow"><span class="clbl">Heures creuses</span><input type="text" inputmode="decimal" class="px" id="rgN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgN1t"></span></div>
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
           <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
-          <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
+          <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
           <label class="check" id="rgVZRow" hidden style="margin:2px 0 4px"><input type="checkbox" id="rgVZ"> Il consomme son surplus pour arriver à zéro (ex. chauffage par clims au lieu du gaz)</label>
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
           <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
@@ -1837,7 +1838,7 @@
       $('prosSrc').textContent = 'Pas de tarif prosumer avec le tarif social.';
     }
     if (showE && r.solar && r.solar.mode === 'comp' && !SOCIAL.e){
-      var kwe = pnum($('kwe').value); if (kwe === null) kwe = inp.kwc;
+      var kwe = kvaVal();
       var rate = pnum($('prosRate').value), comm = val('pcpt') === 'comm';
       var reK = reseauKwh();
       // Compteur communicant : les kWh compensés ne paient pas l'énergie mais bien le réseau (kWh compensés × coûts de réseau),
@@ -2187,7 +2188,8 @@
     $('rgPc').value = comm ? 'comm' : 'classique';
     $('rgPcRow').hidden = m !== 'comp';
     $('rgKvaRow').hidden = m !== 'comp';
-    if (document.activeElement !== $('rgKva')) $('rgKva').value = $('kwe').value || $('kwc').value || '';
+    if (document.activeElement !== $('rgKva')) $('rgKva').value = kvaSaisi() ? ($('kwe').value || $('kwc').value) : '';
+    document.querySelectorAll('.kvaWarn').forEach(function(w){ w.hidden = kvaSaisi(); });
     $('rgIRow').hidden = !(m === 'inj' || (m === 'comp' && comm));
     var biI = !$('rgIRow').hidden && !$('rgENRow').hidden;   // compteur bi-horaire : injection en heures pleines et en heures creuses
     $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
@@ -2219,7 +2221,11 @@
   }
   $('rgVZ').addEventListener('change', function(e){ e.stopPropagation(); render(); });
   $('rgChPct').addEventListener('input', function(e){ e.stopPropagation(); render(); });
-  $('rgKva').addEventListener('input', function(e){ e.stopPropagation(); var v = this.value; if ($('kwe').value) $('kwe').value = v; else $('kwc').value = v; render(); });
+  $('kwc').addEventListener('input', function(){ this.dataset.saisi = '1'; });
+  $('kwe').addEventListener('input', function(){ if (this.value) this.dataset.saisi = '1'; });
+  function kvaSaisi(){ return !!(($('kwe').value && $('kwe').dataset.saisi) || ($('kwc').dataset.saisi && pnum($('kwc').value))); }
+  function kvaVal(){ return pnum($('kwe').value) || pnum($('kwc').value) || 4.5; }
+  $('rgKva').addEventListener('input', function(e){ e.stopPropagation(); $('kwc').dataset.saisi = '1'; var v = this.value; if ($('kwe').value) $('kwe').value = v; else $('kwc').value = v; render(); });
   $('rgPc').addEventListener('change', function(e){ e.stopPropagation(); setRadio('pcpt', this.value); render(); });
   ['rgPv', 'rgPc'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); }); });
   // ---------- Régularisation future : index du jour → extrapolation jusqu'à la fin de la période ----------
@@ -2351,7 +2357,7 @@
       else if (PFe && hp !== null && inp_pvClassic()){
         // Index nets = consommation − production : chaque partie a son propre profil (la production est surtout en été).
         if (!(bi() || tri()) && hc !== null){ hp += hc; hc = null; }
-        var kv = pnum($('kwe').value) || num('kwc') || 4.5, Py = kv * K.pvKwhKwc, solSo = solW(PFe.s0, PFe.m0), solTot = solW(PFe.s0, PFe.e0), bas = false, n0 = hp + (hc || 0);
+        var kv = kvaVal(), Py = kv * K.pvKwhKwc, solSo = solW(PFe.s0, PFe.m0), solTot = solW(PFe.s0, PFe.e0), bas = false, n0 = hp + (hc || 0);
         var est = function(N, sh){ var Pso = Py * sh * solSo, Cso = N + Pso; if (Cso < 0){ bas = true; Cso = 0; } return {n: Cso * PFe.f - Py * sh * solTot, c: Cso * PFe.f}; };
         var rP = est(hp, hc !== null ? 0.71 : 1), rC = hc !== null ? est(hc, 0.29) : null;   // bi-horaire : production ≈ 71 % en heures pleines (jours de semaine), 29 % en creuses (week-end)
         hp = rP.n; hc = rC ? rC.n : null;
@@ -2404,12 +2410,12 @@
           if (pvM === 'comp' && pvComm){   // compteur communicant : réseau sur les kWh compensés, ristourne de ce qui dépasse le tarif prosumer (kVA × tarif, au prorata des jours)
             prE = 0;
             if (!SOCIAL.e && kComp > 0){
-              var reKr = reseauKwh(), kvR = pnum($('kwe').value) || pnum($('kwc').value), rateR = pnum($('prosRate').value);
+              var reKr = reseauKwh(), kvR = kvaVal(), rateR = pnum($('prosRate').value);
               var forfR = kvR && rateR !== null ? kvR * rateR * dE / 365 : null;
               if (reKr === null) miss.push('électricité : coûts de réseau du gestionnaire (pour les kWh compensés)');
               else {
                 var propR = kComp * reKr / 100; prE = forfR !== null ? Math.min(propR, forfR) : propR;
-                prHow = fmt(kComp) + ' kWh compensés × ' + num2(reKr * (1 + rate)) + ' c€' + (forfR === null ? ' ; plafond prosumer non appliqué : encoder les kVA de l\'onduleur' : propR > forfR ? ' = ' + fmt(propR * (1 + rate)) + ' €, plafonné au tarif prosumer ' + String(kvR).replace('.', ',') + ' kVA (ristourne ' + fmt((propR - forfR) * (1 + rate)) + ' €)' : ' (sous le tarif prosumer ' + fmt(forfR * (1 + rate)) + ' € : pas de ristourne)');
+                prHow = fmt(kComp) + ' kWh compensés × ' + num2(reKr * (1 + rate)) + ' c€' + (forfR === null ? ' ; plafond prosumer non appliqué (tarif du gestionnaire inconnu)' : propR > forfR ? ' = ' + fmt(propR * (1 + rate)) + ' €, plafonné au tarif prosumer ' + String(kvR).replace('.', ',') + ' kVA (ristourne ' + fmt((propR - forfR) * (1 + rate)) + ' €)' : ' (sous le tarif prosumer ' + fmt(forfR * (1 + rate)) + ' € : pas de ristourne)') + (!kvaSaisi() ? ' ⚠️ kVA non encodés : 4,5 par défaut' : '');
               }
             }
           }
