@@ -881,7 +881,7 @@
           <legend>Gaz</legend>
           <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
           <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgGm"></div>
-          <div class="row rgPrj" hidden><span class="clbl">Chauffage</span><select id="rgGch"><option value="oui">Chauffage au gaz (plus en hiver)</option><option value="non">Pas de chauffage au gaz (cuisson, eau chaude : régulier)</option></select></div>
+          <div class="row rgPrj" hidden><span class="clbl">Chauffage</span><select id="rgGch"><option value="oui">Profil Synergrid (par défaut)</option><option value="non">Client sans chauffage au gaz (cuisson, eau chaude) : au prorata des jours</option></select></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
           <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,55" style="width:60px"> <span>kWh par m³ <span class="hint">(celui du décompte est le plus précis)</span></span> <span class="hint gfnote"></span></div>
           <div class="ctrs" data-en="g"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
@@ -2240,7 +2240,7 @@
     rgPvSync();
     var PJ = proj();
     $('rgProjHint').hidden = !PJ; document.querySelectorAll('.rgPrj').forEach(function(r){ r.hidden = !PJ; });
-    if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); if (!$('rgGch').dataset.set){ $('rgGch').dataset.set = '1'; $('rgGch').value = val('h') === 'gaz' || val('h') === 'poelegaz' ? 'oui' : 'non'; } }
+    if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
     $('rgAcU').textContent = PJ ? '€ TVAC au total sur toute la période (versés + à venir)' : '€ TVAC au total sur la période';
     if (PJ && document.activeElement === $('rgAcM')){ var am = pnum($('rgAcM').value), dd = showE ? pnum($('rgEd').value) : pnum($('rgGd').value); if (am !== null && dd) $('rgAc').value = String(Math.round(am * Math.max(1, Math.round(dd / 365 * 12) - 1))); }   // 11 acomptes sur 1 an : la 12e facture est la régularisation
     regDays('E'); regDays('G');
@@ -2405,7 +2405,7 @@
     if (showG){
       var dG = days('rgGd'), g = d('rgG1', 'rgG2'), PFg = projF('G'), projTxtG = '';
       if (PFg && (PFg.err || ctrRows('g'))){ miss.push(PFg.err || 'gaz : estimation future avec une seule période'); g = null; }
-      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + ($('rgGch').value === 'non' ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil, chauffage au gaz)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
+      else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + ($('rgGch').value === 'non' ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil Synergrid)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
       var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1, Mg = g !== null ? multi('g', g * f, null) : null;
       if (Mg){
         var kG = Mg.hp, RG; g = kG / f; RG = periodsCost('g', kG, null, null, dG);
