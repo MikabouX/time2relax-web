@@ -2884,7 +2884,12 @@
       return {app: 'simulateur-energie', version: 1, cree: new Date().toISOString(), cp: $('cp').value.trim(), zone: (document.querySelector('.zbtn.on') || {}).dataset ? document.querySelector('.zbtn.on').dataset.zone : '', champs: v, radios: r, periodes: ctr};
     }
     function enregistrer(){
-      var d = lire(), nom = 'Simulation ' + (d.cp.replace(/[^\w\- ]+/g, ' ').trim() || 'energie') + ' ' + new Date().toISOString().slice(0, 10) + '.json';
+      var d = lire(), x = new Date(), p2 = function(n){ return String(n).padStart(2, '0'); };
+      var choix = prompt('Nom de la simulation (la date et l\'heure sont ajoutées) :', 'Simulation ' + (d.cp.replace(/[^\w\- ]+/g, ' ').trim() || 'énergie'));
+      if (choix === null) return;   // annulé
+      var base = choix.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Simulation';
+      d.nom = base;
+      var nom = base + ' ' + x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()) + ' ' + p2(x.getHours()) + 'h' + p2(x.getMinutes()) + '.json';
       var a = document.createElement('a'); a.href = window.URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], {type: 'application/json'})); a.download = nom;
       document.body.appendChild(a); a.click(); setTimeout(function(){ window.URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
