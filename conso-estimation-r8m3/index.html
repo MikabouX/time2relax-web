@@ -649,7 +649,7 @@
           <label><input type="radio" name="pv" value="1">Oui</label>
         </div>
         <div class="sub" id="pvBox" hidden>
-          <div class="row"><input type="number" id="kwc" min="0" step="0.5" value="4.5"> <span>kVA / kWc (4,5 si inconnu)</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="kva10" hidden>⚠️ Plus de 10 kVA : pas de compensation en Wallonie (injection seulement)</span></div>
+          <div class="row"><input type="text" inputmode="decimal" class="px" id="kwc" value="4,5" style="width:70px"> <span>kVA / kWc (4,5 si inconnu)</span> <span class="kvaWarn" hidden>⚠️ kVA non encodés : 4,5 par défaut</span> <span class="kva10" hidden>⚠️ Plus de 10 kVA : pas de compensation en Wallonie (injection seulement)</span></div>
           <div>
             <div class="hint" style="margin-bottom:4px">Compensation (avant 2024)</div>
             <div class="opts">
