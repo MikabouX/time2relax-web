@@ -41,6 +41,7 @@
   @media (max-width:820px){.cols{grid-template-columns:1fr}}
   .card.result{position:sticky;top:calc(var(--hh,0px) + 12px)}
   .card.result h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #regSet.proj .ctr .ctrFin, #regSet.proj .ctr .ctrIdxRow, #regSet.proj .ctr .ctrNRow, #regSet.proj .ctr .ctrGfRow, #regSet.proj .ctr .ctrDuL{display:none !important}
   .zcopy{font-size:12px;padding:3px 10px;font-weight:600;flex:0 0 auto}
   .simfile{display:flex;flex-direction:column;gap:6px;margin:0 0 12px} .simfile button{text-align:left}
   .card h3{margin:0 0 12px;font-size:15.5px}
@@ -851,7 +852,7 @@
           <div class="row idxsum" id="rgEsum" hidden><span class="clbl">Total électricité</span><b id="rgEsumV"></b></div>
           <div class="row"><span class="clbl">Panneaux</span><select id="rgPv"><option value="0">Pas de panneaux solaires</option><option value="comp">Compensation (Wallonie, avant 2024)</option><option value="inj">Injection (sans compensation)</option></select></div>
           <div class="row" id="rgKvaRow" hidden><span class="clbl">Onduleur</span><input type="text" inputmode="decimal" class="px" id="rgKva" style="width:70px"> <span>kVA</span> <span class="hint">prosumer et production estimée (≈ 900 kWh par kVA/kWc et par an)</span></div>
-          <label class="check rgPrj" id="rgVZRow" hidden style="margin:2px 0 4px"><input type="checkbox" id="rgVZ"> Il consomme son surplus pour arriver à zéro (ex. chauffage par clims au lieu du gaz)</label>
+          <label class="check" id="rgVZRow" hidden style="margin:2px 0 4px"><input type="checkbox" id="rgVZ"> Il consomme son surplus pour arriver à zéro (ex. chauffage par clims au lieu du gaz)</label>
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
           <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
           <div class="row" id="rgINRow" hidden><span class="clbl">Injection creuses</span><input type="text" inputmode="decimal" class="px" id="rgIN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgIN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgIN1t"></span></div>
@@ -2063,14 +2064,15 @@
   function ctrIdx(cls, ph){ return '<input type="text" inputmode="decimal" class="px ' + cls + '" placeholder="' + ph + '" style="width:90px">'; }
   function ctrAddRow(en){
     var box = ctrBox(en), d = document.createElement('div'); d.className = 'ctr';
-    var h = '<div class="row"><span class="clbl">Période</span>du <input type="date" class="ctrDu"> au <input type="date" class="ctrAu"> <span class="hint">ou</span> <input type="number" class="ctrJ" min="1" max="800" style="width:70px"> <span>jours</span> <button type="button" class="sec ctrDel" title="Retirer cette période">×</button></div>';
-    if (en === 'e') h += '<div class="row"><span class="clbl ctrELbl">Heures pleines</span>' + ctrIdx('ctrI1', 'début') + ' → ' + ctrIdx('ctrI2', 'fin') + ' <span>kWh</span> <span class="idxtot ctrIt"></span></div>' +
+    var h = '<div class="row"><span class="clbl ctrPLbl">Période</span><span class="ctrDuL">du</span> <input type="date" class="ctrDu"> <span class="ctrFin">au <input type="date" class="ctrAu"> <span class="hint">ou</span> <input type="number" class="ctrJ" min="1" max="800" style="width:70px"> <span>jours</span></span> <button type="button" class="sec ctrDel" title="Retirer cette période">×</button></div>';
+    if (en === 'e') h += '<div class="row ctrIdxRow"><span class="clbl ctrELbl">Heures pleines</span>' + ctrIdx('ctrI1', 'début') + ' → ' + ctrIdx('ctrI2', 'fin') + ' <span>kWh</span> <span class="idxtot ctrIt"></span></div>' +
       '<div class="row ctrNRow"><span class="clbl">Heures creuses</span>' + ctrIdx('ctrN1', 'début') + ' → ' + ctrIdx('ctrN2', 'fin') + ' <span>kWh</span> <span class="idxtot ctrNt"></span></div>';
-    else h += '<div class="row"><span class="clbl">Index</span>' + ctrIdx('ctrI1', 'début') + ' → ' + ctrIdx('ctrI2', 'fin') + ' <select class="ctrU"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot ctrIt"></span></div>' +
+    else h += '<div class="row ctrIdxRow"><span class="clbl">Index</span>' + ctrIdx('ctrI1', 'début') + ' → ' + ctrIdx('ctrI2', 'fin') + ' <select class="ctrU"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot ctrIt"></span></div>' +
       '<div class="row ctrGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px ctrGf" style="width:60px"> <span>kWh par m³ <span class="hint">(la même pour toutes les périodes)</span></span></div>';
     h += '<div class="row"><span class="clbl">Contrat</span><select class="ctrC"></select> <select class="ctrS"></select></div>';
     d.innerHTML = h;
     box.querySelector('.ctrRows').appendChild(d); ctrOpts(en, d); ctrChain(en); ctrSync(en);
+    d.querySelector('.ctrS').addEventListener('change', function(){ this.dataset.set = '1'; });
   }
   // Début d'un bloc = fin du précédent (date et index), tant qu'on ne l'a pas retapé.
   function ctrChain(en){
@@ -2245,7 +2247,8 @@
   function brkP(t){ return esc(t).replace(/ ; /g, '<br>• ').replace(/ → /g, '<br>→ ').replace(/ ⚠️ /g, '<br>⚠️ '); }
   function regul(showE, showG, P, prosAn){
     rgPvSync();
-    var PJ = proj(), VZ = null;   // VZ : surplus d'électricité que le client consomme volontairement (pour arriver à zéro)
+    var PJ = proj(), VZ = null;
+    $('regSet').classList.toggle('proj', PJ);   // VZ : surplus d'électricité que le client consomme volontairement (pour arriver à zéro)
     $('rgVZRow').hidden = !(PJ && inp_pvClassic()); chSum();
     $('rgProjHint').hidden = !PJ; document.querySelectorAll('.rgPrj').forEach(function(r){ r.hidden = !PJ; });
     if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
@@ -2276,6 +2279,19 @@
     // Ajoute les périodes du dessous à celle du haut ; null si un index manque.
     function multi(en, hp, hc){
       var CR = ctrRows(en); if (!CR) return {hp: hp, hc: hc};
+      var PFm = PJ ? projF(en === 'e' ? 'E' : 'G') : null;
+      if (PFm && !PFm.err){   // estimation future : nouveau(x) contrat(s) à partir d'une date ; kWh estimés répartis selon le profil
+        var dts = CR.map(function(r){ return r.s; });
+        if (dts.some(function(x, i){ return !x || x <= PFm.s0 || x >= PFm.e0 || (i && x <= dts[i - 1]); })){ miss.push((en === 'e' ? 'électricité' : 'gaz') + ' : date du nouveau contrat entre le début et la fin de la période'); return null; }
+        if (CR.some(function(r){ return !r.nm; })){ miss.push((en === 'e' ? 'électricité' : 'gaz') + ' : nouveau contrat à choisir'); return null; }
+        var W = function(a, b){ return en === 'g' && !chauf('gaz') ? b - a : profW(en, a, b); }, wt = W(PFm.s0, PFm.e0);
+        var top = topRow(en, hp, hc), L2 = [top].concat(CR);
+        L2.forEach(function(r, i){
+          var a = i ? r.s : PFm.s0, b = i < L2.length - 1 ? L2[i + 1].s : PFm.e0, k = wt > 0 ? W(a, b) / wt : (b - a) / (PFm.e0 - PFm.s0);
+          r.s = a; r.e = b; r.du = isoD(a); r.au = isoD(b); r.hp = hp * k; r.hc = hc !== null ? hc * k : null;
+        });
+        MULTI[en] = L2; return {hp: hp, hc: hc};
+      }
       if (CR.some(function(r){ return r.hp === null; })){ miss.push((en === 'e' ? 'électricité' : 'gaz') + ' : index de début et de fin de chaque période'); return null; }
       var L = [topRow(en, hp, hc)].concat(CR); MULTI[en] = L;
       return {hp: L.reduce(function(t, r){ return t + r.hp; }, 0), hc: L.some(function(r){ return r.hc !== null; }) ? L.reduce(function(t, r){ return t + (r.hc || 0); }, 0) : null};
@@ -2331,7 +2347,7 @@
     }
     if (showE){
       var dE = days('rgEd'), hp = d('rgE1', 'rgE2'), hc = d('rgN1', 'rgN2'), PFe = projF('E'), projTxtE = '';
-      if (PFe && (PFe.err || ctrRows('e'))){ miss.push(PFe.err || 'électricité : estimation future avec une seule période'); hp = null; }
+      if (PFe && PFe.err){ miss.push(PFe.err); hp = null; }
       else if (PFe && hp !== null && inp_pvClassic()){
         // Index nets = consommation − production : chaque partie a son propre profil (la production est surtout en été).
         if (!(bi() || tri()) && hc !== null){ hp += hc; hc = null; }
@@ -2423,7 +2439,7 @@
     }
     if (showG){
       var dG = days('rgGd'), g = d('rgG1', 'rgG2'), PFg = projF('G'), projTxtG = '';
-      if (PFg && (PFg.err || ctrRows('g'))){ miss.push(PFg.err || 'gaz : estimation future avec une seule période'); g = null; }
+      if (PFg && PFg.err){ miss.push(PFg.err); g = null; }
       else if (PFg && g !== null){ var g0 = g; g *= PFg.f; projTxtG = fmt(g0) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' relevés du ' + dmy(PFg.du) + ' au ' + dmy(PFg.le) + ' (' + Math.round(PFg.part * 100) + (!chauf('gaz') ? ' % des jours : pas de chauffage au gaz, consommation régulière)' : ' % de l\'année selon le profil Synergrid)') + ' → ' + fmt(g) + ($('rgGu').value === 'm3' ? ' m³' : ' kWh') + ' estimés au ' + dmy(PFg.au); }
       var f = $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1;
       if (VZ && PFg && !PFg.err && g !== null && chauf('gaz')){   // gaz remplacé par la chaleur du surplus d'électricité (chaudière : rendement 0,9) ; plafond : 80 % du gaz restant (cuisson, eau chaude gardées)
@@ -2511,8 +2527,15 @@
     });
     ['e', 'g'].forEach(function(en){   // contrats successifs : remplacent le contrat unique
       var box = ctrBox(en), n = box.querySelectorAll('.ctr').length;
-      box.querySelector('.ctrAdd').textContent = n ? '+ Ajouter une période' : '+ Ajouter une période (autre contrat)';
-      box.querySelector('.ctrHint').textContent = n ? 'la première période est celle du haut ; les montants s\'additionnent' : '';
+      var pj = $('rgProj').checked;
+      box.querySelector('.ctrAdd').textContent = pj ? '+ Nouveau contrat à partir d\'une date' : n ? '+ Ajouter une période' : '+ Ajouter une période (autre contrat)';
+      box.querySelector('.ctrHint').textContent = !n ? '' : pj ? 'le contrat du haut jusqu\'à cette date, puis le nouveau ; kWh répartis selon le profil' : 'la première période est celle du haut ; les montants s\'additionnent';
+      box.querySelectorAll('.ctrPLbl').forEach(function(l){ l.textContent = pj ? 'Nouveau contrat dès le' : 'Période'; });
+      if (pj) box.querySelectorAll('.ctr').forEach(function(r){   // signé en : par défaut le dernier mois connu avant le début du nouveau contrat
+        var so = r.querySelector('.ctrS'), du = r.querySelector('.ctrDu').value; if (!so || !du || so.dataset.set) return;
+        var ok = Array.prototype.filter.call(so.options, function(o){ return o.value && o.value.slice(0, 7) <= du.slice(0, 7); }).map(function(o){ return o.value; }).sort();
+        if (ok.length && so.value !== ok[ok.length - 1]){ so.value = ok[ok.length - 1]; }
+      });
     });
     $('rgPEbi').hidden = $('rgPEn').hidden = !bi();
     $('rgPE').placeholder = bi() ? 'pleines' : 'c€/kWh';
