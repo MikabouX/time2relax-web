@@ -2389,6 +2389,7 @@
         // Compensation par période tarifaire : un registre en négatif (surplus) est perdu, il ne compense pas l'autre.
         if (back && !(bi() || tri()) && hc !== null && (hp < 0 || hc < 0)){ hp = tot; hc = null; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp += (r.hc || 0); r.hc = null; }); }   // mono-horaire : total
         if (back && (hp < 0 || (hc !== null && hc < 0))){
+          var pPl = hp < 0 ? -hp : 0, pCr = hc !== null && hc < 0 ? -hc : 0;
           if (hp < 0){ perdu += -hp; hp = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hp = 0; }); }
           if (hc !== null && hc < 0){ perdu += -hc; hc = 0; if (MULTI.e) MULTI.e.forEach(function(r){ r.hc = r.hc !== null ? 0 : null; }); }
           tot = hp + (hc || 0);
@@ -2418,6 +2419,8 @@
             out += '<div class="line"><span>Injection : ' + fmt(inj) + ' kWh × ' + num2(pnum($('rgPI').value)) + ' c€</span><span>− ' + fmt(injT) + ' €' + (SEG() === 'P' ? ' TVAC' : '') + '</span></div>';
             out += '<div class="hint used">Électricité injectée sur le réseau, rachetée au prix d\'injection du contrat' + (SEG() === 'P' ? ' (+ TVA)' : ' (sans TVA pour un particulier)') + ', déduite de la facture.</div>';
           }
+          // Estimation future : surplus encore utilisable sans payer (le client peut consommer plus, ex. chauffer à l'électricité, jusqu'à arriver à zéro).
+          if (PFe && !PFe.err && perdu > 0 && back && typeof pPl !== 'undefined') out += '<div class="hint used" style="color:#1f6b3a">💡 Marge avant de payer : il peut encore consommer environ <b>' + fmt(perdu) + ' kWh</b> d\'ici au ' + dmy(PFe.au) + (pCr && pPl ? ' (' + fmt(pPl) + ' kWh en heures pleines et ' + fmt(pCr) + ' kWh en heures creuses : chaque plage séparément)' : hc !== null && pPl ? ' en heures pleines' : hc !== null && pCr ? ' en heures creuses' : '') + ' sans payer plus d\'électricité (ex. chauffer avec les clims plutôt qu\'au gaz). Au-delà, chaque kWh est facturé. Le gaz économisé ainsi n\'est pas déduit : décoche « Gaz » ou baisse ses index si le gaz ne sert plus au chauffage.</div>';
           if (perdu) out += '<div class="hint" style="color:#9a5b00">' + (hc !== null ? 'Surplus d\'une période tarifaire (heures pleines ou creuses)' : 'Production supérieure à la consommation') + ' : ' + fmt(perdu) + ' kWh, non compensés (perdus pour le client)' + (hc !== null ? ' : l\'excédent des heures pleines ne compense pas les heures creuses, et inversement' : '') + '.</div>';
           else if (back && tot >= 0) out += '<div class="hint">Compteur qui tourne à l\'envers : index nets (consommation − production).</div>';
         }
