@@ -220,7 +220,7 @@
   var REF = lire('topo-ref', null);
   function finale(r){ var n = 0; while (REF && REF.map[r] && REF.map[r].charAt(0) === '=' && n++ < 10) r = REF.map[r].slice(1); return r; }
   function codeDe(r){ if (!REF) return ''; var c = REF.map[finale(r)]; return c && c !== '0' && c.charAt(0) !== '=' ? c : ''; }
-  function ligneQ(r){ var c = codeDe(r); return '- ' + r + (c ? ' (' + c + ')' : ''); }
+  function ligneQ(r){ return '- ' + r; }   // pas de code dans le texte copié (il est dans le bloc Clôture)
   function appliquerRef(){
     if (!REF || !REF.codes || !REF.codes.length) return;
     var info = {}; REF.codes.forEach(function(c){ info[c[0]] = c; });
