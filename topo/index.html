@@ -912,11 +912,8 @@
   });
   $('cptxt').addEventListener('blur', function(){ setTimeout(function(){ $('sugg2').hidden = true; }, 150); });
   function texteAppel(){
-    var ap = S.appel || {}, l = [], top = [];
-    if (ap.dom) top.push('+DOM');
-    if (ap.ha) top.push('+HA');
-    if (ap.einv) top.push('+E-INVOICE');
-    if (top.length) l.push(top.join(' '));
+    // Dom / HA / e-invoice ne vont pas dans le texte copié (seulement dans l'export et Topo Admin)
+    var ap = S.appel || {}, l = [];
     l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') : 'Appelant : client/e');
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
