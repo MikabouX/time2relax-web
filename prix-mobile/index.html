@@ -968,7 +968,7 @@
         </div>
         <div class="hint" id="akRecHint">Montant à côté de chaque contrat : acompte minimum, qui couvre seulement les frais fixes (abonnement, réseau, taxes) à 0 kWh, et au moins 5 € par mois et par énergie (minimum ENGIE).
         </div>
-        <div class="hint">Gestionnaire de réseau : celui du code postal en haut de la page. Prix du mois en cours, compteur simple, sans panneaux solaires.</div>
+        <div class="hint">Gestionnaire de réseau : celui du code postal en haut de la page. Prix du mois en cours, compteur simple et bi-horaire (50 % heures pleines, 50 % heures creuses), sans panneaux solaires.</div>
       </fieldset>
       </div>
       <div class="card result" aria-live="polite">
@@ -3044,19 +3044,22 @@
       if (type === 'taxes' && seg === 'P' && $('tva6').checked && cle !== 'Tarif social') return txMix((T ? T.prix : []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), cle);
       return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
     function n(r, k){ return r && r[k] !== null && r[k] !== undefined ? +r[k] : null; }
+    // Prix jour ou nuit d'une composante ; null si le contrat n'a pas de prix bi-horaire (réseau, taxes : prix unique à défaut).
+    function hl(re, o, f){ var a = n(re, f), b = n(o, f); return a === null ? null : a + (b === null ? n(o, 'prix_kwh') : b); }
     // Prix HTVA d'un contrat : c€/kWh (énergie + verte + réseau + taxes) et frais fixes €/an.
     function pr(en, c, g){
       if (c === 'Tarif social'){   // prix CREG du trimestre, réseau compris ; taxes « Tarif social » ; particuliers seulement
         if (seg !== 'R') return null;
         var se = row('energie', en, c, g.region), st = row('taxes', en, c, g.region);
         if (n(se, 'prix_kwh') === null || n(st, 'prix_kwh') === null) return null;
-        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0)};
+        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0)};
       }
       var reg = g.region, re = row('energie', en, c, reg), rs = row('reseau', en, g.code, reg), tx = row('taxes', en, reg, reg), vt = null;
       if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
       var k = [n(re, 'prix_kwh'), en === 'e' ? n(vt, 'vert_kwh') : 0, n(rs, 'prix_kwh'), n(tx, 'prix_kwh')];
       if (k.indexOf(null) >= 0) return null;
-      return {prix: k.reduce(function(a, b){ return a + b; }, 0), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0)};
+      var dn = function(f){ var x = hl(re, rs, f); return x === null ? null : x + k[1] + k[3]; };
+      return {prix: k.reduce(function(a, b){ return a + b; }, 0), j: dn('prix_jour'), n: dn('prix_nuit'), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0)};
     }
     // Acompte minimum de chaque contrat : frais fixes seuls (abonnement, réseau, taxes), à consommation zéro, par énergie (arrondi à l'euro supérieur).
     var dfR = seg === 'P' ? 1 : 1 + tva, uR = seg === 'P' ? 'HTVA' : 'TVAC', recTxt = '', recHtml = '';
@@ -3100,8 +3103,15 @@
       html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + (seg === 'P' ? ' (TVAC : ' + num2(prix * (1 + tva)) + ' c€/kWh + ' + fmt(fixe * (1 + tva)) + ' €/an)' : '') + '</div>';
       if (kwh <= 0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' ne couvre pas les frais fixes (' + fmt(fixe * df) + ' €/an)'); return; }
       var f3 = pnum($('rgGf').value) || 11.55, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
-      html += '<div class="line acompte"><span>' + lbl + ' : kWh par an</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
+      html += '<div class="line acompte"><span>' + lbl + (en === 'e' ? ' compteur simple' : '') + ' : kWh par an</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
       txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + m3 + ' (~' + fmt(kwh / 12) + ' kWh/mois)');
+      // Compteur bi-horaire : consommation répartie 50 % heures pleines (HI), 50 % heures creuses (LO).
+      if (en === 'e' && q.j !== null && q.n !== null){
+        var kb = (anHT - fixe) / ((q.j + q.n) / 200), h = kb / 2;
+        var bl = function(ic, nm, p){ return '<div class="line"><span>' + ic + ' 50 % ' + nm + ' <span class="hint">' + num2(p * df) + ' c€/kWh ' + u + (seg === 'P' ? ' (' + num2(p * (1 + tva)) + ' TVAC)' : '') + '</span><span hidden> électricité</span></span><span>' + fmt(h) + ' kWh <span class="tvg">(' + fmt(h * p / 100 * df) + ' €/an ' + u + (seg === 'P' ? ', ' + fmt(h * p / 100 * (1 + tva)) + ' € TVAC' : '') + ')</span></span></div>'; };
+        html += '<div class="line acompte"><span>' + lbl + ' bi-horaire 50/50 : kWh par an</span><span>' + fmt(kb) + ' kWh</span></div>' + bl('☀️', 'heures pleines (HI)', q.j) + bl('🌙', 'heures creuses (LO)', q.n) + '<div class="hint">soit environ ' + fmt(kb / 12) + ' kWh par mois (' + fmt(h / 12) + ' HI + ' + fmt(h / 12) + ' LO)</div>';
+        txt.push('Électricité bi-horaire 50/50 → ' + fmt(kb) + ' kWh/an : HI ' + fmt(h) + ' kWh (' + fmt(h * q.j / 100 * df) + ' €/an ' + u + '), LO ' + fmt(h) + ' kWh (' + fmt(h * q.n / 100 * df) + ' €/an ' + u + ')');
+      }
     });
     $('akEmpty').textContent = miss || 'Entrez le code postal en haut et l\'acompte souhaité.';
     $('akEmpty').hidden = !!html; out.hidden = !html; out.innerHTML = html; colorLines('akOut');
