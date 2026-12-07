@@ -40,3 +40,6 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Export (Top 3 et Tout) : questions par appel (moyenne + répartition 1 / 2 / 3 / 4 et +).
 - Grand écran (≥ 780 px, PC ou volet du simulateur élargi à 1280 px) : appel en cours à gauche, boutons à droite. Pastilles « raisons sélectionnées » avec ✕ dans le bloc d'appel.
 - ✕ en haut à droite d'un bouton (si compteur > 0) : retirer N encodages de cette raison (les plus récents), N au choix avec −/+ ou « Tout », avec confirmation.
+- Dom / HA sur une 2e ligne. Clôture : pour une raison non classée, chacun peut taper son code (« 6.4 ») et 💾 ;
+  gardé dans son navigateur (`S.perso`), étiquette « perso », ✏️ pour corriger ; le code de l'admin reste prioritaire.
+- « ⭐ Tes raisons les plus fréquentes » tout en bas du bloc d'appel (cumul `S.freq` dans le navigateur, 10 max) : clic = ajoutée à l'appel.
