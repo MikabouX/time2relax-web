@@ -46,6 +46,8 @@
   .opts label.flag.on{border-color:#d9822b;background:#fde9d4;color:#7a3e00}
   #apnom{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--pri);border-radius:10px;background:#fff;color:var(--ink)}
   #apnom[hidden]{display:none}
+  .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
+  body.central #cible{display:none}
   .r.in{outline:2.5px solid var(--pri);outline-offset:-2.5px}
   .r.in .t::before{content:"✓ ";color:var(--pri)}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
@@ -197,6 +199,51 @@
     S.journal.forEach(function(e){ var k = apDe(e); if (!m[k]){ var f = S.appels[k] || {}; m[k] = {id: k, at: e.at, q: [], dom: !!f.dom, ha: !!f.ha, autre: !!f.autre}; l.push(m[k]); } m[k].q.push(e.r); });
     return l;
   }
+  // ---------- Classement officiel (Topo Admin) : catégories numérotées du programme, code de chaque raison ----------
+  var NC = 'Non classé';
+  var REF = lire('topo-ref', null);
+  function finale(r){ var n = 0; while (REF && REF.map[r] && REF.map[r].charAt(0) === '=' && n++ < 10) r = REF.map[r].slice(1); return r; }
+  function codeDe(r){ if (!REF) return ''; var c = REF.map[finale(r)]; return c && c !== '0' && c.charAt(0) !== '=' ? c : ''; }
+  function ligneQ(r){ var c = codeDe(r); return '- ' + r + (c ? ' (' + c + ')' : ''); }
+  function appliquerRef(){
+    if (!REF || !REF.codes || !REF.codes.length) return;
+    var info = {}; REF.codes.forEach(function(c){ info[c[0]] = c; });
+    // Anciens noms renommés par l'admin : le journal du jour suit
+    S.journal.forEach(function(e){ var f = finale(e.r); if (f !== e.r) e.r = f; });
+    var parCat = {}, vus = {};
+    Object.keys(REF.map).forEach(function(r){
+      var c = REF.map[r]; if (!info[c]) return;
+      (parCat[info[c][1]] = parCat[info[c][1]] || []).push(r); vus[r] = 1;
+    });
+    // Raisons perso (pas dans la liste de l'admin) et raisons encodées aujourd'hui : « Non classé », sauf si masquées
+    var perso = [];
+    toutes().concat(S.journal.map(function(e){ return e.r; })).forEach(function(r){
+      r = finale(r); if (vus[r] || REF.map[r] === '0' || perso.indexOf(r) >= 0) return; perso.push(r);
+    });
+    var cats = [];
+    REF.codes.forEach(function(c){
+      if (!parCat[c[1]] || cats.some(function(x){ return x.num === c[1]; })) return;
+      var l = parCat[c[1]].sort(function(a, b){ var ca = info[REF.map[a]], cb = info[REF.map[b]]; return ca[2] - cb[2] || a.localeCompare(b, 'fr'); });
+      cats.push({num: c[1], nom: c[1] + ' · ' + c[3], raisons: l});
+    });
+    if (perso.length) cats.push({nom: NC, raisons: perso});
+    S.categories = cats.map(function(c){ return {nom: c.nom, raisons: c.raisons}; });
+    if (!S.categories.length) S.categories.push({nom: NC, raisons: []});
+    S.journal.forEach(function(e){ var c = catDe(e.r); if (c) e.c = c.nom; });
+    S.cible = NC; S.central = true;
+    document.body.classList.add('central');
+    sauver();
+  }
+  var refAt = 0;
+  function chargerRef(){
+    if (Date.now() - refAt < 300000) return;
+    refAt = Date.now();
+    rpc('topo_ref_get', {}).then(function(d){
+      if (!d || !d.codes) return;
+      REF = d; ecrire('topo-ref', REF); appliquerRef(); dessiner();
+    }).catch(function(){ refAt = 0; });
+  }
+  function classee(r){ return !!(REF && codeDe(r)); }
   function questionsEnCours(){ return S.appel ? S.journal.filter(function(e){ return e.ap === S.appel.id; }) : []; }
   function toutes(){ return S.categories.reduce(function(a, c){ return a.concat(c.raisons); }, []); }
   function compteurs(){ var m = {}; S.journal.forEach(function(e){ m[e.r] = (m[e.r] || 0) + 1; }); return m; }
@@ -301,13 +348,13 @@
     return S.appel;
   }
   // Texte de la case : une ligne « - question » par question cliquée. Si la personne a modifié le texte, on ajoute / retire seulement la ligne.
-  function genTexte(){ return questionsEnCours().map(function(e){ return '- ' + e.r; }).join('\n'); }
+  function genTexte(){ return questionsEnCours().map(function(e){ return ligneQ(e.r); }).join('\n'); }
   function majTexte(sens, r){
     if (!S.appel) return;
     var t = $('cptxt').value, g = genTexte();
     if (t === S.appel.gen || !t.trim()) t = g;
-    else if (sens === '+') t = t.replace(/\s+$/, '') + '\n- ' + r;
-    else t = t.split('\n').filter(function(l){ return l.trim() !== '- ' + r; }).join('\n');
+    else if (sens === '+') t = t.replace(/\s+$/, '') + '\n' + ligneQ(r);
+    else t = t.split('\n').filter(function(l){ return l.trim() !== ligneQ(r) && l.trim() !== '- ' + r; }).join('\n');
     S.appel.gen = g; S.appel.txt = t; $('cptxt').value = t;
   }
   function retirerEntree(e){
@@ -323,6 +370,7 @@
     var t = $('saisie').value.trim(); if (!t) return;
     var ex = toutes().filter(function(r){ return r.toLowerCase() === t.toLowerCase(); })[0];
     if (!ex){
+      if (S.central){ S.cible = NC; if (!S.categories.some(function(c){ return c.nom === NC; })) S.categories.push({nom: NC, raisons: []}); }
       var c = S.categories.filter(function(c){ return c.nom === S.cible; })[0] || S.categories[0];
       c.raisons.push(t); S.fermees = S.fermees.filter(function(f){ return f !== c.nom; }); ex = t;
     }
@@ -330,13 +378,14 @@
     ajouterAppel(ex);
   }
   function menuRaison(r){
-    var n = compteurs()[r] || 0;
-    choisir(r, [
-      {v: 'moins', l: '➖ Retirer 1', off: !n},
-      {v: 'cat', l: '📁 Changer de catégorie'},
-      {v: 'nom', l: '✏️ Renommer'},
-      {v: 'sup', l: '🗑️ Supprimer de la liste'}
-    ]).then(function(v){
+    var n = compteurs()[r] || 0, c = codeDe(r);
+    var opts = [{v: 'moins', l: '➖ Retirer 1', off: !n}];
+    if (S.central && c) opts.push({v: '', l: '🗂️ ' + c + ' · classé par l\'admin', off: true});
+    else {
+      if (!S.central) opts.push({v: 'cat', l: '📁 Changer de catégorie'});
+      opts.push({v: 'nom', l: '✏️ Renommer'}, {v: 'sup', l: '🗑️ Supprimer de la liste'});
+    }
+    choisir(r, opts).then(function(v){
       if (v === 'moins') retirerAppel(r);
       if (v === 'cat') deplacer(r);
       if (v === 'nom') renommer(r);
@@ -471,7 +520,7 @@
       if (!l.length) return;
       var st = l.reduce(function(s, r){ return s + m[r]; }, 0);
       out.push('', c.nom + ' (' + st + ')');
-      l.forEach(function(r){ out.push('• ' + r + ' : ' + m[r]); });
+      l.forEach(function(r){ var c = codeDe(r); out.push('• ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
     });
     out.push('', ligneTotal(tot));
     return out.join('\n');
@@ -479,7 +528,7 @@
   function texteTop3(){
     var m = compteurs(), l = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 3);
     var out = [enTete(), '', 'Top 3'];
-    l.forEach(function(r, i){ out.push((i + 1) + '. ' + r + ' : ' + m[r]); });
+    l.forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
     out.push('', ligneTotal(S.journal.length));
     return out.join('\n');
   }
@@ -540,7 +589,7 @@
       if (!c.raisons.length) return h + '<div class="vide">Vide : ajoute un bouton avec la case en bas.</div>';
       return h + '<div class="grid">' + c.raisons.map(function(r){
         var n = m[r] || 0;
-        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '"><span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
+        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '">' + (codeDe(r) ? '<span class="cd">' + codeDe(r) + '</span>' : '') + '<span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     $('cible').innerHTML = S.categories.map(function(c){ return '<option' + (c.nom === S.cible ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '<option value="+">＋ Nouvelle catégorie…</option>';
@@ -706,12 +755,11 @@
       .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier l'appel"; }, 1800); });
   });
   $('menu').addEventListener('click', function(){
-    choisir('Menu', [
-      {v: 'cat', l: '📁 Gérer les catégories'},
+    choisir('Menu', (S.central ? [] : [{v: 'cat', l: '📁 Gérer les catégories'}]).concat([
       {v: 'nom', l: '🙂 Mon prénom' + (S.nom ? ' (' + esc(S.nom) + ')' : '')},
       {v: 'zero', l: '↺ Remettre la journée à zéro'},
       {v: 'eff', l: '🗑️ Effacer mes données envoyées'}
-    ]).then(function(v){
+    ])).then(function(v){
       if (v === 'cat') gererCategories();
       if (v === 'nom') demanderNom(false);
       if (v === 'zero') remettreAZero();
@@ -720,8 +768,11 @@
   });
 
   nouveauJour();
+  appliquerRef();
   dessiner();
   vider();
+  chargerRef();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) chargerRef(); });
   if (!S.nom && (EMBED || !lire('topo-vu', false))){ ecrire('topo-vu', true); demanderNom(true); }
 })();
 </script>

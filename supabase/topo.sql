@@ -238,3 +238,138 @@ end $$;
 revoke all on function public.topo_list(date, date) from public;
 revoke execute on function public.topo_list(date, date) from anon;
 grant execute on function public.topo_list(date, date) to authenticated;
+-- 7 décembre 2026 : classement officiel des raisons d'appel (catégories / sous-catégories du programme, numérotées)
+create table if not exists public.topo_codes (
+  code text primary key,          -- « 5.1 »
+  cat smallint not null, sub smallint not null,
+  cat_nom text not null, libelle text not null
+);
+alter table public.topo_codes enable row level security;
+revoke all on public.topo_codes from anon, authenticated;
+
+create table if not exists public.topo_map (
+  raison text primary key check (char_length(raison) between 1 and 80),
+  code text not null,             -- un code de topo_codes, '0' = raison masquée, '=Nom' = ancien nom de « Nom »
+  updated_at timestamptz not null default now()
+);
+alter table public.topo_map enable row level security;
+revoke all on public.topo_map from anon, authenticated;
+
+insert into public.topo_codes(code, cat, sub, cat_nom, libelle) values
+('1.1',1,1,'Informations générales','Info sur les règles du marché'),
+('1.2',1,2,'Informations générales','Engie/Energie dans l''actualité'),
+('1.3',1,3,'Informations générales','Autre question générale'),
+('2.1',2,1,'Ma situation de vie','Info sur mon déménagement'),
+('2.2',2,2,'Ma situation de vie','Info en tant que bailleur'),
+('2.3',2,3,'Ma situation de vie','Info décès/divorce'),
+('2.4',2,4,'Ma situation de vie','Info tarif social'),
+('2.5',2,5,'Ma situation de vie','Info sur un autre event (naissance, starter, …)'),
+('3.1',3,1,'Intéressé dans un contrat','Info sur un contrat d''énergie'),
+('3.2',3,2,'Intéressé dans un contrat','Info sur un produit smart (p.e. SmartApp)'),
+('3.3',3,3,'Intéressé dans un contrat','Info sur un produit home'),
+('3.4',3,4,'Intéressé dans un contrat','Info sur un produit d''investissement (p.e. panneaux solaires)'),
+('3.5',3,5,'Intéressé dans un contrat','Info sur un autre type de produit/contrat'),
+('4.1',4,1,'Mon contrat d''énergie/achat','Info sur mon achat'),
+('4.2',4,2,'Mon contrat d''énergie/achat','Info sur mon contrat actuel'),
+('4.3',4,3,'Mon contrat d''énergie/achat','Info sur l''annulation de mon contrat'),
+('4.4',4,4,'Mon contrat d''énergie/achat','Autre information sur mon contrat/mon achat'),
+('4.5',4,5,'Mon contrat d''énergie/achat','Campaign Up For Free'),
+('5.1',5,1,'Ma facture d''énergie','Info sur le calcul de ma facture d''énergie'),
+('5.2',5,2,'Ma facture d''énergie','Info sur la facturation de mes produits & services'),
+('5.3',5,3,'Ma facture d''énergie','Info sur la rectification effectuée'),
+('5.4',5,4,'Ma facture d''énergie','Info sur la rectification demandée'),
+('5.5',5,5,'Ma facture d''énergie','Info sur mon forfait intermédiaire'),
+('5.6',5,6,'Ma facture d''énergie','Info sur ma prochaine facture'),
+('5.7',5,7,'Ma facture d''énergie','Autre information sur ma facture'),
+('5.8',5,8,'Ma facture d''énergie','Info nouveau format facture 2 pager'),
+('6.1',6,1,'Mes paiements','Info sur mon solde'),
+('6.2',6,2,'Mes paiements','Info sur les modalités de paiement'),
+('6.3',6,3,'Mes paiements','Info sur les frais facturés'),
+('6.4',6,4,'Mes paiements','Info sur un plan de paiement'),
+('6.5',6,5,'Mes paiements','Info sur le mode de paiement'),
+('6.6',6,6,'Mes paiements','Info sur un remboursement'),
+('6.7',6,7,'Mes paiements','Info sur un drop/BM/CB'),
+('6.8',6,8,'Mes paiements','Autre information sur mes paiements'),
+('7.1',7,1,'Mon produit ou service','Info sur mon Home Maintenance'),
+('7.2',7,2,'Mon produit ou service','Info sur mon Home Assistance / Home Repair'),
+('7.3',7,3,'Mon produit ou service','Autre question sur mon produit ou service'),
+('7.4',7,4,'Mon produit ou service','Info sur Heating Repair'),
+('7.5',7,5,'Mon produit ou service','Info sur Heating Replacement'),
+('7.6',7,6,'Mon produit ou service','Info sur PV'),
+('7.7',7,7,'Mon produit ou service','Info sur Insulation'),
+('7.8',7,8,'Mon produit ou service','TVA Home Maintenance'),
+('8.1',8,1,'Site web','Info sur le site web'),
+('9.1',9,1,'Autre question','Question sur un autre sujet'),
+('10.1',10,1,'Detractor','Detractor attitude général'),
+('10.2',10,2,'Detractor','Detractor mauvaise manipulation pendant le remissage de l''enquête'),
+('10.3',10,3,'Detractor','Detractor business rules'),
+('10.4',10,4,'Detractor','Detractor injoignable')
+on conflict (code) do nothing;
+
+-- Classement de départ (proposé par Claude, à corriger dans Topo Admin)
+insert into public.topo_map(raison, code) values
+('Transfert GRD - Question','1.1'),('Info contact','1.3'),
+('Move out','2.1'),('Déménagement','2.1'),('Déménagement (Move In / Move Out)','2.1'),('Take over','2.1'),('New opening','2.1'),('titulaire non present','2.1'),('Changement d''adresse par la commune','2.1'),
+('Info Tarif Social','2.4'),('Appel CPAS','2.4'),
+('Demande Flextime','3.1'),('Demande contrat HM mais plus dispo','3.3'),('Info Boxxx','3.3'),
+('Contrat / tarif','4.2'),('Info Contrat / tarif','4.2'),('Variable vers fixe','4.2'),('PRO -> PRIV','4.2'),('Seal off','4.2'),('Mauvaise inscription','4.2'),('Mauvais scénario via web','4.2'),('Demande meilleur tarif Fixe que proposition','4.2'),('Info Demande de garantie','4.2'),
+('Rétractation','4.3'),('Annulation loss','4.3'),('Annulation draft','4.3'),('SSL - demande de bloquer concurent','4.3'),('Tranfert Rétention POK','4.3'),
+('Master Data','4.4'),
+('Info facture','5.1'),('Facture','5.1'),('Contestation Facture','5.1'),('Facture inattendue','5.1'),('Simulation','5.1'),
+('Rectif explications','5.3'),('Relevé d''index','5.4'),
+('Acompte','5.5'),('BBP Adaptation','5.5'),('BBP Nouvelle Proposition','5.5'),('PI attendue','5.5'),('Index pour PI','5.5'),
+('Facture en retard','5.6'),('Duplicata','5.7'),('UCMC','5.7'),('LRAB Transfert','5.7'),
+('Info solde','6.1'),('Etat des comptes','6.1'),('Recherche de paiement','6.1'),
+('Info modalités de paiement','6.2'),('Délais demandé','6.2'),('Plan de paiement','6.4'),('Domiciliation','6.5'),('Drop','6.7'),
+('Plainte HM','7.1'),('Changement date préférée HM','7.1'),('Demande document entretien','7.1'),('HM Contrat','7.1'),
+('Demande Assistance','7.2'),('Demande Assistance HA','7.2'),('HA Demande intervention','7.2'),
+('Heating Repair','7.4'),('Info PV','7.6'),
+('Espace client','8.1'),('Application','8.1'),('Réclamation','9.1')
+on conflict (raison) do nothing;
+
+-- Page Topo (anonyme) : codes + classement
+create or replace function public.topo_ref_get()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'codes', coalesce((select jsonb_agg(jsonb_build_array(code, cat, sub, cat_nom, libelle) order by cat, sub) from public.topo_codes), '[]'),
+    'map', coalesce((select jsonb_object_agg(raison, code) from public.topo_map), '{}'));
+$$;
+revoke all on function public.topo_ref_get() from public;
+grant execute on function public.topo_ref_get() to anon, authenticated;
+
+-- Admin : toutes les raisons connues (encodées ou classées) avec leur nombre et leur code
+create or replace function public.topo_ref_admin()
+returns table(raison text, n bigint, code text, dernier timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.t2r_is_admin() then raise exception 'réservé aux administrateurs'; end if;
+  return query
+    with a as (select t.raison, count(*) n, max(t.at) d from public.topo_appels t group by t.raison)
+    select coalesce(a.raison, m.raison), coalesce(a.n, 0), m.code, a.d
+      from a full join public.topo_map m on m.raison = a.raison
+     order by coalesce(a.n, 0) desc, 1;
+end $$;
+revoke all on function public.topo_ref_admin() from public, anon;
+grant execute on function public.topo_ref_admin() to authenticated;
+
+-- Admin : classer (code), masquer ('0') ou déclasser (null) une raison ; renommer en option
+create or replace function public.topo_map_set(p_raison text, p_code text, p_nouveau text default null)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare r text := left(btrim(coalesce(p_raison, '')), 80); nv text := left(btrim(coalesce(p_nouveau, '')), 80);
+begin
+  if not public.t2r_is_admin() then raise exception 'réservé aux administrateurs'; end if;
+  if r = '' then raise exception 'raison vide'; end if;
+  if p_code is not null and p_code <> '0' and left(p_code, 1) <> '=' and not exists (select 1 from public.topo_codes where code = p_code) then raise exception 'code inconnu'; end if;
+  if nv <> '' and nv <> r then
+    update public.topo_appels set raison = nv where raison = r;
+    update public.topo_map set code = '=' || nv where code = '=' || r;   -- anciens alias suivent
+    insert into public.topo_map(raison, code) values (r, '=' || nv) on conflict (raison) do update set code = excluded.code, updated_at = now();
+    r := nv;
+  end if;
+  if p_code is null then delete from public.topo_map where raison = r;
+  else insert into public.topo_map(raison, code) values (r, p_code) on conflict (raison) do update set code = excluded.code, updated_at = now();
+  end if;
+  return true;
+end $$;
+revoke all on function public.topo_map_set(text, text, text) from public, anon;
+grant execute on function public.topo_map_set(text, text, text) to authenticated;

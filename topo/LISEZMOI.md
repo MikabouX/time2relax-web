@@ -30,3 +30,8 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
   Supabase : colonnes `appel`, `dom`, `ha`, `autre` ; RPC `topo_appel` ; note = texte de la case (sans le nom) sur la 1re question.
   Compteur du haut = appels (+ questions) ; export et Topo Admin : appels, questions, Dom, HA, autre appelant.
 - Case de note : propositions pendant la frappe (derniers mots tapés, sans accents) parmi les raisons pas encore dans l'appel ; clic = question ajoutée (✓, +1) et mots tapés retirés.
+- **Classement officiel (7/12/2026)** : `topo_codes` (catégories / sous-catégories du programme, numérotées « 5.1 ») et
+  `topo_map` (raison → code ; `0` = masquée ; `=Nom` = ancien nom renommé/fusionné). RPC `topo_ref_get` (public),
+  `topo_ref_admin` et `topo_map_set` (admin). Topo Admin : carte « 🗂️ Classement des raisons d'appel » (classer, masquer,
+  renommer/fusionner, ajouter) + tableau par catégorie / sous-catégorie. Page Topo : boutons rangés par catégorie
+  numérotée, code sur chaque bouton, « - Raison (5.1) » dans le texte copié ; raisons perso dans « Non classé ».

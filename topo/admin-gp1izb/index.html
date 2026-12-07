@@ -36,6 +36,17 @@
   .bar{height:8px;background:var(--pri);border-radius:4px;min-width:2px}
   td.del button{border:0;background:none;cursor:pointer;opacity:.55} td.del button:hover{opacity:1}
   .hint{font-size:12px;color:var(--muted)}
+  details.card>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>summary::before{content:"▸ ";color:var(--pri)} details.card[open]>summary::before{content:"▾ "}
+  .cls select{max-width:360px;font-size:12px;padding:3px 4px}
+  .cls td.rn{white-space:normal;min-width:180px}
+  .cls tr.nc td{background:#fff6e5}
+  .code{display:inline-block;min-width:30px;font-weight:700;color:var(--pri);font-variant-numeric:tabular-nums}
+  .seg2 button{border:1px solid #b7bfcb;background:#fff;padding:5px 10px;font:inherit;cursor:pointer}
+  .seg2 button:first-child{border-radius:8px 0 0 8px} .seg2 button:last-child{border-radius:0 8px 8px 0}
+  .seg2 button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+  tr.catrow td{background:#eef3fb;font-weight:700}
   .login{max-width:380px}
   .top3 ol{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:8px}
   .top3 li{display:flex;align-items:center;gap:10px;font-size:17px}
@@ -89,7 +100,27 @@
       </div>
     </section>
 
+    <details class="card" id="clsCard">
+      <summary>🗂️ Classement des raisons d'appel <span class="hint" id="clsInfo"></span></summary>
+      <p class="hint" style="margin:8px 0">Attribue à chaque raison encodée sa sous-catégorie du programme. La page Topo de tout le monde range ses boutons selon cette liste (au prochain chargement). « Masquée » retire le bouton de Topo ; ✏️ renomme (et fusionne si le nom existe déjà).</p>
+      <div class="row">
+        <span class="seg2" id="clsFiltre"><button data-f="nc" class="on">Non classées</button><button data-f="all">Toutes</button><button data-f="0">Masquées</button></span>
+        <input type="search" id="clsQ" placeholder="Chercher…" style="width:180px">
+        <span style="flex:1"></span>
+        <input type="text" id="clsNew" placeholder="Nouvelle raison" style="width:200px">
+        <select id="clsNewCode"></select>
+        <button class="sec" id="clsAdd">Ajouter</button>
+        <span class="msg" id="clsMsg"></span>
+      </div>
+      <div class="tw"><table class="cls" id="tCls"></table></div>
+    </details>
+
     <section class="kpis" id="kpis"></section>
+
+    <section class="card">
+      <h2>Par catégorie et sous-catégorie du programme</h2>
+      <div class="tw"><table id="tCode"></table></div>
+    </section>
 
     <div class="cols">
       <section class="card">
@@ -156,11 +187,84 @@
       throw e;
     });
   }
+  // ---------- Classement officiel (codes du programme) ----------
+  var REF = {codes: [], map: {}}, CODE = {}, CLS = [], clsF = 'nc';
+  function chargerRef(){
+    return rpc('topo_ref_get', {}).then(function(d){
+      REF = d || REF; CODE = {}; REF.codes.forEach(function(c){ CODE[c[0]] = {cat: c[1], sub: c[2], cat_nom: c[3], lib: c[4]}; });
+      $('clsNewCode').innerHTML = optionsCode('');
+    });
+  }
+  function finale(r){ var n = 0; while (REF.map[r] && REF.map[r].charAt(0) === '=' && n++ < 10) r = REF.map[r].slice(1); return r; }
+  function codeDe(r){ var c = REF.map[finale(r)]; return c && c !== '0' && c.charAt(0) !== '=' ? c : ''; }
+  function optionsCode(sel){
+    var h = '<option value=""' + (sel ? '' : ' selected') + '>— non classée —</option>', cat = 0;
+    REF.codes.forEach(function(c){
+      if (c[1] !== cat){ if (cat) h += '</optgroup>'; cat = c[1]; h += '<optgroup label="' + c[1] + ' · ' + esc(c[3]) + '">'; }
+      h += '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[0] + ' ' + esc(c[4]) + '</option>';
+    });
+    return h + '</optgroup><option value="0"' + (sel === '0' ? ' selected' : '') + '>🚫 Masquée (plus dans Topo)</option>';
+  }
+  function chargerCls(){
+    return rpc('topo_ref_admin', {}).then(function(l){ CLS = l || []; dessinerCls(); });
+  }
+  function dessinerCls(){
+    var q = sansAcc($('clsQ').value.trim()), nc = 0;
+    CLS.forEach(function(x){ if (!x.code) nc++; });
+    $('clsInfo').textContent = '(' + (nc ? nc + ' non classée' + (nc > 1 ? 's' : '') + ' · ' : '') + CLS.filter(function(x){ return x.code && x.code !== '0' && x.code.charAt(0) !== '='; }).length + ' classées)';
+    if (nc) $('clsCard').open = true;
+    var l = CLS.filter(function(x){
+      if (q && sansAcc(x.raison).indexOf(q) < 0) return false;
+      if (clsF === 'nc') return !x.code;
+      if (clsF === '0') return x.code === '0';
+      return !x.code || x.code.charAt(0) !== '=' ;
+    });
+    $('tCls').innerHTML = '<tr><th>Raison d\'appel</th><th class="n">Encodée</th><th>Sous-catégorie</th><th></th></tr>' + (l.length ? l.map(function(x, i){
+      return '<tr' + (x.code ? '' : ' class="nc"') + '><td class="rn">' + esc(x.raison) + '</td><td class="n">' + x.n + '</td><td><select data-i="' + CLS.indexOf(x) + '">' + optionsCode(x.code || '') + '</select></td>' +
+        '<td><button class="sec" data-ren="' + CLS.indexOf(x) + '" title="Renommer / fusionner">✏️</button></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="hint">' + (clsF === 'nc' ? 'Tout est classé 👍' : 'Rien ici.') + '</td></tr>');
+    $('tCls').querySelectorAll('select[data-i]').forEach(function(sel){ sel.onchange = function(){
+      var x = CLS[+sel.dataset.i], v = sel.value || null;
+      rpc('topo_map_set', {p_raison: x.raison, p_code: v}).then(function(){
+        x.code = v; if (v) REF.map[x.raison] = v; else delete REF.map[x.raison];
+        msg('clsMsg', '✓ « ' + x.raison + ' » ' + (v === '0' ? 'masquée' : v ? '→ ' + v : 'déclassée'), 'ok');
+        if (clsF === 'nc') setTimeout(dessinerCls, 400); else dessinerCls();
+        afficher();
+      }).catch(function(e){ msg('clsMsg', e.message, 'err'); });
+    }; });
+    $('tCls').querySelectorAll('[data-ren]').forEach(function(b){ b.onclick = function(){
+      var x = CLS[+b.dataset.ren], nv = prompt('Nouveau nom pour « ' + x.raison + ' »\n(si ce nom existe déjà, les deux sont fusionnés)', x.raison);
+      if (!nv || !(nv = nv.trim()) || nv === x.raison) return;
+      var cible = CLS.filter(function(y){ return y.raison === nv; })[0];
+      var code = cible && cible.code ? cible.code : (x.code || null);
+      rpc('topo_map_set', {p_raison: x.raison, p_code: code, p_nouveau: nv}).then(function(){
+        msg('clsMsg', '✓ renommée en « ' + nv + ' »', 'ok');
+        return Promise.all([chargerRef(), chargerCls()]).then(charger);
+      }).catch(function(e){ msg('clsMsg', e.message, 'err'); });
+    }; });
+  }
+  function sansAcc(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  $('clsFiltre').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    clsF = b.dataset.f; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); }); dessinerCls();
+  });
+  $('clsQ').addEventListener('input', dessinerCls);
+  $('clsAdd').addEventListener('click', function(){
+    var n = $('clsNew').value.trim(), c = $('clsNewCode').value || null;
+    if (!n){ $('clsNew').focus(); return; }
+    if (!c){ msg('clsMsg', 'Choisis une sous-catégorie', 'err'); return; }
+    rpc('topo_map_set', {p_raison: n, p_code: c}).then(function(){
+      $('clsNew').value = ''; msg('clsMsg', '✓ « ' + n + ' » ajoutée en ' + c, 'ok');
+      return Promise.all([chargerRef(), chargerCls()]);
+    }).then(afficher).catch(function(e){ msg('clsMsg', e.message, 'err'); });
+  });
+
   function enter(){
     return rpc('t2r_is_admin', {}).then(function(ok){
       if (ok !== true) throw new Error("Ce compte n'est pas administrateur.");
       $('loginCard').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('who').textContent = S.email;
-      document.body.classList.add('admin'); periode(0);
+      document.body.classList.add('admin');
+      return chargerRef().catch(function(){}).then(function(){ periode(0); chargerCls().catch(function(e){ msg('clsMsg', e.message, 'err'); }); });
     });
   }
   $('loginForm').addEventListener('submit', function(e){
@@ -267,9 +371,21 @@
     ].map(function(k){ return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
 
     var max = raisons.length ? raisons[0][1] : 1;
-    $('tRaison').innerHTML = '<tr><th>Raison</th><th>Catégorie</th><th class="n">Nb</th><th class="n">%</th><th style="width:30%"></th></tr>' + raisons.map(function(r){
+    // Par catégorie / sous-catégorie du programme
+    var pc = {}; l.forEach(function(x){ var c = codeDe(x.raison) || '?'; pc[c] = (pc[c] || 0) + 1; });
+    var cats = {}; Object.keys(pc).forEach(function(c){ var k = c === '?' ? 99 : CODE[c].cat; (cats[k] = cats[k] || []).push(c); });
+    var lignesCode = Object.keys(cats).map(Number).sort(function(a, b){ return a - b; }).map(function(k){
+      var cs = cats[k].sort(function(a, b){ return a === '?' ? 1 : CODE[a].sub - CODE[b].sub; }), st = cs.reduce(function(s, c){ return s + pc[c]; }, 0);
+      var tete = k === 99 ? 'Non classées' : k + ' · ' + esc(CODE[cs[0]].cat_nom);
+      return '<tr class="catrow"><td colspan="2">' + tete + '</td><td class="n">' + st + '</td><td class="n">' + Math.round(st * 100 / (tot || 1)) + '</td><td></td></tr>' + (k === 99 ? '' : cs.map(function(c){
+        return '<tr><td><span class="code">' + c + '</span></td><td>' + esc(CODE[c].lib) + '</td><td class="n">' + pc[c] + '</td><td class="n">' + Math.round(pc[c] * 100 / (tot || 1)) + '</td><td style="width:25%"><div class="bar" style="width:' + (pc[c] * 100 / Math.max.apply(null, Object.keys(pc).map(function(z){ return pc[z]; }))) + '%"></div></td></tr>';
+      }).join(''));
+    }).join('');
+    $('tCode').innerHTML = '<tr><th>Code</th><th>Sous-catégorie</th><th class="n">Nb</th><th class="n">%</th><th></th></tr>' + (lignesCode || '<tr><td colspan="5" class="hint">Rien sur cette période.</td></tr>');
+
+    $('tRaison').innerHTML = '<tr><th>Code</th><th>Raison</th><th>Catégorie</th><th class="n">Nb</th><th class="n">%</th><th style="width:30%"></th></tr>' + raisons.map(function(r){
       var lx = l.filter(function(x){ return x.g === r[0]; }), cats = grouper(lx, function(x){ return x.categorie; }).map(function(c){ return c[0]; });
-      return '<tr><td>' + esc(r[0]) + varTxt(lx[0].gv) + '</td><td>' + esc(cats.join(', ')) + '</td><td class="n">' + r[1] + '</td><td class="n">' + Math.round(r[1] * 100 / tot) + '</td><td><div class="bar" style="width:' + (r[1] * 100 / max) + '%"></div></td></tr>';
+      return '<tr><td><span class="code">' + (codeDe(r[0]) || '<span class="hint">?</span>') + '</span></td><td>' + esc(r[0]) + varTxt(lx[0].gv) + '</td><td>' + esc(cats.join(', ')) + '</td><td class="n">' + r[1] + '</td><td class="n">' + Math.round(r[1] * 100 / tot) + '</td><td><div class="bar" style="width:' + (r[1] * 100 / max) + '%"></div></td></tr>';
     }).join('');
 
     var sel = $('fAgent').value;
