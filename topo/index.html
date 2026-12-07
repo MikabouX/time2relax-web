@@ -124,7 +124,7 @@
   <div class="appel" id="appelBox">
     <div class="aph">📞 Appel en cours <small id="apinfo">clique sur les questions du client</small></div>
     <div class="opts">
-      <label id="lqc"><input type="radio" name="qui" value="client" checked> ① Client</label>
+      <label id="lqc"><input type="radio" name="qui" value="client" checked> ① Client/e</label>
       <label id="lqa"><input type="radio" name="qui" value="autre"> ② Autre appelant</label>
       <span class="sep"></span>
       <label class="flag" id="ldom"><input type="checkbox" id="dom"> Dom</label>
@@ -631,7 +631,7 @@
     if (ap.dom) top.push('+DOM');
     if (ap.ha) top.push('+HA');
     if (top.length) l.push(top.join(' '));
-    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') + ' (pas le client)' : 'Appelant : le client');
+    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') + ' (pas client/e)' : 'Appelant : client/e');
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
   }
