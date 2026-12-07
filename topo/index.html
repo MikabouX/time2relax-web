@@ -631,7 +631,7 @@
     if (ap.dom) top.push('+DOM');
     if (ap.ha) top.push('+HA');
     if (top.length) l.push(top.join(' '));
-    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') + ' (pas client/e)' : 'Appelant : client/e');
+    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') : 'Appelant : client/e');
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
   }
