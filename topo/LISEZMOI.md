@@ -38,3 +38,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Sous « Copier / Nouvel appel » : bloc « 🧾 Clôture · Informative question » par question de l'appel : code, deux mini-listes (ligne à choisir surlignée) et noms des listes (Liste 1 = catégorie, Liste 2 = sous-catégorie).
 - Annuler une question : ✕ sur sa ligne de clôture, ou effacer sa ligne « - Nom (code) » dans la case (retirée de l'appel, du compteur et du serveur après ~1 s).
 - Export (Top 3 et Tout) : questions par appel (moyenne + répartition 1 / 2 / 3 / 4 et +).
+- Grand écran (≥ 780 px, PC ou volet du simulateur élargi à 1280 px) : appel en cours à gauche, boutons à droite. Pastilles « raisons sélectionnées » avec ✕ dans le bloc d'appel.

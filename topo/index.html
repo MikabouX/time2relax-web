@@ -48,6 +48,24 @@
   #apnom[hidden]{display:none}
   .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
   body.central #cible{display:none}
+  /* Raisons sélectionnées de l'appel en cours (pastilles avec ✕) */
+  .selz{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px;text-align:left;min-height:26px;align-items:center}
+  .selz .vide2{font-size:12px;color:var(--muted);font-style:italic}
+  .selz .ch{display:inline-flex;align-items:center;gap:5px;background:var(--pri-soft);color:var(--pri-soft-ink);border:1.5px solid var(--pri);border-radius:14px;padding:3px 4px 3px 9px;font-size:12.5px;font-weight:600}
+  .selz .ch small{font-size:10px;font-weight:800;opacity:.75}
+  .selz .ch button{border:0;background:rgba(0,0,0,.08);color:inherit;width:20px;height:20px;border-radius:10px;font-size:11px;line-height:20px;padding:0;cursor:pointer}
+  .selz .ch button:hover{background:#c0392b;color:#fff}
+  /* Grand écran (grand volet ou PC) : appel en cours à gauche, boutons à droite */
+  @media (min-width:780px){
+    body{display:grid;grid-template-columns:minmax(340px,420px) 1fr;grid-template-rows:auto 1fr auto auto auto auto;column-gap:4px;max-width:1400px;height:100vh;overflow:hidden}
+    header{grid-column:1/-1}
+    .total{grid-column:1;grid-row:2/6;align-self:stretch;overflow-y:auto;margin-bottom:8px}
+    #zone{grid-column:2;grid-row:2;overflow-y:auto;min-height:0}
+    .hint,#sugg,.add,.export{grid-column:2}
+    footer{grid-column:1/-1}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    #cptxt{min-height:90px}
+  }
   .clot{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;text-align:left}
   .clot[hidden]{display:none}
   .clot .tt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
@@ -149,6 +167,7 @@
       <label class="flag" id="lha"><input type="checkbox" id="ha"> HA</label>
     </div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (seulement dans le texte copié, puis oublié)" hidden>
+    <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="cpbox" id="cpbox">
       <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Clique sur les questions ou tape-les ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
@@ -260,6 +279,11 @@
     }).catch(function(){ refAt = 0; });
   }
   // Sous le bloc d'appel : où cliquer dans l'outil (« Informative question », liste 1 = catégorie, liste 2 = sous-catégorie)
+  $('selz').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ann]'); if (!b) return;
+    var x = S.journal.filter(function(q){ return q.id === b.dataset.ann; })[0];
+    if (x){ retirerEntree(x); toast('« ' + x.r + ' » supprimée'); }
+  });
   $('clot').addEventListener('click', function(e){
     var b = e.target.closest('[data-ann]'); if (!b) return;
     var x = S.journal.filter(function(q){ return q.id === b.dataset.ann; })[0];
@@ -643,6 +667,9 @@
     $('copier').disabled = !qs.length && !ap.dom && !ap.ha;
     $('nouvel').disabled = !S.appel && !NOM_APPELANT;
     dessinerCloture(qs);
+    $('selz').innerHTML = qs.length ? qs.map(function(e){ var c = codeDe(e.r);
+      return '<span class="ch">' + (c ? '<small>' + c + '</small>' : '') + esc(e.r) + '<button type="button" data-ann="' + e.id + '" title="Supprimer « ' + esc(e.r) + ' » de l\'appel" aria-label="Supprimer">✕</button></span>';
+    }).join('') : '<span class="vide2">Aucune raison sélectionnée</span>';
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
