@@ -246,6 +246,9 @@
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
+  #akOut .akmode{margin-top:14px;padding:6px 8px;border-top:3px solid #e07b2a;background:#fbdcc2;font-size:13px;font-weight:700}
+  #akOut .akmode + .line.acompte{border-top:0;margin-top:0}
+  #akOut .akhl b{font-size:17px}
   .tva6 input{width:auto;margin:0}
   .tva6i{font:inherit;font-size:12.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;white-space:nowrap}
   .tva6i[hidden], .tva6pop[hidden]{display:none}
@@ -3058,13 +3061,14 @@
       html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + (seg === 'P' ? ' (TVAC : ' + num2(prix * (1 + tva)) + ' c€/kWh + ' + fmt(fixe * (1 + tva)) + ' €/an)' : '') + '</div>';
       if (kwh <= 0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' ne couvre pas les frais fixes (' + fmt(fixe * df) + ' €/an)'); return; }
       var f3 = pnum($('rgGf').value) || 11.55, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
-      html += '<div class="line acompte"><span>' + lbl + (en === 'e' ? ' compteur simple' : '') + ' : kWh par an</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
+      if (en === 'e') html += '<div class="line akmode"><span>Électricité · compteur simple</span><span></span></div>';
+      html += '<div class="line acompte"><span>' + (en === 'e' ? 'kWh par an<span hidden> électricité</span>' : lbl + ' : kWh par an') + '</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
       txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + m3 + ' (~' + fmt(kwh / 12) + ' kWh/mois)');
       // Compteur bi-horaire : consommation répartie 50 % heures pleines (HI), 50 % heures creuses (LO).
       if (en === 'e' && q.j !== null && q.n !== null){
         var kb = (anHT - fixe) / ((q.j + q.n) / 200), h = kb / 2;
-        var bl = function(ic, nm, p){ return '<div class="line"><span>' + ic + ' 50 % ' + nm + ' <span class="hint">' + num2(p * df) + ' c€/kWh ' + u + (seg === 'P' ? ' (' + num2(p * (1 + tva)) + ' TVAC)' : '') + '</span><span hidden> électricité</span></span><span>' + fmt(h) + ' kWh <span class="tvg">(' + fmt(h * p / 100 * df) + ' €/an ' + u + (seg === 'P' ? ', ' + fmt(h * p / 100 * (1 + tva)) + ' € TVAC' : '') + ')</span></span></div>'; };
-        html += '<div class="line acompte"><span>' + lbl + ' bi-horaire 50/50 : kWh par an</span><span>' + fmt(kb) + ' kWh</span></div>' + bl('☀️', 'heures pleines (HI)', q.j) + bl('🌙', 'heures creuses (LO)', q.n) + '<div class="hint">soit environ ' + fmt(kb / 12) + ' kWh par mois (' + fmt(h / 12) + ' HI + ' + fmt(h / 12) + ' LO)</div>';
+        var bl = function(ic, nm, p){ return '<div class="line akhl"><span><b>' + ic + ' ' + nm + '</b> <span class="hint">' + num2(p * df) + ' c€/kWh ' + u + (seg === 'P' ? ' (' + num2(p * (1 + tva)) + ' TVAC)' : '') + '</span><span hidden> électricité</span></span><span><b>' + fmt(h) + ' kWh</b> <span class="tvg">(' + fmt(h * p / 100 * df) + ' €/an ' + u + (seg === 'P' ? ', ' + fmt(h * p / 100 * (1 + tva)) + ' € TVAC' : '') + ')</span></span></div>'; };
+        html += '<div class="line akmode"><span>Électricité · compteur bi-horaire (50/50)</span><span></span></div>' + bl('☀️', 'Heures pleines (HI)', q.j) + bl('🌙', 'Heures creuses (LO)', q.n) + '<div class="line"><span>Total bi-horaire<span hidden> électricité</span></span><span>' + fmt(kb) + ' kWh/an</span></div><div class="hint">soit environ ' + fmt(kb / 12) + ' kWh par mois (' + fmt(h / 12) + ' HI + ' + fmt(h / 12) + ' LO)</div>';
         txt.push('Électricité bi-horaire 50/50 → ' + fmt(kb) + ' kWh/an : HI ' + fmt(h) + ' kWh (' + fmt(h * q.j / 100 * df) + ' €/an ' + u + '), LO ' + fmt(h) + ' kWh (' + fmt(h * q.n / 100 * df) + ' €/an ' + u + ')');
       }
     });
