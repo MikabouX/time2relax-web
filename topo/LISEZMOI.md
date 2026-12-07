@@ -35,3 +35,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
   `topo_ref_admin` et `topo_map_set` (admin). Topo Admin : carte « 🗂️ Classement des raisons d'appel » (classer, masquer,
   renommer/fusionner, ajouter) + tableau par catégorie / sous-catégorie. Page Topo : boutons rangés par catégorie
   numérotée, code sur chaque bouton, « - Raison (5.1) » dans le texte copié ; raisons perso dans « Non classé ».
+- Sous « Copier / Nouvel appel » : bloc « 🧾 Clôture · Informative question » par question de l'appel : code, deux mini-listes (ligne à choisir surlignée) et noms des listes (Liste 1 = catégorie, Liste 2 = sous-catégorie).

@@ -48,6 +48,19 @@
   #apnom[hidden]{display:none}
   .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
   body.central #cible{display:none}
+  .clot{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;text-align:left}
+  .clot[hidden]{display:none}
+  .clot .tt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .cl{display:flex;align-items:center;gap:8px;padding:3px 0}
+  .cl+.cl{border-top:1px solid var(--line)}
+  .cl .num{flex:none;min-width:34px;font-size:15px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
+  .cl .mini{flex:none;display:flex;gap:4px}
+  .cl .lst{width:34px;padding:2px;border:1px solid #9aa3b1;border-radius:3px;background:#fff;display:flex;flex-direction:column;gap:1px}
+  .cl .lst i{display:block;height:3px;border-radius:1px;background:#d3d9e2}
+  .cl .lst i.on{background:var(--pri);height:5px;margin:-1px -1px}
+  .cl .txt{flex:1;min-width:0;font-size:11.5px;line-height:1.3;color:var(--ink)}
+  .cl .txt .lb{color:var(--muted);font-weight:700}
+  .cl.nc .txt{color:var(--muted);font-style:italic}
   .r.in{outline:2.5px solid var(--pri);outline-offset:-2.5px}
   .r.in .t::before{content:"✓ ";color:var(--pri)}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
@@ -139,6 +152,7 @@
       <div class="sugg sugg2" id="sugg2" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
     </div>
+    <div class="clot" id="clot" hidden></div>
   </div>
 </div>
 <div id="zone"></div>
@@ -242,6 +256,24 @@
       if (!d || !d.codes) return;
       REF = d; ecrire('topo-ref', REF); appliquerRef(); dessiner();
     }).catch(function(){ refAt = 0; });
+  }
+  // Sous le bloc d'appel : où cliquer dans l'outil (« Informative question », liste 1 = catégorie, liste 2 = sous-catégorie)
+  function miniListe(n, i){ var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k === i ? ' class="on"' : '') + '></i>'; return '<span class="lst">' + h + '</span>'; }
+  function dessinerCloture(qs){
+    var z = $('clot');
+    if (!qs.length || !REF || !REF.codes || !REF.codes.length){ z.hidden = true; z.innerHTML = ''; return; }
+    var nbCat = 0, nbSub = {}, info = {};
+    REF.codes.forEach(function(c){ info[c[0]] = c; nbCat = Math.max(nbCat, c[1]); nbSub[c[1]] = Math.max(nbSub[c[1]] || 0, c[2]); });
+    var vus = {}, h = '';
+    qs.forEach(function(e){
+      var c = codeDe(e.r), k = c || '?' + e.r; if (vus[k]) return; vus[k] = 1;
+      if (!c){ h += '<div class="cl nc"><span class="num">?</span><span class="txt">' + esc(e.r) + ' : pas encore classée (Topo Admin)</span></div>'; return; }
+      var x = info[c];
+      h += '<div class="cl" title="' + esc(e.r) + '"><span class="num">' + c + '</span><span class="mini">' + miniListe(nbCat, x[1]) + miniListe(nbSub[x[1]], x[2]) + '</span>' +
+        '<span class="txt"><span class="lb">Liste 1 :</span> ' + x[1] + '. ' + esc(x[3]) + '<br><span class="lb">Liste 2 :</span> ' + x[2] + '. ' + esc(x[4]) + '</span></div>';
+    });
+    z.innerHTML = '<div class="tt">🧾 Clôture · Informative question</div>' + h;
+    z.hidden = false;
   }
   function classee(r){ return !!(REF && codeDe(r)); }
   function questionsEnCours(){ return S.appel ? S.journal.filter(function(e){ return e.ap === S.appel.id; }) : []; }
@@ -582,6 +614,7 @@
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
     $('copier').disabled = !qs.length && !ap.dom && !ap.ha;
     $('nouvel').disabled = !S.appel && !NOM_APPELANT;
+    dessinerCloture(qs);
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
