@@ -829,7 +829,7 @@
           <div class="hint" style="margin:0 0 8px">Mêmes choix qu'à l'étape 2 (mis à jour des deux côtés). Prix tapé à la main : prix de l'énergie seul, comme sur la carte (TVAC particulier, HTVA professionnel) ; réseau, taxes et énergie verte viennent du code postal.</div>
         </div>
         <label class="check" style="margin:2px 0 8px"><input type="checkbox" id="rgProj"> Estimer une régularisation future (avec les index d'aujourd'hui)</label>
-        <div class="hint" id="rgProjHint" hidden style="margin:-4px 0 8px">Début de la période, index de début, index du jour et leur date ; fin de la période = date de la future facture (1 an après le début si vide). La consommation jusqu'à la fin est extrapolée selon les profils Synergrid (et la production solaire selon un profil belge moyen). Mois futurs : prix connus les plus récents.</div>
+        <div class="hint" id="rgProjHint" hidden style="margin:-4px 0 8px">Nombre de jours depuis le début (ou date de début), index de début, index du jour et leur date ; fin de la période = date de la future facture (1 an après le début si vide). La consommation jusqu'à la fin est extrapolée selon les profils Synergrid (et la production solaire selon un profil belge moyen). Mois futurs : prix connus les plus récents.</div>
         <details class="rgPrj chdet" id="rgChDet" hidden style="margin:-2px 0 8px">
           <summary>🔥 Chauffage : <b id="rgChSum">gaz</b> <span class="hint">· préciser l'installation</span></summary>
           <div class="row" style="flex-wrap:wrap;gap:4px 14px;margin-top:6px">
@@ -848,8 +848,9 @@
         </details>
         <div id="rgBoxE">
           <legend>Électricité</legend>
-          <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgEs"> au <input type="date" id="rgEe"> <span class="hint">ou</span> <input type="number" id="rgEd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
-          <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgEm"></div>
+          <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgEs"> au <input type="date" id="rgEe"> <span class="hint">ou</span> <input type="number" id="rgEd" min="1" max="800" value="365" style="width:70px"> <span>jours</span> <span class="hint">(dates facultatives)</span></div>
+          <div class="hint" id="rgEauto" hidden style="margin:-2px 0 4px"></div>
+          <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgEm"> <span class="hint">soit</span> <input type="number" id="rgEj" min="1" max="800" style="width:70px"> <span>jours depuis le début</span></div>
           <div class="row"><span class="clbl" id="rgELbl">Heures pleines</span><input type="text" inputmode="decimal" class="px" id="rgE1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgE2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgE1t"></span></div>
           <div class="hint" style="margin:-2px 0 4px">Un seul index (ancien compteur mono-horaire) : laissez « heures creuses » vide.</div>
           <div class="row" id="rgENRow"><span class="clbl">Heures creuses</span><input type="text" inputmode="decimal" class="px" id="rgN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgN1t"></span></div>
@@ -866,8 +867,9 @@
         </div>
         <div id="rgBoxG" style="margin-top:10px">
           <legend>Gaz</legend>
-          <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span></div>
-          <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgGm"></div>
+          <div class="row"><span class="clbl">Période</span>du <input type="date" id="rgGs"> au <input type="date" id="rgGe"> <span class="hint">ou</span> <input type="number" id="rgGd" min="1" max="800" value="365" style="width:70px"> <span>jours</span> <span class="hint">(dates facultatives)</span></div>
+          <div class="hint" id="rgGauto" hidden style="margin:-2px 0 4px"></div>
+          <div class="row rgPrj" hidden><span class="clbl">Index du jour le</span><input type="date" id="rgGm"> <span class="hint">soit</span> <input type="number" id="rgGj" min="1" max="800" style="width:70px"> <span>jours depuis le début</span></div>
           <div class="row"><span class="clbl">Index</span><input type="text" inputmode="decimal" class="px" id="rgG1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgG2" placeholder="fin" style="width:90px"> <select id="rgGu"><option value="m3">m³</option><option value="kwh">kWh</option></select> <span class="idxtot" id="rgG1t"></span></div>
           <div class="row" id="rgGfRow"><span class="clbl">Conversion</span><input type="text" inputmode="decimal" class="px" id="rgGf" value="11,55" style="width:60px"> <span>kWh par m³ <span class="hint">(celui du décompte est le plus précis)</span></span> <span class="hint gfnote"></span></div>
           <div class="ctrs" data-en="g"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
@@ -1983,7 +1985,7 @@
   }
   // Découpe la période (dates de début et de fin) par trimestre civil (ou par mois) : [{q, m, d, s, e}]. null sans dates.
   function socialPieces(en, mensuel, s0, e0){
-    var a = $('rg' + (en === 'e' ? 'E' : 'G') + 's').value, b = $('rg' + (en === 'e' ? 'E' : 'G') + 'e').value;
+    var D0 = s0 === undefined ? regDates(en)[0] : {}, a = D0.du, b = D0.au;
     if (s0 === undefined && (!a || !b)) return null;
     var cur = s0 !== undefined ? s0 : Date.parse(a), end = e0 !== undefined ? e0 : Date.parse(b), out = [];
     if (!(end > cur)) return null;
@@ -2095,7 +2097,7 @@
     var act = document.activeElement;
     ctrBox(en).querySelectorAll('.ctr').forEach(function(r){
       var du = r.querySelector('.ctrDu').value, au = r.querySelector('.ctrAu').value, j = r.querySelector('.ctrJ'), n = du && au ? Math.round((Date.parse(au) - Date.parse(du)) / 86400000) : 0;
-      if (act !== j) j.value = n > 0 ? n : '';
+      if (act !== j && n > 0) j.value = n;
       if (en === 'e'){ r.querySelector('.ctrNRow').hidden = $('rgENRow').hidden; r.querySelector('.ctrELbl').textContent = $('rgELbl').textContent; }
       else {
         var u = r.querySelector('.ctrU'), f = r.querySelector('.ctrGf'); u.value = $('rgGu').value; if (act !== f) f.value = $('rgGf').value;
@@ -2124,19 +2126,35 @@
     box.addEventListener('change', function(e){ edit(e); ctrChain(en); render(); });
   });
   ['rgEe', 'rgE2', 'rgN2', 'rgGe', 'rgG2'].forEach(function(id){ ['input', 'change'].forEach(function(ev){ $(id).addEventListener(ev, function(){ ctrChain(/^rg[EN]/.test(id) ? 'e' : 'g'); render(); }); }); });
+  // Dates de chaque période (celle du haut, puis les blocs ajoutés) : tapées, sinon déduites du nombre de jours et des périodes voisines.
+  // Aucune date : la dernière période est supposée finir aujourd'hui (auto). Estimation future : dates tapées seulement.
+  function regDates(en){
+    var X = en === 'e' ? 'E' : 'G', L = [{du: $('rg' + X + 's').value, au: $('rg' + X + 'e').value, j: pnum($('rg' + X + 'd').value) || 365}];
+    ctrBox(en).querySelectorAll('.ctr').forEach(function(r){ L.push({du: r.querySelector('.ctrDu').value, au: r.querySelector('.ctrAu').value, j: pnum(r.querySelector('.ctrJ').value) || 0}); });
+    if ($('rgProj').checked) return L;
+    function pass(){
+      for (var t = 0; t <= L.length; t++){
+        L.forEach(function(x, i){ var p = L[i - 1], n = L[i + 1]; if (!x.du && p && p.au) x.du = p.au; if (!x.au && n && n.du) x.au = n.du; });
+        L.forEach(function(x){ if (!x.j) return; if (x.du && !x.au) x.au = isoD(Date.parse(x.du) + x.j * DAY); else if (x.au && !x.du) x.du = isoD(Date.parse(x.au) - x.j * DAY); });
+      }
+    }
+    if (!L.some(function(x){ return x.du || x.au; })){ L[L.length - 1].au = isoD(Date.now()); L.auto = true; }
+    pass(); return L;
+  }
   function ctrRows(en){
     var out = [], f = en === 'g' && $('rgGu').value === 'm3' ? (pnum($('rgGf').value) || 11.55) : 1;
     function d(r, a, b){ var x = r.querySelector(a), y = r.querySelector(b); x = x ? pnum(x.value) : null; y = y ? pnum(y.value) : null; return x !== null && y !== null ? y - x : null; }
     ctrSync(en);
-    ctrBox(en).querySelectorAll('.ctr').forEach(function(r){ ctrOpts(en, r);
-      var du = r.querySelector('.ctrDu').value, au = r.querySelector('.ctrAu').value, hp = d(r, '.ctrI1', '.ctrI2'), hc = en === 'e' && !$('rgENRow').hidden ? d(r, '.ctrN1', '.ctrN2') : null;
+    var DT = regDates(en);
+    ctrBox(en).querySelectorAll('.ctr').forEach(function(r, i){ ctrOpts(en, r);
+      var du = DT[i + 1].du, au = DT[i + 1].au, hp = d(r, '.ctrI1', '.ctrI2'), hc = en === 'e' && !$('rgENRow').hidden ? d(r, '.ctrN1', '.ctrN2') : null;
       out.push({du: du, au: au, s: du ? Date.parse(du) : null, e: au ? Date.parse(au) : null, nm: r.querySelector('.ctrC').value, sig: r.querySelector('.ctrS').value, hp: hp !== null && en === 'g' ? hp * f : hp, hc: hc});
     });
     return out.length ? out : null;
   }
   // Première période = la partie supérieure (contrat choisi en haut).
   function topRow(en, hp, hc){
-    var X = en === 'e' ? 'E' : 'G', du = $('rg' + X + 's').value, au = $('rg' + X + 'e').value;
+    var X = en === 'e' ? 'E' : 'G', D0 = regDates(en)[0], du = D0.du, au = D0.au;
     return {du: du, au: au, s: du ? Date.parse(du) : null, e: au ? Date.parse(au) : null, nm: contractName(en), sig: $('rgSig' + X).value, hp: hp, hc: hc};
   }
   // Coût HTVA d'une ligne [s, e[ : prix de chaque mois (ou trimestre CREG), consommation répartie selon les profils ; frais fixes au prorata des jours.
@@ -2158,7 +2176,7 @@
   // Plusieurs périodes : chacune a ses dates, ses index et son contrat ; les montants s'additionnent.
   function rowsCost(en, rows){
     var bad = rows.filter(function(r){ return !r.s || !r.e || r.e <= r.s || !r.nm; });
-    if (bad.length) return {err: 'pour chaque période : dates (du, au) et contrat (celui du haut pour la première)'};
+    if (bad.length) return {err: 'pour chaque période : nombre de jours (ou dates) et contrat (celui du haut pour la première)'};
     var c = 0, fx = 0, det = [], days = 0;
     for (var i = 0; i < rows.length; i++){
       var r = rows[i], kw = r.hp + (r.hc || 0); r.d = Math.round((r.e - r.s) / DAY); days += r.d;
@@ -2173,9 +2191,26 @@
   // Dates de début et de fin → nombre de jours (fin − début), sinon le nombre de jours tapé.
   function regDays(en){
     var a = $('rg' + en + 's').value, b = $('rg' + en + 'e').value, d = $('rg' + en + 'd');
-    if (a && b){ var n = Math.round((Date.parse(b) - Date.parse(a)) / 86400000); if (n > 0){ d.value = n; d.readOnly = true; d.title = 'Calculé à partir des dates'; return; } }
-    if (d.readOnly){ d.readOnly = false; d.title = ''; }
+    if (a && b){ var n = Math.round((Date.parse(b) - Date.parse(a)) / 86400000); if (n > 0 && document.activeElement !== d) d.value = n; }
+    var m = $('rg' + en + 'm').value, j = $('rg' + en + 'j');   // estimation future : jours écoulés
+    if (a && m && document.activeElement !== j){ var k = Math.round((Date.parse(m) - Date.parse(a)) / DAY); j.value = k > 0 ? k : ''; }
+    // Sans dates : le dire quand le prix dépend des mois (formule, tarif social, plusieurs périodes).
+    var e1 = en === 'E' ? 'e' : 'g', L = regDates(e1), h = $('rg' + en + 'auto'), on = !!L.auto && (L.length > 1 || SOCIAL[e1] || !!formSel(e1)) && !!L[0].du;
+    h.hidden = !on; h.textContent = on ? 'Sans dates : période supposée finir aujourd\'hui (du ' + dmy(L[0].du) + ' au ' + dmy(L[L.length - 1].au) + '). Les prix changent selon les mois : une date rend le calcul plus précis.' : '';
   }
+  // Nombre de jours tapé : la date de fin suit s'il y a une date de début. Estimation future : jours écoulés → date de début.
+  ['E', 'G'].forEach(function(X){
+    $('rg' + X + 'd').addEventListener('input', function(){
+      var a = $('rg' + X + 's').value, n = pnum(this.value);
+      if (a && n > 0){ $('rg' + X + 'e').value = isoD(Date.parse(a) + Math.round(n) * DAY); ctrChain(X === 'E' ? 'e' : 'g'); }
+    });
+    $('rg' + X + 'd').addEventListener('blur', function(){ regDays(X); });
+    $('rg' + X + 'j').addEventListener('input', function(){
+      var m = $('rg' + X + 'm').value || isoD(Date.now()), n = pnum(this.value); if (!(n > 0)) return;
+      var a = Date.parse(m) - Math.round(n) * DAY; $('rg' + X + 's').value = isoD(a); $('rg' + X + 'e').value = isoD(a + Math.max(pnum($('rg' + X + 'd').value) || 365, Math.round(n)) * DAY);
+      ctrChain(X === 'E' ? 'e' : 'g');
+    });
+  });
   // Coûts de réseau électricité (distribution + transport) en c€/kWh HTVA, moyenne selon le compteur : réseau des kWh compensés.
   function reseauKwh(){
     var reK = (VAL.e.re.k !== null && VAL.e.re.k !== undefined) ? +VAL.e.re.k : null;
@@ -2241,8 +2276,8 @@
   function projF(X){
     if (!proj()) return null;
     var en = X === 'E' ? 'e' : 'g', a = $('rg' + X + 's').value, m = $('rg' + X + 'm').value, b = $('rg' + X + 'e').value;
-    if (a && !b){ b = isoD(Date.parse(a) + 365 * DAY); $('rg' + X + 'e').value = b; regDays(X); }
-    if (!a || !m || !b) return {err: (en === 'e' ? 'électricité' : 'gaz') + ' : date de début, date des index du jour et date de fin'};
+    if (a && !b){ b = isoD(Date.parse(a) + (pnum($('rg' + X + 'd').value) || 365) * DAY); $('rg' + X + 'e').value = b; regDays(X); }
+    if (!a || !m || !b) return {err: (en === 'e' ? 'électricité' : 'gaz') + ' : nombre de jours depuis le début (ou date de début)'};
     var s0 = Date.parse(a), m0 = Date.parse(m), e0 = Date.parse(b);
     if (!(s0 < m0 && m0 <= e0)) return {err: (en === 'e' ? 'électricité' : 'gaz') + ' : la date des index du jour doit être entre le début et la fin'};
     var w1 = profW(en, s0, m0), w2 = profW(en, s0, e0);
@@ -2518,7 +2553,7 @@
         $(en === 'e' ? 'rgEe' : 'rgGe').value = r.querySelector('.ctrAu').value; $(en === 'e' ? 'rgE2' : 'rgG2').value = r.querySelector('.ctrI2').value;
         if (en === 'e') $('rgN2').value = r.querySelector('.ctrN2').value;
       });
-      ['E', 'G'].forEach(function(X){ var fin = $('rg' + X + 'e').value; $('rg' + X + 's').value = fin; $('rg' + X + 'e').value = ''; $('rg' + X + 'd').readOnly = false; $('rg' + X + 'd').value = ''; });
+      ['E', 'G'].forEach(function(X){ var fin = $('rg' + X + 'e').value; $('rg' + X + 's').value = fin; $('rg' + X + 'e').value = ''; $('rg' + X + 'd').value = ''; });
       [['rgE1', 'rgE2'], ['rgN1', 'rgN2'], ['rgG1', 'rgG2']].forEach(function(x){ $(x[0]).value = $(x[1]).value; $(x[1]).value = ''; });   // l'index de fin devient l'index de début
       ['rgPE', 'rgPEn', 'rgFE', 'rgPG', 'rgFG'].forEach(function(id){ $(id).value = ''; });
       $('rgSigE').value = ''; $('rgSigG').value = ''; $('perList').innerHTML = ''; document.querySelectorAll('.ctrRows').forEach(function(b){ b.innerHTML = ''; });
