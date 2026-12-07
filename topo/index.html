@@ -48,6 +48,13 @@
   #apnom[hidden]{display:none}
   .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
   body.central #cible{display:none}
+  .r{position:relative}
+  .r .xb{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:9px;background:#fff;color:#8a92a0;border:1px solid #c9d0da;font-size:10px;line-height:16px;text-align:center;display:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .r.on .xb{display:block}
+  .r .xb:hover{background:#c0392b;color:#fff;border-color:#c0392b}
+  .nbx{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
+  .nbx button{width:38px;height:38px;border-radius:19px;border:1px solid #9aa3b1;background:var(--btn);font-size:20px;cursor:pointer;color:var(--ink)}
+  .nbx input{width:70px;text-align:center;font:700 22px inherit;padding:4px;border:1px solid #9aa3b1;border-radius:10px}
   /* Raisons sélectionnées de l'appel en cours (pastilles avec ✕) */
   .selz{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px;text-align:left;min-height:26px;align-items:center}
   .selz .vide2{font-size:12px;color:var(--muted);font-style:italic}
@@ -279,6 +286,33 @@
     }).catch(function(){ refAt = 0; });
   }
   // Sous le bloc d'appel : où cliquer dans l'outil (« Informative question », liste 1 = catégorie, liste 2 = sous-catégorie)
+  // ✕ sur un bouton : retirer N encodages de cette raison (les plus récents), avec confirmation
+  function retirerPlusieurs(r){
+    var n = compteurs()[r] || 0; if (!n) return;
+    boite('<h3>Retirer « ' + esc(r) + ' »</h3><p>Combien d\'encodages retirer ? (' + n + ' aujourd\'hui, les plus récents d\'abord)</p>' +
+      '<div class="nbx"><button type="button" data-m>−</button><input type="number" min="1" max="' + n + '" value="1"><button type="button" data-p>+</button></div>' +
+      '<div class="acts"><button class="b" data-all>Tout (' + n + ')</button><button class="b" data-x>Annuler</button><button class="b f d2" data-ok>Retirer 1</button></div>', function(d, fermer){
+      var i = d.querySelector('input'), ok = d.querySelector('[data-ok]');
+      function val(){ var v = Math.round(+i.value); return isFinite(v) ? Math.max(1, Math.min(n, v)) : 1; }
+      function maj(){ ok.textContent = 'Retirer ' + val(); }
+      d.querySelector('[data-m]').onclick = function(){ i.value = val() - 1 || 1; maj(); };
+      d.querySelector('[data-p]').onclick = function(){ i.value = Math.min(n, val() + 1); maj(); };
+      i.addEventListener('input', maj);
+      d.querySelector('[data-all]').onclick = function(){ i.value = n; maj(); };
+      d.querySelector('[data-x]').onclick = function(){ fermer(0); };
+      ok.onclick = function(){ fermer(val()); };
+    }).then(function(k){
+      if (!k) return;
+      var ids = [];
+      for (var j = S.journal.length - 1; j >= 0 && ids.length < k; j--){
+        var e = S.journal[j]; if (e.r !== r) continue;
+        S.journal.splice(j, 1); ids.push(e.id);
+        if (S.appel && e.ap === S.appel.id) majTexte('-', r);
+      }
+      sauver(); dessiner(); envoyer({t: 'del', ids: ids});
+      toast(ids.length + ' × « ' + r + ' » retiré' + (ids.length > 1 ? 's' : ''));
+    });
+  }
   $('selz').addEventListener('click', function(e){
     var b = e.target.closest('[data-ann]'); if (!b) return;
     var x = S.journal.filter(function(q){ return q.id === b.dataset.ann; })[0];
@@ -677,7 +711,7 @@
       if (!c.raisons.length) return h + '<div class="vide">Vide : ajoute un bouton avec la case en bas.</div>';
       return h + '<div class="grid">' + c.raisons.map(function(r){
         var n = m[r] || 0;
-        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '">' + (codeDe(r) ? '<span class="cd">' + codeDe(r) + '</span>' : '') + '<span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
+        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '">' + (codeDe(r) ? '<span class="cd">' + codeDe(r) + '</span>' : '') + '<span class="t">' + esc(r) + '</span><span class="n">' + n + '</span>' + (n ? '<span class="xb" data-x="1" title="Retirer des appels" role="button">✕</span>' : '') + '</button>';
       }).join('') + '</div>';
     }).join('');
     $('cible').innerHTML = S.categories.map(function(c){ return '<option' + (c.nom === S.cible ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '<option value="+">＋ Nouvelle catégorie…</option>';
@@ -701,6 +735,7 @@
   });
   $('zone').addEventListener('click', function(e){
     var b = e.target.closest('.r');
+    if (b && e.target.closest('.xb')){ long = false; retirerPlusieurs(b.dataset.r); return; }
     if (b){ if (long){ long = false; return; } ajouterAppel(b.dataset.r); return; }
     var t = e.target.closest('.cat');
     if (t){
