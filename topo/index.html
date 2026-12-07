@@ -61,6 +61,8 @@
   .cl .txt{flex:1;min-width:0;font-size:11.5px;line-height:1.3;color:var(--ink)}
   .cl .txt .lb{color:var(--muted);font-weight:700}
   .cl.nc .txt{color:var(--muted);font-style:italic}
+  .cl .x{flex:none;border:0;background:none;color:var(--muted);font-size:17px;line-height:1;padding:4px 6px;border-radius:8px;cursor:pointer}
+  .cl .x:hover{background:#fde2df;color:var(--danger,#c0392b)}
   .r.in{outline:2.5px solid var(--pri);outline-offset:-2.5px}
   .r.in .t::before{content:"✓ ";color:var(--pri)}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
@@ -258,19 +260,40 @@
     }).catch(function(){ refAt = 0; });
   }
   // Sous le bloc d'appel : où cliquer dans l'outil (« Informative question », liste 1 = catégorie, liste 2 = sous-catégorie)
+  $('clot').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ann]'); if (!b) return;
+    var x = S.journal.filter(function(q){ return q.id === b.dataset.ann; })[0];
+    if (x){ retirerEntree(x); toast('« ' + x.r + ' » annulée'); }
+  });
+  // Ligne effacée dans la case : une question dont la ligne « - Nom (code) » n'existe plus est retirée de l'appel.
+  var tSync = null;
+  function syncCase(){
+    clearTimeout(tSync);
+    tSync = setTimeout(function(){
+      if (!S.appel) return;
+      var lignes = $('cptxt').value.split('\n').map(function(l){ return sansAccent(l.replace(/^\s*[-–•]\s*/, '').replace(/\s*\(\d+\.\d+\)\s*$/, '').trim()); });
+      questionsEnCours().forEach(function(e){
+        var n = sansAccent(e.r);
+        if (!lignes.some(function(l){ return l === n || l.indexOf(n + ' ') === 0 || l.indexOf(n + ':') === 0; })){
+          var i = S.journal.indexOf(e); if (i < 0) return;
+          S.journal.splice(i, 1); envoyer({t: 'del', ids: [e.id]}); toast('« ' + e.r + ' » retirée de l\'appel');
+        }
+      });
+      S.appel.gen = genTexte(); sauver(); dessiner();
+    }, 900);
+  }
   function miniListe(n, i){ var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k === i ? ' class="on"' : '') + '></i>'; return '<span class="lst">' + h + '</span>'; }
   function dessinerCloture(qs){
     var z = $('clot');
     if (!qs.length || !REF || !REF.codes || !REF.codes.length){ z.hidden = true; z.innerHTML = ''; return; }
     var nbCat = 0, nbSub = {}, info = {};
     REF.codes.forEach(function(c){ info[c[0]] = c; nbCat = Math.max(nbCat, c[1]); nbSub[c[1]] = Math.max(nbSub[c[1]] || 0, c[2]); });
-    var vus = {}, h = '';
+    var h = '';
     qs.forEach(function(e){
-      var c = codeDe(e.r), k = c || '?' + e.r; if (vus[k]) return; vus[k] = 1;
-      if (!c){ h += '<div class="cl nc"><span class="num">?</span><span class="txt">' + esc(e.r) + ' : pas encore classée (Topo Admin)</span></div>'; return; }
-      var x = info[c];
+      var c = codeDe(e.r), x = info[c], ann = '<button type="button" class="x" data-ann="' + e.id + '" title="Annuler « ' + esc(e.r) + ' » (retirée de l\'appel et du compteur)" aria-label="Annuler">✕</button>';
+      if (!c){ h += '<div class="cl nc"><span class="num">?</span><span class="txt">' + esc(e.r) + ' : pas encore classée (Topo Admin)</span>' + ann + '</div>'; return; }
       h += '<div class="cl" title="' + esc(e.r) + '"><span class="num">' + c + '</span><span class="mini">' + miniListe(nbCat, x[1]) + miniListe(nbSub[x[1]], x[2]) + '</span>' +
-        '<span class="txt"><span class="lb">Liste 1 :</span> ' + x[1] + '. ' + esc(x[3]) + '<br><span class="lb">Liste 2 :</span> ' + x[2] + '. ' + esc(x[4]) + '</span></div>';
+        '<span class="txt"><span class="lb">Liste 1 :</span> ' + x[1] + '. ' + esc(x[3]) + '<br><span class="lb">Liste 2 :</span> ' + x[2] + '. ' + esc(x[4]) + '</span>' + ann + '</div>';
     });
     z.innerHTML = '<div class="tt">🧾 Clôture · Informative question</div>' + h;
     z.hidden = false;
@@ -709,7 +732,7 @@
   $('dom').addEventListener('change', majCases);
   $('ha').addEventListener('change', majCases);
   $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
-  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); });
+  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
   // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
   function fragmentNote(){
