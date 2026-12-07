@@ -35,6 +35,19 @@
   .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
   .cpacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
+  .appel{margin-top:6px;text-align:left;background:var(--card);border-radius:12px;padding:7px 8px;color:var(--ink)}
+  .aph{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--pri);margin-bottom:5px}
+  .aph small{flex:1;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opts{display:flex;flex-wrap:wrap;gap:5px}
+  .opts label{display:flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:16px;padding:4px 10px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;background:var(--bg)}
+  .opts input{margin:0;accent-color:var(--pri)}
+  .opts label.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri-soft-ink)}
+  .opts .sep{width:1px;background:var(--line);margin:2px 2px}
+  .opts label.flag.on{border-color:#d9822b;background:#fde9d4;color:#7a3e00}
+  #apnom{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--pri);border-radius:10px;background:#fff;color:var(--ink)}
+  #apnom[hidden]{display:none}
+  .r.in{outline:2.5px solid var(--pri);outline-offset:-2.5px}
+  .r.in .t::before{content:"✓ ";color:var(--pri)}
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
   body.embed{max-width:none}
   #zone{flex:1;overflow-y:auto;padding:0 10px 6px}
@@ -91,6 +104,8 @@
     :root{--bg:#12161d;--card:#1b212b;--ink:#e6eaf0;--muted:#97a0ae;--line:#2c3441;--pri:#5c9cf0;--pri-soft:#1f3657;--pri-soft-ink:#d6e6ff;--btn:#232b37;--btn-on:#25436b;--badge:#3a4453}
     .r .n{color:#cfd6e0}
     dialog{background:#1b212b;color:var(--ink)} dialog p{color:#c4cbd6}
+    .appel{background:#1b212b} #apnom{background:#1b212b} .opts label{background:#12161d}
+    .opts label.flag.on{background:#4a3218;color:#ffd9b0}
     .cpbox textarea,.add select,.add input,dialog input[type=text],.seg button{background:#1b212b;color:var(--ink)}
     pre{background:#232b37}
   }
@@ -105,10 +120,21 @@
 <div class="total">
   <b id="total">0</b>
   <small id="sous"></small>
-  <div class="last" id="last">Dernière raison : —</div>
-  <div class="cpbox" id="cpbox">
-    <textarea id="cptxt" rows="2" aria-label="Texte qui sera copié (modifiable)"  placeholder="Clique d'abord sur une raison d'appel" title="Copié et gardé en note de la raison d'appel. Pas de nom ni de numéro de client."></textarea>
-    <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier la raison d'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
+  <div class="last" id="last">Dernier appel : —</div>
+  <div class="appel" id="appelBox">
+    <div class="aph">📞 Appel en cours <small id="apinfo">clique sur les questions du client</small></div>
+    <div class="opts">
+      <label id="lqc"><input type="radio" name="qui" value="client" checked> ① Client</label>
+      <label id="lqa"><input type="radio" name="qui" value="autre"> ② Autre appelant</label>
+      <span class="sep"></span>
+      <label class="flag" id="ldom"><input type="checkbox" id="dom"> Dom</label>
+      <label class="flag" id="lha"><input type="checkbox" id="ha"> HA</label>
+    </div>
+    <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (seulement dans le texte copié, puis oublié)" hidden>
+    <div class="cpbox" id="cpbox">
+      <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Les questions cliquées s'ajoutent ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
+      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
+    </div>
   </div>
 </div>
 <div id="zone"></div>
@@ -156,7 +182,20 @@
   var APPAREIL = lire('topo-appareil', null);
   if (!APPAREIL){ APPAREIL = uuid(); ecrire('topo-appareil', APPAREIL); }
   var FILE = lire('topo-file', []);   // envois en attente vers le serveur
+  // Appel en cours : S.appel = {id, at, dom, ha, autre, gen (texte généré), txt}. Cases de chaque appel du jour : S.appels.
+  // Le nom de l'autre appelant n'est gardé qu'en mémoire (jamais enregistré ni envoyé) et oublié après la copie.
+  var NOM_APPELANT = '';
+  if (!S.appels) S.appels = {};
+  if (S.appel === undefined) S.appel = null;
+  delete S.cur;
   function sauver(){ ecrire('topo', S); }
+  function apDe(e){ return e.ap || e.id; }
+  function appelsDuJour(){   // [{id, at, q: [raisons], dom, ha, autre}] dans l'ordre
+    var m = {}, l = [];
+    S.journal.forEach(function(e){ var k = apDe(e); if (!m[k]){ var f = S.appels[k] || {}; m[k] = {id: k, at: e.at, q: [], dom: !!f.dom, ha: !!f.ha, autre: !!f.autre}; l.push(m[k]); } m[k].q.push(e.r); });
+    return l;
+  }
+  function questionsEnCours(){ return S.appel ? S.journal.filter(function(e){ return e.ap === S.appel.id; }) : []; }
   function toutes(){ return S.categories.reduce(function(a, c){ return a.concat(c.raisons); }, []); }
   function compteurs(){ var m = {}; S.journal.forEach(function(e){ m[e.r] = (m[e.r] || 0) + 1; }); return m; }
   function catDe(r){ for (var i = 0; i < S.categories.length; i++) if (S.categories[i].raisons.indexOf(r) >= 0) return S.categories[i]; return null; }
@@ -166,7 +205,7 @@
   }
   function nouveauJour(){
     var j = cleJour(new Date());
-    if (S.jour !== j){ S.jour = j; S.journal = []; sauver(); dessiner(); }
+    if (S.jour !== j){ S.jour = j; S.journal = []; S.appels = {}; S.appel = null; NOM_APPELANT = ''; sauver(); dessiner(); }
   }
 
   // ---------- Envois vers le serveur (file d'attente, rejouée si la connexion revient) ----------
@@ -178,7 +217,8 @@
   }
   function versRpc(op){
     switch (op.t){
-      case 'add': return rpc('topo_add', {p_id: op.id, p_appareil: APPAREIL, p_agent: op.a, p_categorie: op.c, p_raison: op.r, p_at: op.at});
+      case 'add': return rpc('topo_add', {p_id: op.id, p_appareil: APPAREIL, p_agent: op.a, p_categorie: op.c, p_raison: op.r, p_at: op.at, p_appel: op.ap || op.id, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre});
+      case 'appel': return rpc('topo_appel', {p_appareil: APPAREIL, p_appel: op.ap, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre});
       case 'del': return rpc('topo_del', {p_appareil: APPAREIL, p_ids: op.ids});
       case 'maj': return rpc('topo_maj', {p_appareil: APPAREIL, p_ancien: op.ancien, p_nouveau: op.nouveau, p_categorie: op.c});
       case 'agent': return rpc('topo_agent', {p_appareil: APPAREIL, p_agent: op.a});
@@ -245,15 +285,37 @@
   function ajouterAppel(r){
     if (!S.nom){ return demanderNom(true).then(function(){ if (S.nom) ajouterAppel(r); }); }
     nouveauJour();
-    var c = catDe(r), now = new Date(), e = {id: uuid(), r: r, c: c ? c.nom : '', at: now.toISOString()};
-    S.journal.push(e); S.cur = e.id; sauver(); dessiner();
+    var ap = assurerAppel();
+    // Une question déjà dans l'appel en cours : un nouveau clic la retire de cet appel.
+    var deja = questionsEnCours().filter(function(x){ return x.r === r; })[0];
+    if (deja){ retirerEntree(deja); return; }
+    var c = catDe(r), now = new Date(), e = {id: uuid(), r: r, c: c ? c.nom : '', at: now.toISOString(), ap: ap.id};
+    S.journal.push(e); majTexte('+', r); sauver(); dessiner();
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
-    envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at});
+    envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at, ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre});
+  }
+  function assurerAppel(){
+    if (!S.appel) S.appel = {id: uuid(), at: new Date().toISOString(), dom: false, ha: false, autre: false, gen: '', txt: ''};
+    return S.appel;
+  }
+  // Texte de la case : une ligne « - question » par question cliquée. Si la personne a modifié le texte, on ajoute / retire seulement la ligne.
+  function genTexte(){ return questionsEnCours().map(function(e){ return '- ' + e.r; }).join('\n'); }
+  function majTexte(sens, r){
+    if (!S.appel) return;
+    var t = $('cptxt').value, g = genTexte();
+    if (t === S.appel.gen || !t.trim()) t = g;
+    else if (sens === '+') t = t.replace(/\s+$/, '') + '\n- ' + r;
+    else t = t.split('\n').filter(function(l){ return l.trim() !== '- ' + r; }).join('\n');
+    S.appel.gen = g; S.appel.txt = t; $('cptxt').value = t;
+  }
+  function retirerEntree(e){
+    var i = S.journal.indexOf(e); if (i < 0) return;
+    S.journal.splice(i, 1);
+    if (S.appel && e.ap === S.appel.id) majTexte('-', e.r);
+    sauver(); dessiner(); envoyer({t: 'del', ids: [e.id]});
   }
   function retirerAppel(r){
-    for (var i = S.journal.length - 1; i >= 0; i--) if (S.journal[i].r === r){
-      var id = S.journal[i].id; S.journal.splice(i, 1); sauver(); dessiner(); envoyer({t: 'del', ids: [id]}); return;
-    }
+    for (var i = S.journal.length - 1; i >= 0; i--) if (S.journal[i].r === r){ retirerEntree(S.journal[i]); return; }
   }
   function ajouterNouvelle(){
     var t = $('saisie').value.trim(); if (!t) return;
@@ -300,6 +362,7 @@
       if (!n || n === ancien || toutes().indexOf(n) >= 0) return;
       var c = catDe(ancien); c.raisons[c.raisons.indexOf(ancien)] = n;
       S.journal.forEach(function(e){ if (e.r === ancien) e.r = n; });
+      if (S.appel && S.appel.txt === S.appel.gen){ S.appel.gen = S.appel.txt = genTexte(); }
       sauver(); dessiner();
       envoyer({t: 'maj', ancien: ancien, nouveau: n, c: c.nom});
     });
@@ -311,6 +374,7 @@
       var c = catDe(r); c.raisons.splice(c.raisons.indexOf(r), 1);
       var ids = S.journal.filter(function(e){ return e.r === r; }).map(function(e){ return e.id; });
       S.journal = S.journal.filter(function(e){ return e.r !== r; });
+      if (S.appel) majTexte('-', r);
       sauver(); dessiner();
       if (ids.length) envoyer({t: 'del', ids: ids});
     });
@@ -378,14 +442,14 @@
     confirmer('Remettre la journée à zéro ?', 'Les compteurs repartent à 0 (aussi chez ton chef). Les boutons restent.', 'Remettre à zéro').then(function(ok){
       if (!ok) return;
       var ids = S.journal.map(function(e){ return e.id; });
-      S.journal = []; sauver(); dessiner();
+      S.journal = []; S.appels = {}; nouvelAppel(true); sauver(); dessiner();
       if (ids.length) envoyer({t: 'del', ids: ids});
     });
   }
   function effacer(){
     confirmer('Effacer mes données envoyées ?', "Tout ce que ce navigateur a envoyé est supprimé du serveur (aussi chez ton chef). Les compteurs d'aujourd'hui repartent à 0.", 'Effacer').then(function(ok){
       if (!ok) return;
-      S.journal = []; sauver(); dessiner();
+      S.journal = []; S.appels = {}; nouvelAppel(true); sauver(); dessiner();
       FILE = []; ecrire('topo-file', FILE); envoyer({t: 'eff'});
       toast('Données effacées.');
     });
@@ -393,7 +457,11 @@
 
   // ---------- Export ----------
   function enTete(){ return "Raisons d'appel du " + dateLisible(new Date()) + (S.nom ? ' – ' + S.nom : ''); }
-  function ligneTotal(n){ return 'Total : ' + n + ' raison' + (n > 1 ? 's' : '') + " d'appel"; }
+  function ligneTotal(n){
+    var a = appelsDuJour(), f = function(k){ return a.filter(function(x){ return x[k]; }).length; };
+    return 'Total : ' + a.length + ' appel' + (a.length > 1 ? 's' : '') + ' · ' + n + ' question' + (n > 1 ? 's' : '') +
+      '\nDom : ' + f('dom') + ' · HA : ' + f('ha') + ' · Autre appelant : ' + f('autre');
+  }
   function texteTout(){
     var m = compteurs(), tot = S.journal.length, out = [enTete()];
     S.categories.forEach(function(c){
@@ -446,15 +514,23 @@
   function dessiner(){
     corrigerCible();
     var m = compteurs(), tot = S.journal.length, now = new Date();
-    $('total').textContent = tot;
-    $('sous').textContent = 'raison' + (tot > 1 ? 's' : '') + " d'appel · " + dateLisible(now);
-    var der = S.journal[S.journal.length - 1];
-    $('last').textContent = der ? 'Dernière raison : ' + der.r + ' à ' + heure(new Date(der.at)) : 'Dernière raison : —';
-    // Appel en cours : la dernière raison cliquée depuis « Nouvel appel ». Sans elle, « Copier » est désactivé.
-    var cur = S.cur ? S.journal.filter(function(x){ return x.id === S.cur; })[0] : null;
-    $('copier').disabled = !cur; $('nouvel').disabled = !cur && !$('cptxt').value;
-    if (cur && $('cptxt').dataset.id !== cur.id){ $('cptxt').dataset.id = cur.id; $('cptxt').value = cur.n || cur.r; }
-    if (!cur && $('cptxt').dataset.id){ $('cptxt').dataset.id = ''; $('cptxt').value = ''; }
+    var aps = appelsDuJour(), enCoursIds = {};
+    $('total').textContent = aps.length;
+    $('sous').textContent = 'appel' + (aps.length > 1 ? 's' : '') + ' · ' + tot + ' question' + (tot > 1 ? 's' : '') + ' · ' + dateLisible(now);
+    var fini = aps.filter(function(a){ return !S.appel || a.id !== S.appel.id; }), der = fini[fini.length - 1];
+    $('last').textContent = der ? 'Dernier appel : ' + heure(new Date(der.at)) + ' · ' + der.q.join(', ') + (der.dom ? ' +DOM' : '') + (der.ha ? ' +HA' : '') : 'Dernier appel : —';
+    // Appel en cours
+    var ap = S.appel || {}, qs = questionsEnCours();
+    qs.forEach(function(e){ enCoursIds[e.r] = 1; });
+    document.querySelector('input[name=qui][value=' + (ap.autre ? 'autre' : 'client') + ']').checked = true;
+    $('dom').checked = !!ap.dom; $('ha').checked = !!ap.ha;
+    $('lqc').classList.toggle('on', !ap.autre); $('lqa').classList.toggle('on', !!ap.autre);
+    $('ldom').classList.toggle('on', !!ap.dom); $('lha').classList.toggle('on', !!ap.ha);
+    $('apnom').hidden = !ap.autre;
+    if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
+    $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
+    $('copier').disabled = !qs.length && !ap.dom && !ap.ha;
+    $('nouvel').disabled = !S.appel && !NOM_APPELANT;
     $('zone').innerHTML = S.categories.map(function(c, ci){
       var ouverte = S.fermees.indexOf(c.nom) < 0, st = c.raisons.reduce(function(s, r){ return s + (m[r] || 0); }, 0);
       var h = '<div class="cat" data-c="' + ci + '"><span class="fl">' + (ouverte ? '▾' : '▸') + '</span><span class="nm">' + esc(c.nom) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
@@ -462,7 +538,7 @@
       if (!c.raisons.length) return h + '<div class="vide">Vide : ajoute un bouton avec la case en bas.</div>';
       return h + '<div class="grid">' + c.raisons.map(function(r){
         var n = m[r] || 0;
-        return '<button class="r' + (n ? ' on' : '') + '" data-r="' + esc(r) + '"><span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
+        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '"><span class="t">' + esc(r) + '</span><span class="n">' + n + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     $('cible').innerHTML = S.categories.map(function(c){ return '<option' + (c.nom === S.cible ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '<option value="+">＋ Nouvelle catégorie…</option>';
@@ -528,15 +604,50 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
   }
-  $('nouvel').addEventListener('click', function(){ $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier la raison d'appel"; S.cur = null; sauver(); $('cptxt').value = ''; dessiner(); toast('Nouvel appel : clique sur sa raison'); });
-  $('cptxt').addEventListener('input', function(){ $('nouvel').disabled = !S.cur && !this.value; });
+  function nouvelAppel(silence){
+    S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = '';
+    $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
+    if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
+  }
+  $('nouvel').addEventListener('click', function(){ nouvelAppel(false); });
+  // Client / autre appelant, Dom, HA : gardés pour l'appel en cours et envoyés (sans nom) s'il a déjà des questions.
+  function majCases(){
+    var ap = assurerAppel();
+    ap.autre = document.querySelector('input[name=qui]:checked').value === 'autre';
+    ap.dom = $('dom').checked; ap.ha = $('ha').checked;
+    if (!ap.autre){ NOM_APPELANT = ''; $('apnom').value = ''; }
+    S.appels[ap.id] = {dom: ap.dom, ha: ap.ha, autre: ap.autre};
+    sauver(); dessiner();
+    if (questionsEnCours().length) envoyer({t: 'appel', ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre});
+    if (ap.autre && !NOM_APPELANT) setTimeout(function(){ $('apnom').focus(); }, 30);
+  }
+  document.querySelectorAll('input[name=qui]').forEach(function(x){ x.addEventListener('change', majCases); });
+  $('dom').addEventListener('change', majCases);
+  $('ha').addEventListener('change', majCases);
+  $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
+  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; });
+  function texteAppel(){
+    var ap = S.appel || {}, l = [], top = [];
+    if (ap.dom) top.push('+DOM');
+    if (ap.ha) top.push('+HA');
+    if (top.length) l.push(top.join(' '));
+    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') + ' (pas le client)' : 'Appelant : le client');
+    var t = $('cptxt').value.trim(); if (t) l.push(t);
+    return l.join('\n');
+  }
   $('copier').addEventListener('click', function(){
-    var b = this, t = $('cptxt').value; if (b.disabled) return;
-    // Le texte copié est gardé comme note de cette raison d'appel (aussi chez le chef), sauf s'il n'est que le nom de la raison.
-    var e = S.journal.filter(function(x){ return x.id === $('cptxt').dataset.id; })[0];
-    if (e){ var n = t.trim() === e.r ? '' : t.trim(); if ((e.n || '') !== n){ e.n = n; sauver(); envoyer({t: 'note', id: e.id, n: n}); } }
-    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
-      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier la raison d'appel"; }, 1600); });
+    var b = this; if (b.disabled) return;
+    var ap = S.appel || {};
+    if (ap.autre && !NOM_APPELANT.trim()){ toast("Indique le nom de l'appelant"); $('apnom').focus(); return; }
+    var t = texteAppel();
+    // Note gardée sur la 1re question de l'appel : seulement le texte de la case (jamais le nom de l'appelant).
+    var qs = questionsEnCours(), note = $('cptxt').value.trim();
+    if (qs.length){ var e = qs[0], n = note === S.appel.gen.trim() ? '' : note; if ((e.n || '') !== n){ e.n = n; sauver(); envoyer({t: 'note', id: e.id, n: n}); } }
+    copierTexte(t).then(function(){
+      b.classList.add('ok'); b.textContent = ap.autre ? '✓ Copié · nom oublié' : '✓ Copié';
+      NOM_APPELANT = ''; $('apnom').value = '';
+    }, function(){ b.textContent = 'Copie impossible'; })
+      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier l'appel"; }, 1800); });
   });
   $('menu').addEventListener('click', function(){
     choisir('Menu', [

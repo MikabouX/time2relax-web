@@ -178,3 +178,63 @@ grant execute on function public.topo_list_pub(date, date) to anon, authenticate
 
 -- 4 décembre 2026 : retour à l'accès réservé aux administrateurs (Topo Admin lit via topo_list).
 drop function if exists public.topo_list_pub(date, date);
+
+
+-- 7 décembre 2026 : Topo par appel (plusieurs questions par appel, cases Dom et HA, client ou autre appelant).
+-- Le nom de l'autre appelant n'est jamais envoyé : il ne sert que dans le texte copié, puis il est oublié.
+alter table public.topo_appels add column if not exists appel uuid;
+alter table public.topo_appels add column if not exists dom boolean not null default false;
+alter table public.topo_appels add column if not exists ha boolean not null default false;
+alter table public.topo_appels add column if not exists autre boolean not null default false;
+create index if not exists topo_appels_appel on public.topo_appels (appareil, appel);
+
+drop function if exists public.topo_add(uuid, uuid, text, text, text, timestamptz);
+create function public.topo_add(p_id uuid, p_appareil uuid, p_agent text, p_categorie text, p_raison text, p_at timestamptz,
+  p_appel uuid default null, p_dom boolean default false, p_ha boolean default false, p_autre boolean default false)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  r text := left(btrim(coalesce(p_raison, '')), 80);
+  t timestamptz := p_at;
+begin
+  if p_id is null or p_appareil is null or r = '' then raise exception 'données invalides'; end if;
+  if t is null or t > now() + interval '1 hour' or t < now() - interval '2 days' then t := now(); end if;
+  if (select count(*) from public.topo_appels where appareil = p_appareil and created_at > now() - interval '1 hour') >= 500
+     or (select count(*) from public.topo_appels where created_at > now() - interval '10 minutes') >= 5000 then
+    raise exception 'trop d''envois, réessayez plus tard';
+  end if;
+  insert into public.topo_appels(id, at, jour, appareil, agent, categorie, raison, appel, dom, ha, autre)
+  values (p_id, t, (t at time zone 'Europe/Brussels')::date, p_appareil,
+          left(btrim(coalesce(p_agent, '')), 60), left(btrim(coalesce(p_categorie, '')), 60), r,
+          coalesce(p_appel, p_id), coalesce(p_dom, false), coalesce(p_ha, false), coalesce(p_autre, false))
+  on conflict (id) do nothing;
+  return true;
+end $$;
+revoke all on function public.topo_add(uuid, uuid, text, text, text, timestamptz, uuid, boolean, boolean, boolean) from public;
+grant execute on function public.topo_add(uuid, uuid, text, text, text, timestamptz, uuid, boolean, boolean, boolean) to anon, authenticated;
+
+create or replace function public.topo_appel(p_appareil uuid, p_appel uuid, p_dom boolean, p_ha boolean, p_autre boolean)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  update public.topo_appels set dom = coalesce(p_dom, false), ha = coalesce(p_ha, false), autre = coalesce(p_autre, false)
+   where appareil = p_appareil and appel = p_appel;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.topo_appel(uuid, uuid, boolean, boolean, boolean) from public;
+grant execute on function public.topo_appel(uuid, uuid, boolean, boolean, boolean) to anon, authenticated;
+
+drop function if exists public.topo_list(date, date);
+create function public.topo_list(p_du date, p_au date)
+returns table(id uuid, at timestamptz, jour date, agent text, categorie text, raison text, note text, appel uuid, dom boolean, ha boolean, autre boolean)
+language plpgsql stable security definer set search_path to 'public' as $$
+begin
+  if not public.t2r_is_admin() then raise exception 'réservé aux administrateurs'; end if;
+  return query
+    select a.id, a.at, a.jour, a.agent, a.categorie, a.raison, a.note, coalesce(a.appel, a.id), a.dom, a.ha, a.autre from public.topo_appels a
+     where a.jour between coalesce(p_du, current_date) and coalesce(p_au, current_date)
+     order by a.at desc limit 50000;
+end $$;
+revoke all on function public.topo_list(date, date) from public;
+revoke execute on function public.topo_list(date, date) from anon;
+grant execute on function public.topo_list(date, date) to authenticated;

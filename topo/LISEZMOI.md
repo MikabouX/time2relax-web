@@ -23,3 +23,9 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
   Partage du système (téléphone, Mac) s'il existe, sinon e-mail (texte complet aussi copié).
   Raisons qui se ressemblent regroupées dans les stats (majuscules, accents, ponctuation, pluriels, mots vides,
   1 faute de frappe, 2 au-delà de 12 lettres) ; nom affiché = variante la plus fréquente, « (+n variantes) » au survol.
+- **Par appel (7/12/2026)** : bloc « 📞 Appel en cours » : ① Client / ② Autre appelant (case nom), cases Dom et HA,
+  plusieurs questions par appel (clic = ajoute, re-clic = retire de l'appel en cours, bouton marqué ✓).
+  « 📋 Copier l'appel » : `+DOM +HA` en 1re ligne si cochés, « Appelant : … », puis la case (questions, modifiable).
+  Le nom de l'autre appelant n'est ni enregistré ni envoyé : seulement dans le texte copié, effacé juste après.
+  Supabase : colonnes `appel`, `dom`, `ha`, `autre` ; RPC `topo_appel` ; note = texte de la case (sans le nom) sur la 1re question.
+  Compteur du haut = appels (+ questions) ; export et Topo Admin : appels, questions, Dom, HA, autre appelant.
