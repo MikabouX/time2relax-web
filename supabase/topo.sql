@@ -373,3 +373,8 @@ begin
 end $$;
 revoke all on function public.topo_map_set(text, text, text) from public, anon;
 grant execute on function public.topo_map_set(text, text, text) to authenticated;
+
+
+-- 7 décembre 2026 : case « e-invoice » (colonne einv ; p_einv ajouté à topo_add et topo_appel ; einv renvoyé par topo_list).
+-- Appliqué sur Supabase (migration « topo_einvoice ») : mêmes fonctions que ci-dessus avec ce paramètre / cette colonne en plus.
+alter table public.topo_appels add column if not exists einv boolean not null default false;

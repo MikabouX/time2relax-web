@@ -43,3 +43,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Dom / HA sur une 2e ligne. Clôture : pour une raison non classée, chacun peut taper son code (« 6.4 ») et 💾 ;
   gardé dans son navigateur (`S.perso`), étiquette « perso », ✏️ pour corriger ; le code de l'admin reste prioritaire.
 - « ⭐ Tes raisons les plus fréquentes » tout en bas du bloc d'appel (cumul `S.freq` dans le navigateur, 10 max) : clic = ajoutée à l'appel.
+- Case « e-invoice » à côté de Dom / HA (colonne `einv`) : « +E-INVOICE » en 1re ligne du texte copié, compté dans l'export et dans Topo Admin.

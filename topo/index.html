@@ -186,6 +186,7 @@
     <div class="opts opts2">
       <label class="flag" id="ldom"><input type="checkbox" id="dom"> Dom</label>
       <label class="flag" id="lha"><input type="checkbox" id="ha"> HA</label>
+      <label class="flag" id="leinv"><input type="checkbox" id="einv"> e-invoice</label>
     </div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (seulement dans le texte copié, puis oublié)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
@@ -253,7 +254,7 @@
   function apDe(e){ return e.ap || e.id; }
   function appelsDuJour(){   // [{id, at, q: [raisons], dom, ha, autre}] dans l'ordre
     var m = {}, l = [];
-    S.journal.forEach(function(e){ var k = apDe(e); if (!m[k]){ var f = S.appels[k] || {}; m[k] = {id: k, at: e.at, q: [], dom: !!f.dom, ha: !!f.ha, autre: !!f.autre}; l.push(m[k]); } m[k].q.push(e.r); });
+    S.journal.forEach(function(e){ var k = apDe(e); if (!m[k]){ var f = S.appels[k] || {}; m[k] = {id: k, at: e.at, q: [], dom: !!f.dom, ha: !!f.ha, einv: !!f.einv, autre: !!f.autre}; l.push(m[k]); } m[k].q.push(e.r); });
     return l;
   }
   // ---------- Classement officiel (Topo Admin) : catégories numérotées du programme, code de chaque raison ----------
@@ -432,8 +433,8 @@
   }
   function versRpc(op){
     switch (op.t){
-      case 'add': return rpc('topo_add', {p_id: op.id, p_appareil: APPAREIL, p_agent: op.a, p_categorie: op.c, p_raison: op.r, p_at: op.at, p_appel: op.ap || op.id, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre});
-      case 'appel': return rpc('topo_appel', {p_appareil: APPAREIL, p_appel: op.ap, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre});
+      case 'add': return rpc('topo_add', {p_id: op.id, p_appareil: APPAREIL, p_agent: op.a, p_categorie: op.c, p_raison: op.r, p_at: op.at, p_appel: op.ap || op.id, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre, p_einv: !!op.einv});
+      case 'appel': return rpc('topo_appel', {p_appareil: APPAREIL, p_appel: op.ap, p_dom: !!op.dom, p_ha: !!op.ha, p_autre: !!op.autre, p_einv: !!op.einv});
       case 'del': return rpc('topo_del', {p_appareil: APPAREIL, p_ids: op.ids});
       case 'maj': return rpc('topo_maj', {p_appareil: APPAREIL, p_ancien: op.ancien, p_nouveau: op.nouveau, p_categorie: op.c});
       case 'agent': return rpc('topo_agent', {p_appareil: APPAREIL, p_agent: op.a});
@@ -508,10 +509,10 @@
     S.freq = S.freq || {}; S.freq[r] = (S.freq[r] || 0) + 1;
     S.journal.push(e); majTexte('+', r); sauver(); dessiner();
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
-    envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at, ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre});
+    envoyer({t: 'add', id: e.id, a: S.nom, c: e.c, r: r, at: e.at, ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre, einv: ap.einv});
   }
   function assurerAppel(){
-    if (!S.appel) S.appel = {id: uuid(), at: new Date().toISOString(), dom: false, ha: false, autre: false, gen: '', txt: ''};
+    if (!S.appel) S.appel = {id: uuid(), at: new Date().toISOString(), dom: false, ha: false, einv: false, autre: false, gen: '', txt: ''};
     return S.appel;
   }
   // Texte de la case : une ligne « - question » par question cliquée. Si la personne a modifié le texte, on ajoute / retire seulement la ligne.
@@ -683,7 +684,7 @@
     var det = [1, 2, 3, 4].filter(function(k){ return rep[k]; }).map(function(k){ return (k === 4 ? '4 et +' : k) + ' question' + (k > 1 ? 's' : '') + ' : ' + rep[k] + ' appel' + (rep[k] > 1 ? 's' : ''); }).join(' · ');
     return 'Total : ' + a.length + ' appel' + (a.length > 1 ? 's' : '') + ' · ' + n + ' question' + (n > 1 ? 's' : '') +
       '\nQuestions par appel : ' + moy + ' en moyenne' + (det ? '\n' + det : '') +
-      '\nDom : ' + f('dom') + ' · HA : ' + f('ha') + ' · Autre appelant : ' + f('autre');
+      '\nDom : ' + f('dom') + ' · HA : ' + f('ha') + ' · e-invoice : ' + f('einv') + ' · Autre appelant : ' + f('autre');
   }
   function texteTout(){
     var m = compteurs(), tot = S.journal.length, out = [enTete()];
@@ -741,14 +742,14 @@
     $('total').textContent = aps.length;
     $('sous').textContent = 'appel' + (aps.length > 1 ? 's' : '') + ' · ' + tot + ' question' + (tot > 1 ? 's' : '') + ' · ' + dateLisible(now);
     var fini = aps.filter(function(a){ return !S.appel || a.id !== S.appel.id; }), der = fini[fini.length - 1];
-    $('last').textContent = der ? 'Dernier appel : ' + heure(new Date(der.at)) + ' · ' + der.q.join(', ') + (der.dom ? ' +DOM' : '') + (der.ha ? ' +HA' : '') : 'Dernier appel : —';
+    $('last').textContent = der ? 'Dernier appel : ' + heure(new Date(der.at)) + ' · ' + der.q.join(', ') + (der.dom ? ' +DOM' : '') + (der.ha ? ' +HA' : '') + (der.einv ? ' +E-INVOICE' : '') : 'Dernier appel : —';
     // Appel en cours
     var ap = S.appel || {}, qs = questionsEnCours();
     qs.forEach(function(e){ enCoursIds[e.r] = 1; });
     document.querySelector('input[name=qui][value=' + (ap.autre ? 'autre' : 'client') + ']').checked = true;
-    $('dom').checked = !!ap.dom; $('ha').checked = !!ap.ha;
+    $('dom').checked = !!ap.dom; $('ha').checked = !!ap.ha; $('einv').checked = !!ap.einv;
     $('lqc').classList.toggle('on', !ap.autre); $('lqa').classList.toggle('on', !!ap.autre);
-    $('ldom').classList.toggle('on', !!ap.dom); $('lha').classList.toggle('on', !!ap.ha);
+    $('ldom').classList.toggle('on', !!ap.dom); $('lha').classList.toggle('on', !!ap.ha); $('leinv').classList.toggle('on', !!ap.einv);
     $('apnom').hidden = !ap.autre;
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
@@ -843,16 +844,17 @@
   function majCases(){
     var ap = assurerAppel();
     ap.autre = document.querySelector('input[name=qui]:checked').value === 'autre';
-    ap.dom = $('dom').checked; ap.ha = $('ha').checked;
+    ap.dom = $('dom').checked; ap.ha = $('ha').checked; ap.einv = $('einv').checked;
     if (!ap.autre){ NOM_APPELANT = ''; $('apnom').value = ''; }
-    S.appels[ap.id] = {dom: ap.dom, ha: ap.ha, autre: ap.autre};
+    S.appels[ap.id] = {dom: ap.dom, ha: ap.ha, einv: ap.einv, autre: ap.autre};
     sauver(); dessiner();
-    if (questionsEnCours().length) envoyer({t: 'appel', ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre});
+    if (questionsEnCours().length) envoyer({t: 'appel', ap: ap.id, dom: ap.dom, ha: ap.ha, autre: ap.autre, einv: ap.einv});
     if (ap.autre && !NOM_APPELANT) setTimeout(function(){ $('apnom').focus(); }, 30);
   }
   document.querySelectorAll('input[name=qui]').forEach(function(x){ x.addEventListener('change', majCases); });
   $('dom').addEventListener('change', majCases);
   $('ha').addEventListener('change', majCases);
+  $('einv').addEventListener('change', majCases);
   $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
   $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
@@ -913,6 +915,7 @@
     var ap = S.appel || {}, l = [], top = [];
     if (ap.dom) top.push('+DOM');
     if (ap.ha) top.push('+HA');
+    if (ap.einv) top.push('+E-INVOICE');
     if (top.length) l.push(top.join(' '));
     l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') : 'Appelant : client/e');
     var t = $('cptxt').value.trim(); if (t) l.push(t);

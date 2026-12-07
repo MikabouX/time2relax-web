@@ -363,6 +363,7 @@
       [tot, 'questions' + (nAp ? ' (' + (tot / nAp).toFixed(1).replace('.', ',') + ' par appel)' : '')],
       [cpt('dom'), 'appels +DOM'],
       [cpt('ha'), 'appels +HA'],
+      [cpt('einv'), 'appels +E-INVOICE'],
       [cpt('autre'), 'autre appelant'],
       [agents.length, 'personne(s)'],
       [raisons.length ? esc(raisons[0][0]) : '—', 'raison la plus fréquente'],
@@ -410,7 +411,7 @@
     $('nbList').textContent = '(' + tot + ')';
     var vis = l.slice(0, 2000);
     $('tList').innerHTML = '<tr>' + (plusieursJours ? '<th>Jour</th>' : '') + '<th>Heure</th><th>Personne</th><th>Catégorie</th><th>Raison</th><th class="del"></th></tr>' + vis.map(function(x){
-      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + (x.dom ? ' <b style="color:#b0611a">+DOM</b>' : '') + (x.ha ? ' <b style="color:#b0611a">+HA</b>' : '') + (x.autre ? ' <span class="hint">(autre appelant)</span>' : '') + (x.note ? '<div class="nt">📝 ' + esc(x.note) + '</div>' : '') + '</td><td class="del"><button class="env" data-env="' + x.id + '" title="Envoyer cette raison d\'appel" aria-label="Envoyer">✉️</button> <button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
+      return '<tr>' + (plusieursJours ? '<td>' + jl(x.jour) + '</td>' : '') + '<td>' + hm(x.d) + '</td><td>' + esc(nom(x.agent)) + '</td><td>' + esc(x.categorie) + '</td><td>' + esc(x.raison) + (x.dom ? ' <b style="color:#b0611a">+DOM</b>' : '') + (x.ha ? ' <b style="color:#b0611a">+HA</b>' : '') + (x.einv ? ' <b style="color:#b0611a">+E-INVOICE</b>' : '') + (x.autre ? ' <span class="hint">(autre appelant)</span>' : '') + (x.note ? '<div class="nt">📝 ' + esc(x.note) + '</div>' : '') + '</td><td class="del"><button class="env" data-env="' + x.id + '" title="Envoyer cette raison d\'appel" aria-label="Envoyer">✉️</button> <button data-id="' + x.id + '" title="Supprimer">🗑️</button></td></tr>';
     }).join('') + (l.length > vis.length ? '<tr><td colspan="6" class="hint">… ' + (l.length - vis.length) + ' de plus dans le CSV</td></tr>' : '');
     $('tList').querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){
       if (!confirm('Supprimer cette ligne ?')) return;
@@ -420,7 +421,7 @@
 
   $('csv').addEventListener('click', function(){
     var q = function(v){ v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lignes = ['jour;heure;personne;appel;categorie;raison;dom;ha;autre_appelant;note'].concat(filtre().slice().reverse().map(function(x){ return [x.jour, hm(x.d), x.agent, String(x.appel || x.id).slice(0, 8), x.categorie, x.raison, x.dom ? 1 : 0, x.ha ? 1 : 0, x.autre ? 1 : 0, x.note || ''].map(q).join(';'); }));
+    var lignes = ['jour;heure;personne;appel;categorie;raison;dom;ha;einvoice;autre_appelant;note'].concat(filtre().slice().reverse().map(function(x){ return [x.jour, hm(x.d), x.agent, String(x.appel || x.id).slice(0, 8), x.categorie, x.raison, x.dom ? 1 : 0, x.ha ? 1 : 0, x.einv ? 1 : 0, x.autre ? 1 : 0, x.note || ''].map(q).join(';'); }));
     var a = document.createElement('a');
     a.href = URL_.createObjectURL(new Blob(['﻿' + lignes.join('\r\n')], {type: 'text/csv;charset=utf-8'}));
     a.download = 'topo_' + $('du').value + ($('du').value !== $('au').value ? '_' + $('au').value : '') + '.csv';
@@ -432,7 +433,7 @@
     return "Raisons d'appel du " + ($('du').value === $('au').value ? jl($('du').value) : jl($('du').value) + ' au ' + jl($('au').value)) +
       ($('fAgent').value ? ' – ' + nom($('fAgent').value.slice(2)) : '') + '\n\n' + r.map(function(x, i){ return (i + 1) + '. ' + x[0] + ' : ' + x[1]; }).join('\n') + '\n\nTotal : ' + l.length;
   }
-  function ligne(x){ return jl(x.jour) + ' ' + hm(x.d) + ' – ' + nom(x.agent) + ' – ' + x.categorie + ' – ' + x.raison + (x.dom ? ' +DOM' : '') + (x.ha ? ' +HA' : '') + (x.note ? '\n   📝 ' + x.note : ''); }
+  function ligne(x){ return jl(x.jour) + ' ' + hm(x.d) + ' – ' + nom(x.agent) + ' – ' + x.categorie + ' – ' + x.raison + (x.dom ? ' +DOM' : '') + (x.ha ? ' +HA' : '') + (x.einv ? ' +E-INVOICE' : '') + (x.note ? '\n   📝 ' + x.note : ''); }
   // Envoi au cas par cas : partage du téléphone/ordinateur s'il existe, sinon e-mail (texte complet aussi copié).
   function envoyer(sujet, texte){
     if (navigator.share) return navigator.share({title: sujet, text: texte}).catch(function(){});
