@@ -565,7 +565,12 @@
   function enTete(){ return "Raisons d'appel du " + dateLisible(new Date()) + (S.nom ? ' – ' + S.nom : ''); }
   function ligneTotal(n){
     var a = appelsDuJour(), f = function(k){ return a.filter(function(x){ return x[k]; }).length; };
+    // Questions par appel : moyenne + répartition (1, 2, 3, 4 et plus)
+    var rep = {}, moy = a.length ? (n / a.length).toFixed(1).replace('.', ',') : '0';
+    a.forEach(function(x){ var k = Math.min(x.q.length, 4); rep[k] = (rep[k] || 0) + 1; });
+    var det = [1, 2, 3, 4].filter(function(k){ return rep[k]; }).map(function(k){ return (k === 4 ? '4 et +' : k) + ' question' + (k > 1 ? 's' : '') + ' : ' + rep[k] + ' appel' + (rep[k] > 1 ? 's' : ''); }).join(' · ');
     return 'Total : ' + a.length + ' appel' + (a.length > 1 ? 's' : '') + ' · ' + n + ' question' + (n > 1 ? 's' : '') +
+      '\nQuestions par appel : ' + moy + ' en moyenne' + (det ? '\n' + det : '') +
       '\nDom : ' + f('dom') + ' · HA : ' + f('ha') + ' · Autre appelant : ' + f('autre');
   }
   function texteTout(){
