@@ -69,6 +69,7 @@
   .sugg small{width:100%;font-size:11px;color:var(--muted)}
   .sugg button{border:0;border-radius:16px;background:var(--btn-on);color:var(--ink);font:600 13px inherit;padding:7px 12px;cursor:pointer}
   .sugg button b{color:var(--pri)}
+  .sugg2{padding:4px 0 2px} .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
   .add{display:flex;gap:6px;padding:6px 10px 4px}
   .add select,.add input{font:inherit;font-size:13px;border:1px solid #9aa3b1;border-radius:12px;padding:9px 8px;background:#fff;min-width:0}
   .add select{max-width:120px}
@@ -132,7 +133,8 @@
     </div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (seulement dans le texte copié, puis oublié)" hidden>
     <div class="cpbox" id="cpbox">
-      <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Les questions cliquées s'ajoutent ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
+      <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Clique sur les questions ou tape-les ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
+      <div class="sugg sugg2" id="sugg2" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
     </div>
   </div>
@@ -605,7 +607,7 @@
     return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
   }
   function nouvelAppel(silence){
-    S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = '';
+    S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
     $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
@@ -625,7 +627,61 @@
   $('dom').addEventListener('change', majCases);
   $('ha').addEventListener('change', majCases);
   $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
-  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; });
+  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); });
+  // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
+  // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
+  function fragmentNote(){
+    var t = $('cptxt'), v = t.value, fin = t.selectionStart == null ? v.length : t.selectionStart;
+    var debLigne = v.lastIndexOf('\n', fin - 1) + 1, ligne = v.slice(debLigne, fin);
+    var m = /^(\s*[-–•]?\s*)(.*)$/.exec(ligne);
+    return {deb: debLigne + m[1].length, fin: fin, txt: m[2], debLigne: debLigne};
+  }
+  // Cherche avec les derniers mots tapés (tous, puis de moins en moins) ; garde où commence le morceau trouvé.
+  var NOTE_DEB = null;
+  function chercherNote(){
+    var f = fragmentNote(), deja = {};
+    questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
+    var mots = f.txt.split(/(\s+)/), liste = toutes().filter(function(r){ return !deja[r]; }).map(function(r){ return {r: r, n: sansAccent(r)}; });
+    // mots = [mot, espace, mot, espace, …] : on essaie depuis le début de la ligne puis en retirant un mot à la fois
+    for (var i = 0; i < mots.length; i += 2){
+      var morceau = mots.slice(i).join(''), q = sansAccent(morceau.trim());
+      if (q.length < 2) continue;
+      var m = q.split(/\s+/);
+      var l = liste.map(function(x){ return {r: x.r, n: x.n, d: x.n.indexOf(m[0])}; })
+        .filter(function(x){ return m.every(function(w){ return x.n.indexOf(w) >= 0; }); })
+        .sort(function(a, b){ return (a.d !== 0) - (b.d !== 0) || a.r.localeCompare(b.r, 'fr'); }).slice(0, 5);
+      if (l.length) return {l: l, m: m, deb: f.deb + mots.slice(0, i).join('').length, f: f};
+    }
+    return null;
+  }
+  function suggererNote(){
+    var z = $('sugg2'), res = chercherNote();
+    if (!res){ z.hidden = true; z.innerHTML = ''; NOTE_DEB = null; return; }
+    NOTE_DEB = res.deb;
+    z.innerHTML = res.l.map(function(x){
+      var i = x.n.indexOf(res.m[0]), r = x.r;
+      return '<button type="button" data-r="' + esc(r) + '">' + esc(r.slice(0, i)) + '<b>' + esc(r.slice(i, i + res.m[0].length)) + '</b>' + esc(r.slice(i + res.m[0].length)) + '</button>';
+    }).join('');
+    z.hidden = false;
+  }
+  $('sugg2').addEventListener('mousedown', function(e){ e.preventDefault(); });   // garde le curseur dans la case
+  $('sugg2').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var t = $('cptxt'), f = fragmentNote(), v = t.value;
+    if (NOTE_DEB !== null && NOTE_DEB >= f.deb && NOTE_DEB <= f.fin) f.deb = NOTE_DEB;
+    // Morceau tapé seul sur sa ligne : on retire la ligne ; sinon seulement les mots qui ont servi à la recherche.
+    var seul = v.slice(f.debLigne, f.deb).replace(/^\s*[-–•]?\s*/, '') === '';
+    // On enlève ce qui était tapé sur la ligne (et la ligne si elle devient vide), puis on ajoute la question.
+    var finLigne = v.indexOf('\n', f.fin); if (finLigne < 0) finLigne = v.length;
+    if (seul && v.slice(f.fin, finLigne).trim() === ''){
+      var avant = v.slice(0, f.debLigne), apres = v.slice(finLigne);
+      v = f.debLigne ? avant.slice(0, -1) + apres : apres.replace(/^\n/, '');
+    } else v = v.slice(0, f.deb) + v.slice(f.fin);
+    t.value = v; assurerAppel().txt = v;
+    $('sugg2').hidden = true; $('sugg2').innerHTML = '';
+    ajouterAppel(b.dataset.r);
+  });
+  $('cptxt').addEventListener('blur', function(){ setTimeout(function(){ $('sugg2').hidden = true; }, 150); });
   function texteAppel(){
     var ap = S.appel || {}, l = [], top = [];
     if (ap.dom) top.push('+DOM');

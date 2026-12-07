@@ -29,3 +29,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
   Le nom de l'autre appelant n'est ni enregistré ni envoyé : seulement dans le texte copié, effacé juste après.
   Supabase : colonnes `appel`, `dom`, `ha`, `autre` ; RPC `topo_appel` ; note = texte de la case (sans le nom) sur la 1re question.
   Compteur du haut = appels (+ questions) ; export et Topo Admin : appels, questions, Dom, HA, autre appelant.
+- Case de note : propositions pendant la frappe (derniers mots tapés, sans accents) parmi les raisons pas encore dans l'appel ; clic = question ajoutée (✓, +1) et mots tapés retirés.
