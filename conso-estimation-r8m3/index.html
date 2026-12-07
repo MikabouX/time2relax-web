@@ -879,14 +879,16 @@
           <div id="perList" hidden></div>
         </div>
         <div class="row rgPrj" hidden style="margin-top:10px"><span class="clbl">Acompte actuel</span><input type="text" inputmode="decimal" class="px" id="rgAcM" style="width:90px"> <span>€ TVAC par mois (électricité + gaz) : remplit le total ci-dessous (11 acomptes sur 1 an, la 12e facture est la régularisation)</span></div>
-        <div class="row" style="margin-top:10px"><span class="clbl">Acomptes versés</span><input type="text" inputmode="decimal" class="px" id="rgAc" style="width:90px"> <span id="rgAcU">€ TVAC au total sur la période</span></div>
+        <div class="row" style="margin-top:10px"><span class="clbl">Acomptes versés</span><input type="text" class="px" id="rgAc" style="width:190px" placeholder="ex. 3x150 + 10x105" autocomplete="off"> <b id="rgAcC" style="white-space:nowrap" aria-live="polite"></b> <span id="rgAcU">€ TVAC au total sur la période</span> <button type="button" class="sec" id="rgAcX" hidden>🗑 Effacer</button></div>
+        <div class="hint" style="margin:-2px 0 4px">Un total ou un calcul : 3x150 + 10x105</div>
         <details class="explain ocr" id="ocrBox">
           <summary>Calculer les acomptes depuis une capture d'écran des paiements</summary>
           <div class="ocrdrop" id="ocrDrop" tabindex="0">Collez ici la capture (<b>Ctrl+V</b>) ou glissez l'image<br><small>Sélectionnez les lignes des acomptes avec leurs frais (Win+Maj+S), ou <label class="ocrpick">choisissez une image<input type="file" accept="image/*" id="ocrFile" hidden></label></small></div>
           <p class="hint" id="ocrStatus"></p>
           <div id="ocrRes" hidden>
+            <div class="row" style="margin:6px 0"><button type="button" class="sec" id="ocrClear">🗑 Effacer tous les acomptes importés</button></div>
             <table class="ocrt"><thead><tr><th></th><th>Payé</th><th>Frais de rappel</th><th>Acompte</th><th></th></tr></thead><tbody id="ocrRows"></tbody></table>
-            <p class="hint">Vérifiez les montants lus (corrigeables). Les lignes très différentes des autres (régularisation, remboursement) sont décochées ; ✕ supprime une ligne. <button type="button" class="sec" id="ocrClear">Tout effacer</button></p>
+            <p class="hint">Vérifiez les montants lus (corrigeables). Les lignes très différentes des autres (régularisation, remboursement) sont décochées ; ✕ supprime une ligne.</p>
             <div class="svc"><b>Services compris dans les paiements</b> <span class="hint">(à retirer : Home Assistance, Home Maintenance…)</span>
               <div id="svcRows"></div>
               <button type="button" class="sec" id="svcAdd">+ Ajouter un service</button>
@@ -1214,6 +1216,21 @@
   function moisLbl(iso){ if (!iso) return ''; var m = String(iso).slice(0, 7).split('-'); return ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][+m[1] - 1] + ' ' + m[0]; }
   function deMois(iso){ var l = moisLbl(iso); return (/^[aeiouyéè]/i.test(l) ? "d'" : 'de ') + l; }
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  // Montant ou petit calcul (+ − × ÷) : « 3x150 + 10x105 », « 3 x 150 et 10 x 105 ». null si vide ou pas compris.
+  function calc(v){
+    v = String(v === null || v === undefined ? '' : v).toLowerCase().replace(/€|eur(os?)?\b/g, '').trim(); if (!v) return null;
+    v = v.replace(/\bfois\b|[×*]/g, 'x').replace(/÷|:/g, '/').replace(/[−–]/g, '-').replace(/\bet\b|\bplus\b|[;&\n]/g, '+');
+    v = v.replace(/(x\s*[\d.,]+)\s+(?=\d+\s*x)/g, '$1+').replace(/\s/g, '');
+    v = v.replace(/\d[\d.,]*/g, function(n){ return n.indexOf(',') >= 0 ? n.replace(/\./g, '').replace(',', '.') : n; }).replace(/\+$/, '');
+    if (!/^-?\d+(\.\d+)?([-+x\/]\d+(\.\d+)?)*$/.test(v)) return null;
+    var t = 0;
+    v.match(/[-+]?[^-+]+/g).forEach(function(m){
+      var sg = m.charAt(0) === '-' ? -1 : 1, f = m.replace(/^[-+]/, '').match(/[x\/]?[\d.]+/g), x = 1;
+      f.forEach(function(q){ if (q.charAt(0) === '/') x /= parseFloat(q.slice(1)); else x *= parseFloat(q.replace('x', '')); });
+      t += sg * x;
+    });
+    return isFinite(t) && t >= 0 ? Math.round(t * 100) / 100 : null;
+  }
   function grdOf(code){ return (T && T.grd.filter(function(x){ return x.code === code; })[0]) || null; }
   function regionOf(en){ var g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value); return g ? g.region : ''; }
   function bi(){ return document.querySelector('input[name="cpt"]:checked').value === 'bi'; }
@@ -2300,6 +2317,9 @@
     if (PJ){ ['rgEm', 'rgGm'].forEach(function(id){ if (!$(id).value) $(id).value = isoD(Date.now()); }); }
     $('rgAcU').textContent = PJ ? '€ TVAC au total sur toute la période (versés + à venir)' : '€ TVAC au total sur la période';
     if (PJ && document.activeElement === $('rgAcM')){ var am = pnum($('rgAcM').value), dd = showE ? pnum($('rgEd').value) : pnum($('rgGd').value); if (am !== null && dd) $('rgAc').value = String(Math.round(am * Math.max(1, Math.round(dd / 365 * 12) - 1))); }   // 11 acomptes sur 1 an : la 12e facture est la régularisation
+    var acRaw = $('rgAc').value.trim(), acV = calc(acRaw), acOp = /[^\d\s.,€]/.test(acRaw);
+    $('rgAcC').textContent = !acRaw ? '' : acV === null ? 'calcul non compris' : acOp ? '= ' + money(acV) : ''; $('rgAcC').style.color = acRaw && acV === null ? '#9a3b2b' : '';
+    $('rgAcX').hidden = !acRaw;
     regDays('E'); regDays('G');
     $('rgBoxE').hidden = !showE; $('rgBoxG').hidden = !showG;
     regSync(showE, showG);
@@ -2520,7 +2540,7 @@
     if (ok && !loading) out += '<div class="row" style="margin:6px 0"><button type="button" id="segAdd" class="sec">+ Ajouter ce segment</button> <span class="hint">puis encodez la période suivante (autre contrat, autres prix…)</span></div>';
     if ((ok && !loading) || SEGS.length){
       totT += segTot;
-      var ac = pnum($('rgAc').value);
+      var ac = calc($('rgAc').value);
       out += '<div class="line"><span>Coût total de la période' + (SEGS.length ? ' (' + (SEGS.length + (ok && !loading ? 1 : 0)) + ' segments)' : '') + '</span><span>' + fmt(totT) + ' € TVAC</span></div>';
       if (ac !== null){
         var diff = totT - ac;
@@ -3177,7 +3197,7 @@
     ocrRender();
   }
   $('ocrRows').addEventListener('change', function(e){ e.stopPropagation(); var t = e.target, r = OCR.rows[+t.dataset.i]; if (!r) return;
-    if (t.type === 'checkbox') r.on = t.checked; else { var v = pnum(t.value); if (v !== null) r[t.dataset.k] = v; }
+    if (t.type === 'checkbox') r.on = t.checked; else { var v = calc(t.value); if (v !== null) r[t.dataset.k] = v; }
     ocrTable(); });
   $('ocrRows').addEventListener('input', function(e){ e.stopPropagation(); });
   $('ocrRows').addEventListener('click', function(e){ var b = e.target.closest('[data-del]'); if (!b) return; OCR.rows.splice(+b.dataset.del, 1); if (!OCR.rows.length) ocrClear(); else ocrTable(); });
@@ -3186,6 +3206,7 @@
     $('rgAc').value = ''; $('rgAc').dispatchEvent(new Event('input', {bubbles: true}));
   }
   $('ocrClear').addEventListener('click', ocrClear);
+  $('rgAcX').addEventListener('click', function(){ ocrClear(); $('rgAc').focus(); });
   $('svcRows').addEventListener('input', function(e){ e.stopPropagation(); ocrRender(); });
   $('svcRows').addEventListener('click', function(e){ var b = e.target.closest('.svcdel'); if (!b) return; b.closest('.svcrow').remove(); ocrRender(); });
   $('svcAdd').addEventListener('click', function(){ svcRow('', '').querySelector('.svcn').focus(); ocrRender(); });
@@ -3311,7 +3332,7 @@
       }
       if (vis($('rgBoxE'))){ out.push(''); out.push('ÉLECTRICITÉ'); out = out.concat(dump($('rgBoxE'))); }
       if (vis($('rgBoxG'))){ out.push(''); out.push('GAZ'); out = out.concat(dump($('rgBoxG'))); }
-      var acR = [$('rgAcM') && vis($('rgAcM')) && $('rgAcM').value ? '  Acompte actuel : ' + $('rgAcM').value + ' € TVAC par mois' : '', $('rgAc').value ? '  Acomptes ' + (PJr ? 'sur toute la période' : 'versés') + ' : ' + $('rgAc').value + ' € TVAC' : ''].filter(Boolean);
+      var acR = [$('rgAcM') && vis($('rgAcM')) && $('rgAcM').value ? '  Acompte actuel : ' + $('rgAcM').value + ' € TVAC par mois' : '', $('rgAc').value ? '  Acomptes ' + (PJr ? 'sur toute la période' : 'versés') + ' : ' + $('rgAc').value + (calc($('rgAc').value) !== null && /[^\d\s.,€]/.test($('rgAc').value.trim()) ? ' = ' + money(calc($('rgAc').value)) : '') + ' € TVAC' : ''].filter(Boolean);
       if (acR.length){ out.push(''); out.push('ACOMPTES'); out = out.concat(acR); }
       out.push(''); out.push('CALCUL');
       var skip = /^(\+ Ajouter ce segment|puis encodez|Estimation : |Quand le prix change|Copier$)/;
