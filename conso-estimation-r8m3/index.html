@@ -958,7 +958,8 @@
         </div>
         <div class="row"><span class="clbl">Facture</span><select class="freq" id="akFreq" aria-label="Fréquence des factures d'acompte"><option value="12" selected>Mensuelle</option><option value="6">Tous les 2 mois</option><option value="4">Trimestrielle</option><option value="2">Semestrielle</option></select></div>
         <div id="akPartKa" hidden>
-          <div class="row" id="akRowE"><span class="clbl">⚡ Électricité</span><span id="akMonoIn"><input type="text" inputmode="numeric" class="px" id="akKE" maxlength="7" aria-label="Électricité, kWh par an"></span><span id="akBiIn" hidden>☀️ HI <input type="text" inputmode="numeric" class="px" id="akKH" maxlength="7" style="width:70px" aria-label="Heures pleines, kWh par an"> 🌙 LO <input type="text" inputmode="numeric" class="px" id="akKL" maxlength="7" style="width:70px" aria-label="Heures creuses, kWh par an"></span> <span>kWh / an</span></div>
+          <div class="row" id="akRowE"><span class="clbl">⚡ Électricité</span><label style="white-space:nowrap">☀️ HI <input type="text" inputmode="numeric" class="px" id="akKH" maxlength="7" style="width:72px" aria-label="Heures pleines, kWh par an"></label> <label style="white-space:nowrap">+ 🌙 LO <input type="text" inputmode="numeric" class="px" id="akKL" maxlength="7" style="width:72px" aria-label="Heures creuses, kWh par an"></label> <label style="white-space:nowrap">= total <input type="text" inputmode="numeric" class="px" id="akKE" maxlength="7" style="width:76px" aria-label="Électricité au total, kWh par an"></label> <span>kWh / an</span></div>
+          <div class="hint" id="akKHint" style="margin:-2px 0 6px">Heures pleines et creuses, ou le total seul : les deux marchent en mono comme en bi.</div>
           <div class="row" id="akRowG"><span class="clbl">🔥 Gaz</span><input type="text" inputmode="numeric" class="px" id="akKG" maxlength="7" aria-label="Gaz, kWh par an"> <span>kWh / an</span></div>
           <div class="row" id="akBaseRow" hidden><span class="clbl">Ces kWh sont</span>
             <div class="opts"><label><input type="radio" name="akBase" value="maison" checked>Tout ce que la maison consomme</label><label><input type="radio" name="akBase" value="cpt" id="akBaseC"><span id="akBaseL">Prélevés au réseau (compteur)</span></label></div>
@@ -3114,7 +3115,9 @@
     var shP = pnum($('akPct').value); shP = Math.min(100, shP === null ? 50 : shP) / 100;
     var base = KA && pv !== '0' ? rv0('akBase') : 'maison';
     $('akPartKa').hidden = !KA; $('akPartAk').hidden = KA; $('akElec').hidden = en0 === 'g'; $('akRowE').hidden = en0 === 'g'; $('akRowG').hidden = en0 === 'e';
-    $('akMonoIn').hidden = cpt === 'bi'; $('akBiIn').hidden = cpt !== 'bi'; $('akPctW').hidden = cpt === 'simple' || (KA && cpt === 'bi');
+    // HI / LO tapés : leur répartition remplace le pourcentage.
+    var akHL = KA && (pnum($('akKH').value) !== null || pnum($('akKL').value) !== null);
+    $('akKHint').hidden = en0 === 'g'; $('akPctW').hidden = cpt === 'simple' || akHL;
     $('akPvBox').hidden = pv === '0'; $('akPcRow').hidden = pv !== 'comp'; $('akBaseRow').hidden = pv === '0';
     $('akAutoRow').hidden = pv === 'comp' && !pcC;
     $('akBaseL').textContent = pv === 'comp' && !pcC ? 'Nets du compteur (panneaux déjà déduits)' : 'Prélevés au réseau (compteur)';
@@ -3213,8 +3216,14 @@
     function fld(id, h){ $(id).placeholder = h === null ? '' : String(Math.round(h)); var v = pnum($(id).value); return v === null ? h : v; }
     if (KA){
       var hH = hub('hubE'), hL = hub('hubEN'), hT = hub('hubET'); if (hT === null && hH !== null) hT = hH + (hL || 0);
-      if (cpt === 'bi'){ var kH = fld('akKH', hH), kL = fld('akKL', hL); kIn.e = kH === null && kL === null ? null : (kH || 0) + (kL || 0); if (kIn.e > 0) shP = (kH || 0) / kIn.e; }
-      else kIn.e = fld('akKE', hT);
+      var kH = pnum($('akKH').value), kL = pnum($('akKL').value), kT = pnum($('akKE').value), ph = function(id, v){ $(id).placeholder = v === null || v === undefined ? '' : String(Math.round(v)); };
+      if (akHL) kIn.e = (kH || 0) + (kL || 0);
+      else if (kT !== null) kIn.e = kT;
+      else if (hH !== null || hL !== null){ kIn.e = (hH || 0) + (hL || 0); if (kIn.e > 0) shP = (hH || 0) / kIn.e; }
+      else kIn.e = hT;
+      if (akHL && kIn.e > 0) shP = (kH || 0) / kIn.e;
+      // En gris dans les champs vides : le total, ou la répartition calculée.
+      ph('akKE', kIn.e); ph('akKH', akHL ? null : kIn.e === null ? null : kIn.e * shP); ph('akKL', akHL ? null : kIn.e === null ? null : kIn.e * (1 - shP));
       kIn.g = fld('akKG', hub('hubG'));
       if ((en0 === 'g' || kIn.e === null) && (en0 === 'e' || kIn.g === null)) miss = 'Entrez les kWh par an.';
     } else if (am === null || am <= 0) miss = 'Entrez l\'acompte souhaité.';
@@ -3305,6 +3314,9 @@
   }
   var AKTXT = '', AKSRC = 'H';
   $('akAm').addEventListener('input', function(){ AKSRC = 'H'; });
+  // kWh → acompte : HI + LO ou total, la dernière saisie gagne.
+  $('akKE').addEventListener('input', function(){ if (this.value.trim()) $('akKH').value = $('akKL').value = ''; });
+  ['akKH', 'akKL'].forEach(function(id){ $(id).addEventListener('input', function(){ if (this.value.trim()) $('akKE').value = ''; }); });
   $('akAmT').addEventListener('input', function(){ AKSRC = 'T'; });
   $('akSet').addEventListener('input', function(e){ e.stopPropagation(); akCalc(); });
   $('akSet').addEventListener('change', function(e){ e.stopPropagation(); akCalc(); });
