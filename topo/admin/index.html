@@ -81,7 +81,7 @@
 
   <div id="app" hidden style="display:grid;gap:14px">
     <section class="card top3">
-      <h2>🏆 Top 3 des raisons d'appel du jour <span class="hint">(toutes les personnes)</span></h2>
+      <h2>🏆 Top 3 des raisons d'appel <span id="top3P">du jour</span> <span class="hint">(toutes les personnes)</span></h2>
       <ol id="top3"></ol>
     </section>
     <section class="card">
@@ -289,13 +289,9 @@
 
   function charger(){
     msg('msg', 'Chargement…');
-    var auj = iso(new Date());
-    return Promise.all([
-      rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}),
-      $('du').value === auj && $('au').value === auj ? null : rpc('topo_list', {p_du: auj, p_au: auj})
-    ]).then(function(r){
-      DATA = prep(r[0] || []);
-      top3(r[1] ? prep(r[1]) : DATA);
+    return rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}).then(function(l){
+      DATA = prep(l || []);
+      top3(DATA);   // le Top 3 suit la période choisie
       remplirFiltres(); afficher(); msg('msg', 'Mis à jour à ' + hm(new Date()), 'ok');
     }).catch(function(e){ msg('msg', e.message, 'err'); });
   }
@@ -327,12 +323,18 @@
   }
   function varTxt(v){ return v && v.length > 1 ? ' <span class="var" title="' + esc(v.join(' · ')) + '">(+' + (v.length - 1) + ' variante' + (v.length > 2 ? 's' : '') + ')</span>' : ''; }
   // Top 3 du jour, toutes les personnes confondues
+  function libPeriode(){
+    var du = $('du').value, au = $('au').value, d = new Date(), auj = iso(d); d.setDate(d.getDate() - 1); var hier = iso(d);
+    if (du === au) return du === auj ? 'du jour' : du === hier ? "d'hier" : 'du ' + jl(du);
+    return 'du ' + jl(du) + ' au ' + jl(au);
+  }
   function top3(l){
+    $('top3P').textContent = libPeriode();
     var g = grouper(l, function(x){ return x.g; }).slice(0, 3), m = ['🥇', '🥈', '🥉'];
     $('top3').innerHTML = g.length ? g.map(function(t, i){
       var lx = l.filter(function(x){ return x.g === t[0]; }), who = grouper(lx, function(x){ return nom(x.agent); }).length;
       return '<li><b class="m">' + m[i] + '</b><span>' + esc(t[0]) + varTxt(lx[0].gv) + ' <small>' + who + ' personne' + (who > 1 ? 's' : '') + '</small></span><span class="n">' + t[1] + '</span></li>';
-    }).join('') : '<li class="hint">Aucune raison d\'appel encodée aujourd\'hui.</li>';
+    }).join('') : '<li class="hint">Aucune raison d\'appel encodée sur cette période.</li>';
   }
   function remplirFiltres(){
     [['fAgent', 'agent', 'Toutes les personnes'], ['fCat', 'categorie', 'Toutes les catégories']].forEach(function(f){
