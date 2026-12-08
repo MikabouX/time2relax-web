@@ -256,6 +256,11 @@
   .drawer .bpt{display:block;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}
   .bpt summary{cursor:pointer}
   .bpt p{margin:8px 0 0}
+  .bpt h3{margin:14px 0 4px;font-size:13px}
+  .bpt dl{display:grid;grid-template-columns:84px 1fr;gap:4px 8px;margin:0}
+  .bpt dt{color:var(--muted)}
+  .bpt dd{margin:0;color:var(--ink);min-width:0}
+  .bpt .cpy{font-size:11.5px;padding:1px 7px;margin-left:4px}
   .bpt a{color:var(--accent)}
   #akOut .akmode{margin-top:14px;padding:6px 8px;border-top:3px solid #e07b2a;background:#fbdcc2;font-size:13px;font-weight:700}
   #akOut .akmode + .line.acompte{border-top:0;margin-top:0}
@@ -465,12 +470,30 @@
   <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
   <div class="dslot" id="cpSlot"></div>
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
-  <details class="tool bpt" aria-label="Guichets ENGIE chez bpost" open>
-    <summary><strong>📮 Guichets ENGIE chez bpost</strong></summary>
+  <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
+  <details class="tool bpt" id="engieBox">
+    <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, guichets bpost</span></summary>
+    <h3>Paiement</h3>
+    <dl>
+      <dt>IBAN</dt><dd><b>BE46 0003 2544 8336</b> <button type="button" class="sec cpy" data-cpy="BE46 0003 2544 8336">Copier</button></dd>
+      <dt>BIC</dt><dd>GEBABEBB</dd>
+      <dt>Au nom de</dt><dd>ENGIE ou ELECTRABEL</dd>
+    </dl>
+    <p class="hint">Avec la communication structurée de la facture.</p>
+    <h3>Coordonnées</h3>
+    <dl>
+      <dt>Société</dt><dd>Electrabel sa</dd>
+      <dt>Adresse</dt><dd>Boulevard Simón Bolívar 36, 1000 Bruxelles <button type="button" class="sec cpy" data-cpy="ENGIE, Boulevard Simón Bolívar 36, 1000 Bruxelles">Copier</button></dd>
+      <dt>TVA</dt><dd>BE 0403.170.701 (RPM Bruxelles)</dd>
+      <dt>Téléphone</dt><dd><a href="tel:+3278353333">078 35 33 33</a>, lu-ve 8-18 h</dd>
+      <dt>Contact</dt><dd><a href="https://www.engie.be/fr/contact/" target="_blank" rel="noopener">engie.be/fr/contact</a></dd>
+      <dt>Plaintes</dt><dd><a href="mailto:complaintmanagementteam@engie.com">complaintmanagementteam<wbr>@engie.com</a></dd>
+    </dl>
+    <h3>📮 Guichets chez bpost</h3>
     <p>Nouveau contrat ou questions sur un contrat ENGIE en cours. Deux bureaux de poste, à Schaerbeek :</p>
     <p><b>Bruxelles Gare du Nord</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Rue+du+Progr%C3%A8s+76+1030+Schaerbeek" target="_blank" rel="noopener">Rue du Progrès 76-80, 1030 Schaerbeek</a><br>Lu, me : 9h30-17h · Ma, je : 9h30-18h<br>Ve : 9h30-12h et 14h-17h · Sa : à vérifier</p>
     <p><b>Schaerbeek Rogier</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Avenue+Rogier+162+1030+Schaerbeek" target="_blank" rel="noopener">Avenue Rogier 162, 1030 Schaerbeek</a><br>Lu, me, ve : 9h30-17h · Ma, je : 9h30-18h<br>Sa : 9h30-13h</p>
-    <p class="hint">Heures du bureau de poste (indicatives) : le guichet ENGIE peut avoir les siennes. Anvers et Gilly ne sont plus dans la liste de bpost. Source : <a href="https://www.bpost.be/site/fr/recevoir/partenaires-services/engie-electrabel" target="_blank" rel="noopener">bpost</a>, 8/12/2026.</p>
+    <p class="hint">Heures du bureau de poste (indicatives) : le guichet ENGIE peut avoir les siennes. Anvers et Gilly ne sont plus dans la liste de bpost. Sources : <a href="https://www.engie.be/fr/energie/electricite-gaz/prix-conditions/conditions-generales/" target="_blank" rel="noopener">conditions générales ENGIE</a>, <a href="https://www.bpost.be/site/fr/recevoir/partenaires-services/engie-electrabel" target="_blank" rel="noopener">bpost</a>, 8/12/2026.</p>
   </details>
   <div class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
     <strong>Simulation</strong>
@@ -510,7 +533,7 @@
     <div class="tool hubcp">
       <strong>Code postal → gestionnaire de réseau</strong>
       <span class="cpbox"><input type="text" id="cp" maxlength="60" autocomplete="off" placeholder="Code postal ou localité"><span class="sug" id="cpSug" role="listbox" hidden></span></span>
-      <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button>
+      <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button><button type="button" class="grdbtn" id="engieBtn" title="ENGIE : compte, adresse, téléphone, guichets bpost">ENGIE ›</button>
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
       <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
@@ -2971,6 +2994,12 @@
     }
     $('toolsBtn').addEventListener('click', function(){ $('outils').hidden ? open() : close(); });
     $('grdBtn').addEventListener('click', open);
+    $('engieBtn').addEventListener('click', function(){ open(); $('engieBox').open = true; $('engieBox').scrollIntoView({block: 'nearest'}); });
+    $('engieBox').addEventListener('click', function(e){
+      var b = e.target.closest('.cpy'); if (!b) return;
+      function fin(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Copier'; }, 1500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cpy).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
+    });
     $('toolsClose').addEventListener('click', close);
     $('dback').addEventListener('click', close);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('outils').hidden) close(); });
