@@ -253,6 +253,10 @@
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
+  .drawer .bpt{display:block;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}
+  .bpt summary{cursor:pointer}
+  .bpt p{margin:8px 0 0}
+  .bpt a{color:var(--accent)}
   #akOut .akmode{margin-top:14px;padding:6px 8px;border-top:3px solid #e07b2a;background:#fbdcc2;font-size:13px;font-weight:700}
   #akOut .akmode + .line.acompte{border-top:0;margin-top:0}
   #akOut .akhl b{font-size:17px}
@@ -460,6 +464,14 @@
 <aside class="drawer" id="outils" aria-label="Outils" hidden>
   <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
   <div class="dslot" id="cpSlot"></div>
+  <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
+  <details class="tool bpt" aria-label="Guichets ENGIE chez bpost" open>
+    <summary><strong>📮 Guichets ENGIE chez bpost</strong></summary>
+    <p>Nouveau contrat ou questions sur un contrat ENGIE en cours. Deux bureaux de poste, à Schaerbeek :</p>
+    <p><b>Bruxelles Gare du Nord</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Rue+du+Progr%C3%A8s+76+1030+Schaerbeek" target="_blank" rel="noopener">Rue du Progrès 76-80, 1030 Schaerbeek</a><br>Lu, me : 9h30-17h · Ma, je : 9h30-18h<br>Ve : 9h30-12h et 14h-17h · Sa : à vérifier</p>
+    <p><b>Schaerbeek Rogier</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Avenue+Rogier+162+1030+Schaerbeek" target="_blank" rel="noopener">Avenue Rogier 162, 1030 Schaerbeek</a><br>Lu, me, ve : 9h30-17h · Ma, je : 9h30-18h<br>Sa : 9h30-13h</p>
+    <p class="hint">Heures du bureau de poste (indicatives) : le guichet ENGIE peut avoir les siennes. Anvers et Gilly ne sont plus dans la liste de bpost. Source : <a href="https://www.bpost.be/site/fr/recevoir/partenaires-services/engie-electrabel" target="_blank" rel="noopener">bpost</a>, 8/12/2026.</p>
+  </details>
   <div class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
     <strong>Simulation</strong>
     <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
