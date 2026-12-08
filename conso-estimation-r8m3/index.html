@@ -989,7 +989,17 @@
             <div class="hint" id="akPvW" style="color:#9a3b2b;font-weight:600" hidden></div>
           </div>
         </div>
-        <div class="row"><span class="clbl">Contrat</span>
+        <div class="row"><span class="clbl">Prix</span>
+          <div class="opts"><label><input type="radio" name="akSrc" value="card" checked>Carte du mois</label><label><input type="radio" name="akSrc" value="man">À la main</label><label><input type="radio" name="akSrc" value="det">Détails de prix</label><label><input type="radio" name="akSrc" value="reg">Régul</label></div>
+        </div>
+        <div class="hint" id="akSrcH" hidden style="margin:-2px 0 6px"></div>
+        <div id="akMan" hidden>
+          <div class="row" id="akManE"><span class="clbl">⚡ c€/kWh</span><label id="akPEw">mono <input type="text" inputmode="decimal" class="px" id="akPE" maxlength="7" style="width:68px"></label> <span id="akPEb" style="white-space:nowrap">☀️ <input type="text" inputmode="decimal" class="px" id="akPEj" maxlength="7" style="width:68px" aria-label="Prix heures pleines"> 🌙 <input type="text" inputmode="decimal" class="px" id="akPEn" maxlength="7" style="width:68px" aria-label="Prix heures creuses"></span> <label style="white-space:nowrap">+ <input type="text" inputmode="decimal" class="px" id="akFE" maxlength="7" style="width:64px"> €/an</label></div>
+          <div class="row" id="akManG"><span class="clbl">🔥 c€/kWh</span><input type="text" inputmode="decimal" class="px" id="akPG" maxlength="7" style="width:68px" aria-label="Prix du gaz"> <label style="white-space:nowrap">+ <input type="text" inputmode="decimal" class="px" id="akFG" maxlength="7" style="width:64px"> €/an</label></div>
+          <div class="row"><span class="clbl">Ce prix est</span><select id="akPTyp"><option value="en">énergie seule (réseau, taxes et énergie verte ajoutés)</option><option value="all">tout compris</option></select></div>
+          <div class="hint" id="akManH" style="margin:-2px 0 6px"></div>
+        </div>
+        <div class="row" id="akCtRow"><span class="clbl">Contrat</span>
           <div class="opts akcts"><label><input type="radio" name="akCt" value="Easy fixe" checked>Easy fixe <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Easy variable">Easy variable <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Flow variable">Flow <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Basic Online variable">Basic <span class="akrec"></span></label><label id="akSoc"><input type="radio" name="akCt" value="Tarif social">Tarif social <span class="akrec"></span></label></div>
         </div>
         <div class="hint" id="akRecHint">Montant à côté de chaque contrat : acompte minimum, qui couvre seulement les frais fixes (abonnement, réseau, taxes) à 0 kWh, et au moins 5 € par mois et par énergie (minimum ENGIE).
@@ -2372,7 +2382,9 @@
   // Détail sur plusieurs lignes (lecture plus facile)
   function brk(h){ return h.replace(/ · /g, '<br>').replace(/ \+ (?=[a-zéèr])/g, '<br>+ '); }
   function brkP(t){ return esc(t).replace(/ ; /g, '<br>• ').replace(/ → /g, '<br>→ ').replace(/ ⚠️ /g, '<br>⚠️ '); }
+  var REGPX = {};
   function regul(showE, showG, P, prosAn){
+    REGPX = {};
     rgPvSync();
     var PJ = proj(), VZ = null;
     $('regSet').classList.toggle('proj', PJ);   // VZ : surplus d'électricité que le client consomme volontairement (pour arriver à zéro)
@@ -2426,7 +2438,13 @@
       var L = [topRow(en, hp, hc)].concat(CR); MULTI[en] = L;
       return {hp: L.reduce(function(t, r){ return t + r.hp; }, 0), hc: L.some(function(r){ return r.hc !== null; }) ? L.reduce(function(t, r){ return t + (r.hc || 0); }, 0) : null};
     }
+    // Retient le prix moyen HTVA (c€/kWh) et les frais fixes par an, pour l'outil 4.
     function periodsCost(en, tot, hp, hc, dTot){
+      var R = periodsCost0(en, tot, hp, hc, dTot), d = R && R.days || dTot;
+      if (R && tot > 0 && d > 0) REGPX[en] = {prix: R.c / tot * 100, fixe: R.fx / d * 365};
+      return R;
+    }
+    function periodsCost0(en, tot, hp, hc, dTot){
       var c = 0, fx = 0, det = [], CR = MULTI[en];
       if (CR){
         var RC = rowsCost(en, CR);
@@ -3173,24 +3191,56 @@
         if (seg !== 'R') return null;
         var se = row('energie', en, c, g.region), st = row('taxes', en, c, g.region);
         if (n(se, 'prix_kwh') === null || n(st, 'prix_kwh') === null) return null;
-        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0), soc: true};
+        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0), soc: true, ek: n(se, 'prix_kwh'), ej: n(se, 'prix_jour'), en: n(se, 'prix_nuit'), ef: n(se, 'fixe_an') || 0};
       }
       var reg = g.region, re = row('energie', en, c, reg), rs = row('reseau', en, g.code, reg), tx = row('taxes', en, reg, reg), vt = null;
       if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
       var k = [n(re, 'prix_kwh'), en === 'e' ? n(vt, 'vert_kwh') : 0, n(rs, 'prix_kwh'), n(tx, 'prix_kwh')];
       if (k.indexOf(null) >= 0) return null;
       var dn = function(f){ var x = hl(re, rs, f); return x === null ? null : x + k[1] + k[3]; };
-      return {prix: k.reduce(function(a, b){ return a + b; }, 0), j: dn('prix_jour'), n: dn('prix_nuit'), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0), rk: n(rs, 'prix_kwh'), rj: n(rs, 'prix_jour'), rn: n(rs, 'prix_nuit'), kva: n(rs, 'prosumer_kwe')};
+      return {prix: k.reduce(function(a, b){ return a + b; }, 0), j: dn('prix_jour'), n: dn('prix_nuit'), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0), rk: n(rs, 'prix_kwh'), rj: n(rs, 'prix_jour'), rn: n(rs, 'prix_nuit'), kva: n(rs, 'prosumer_kwe'), ek: k[0], ej: n(re, 'prix_jour'), en: n(re, 'prix_nuit'), ef: n(re, 'fixe_an') || 0};
     }
+    // Prix utilisé : carte du mois, tapé à la main, étape 2 (détails de prix) ou prix moyen de la régularisation.
+    var src = rv0('akSrc'), dM = seg === 'P' ? 1 : 1 + tva;
+    function tape(id){ var v = pnum($(id).value); return v === null ? null : v / dM; }
+    function actif(en, g){
+      if (src === 'card') return pr(en, ct, g);
+      if (src === 'man'){
+        var c0 = pr(en, ct, g), all = $('akPTyp').value === 'all', k = tape(en === 'e' ? 'akPE' : 'akPG'), j = en === 'e' && cpt !== 'simple' ? tape('akPEj') : null, nn = en === 'e' && cpt !== 'simple' ? tape('akPEn') : null, f = tape(en === 'e' ? 'akFE' : 'akFG');
+        if (cpt === 'bi' && en === 'e') k = null;
+        if (!c0){ if (!all || (k === null && j === null && nn === null)) return null; c0 = {prix: null, j: null, n: null, fixe: 0, kva: null}; }
+        var q = Object.assign({}, c0), jj = j !== null ? j : k, nj = nn !== null ? nn : k;
+        if (all){ if (k !== null) q.prix = k; if (jj !== null) q.j = jj; if (nj !== null) q.n = nj; if (f !== null) q.fixe = f; }
+        else {
+          if (k !== null) q.prix = c0.prix - c0.ek + k;
+          if (jj !== null && c0.j !== null) q.j = c0.j - c0.ej + jj;
+          if (nj !== null && c0.n !== null) q.n = c0.n - c0.en + nj;
+          if (f !== null) q.fixe = c0.fixe - c0.ef + f;
+        }
+        return q.prix === null && q.j === null ? null : q;
+      }
+      var x = null, re = VAL[en].re || {}, nv = function(v){ return v === null || v === undefined ? null : +v; };
+      if (src === 'reg'){ if (!REGPX[en] || (!contractName(en) && nv((VAL[en].en || {}).k) === null)) return null;   // sans contrat, la régul n'a que le réseau et les taxes
+        x = {prix: REGPX[en].prix, j: null, n: null, fixe: REGPX[en].fixe}; }
+      else { var S = T && VAL[en].en && nv(VAL[en].en.k) !== null ? priceSet(T.mois, en) : null; if (!S || S === 'load' || S.k === null) return null; x = {prix: S.k, j: nv(S.j), n: nv(S.n), fixe: S.f || 0}; }
+      x.rk = nv(re.k); x.rj = nv(re.j); x.rn = nv(re.n); x.kva = en === 'e' ? pnum($('prosRate').value) : null; x.soc = !!SOCIAL[en];
+      return x;
+    }
+    function srcLbl(en){ return src === 'card' ? ct : src === 'man' ? 'prix à la main (' + ct + ' pour le reste)' : src === 'reg' ? 'prix moyen de la régul' : 'détails de prix' + (contractName(en) ? ' : ' + contractName(en) : ''); }
+    $('akMan').hidden = src !== 'man'; $('akCtRow').hidden = $('akRecHint').hidden = src === 'det' || src === 'reg';
+    $('akManE').hidden = en0 === 'g'; $('akManG').hidden = en0 === 'e'; $('akPEw').hidden = cpt === 'bi'; $('akPEb').hidden = cpt === 'simple';
+    $('akManH').textContent = 'En ' + (seg === 'P' ? 'HTVA' : 'TVAC') + '. Case vide : prix du contrat choisi ci-dessous.';
+    $('akSrcH').hidden = src === 'card' || src === 'man';
+    $('akSrcH').textContent = src === 'det' ? 'Prix de l\'outil « Les détails de prix », avec vos corrections.' : 'Prix moyen du kWh et frais fixes calculés dans « La régularisation » (période, contrat et index encodés là-bas).';
     // Acompte minimum de chaque contrat : frais fixes seuls (abonnement, réseau, taxes), à consommation zéro, par énergie (arrondi à l'euro supérieur).
     var dfR = seg === 'P' ? 1 : 1 + tva, uR = seg === 'P' ? 'HTVA' : 'TVAC', recTxt = '', recHtml = '';
-    function rec(c){
+    function rec(c, act){
       if (!T) return null;
       var tot = 0, parts = [];
       for (var i = 0, ens = both ? ['e', 'g'] : [en0]; i < ens.length; i++){
         var en = ens[i], g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value);
         if (!g) return null;
-        var q = pr(en, c, g); if (!q) return null;
+        var q = act ? actif(en, g) : pr(en, c, g); if (!q) return null;
         var fx0 = en === 'e' ? elCost(0, 'maison', q, 0, 0).cost : q.fixe;   // avec le tarif prosumer forfaitaire s'il est dû
         var m = Math.max(mA, Math.ceil(Math.round(fx0 * dfR * 100) / 100 / nF)); tot += m; parts.push({en: en, m: m, an: fx0 * dfR});
       }
@@ -3201,13 +3251,13 @@
       sp.textContent = o ? '· ' + fmt(o.tot) + ' €' : '· –';
       sp.title = o ? 'Acompte minimum (frais fixes à 0 kWh) ' + uR : 'Prix non disponible pour ce code postal';
     });
-    var R0 = rec(ct);
+    var R0 = rec(ct, true), ctM = src === 'card' ? ct : src === 'man' ? 'prix à la main' : src === 'reg' ? 'régul' : 'détails de prix';
     if (R0){
       var pp = function(x){ return (x.en === 'e' ? 'électricité ' : 'gaz ') + fmt(x.m) + ' €' + (x.m ? ' (' + fmt(x.an) + ' €/an)' : ' (aucun frais fixe)'); };
-      recHtml = '<div class="line acompte"><span>Acompte minimum (' + esc(ct) + ')</span><span>' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + (seg === 'P' ? ' <span class="tvg">(' + fmt(R0.tot * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>' +
+      recHtml = '<div class="line acompte"><span>Acompte minimum (' + esc(ctM) + ')</span><span>' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + (seg === 'P' ? ' <span class="tvg">(' + fmt(R0.tot * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>' +
         '<div class="hint">Frais fixes seuls, à 0 kWh (abonnement, réseau, taxes' + (pv === 'comp' && !pcC ? ', tarif prosumer' : '') + ') : ' + R0.parts.map(pp).join(' + ') + '</div>' +
         (am !== null && am > 0 && am < R0.tot ? '<div class="hint" style="color:#9a3b2b;font-weight:600">L\'acompte souhaité (' + money(am) + ' €' + (seg === 'P' ? ' HTVA, ' + money(am * (1 + tva)) + ' € TVAC' : '') + ') ne couvre pas les frais fixes.</div>' : '');
-      recTxt = 'Acompte minimum (' + ct + ', frais fixes à 0 kWh) : ' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + ' (' + R0.parts.map(pp).join(' + ') + ')';
+      recTxt = 'Acompte minimum (' + ctM + ', frais fixes à 0 kWh) : ' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + ' (' + R0.parts.map(pp).join(' + ') + ')';
     }
     $('akRecOut').innerHTML = recHtml; $('akRecOut').hidden = !recHtml;
     var miss = '', kIn = {}, TT = {}, df = seg === 'P' ? 1 : 1 + tva, u = seg === 'P' ? 'HTVA' : 'TVAC';
@@ -3242,7 +3292,8 @@
     var PR = null;
     function modes(q){   // prix moyen de chaque compteur demandé
       var l = [];
-      if (cpt !== 'bi') l.push({id: 'simple', nm: 'compteur simple', p: q.prix, rk: q.rk});
+      if (src === 'reg') return [{id: 'simple', nm: 'prix moyen de la régul', p: q.prix, rk: q.rk}];   // déjà un mélange jour / nuit
+      if (cpt !== 'bi' && q.prix !== null) l.push({id: 'simple', nm: 'compteur simple', p: q.prix, rk: q.rk});
       if (cpt !== 'simple' && q.j !== null && q.n !== null) l.push({id: 'bi', nm: 'compteur bi-horaire (' + (p100(shP) === '50' ? '50/50' : p100(shP) + ' % HI') + ')', p: q.j * shP + q.n * (1 - shP), rk: q.rj !== null && q.rj !== undefined && q.rn !== null ? q.rj * shP + q.rn * (1 - shP) : q.rk});
       return l;
     }
@@ -3257,9 +3308,9 @@
       if (miss) return;
       var g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value), lbl = en === 'e' ? 'Électricité' : 'Gaz';
       if (!g){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">code postal en haut à remplir</span></div>'; return; }
-      var q = pr(en, ct, g); PR = q;
-      if (!q){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">prix ' + ct + ' non disponible (' + esc(g.region) + ')</span></div>'; return; }
-      var M = en === 'e' ? modes(q) : [{id: 'g', nm: '', p: q.prix}], tarH = esc(ct) + ', ' + esc(g.nom) + ' : ' + M.map(function(m){ return tarif(q, m); }).join(' ou ') + ' + ' + fmt(q.fixe * df) + ' €/an de frais fixes ' + u;
+      var cl = srcLbl(en), q = actif(en, g); PR = q;
+      if (!q){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">' + (src === 'reg' ? 'remplir d\'abord « La régularisation » (contrat et index)' : src === 'det' ? 'choisir d\'abord un contrat dans « Les détails de prix »' : 'prix ' + esc(ct) + ' non disponible (' + esc(g.region) + ')') + '</span></div>'; return; }
+      var M = en === 'e' ? modes(q) : [{id: 'g', nm: '', p: q.prix}], tarH = esc(cl) + ', ' + esc(g.nom) + ' : ' + M.map(function(m){ return tarif(q, m); }).join(' ou ') + ' + ' + fmt(q.fixe * df) + ' €/an de frais fixes ' + u;
       if (en === 'e' && !M.length){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">pas de prix bi-horaire pour ce contrat</span></div>'; return; }
       var head = function(x){ return x + '<div class="hint used">' + tarH + '</div>'; }, mt = html ? ' style="margin-top:12px"' : '';
       if (KA){   // ---- kWh → acompte
@@ -3275,7 +3326,7 @@
           html += '<div class="line acompte"><span>Acompte' + (en === 'e' ? hid('e') : ' gaz') + '</span><span>' + fmt(acT) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' <span class="tvg">(' + fmt(acH) + ' € HTVA)</span>' : '') + '</span></div>';
           var st = en === 'e' ? solTxt(r) : '';
           if (st) html += '<div class="hint">☀️ ' + st + '</div>';
-          txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + fmt(k) + ' kWh/an' + (en === 'e' && pv !== '0' ? (base === 'maison' ? ' (consommation de la maison)' : ' (compteur)') : '') + ' (' + ct + ', ' + g.nom + ') → acompte ' + fmt(acT) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' (' + fmt(acH) + ' € HTVA)' : '') + ', coût ' + fmt(r.cost * df) + ' €/an ' + u + (st ? '\n  Panneaux : ' + st : ''));
+          txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + fmt(k) + ' kWh/an' + (en === 'e' && pv !== '0' ? (base === 'maison' ? ' (consommation de la maison)' : ' (compteur)') : '') + ' (' + cl + ', ' + g.nom + ') → acompte ' + fmt(acT) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' (' + fmt(acH) + ' € HTVA)' : '') + ', coût ' + fmt(r.cost * df) + ' €/an ' + u + (st ? '\n  Panneaux : ' + st : ''));
         });
         return;
       }
@@ -3299,7 +3350,7 @@
         else html += '<div class="line acompte"><span>' + big + '</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div>';
         var st = en === 'e' ? solTxt(r) : '';
         html += '<div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : m.id === 'bi' && pv === '0' ? ' (' + fmt(kwh / 12 * shP) + ' HI + ' + fmt(kwh / 12 * (1 - shP)) + ' LO)' : '') + '</div>' + (st ? '<div class="hint">☀️ ' + st + '</div>' : '');
-        txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + (pv !== '0' && en === 'e' ? ' consommés par la maison' : '') + m3 + (m.id === 'bi' ? ' (facturés : HI ' + fmt(r.fact * shP) + ', LO ' + fmt(r.fact * (1 - shP)) + ')' : '') + (st ? '\n  Panneaux : ' + st : ''));
+        txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + cl + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + (pv !== '0' && en === 'e' ? ' consommés par la maison' : '') + m3 + (m.id === 'bi' ? ' (facturés : HI ' + fmt(r.fact * shP) + ', LO ' + fmt(r.fact * (1 - shP)) + ')' : '') + (st ? '\n  Panneaux : ' + st : ''));
       });
     });
     if (KA && both && TT.g) ['simple', 'bi'].forEach(function(id){
