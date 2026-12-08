@@ -253,6 +253,9 @@
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
+  #regOut .rgwarn{color:#9a3b2b;margin:4px 0 8px}
+  .rgpicks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .rgpicks button{font-size:12.5px;padding:3px 9px}
   .drawer .bpt{display:block;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}
   .bpt summary{cursor:pointer}
   .bpt p{margin:8px 0 0}
@@ -2462,7 +2465,14 @@
     PROV = [];
     function d(a, b){ var x = pnum($(a).value), y = pnum($(b).value); return x !== null && y !== null ? y - x : null; }
     function days(id){ var n = pnum($(id).value); return n && n > 0 ? n : 365; }
-    var MULTI = {e: null, g: null};
+    var MULTI = {e: null, g: null}, NOCT = [];
+    // Contrat (ou prix) manquant : le montant n'a que le réseau et les taxes ; il est mis entre parenthèses, avec les contrats et leur prix.
+    function sansCt(en){ var v = VAL[en].en || {}; return !MULTI[en] && !formSel(en) && !SOCIAL[en] && [v.k, v.j, v.a].every(function(x){ return x === null || x === undefined; }); }
+    function ctManque(en){
+      var L = names(en).map(function(nm){ var S = T ? priceSet(T.mois, en, false, nm) : null; return S && S !== 'load' && S.k !== null ? {n: nm, k: S.k} : null; }).filter(Boolean), pro = SEG() === 'P';
+      return '<div class="hint rgwarn">⚠️ <b>Contrat ' + (en === 'e' ? 'électricité' : 'gaz') + ' manquant</b> : montant sans le prix de l\'énergie (réseau et taxes seulement), donc trop bas.' +
+        (L.length ? ' Choisissez le contrat (prix du kWh tout compris' + (en === 'e' ? ', compteur simple' : '') + ', ' + (pro ? 'HTVA' : 'TVAC') + ', ' + moisLbl(T.mois) + ') :<div class="rgpicks">' + L.map(function(x){ return '<button type="button" class="sec rgPick" data-en="' + en + '" data-n="' + esc(x.n) + '">' + esc(x.n) + ' (' + num2(x.k * DF()) + ' c€' + (pro ? ', ' + num2(x.k * (1 + tvaRate())) + ' TVAC' : '') + ')</button>'; }).join('') + '</div>' : ' Choisissez le contrat ou tapez le prix.') + '</div>';
+    }
     // Ajoute les périodes du dessous à celle du haut ; null si un index manque.
     function multi(en, hp, hc){
       var CR = ctrRows(en); if (!CR) return {hp: hp, hc: hc};
@@ -2607,10 +2617,10 @@
               }
             }
           }
-          var tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
+          var noE = sansCt('e'); if (noE) NOCT.push('e'); var tE = (R.c + R.fx + prE) * (1 + rate); totT += tE; ok++;
           cur.push({en: 'e', per: perLbl('E', dE), contrat: segContrat('e'), kwh: tot, cost: tE});
           var det = (pvTxt ? pvTxt : '') + (hc !== null ? fmt(hp) + ' kWh pleines + ' + fmt(hc) + ' kWh creuses' + (bi() || tri() ? '' : ' (additionnés, compteur simple)') : fmt(tot) + ' kWh' + (pvTxt || back ? ' nets' : $('rgN1').value || $('rgN2').value ? ' (registres additionnés, tarif mono-horaire)' : ' (index unique)'));
-          out += '<div class="line"><span>Électricité : ' + det + ' sur ' + fmt(dE) + ' jours' + (!back && (hp < 0 || (hc !== null && hc < 0)) ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + '</span><span>' + fmt(tE) + ' € TVAC</span></div>';
+          out += '<div class="line"><span>Électricité : ' + det + ' sur ' + fmt(dE) + ' jours' + (!back && (hp < 0 || (hc !== null && hc < 0)) ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + (noE ? ' <b style="color:#9a3b2b">(partiel : contrat manquant)</b>' : '') + '</span><span>' + (noE ? '<span class="tvg">(' + fmt(tE) + ' € TVAC)</span>' : fmt(tE) + ' € TVAC') + '</span></div>' + (noE ? ctManque('e') : '');
           out += '<div class="hint used">' + brk('Consommation ' + fmt(R.c * (1 + rate)) + ' € + frais fixes ' + fmt(R.fx * (1 + rate)) + ' € (' + fmt(dE) + '/365 jours)' + (prE ? (val('pcpt') === 'comm' ? ' + réseau des kWh compensés ' + (prHow ? '(' + prHow + ') ' : '') : ' + prosumer ') + fmt(prE * (1 + rate)) + ' €' : '') + ' TVAC' + (R.det.length && !R.rows ? ' · ' + R.det.join(', ') : '')) + '</div>' + (R.rows ? R.det.map(function(x){ return '<div class="hint">• ' + esc(x) + '</div>'; }).join('') : '');
           if (projTxtE) out += '<div class="hint used">📅 <b>Estimation future</b><br>• ' + brkP(projTxtE) + '</div>';
           if (injRev !== null){   // injection : revenu déduit (particulier : sans TVA ; professionnel : + TVA)
@@ -2648,28 +2658,29 @@
         var kG = Mg.hp, RG; g = kG / f; RG = periodsCost('g', kG, null, null, dG);
         if (RG){
           if (RG.rows) dG = RG.days;
-          var tG = (RG.c + RG.fx) * (1 + rate); totT += tG; ok++;
+          var noG = sansCt('g'); if (noG) NOCT.push('g'); var tG = (RG.c + RG.fx) * (1 + rate); totT += tG; ok++;
           cur.push({en: 'g', per: perLbl('G', dG), contrat: segContrat('g'), kwh: kG, cost: tG});
-          out += '<div class="line"><span>Gaz : ' + ($('rgGu').value === 'm3' ? fmt(g) + ' m³ × ' + String(f).replace('.', ',') + ' = ' : '') + fmt(kG) + ' kWh sur ' + fmt(dG) + ' jours' + (g < 0 ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + '</span><span>' + fmt(tG) + ' € TVAC</span></div>';
+          out += '<div class="line"><span>Gaz : ' + ($('rgGu').value === 'm3' ? fmt(g) + ' m³ × ' + String(f).replace('.', ',') + ' = ' : '') + fmt(kG) + ' kWh sur ' + fmt(dG) + ' jours' + (g < 0 ? ' <b style="color:#9a3b2b">(index de fin plus petit ?)</b>' : '') + (noG ? ' <b style="color:#9a3b2b">(partiel : contrat manquant)</b>' : '') + '</span><span>' + (noG ? '<span class="tvg">(' + fmt(tG) + ' € TVAC)</span>' : fmt(tG) + ' € TVAC') + '</span></div>' + (noG ? ctManque('g') : '');
           if (projTxtG) out += '<div class="hint used">📅 <b>Estimation future</b><br>• ' + brkP(projTxtG) + '</div>';
           out += '<div class="hint used">' + brk('Consommation ' + fmt(RG.c * (1 + rate)) + ' € + frais fixes ' + fmt(RG.fx * (1 + rate)) + ' € (' + fmt(dG) + '/365 jours) TVAC' + (RG.det.length && !RG.rows ? ' · ' + RG.det.join(', ') : '')) + '</div>' + (RG.rows ? RG.det.map(function(x){ return '<div class="hint">• ' + esc(x) + '</div>'; }).join('') : '');
         }
       }
     }
     if (loading) out = '<div class="hint">Chargement des prix des autres mois…</div>' + out;
-    CURSEG = ok && !loading ? cur : [];
+    CURSEG = ok && !loading && !NOCT.length ? cur : [];
     var segTot = SEGS.reduce(function(t, sg){ return t + sg.cost; }, 0);
     if (SEGS.length){
       var th = '<div class="hint used"><b>Segments ajoutés</b></div><div class="tblwrap"><table class="comp segt"><tr><th>Énergie</th><th>Période</th><th>Contrat</th><th>kWh</th><th>€ TVAC</th><th></th></tr>' +
         SEGS.map(function(sg, i){ return '<tr><td>' + (sg.en === 'e' ? 'Électricité' : 'Gaz') + '</td><td>' + esc(sg.per) + '</td><td>' + esc(sg.contrat) + '</td><td>' + fmt(sg.kwh) + '</td><td>' + fmt(sg.cost) + '</td><td><button type="button" class="sec segDel" data-i="' + i + '" title="Retirer ce segment">×</button></td></tr>'; }).join('') + '</table></div>';
       out = th + (out ? '<div class="hint used" style="margin-top:8px"><b>Segment en cours</b></div>' + out : '');
     }
-    if (ok && !loading) out += '<div class="row" style="margin:6px 0"><button type="button" id="segAdd" class="sec">+ Ajouter ce segment</button> <span class="hint">puis encodez la période suivante (autre contrat, autres prix…)</span></div>';
+    if (ok && !loading && !NOCT.length) out += '<div class="row" style="margin:6px 0"><button type="button" id="segAdd" class="sec">+ Ajouter ce segment</button> <span class="hint">puis encodez la période suivante (autre contrat, autres prix…)</span></div>';
     if ((ok && !loading) || SEGS.length){
       totT += segTot;
       var ac = calc($('rgAc').value);
-      out += '<div class="line"><span>Coût total de la période' + (SEGS.length ? ' (' + (SEGS.length + (ok && !loading ? 1 : 0)) + ' segments)' : '') + '</span><span>' + fmt(totT) + ' € TVAC</span></div>';
-      if (ac !== null){
+      out += '<div class="line"><span>Coût total de la période' + (SEGS.length ? ' (' + (SEGS.length + (ok && !loading ? 1 : 0)) + ' segments)' : '') + (NOCT.length ? ' <b style="color:#9a3b2b">(partiel)</b>' : '') + '</span><span>' + (NOCT.length ? '<span class="tvg">(' + fmt(totT) + ' € TVAC)</span>' : fmt(totT) + ' € TVAC') + '</span></div>';
+      if (NOCT.length) out += '<div class="hint rgwarn">Choisissez le contrat ci-dessus pour obtenir la régularisation.</div>';
+      else if (ac !== null){
         var diff = totT - ac;
         out += '<div class="line"><span>Acomptes versés</span><span>− ' + fmt(ac) + ' €</span></div>';
         out += '<div class="line acompte big ' + (Math.abs(diff) < 0.5 ? '' : diff > 0 ? 'apayer' : 'arembourser') + '"><span>' + (PJ ? 'Régularisation prévue' : 'Régularisation') + (Math.abs(diff) < 0.5 ? ' : rien à payer ni à rembourser' : diff > 0 ? ' : à payer' : ' : à rembourser') + '</span><span>' + fmt(Math.abs(diff)) + ' €</span></div>';
@@ -2693,6 +2704,8 @@
     return (n || 'contrat ?') + (F ? ' (signé ' + moisLbl(String(F.mois).slice(0, 10)) + ')' : SOCIAL[en] ? ' (CREG par trimestre)' : '');
   }
   $('regOut').addEventListener('click', function(e){
+    var pk = e.target.closest('.rgPick');
+    if (pk){ var sl = $(pk.dataset.en === 'e' ? 'rgSelE' : 'rgSelG'); sl.value = pk.dataset.n; if (sl.value === pk.dataset.n) sl.dispatchEvent(new Event('change', {bubbles: true})); return; }
     if (e.target.id === 'segAdd'){
       CURSEG.forEach(function(sg){ SEGS.push(sg); });
       ['e', 'g'].forEach(function(en){   // avec plusieurs périodes, on repart de la dernière
@@ -2743,7 +2756,7 @@
   $('rgCpt').addEventListener('change', function(e){ e.stopPropagation(); var r = document.querySelector('input[name="cpt"][value="' + this.value + '"]'); r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); });
   $('rgCp').addEventListener('input', function(e){ e.stopPropagation(); var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v; $('cp').value = v; $('cp').dispatchEvent(new Event('input')); });
   $('rgSelE').addEventListener('change', function(e){ e.stopPropagation(); $('selE').value = this.value; $('selE').dispatchEvent(new Event('change')); });
-  $('rgSelG').addEventListener('change', function(e){ e.stopPropagation(); if ($('same').checked){ $('same').checked = false; $('same').dispatchEvent(new Event('change')); } $('selG').value = this.value; $('selG').dispatchEvent(new Event('change')); });
+  $('rgSelG').addEventListener('change', function(e){ e.stopPropagation(); var gv = this.value; if ($('same').checked){ $('same').checked = false; $('same').dispatchEvent(new Event('change')); } $('selG').value = gv; $('selG').dispatchEvent(new Event('change')); });
   // Prix de l'énergie tapé à la main dans l'étape 3 : remplace la composante « énergie » du contrat (comme à l'étape 2).
   function manualPrice(en){
     var k = pnum($(en === 'e' ? 'rgPE' : 'rgPG').value), n = en === 'e' && bi() ? pnum($('rgPEn').value) : null, f = pnum($(en === 'e' ? 'rgFE' : 'rgFG').value), df = DF(), V = VAL[en].en;
