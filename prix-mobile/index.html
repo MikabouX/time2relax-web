@@ -476,7 +476,7 @@
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
   <details class="tool bpt" id="engieBox">
-    <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, guichets bpost</span></summary>
+    <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, preuves, guichets bpost</span></summary>
     <h3>Paiement</h3>
     <dl>
       <dt>IBAN</dt><dd><b>BE46 0003 2544 8336</b> <button type="button" class="sec cpy" data-cpy="BE46 0003 2544 8336">Copier</button></dd>
@@ -484,6 +484,7 @@
       <dt>Au nom de</dt><dd>ENGIE ou ELECTRABEL</dd>
     </dl>
     <p class="hint">Avec la communication structurée de la facture.</p>
+    <p class="hint" style="font-size:11px;margin-top:2px">Ancien compte ENGIE : BE30 0960 1312 3111</p>
     <h3>Coordonnées</h3>
     <dl>
       <dt>Société</dt><dd>Electrabel sa</dd>
@@ -491,8 +492,9 @@
       <dt>TVA</dt><dd>BE 0403.170.701 (RPM Bruxelles)</dd>
       <dt>Téléphone</dt><dd><a href="tel:+3278353333">078 35 33 33</a>, lu-ve 8-18 h</dd>
       <dt>Contact</dt><dd><a href="https://www.engie.be/fr/contact/" target="_blank" rel="noopener">engie.be/fr/contact</a></dd>
-      <dt>Plaintes</dt><dd><a href="mailto:complaintmanagementteam@engie.com">complaintmanagementteam<wbr>@engie.com</a></dd>
     </dl>
+    <h3>📎 Envoyer des preuves</h3>
+    <div id="engiePrv"></div>
     <h3>📮 Guichets chez bpost</h3>
     <p>Nouveau contrat ou questions sur un contrat ENGIE en cours. Deux bureaux de poste, à Schaerbeek :</p>
     <p><b>Bruxelles Gare du Nord</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Rue+du+Progr%C3%A8s+76+1030+Schaerbeek" target="_blank" rel="noopener">Rue du Progrès 76-80, 1030 Schaerbeek</a><br>Lu, me : 9h30-17h · Ma, je : 9h30-18h<br>Ve : 9h30-12h et 14h-17h · Sa : à vérifier</p>
@@ -1783,8 +1785,15 @@
       return t.o.some(function(r){ return d >= r[0] && d <= r[1] && h >= r[2] && h < r[3]; });
     } catch (e){ return null; }
   }
+  // Adresses pour envoyer des preuves, selon la Région du code postal. Flandre : adresse en néerlandais à compléter dans PREUVES.nl.
+  var PREUVES = {fr: ['preuves@engie.com', 'proof@engie.com'], nl: []};
+  function preuvesShow(){
+    var reg = regionOf('e') || regionOf('g'), fl = reg === 'Flandre', L = fl ? PREUVES.nl : PREUVES.fr;
+    $('engiePrv').innerHTML = '<span class="hint">' + (fl ? 'Flandre' : reg || 'Wallonie et Bruxelles') + ' :</span> ' + (L.length ? L.map(function(m){ return '<div><a href="mailto:' + m + '">' + m + '</a> <button type="button" class="sec cpy" data-cpy="' + m + '">Copier</button></div>'; }).join('') : '<span class="hint">adresse en néerlandais à confirmer</span>');
+  }
   function telShow(){
     var out = [];
+    preuvesShow();
     [['e', 'grdE', 'Électricité'], ['g', 'grdG', 'Gaz']].forEach(function(x){
       // Réseau pas encore choisi (deux possibles pour ce code postal) : les numéros des deux.
       var sel = $(x[1]), codes = sel.value ? [sel.value] : (sel.dataset.choix || '').split(',').filter(Boolean);
@@ -1804,6 +1813,7 @@
     }).join('');
   }
   ['grdE', 'grdG'].forEach(function(id){ $(id).addEventListener('change', telShow); });
+  preuvesShow();
   function lookupCp(v, nom){
     var h = $('cpHint'), my = ++cpSeq; h.textContent = 'Recherche…';
     gfLookup(v);
