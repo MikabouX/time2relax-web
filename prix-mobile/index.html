@@ -265,6 +265,7 @@
   #akOut .akmode{margin-top:14px;padding:6px 8px;border-top:3px solid #e07b2a;background:#fbdcc2;font-size:13px;font-weight:700}
   #akOut .akmode + .line.acompte{border-top:0;margin-top:0}
   #akOut .akhl b{font-size:17px}
+  #akSet [hidden]{display:none!important}
   .tva6 input{width:auto;margin:0}
   .tva6i{font:inherit;font-size:12.5px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;white-space:nowrap}
   .tva6i[hidden], .tva6pop[hidden]{display:none}
@@ -572,7 +573,7 @@
       <button type="button" class="zbtn" data-zone="est" role="tab">Estimation</button>
       <button type="button" class="zbtn" data-zone="prix" role="tab">Prix</button>
       <button type="button" class="zbtn" data-zone="reg" role="tab">Régul</button>
-      <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte → kWh</button>
+      <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte ⇄ kWh</button>
       <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">Concurrence</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
@@ -986,11 +987,14 @@
     </div>
   </section>
   <section class="step akw" data-zone="akw" aria-label="Acompte vers kWh">
-    <div class="stephead"><span class="num">4</span><div><h2>Acompte → kWh</h2><p>Acompte souhaité par le client et contrat → kWh par an que cet acompte permet de payer</p></div></div>
+    <div class="stephead"><span class="num">4</span><div><h2>Acompte ⇄ kWh</h2><p id="akSub">Acompte souhaité par le client et contrat → kWh par an que cet acompte permet de payer</p></div></div>
     <div class="cols">
       <div class="card">
       <fieldset id="akSet">
         <legend>Acompte et contrat</legend>
+        <div class="row"><span class="clbl">Calcul</span>
+          <div class="opts"><label><input type="radio" name="akDir" value="ak" checked>Acompte → kWh</label><label><input type="radio" name="akDir" value="ka">kWh → acompte</label></div>
+        </div>
         <div class="row"><span class="clbl">Client</span>
           <div class="opts"><label><input type="radio" name="akSeg" value="R" checked>Particulier</label><label><input type="radio" name="akSeg" value="P">Professionnel</label></div>
         </div>
@@ -998,6 +1002,14 @@
           <div class="opts"><label><input type="radio" name="akEn" value="both" checked>Électricité + gaz</label><label><input type="radio" name="akEn" value="e">Électricité</label><label><input type="radio" name="akEn" value="g">Gaz</label></div>
         </div>
         <div class="row"><span class="clbl">Facture</span><select class="freq" id="akFreq" aria-label="Fréquence des factures d'acompte"><option value="12" selected>Mensuelle</option><option value="6">Tous les 2 mois</option><option value="4">Trimestrielle</option><option value="2">Semestrielle</option></select></div>
+        <div id="akPartKa" hidden>
+          <div class="row" id="akRowE"><span class="clbl">⚡ Électricité</span><span id="akMonoIn"><input type="text" inputmode="numeric" class="px" id="akKE" maxlength="7" aria-label="Électricité, kWh par an"></span><span id="akBiIn" hidden>☀️ HI <input type="text" inputmode="numeric" class="px" id="akKH" maxlength="7" style="width:70px" aria-label="Heures pleines, kWh par an"> 🌙 LO <input type="text" inputmode="numeric" class="px" id="akKL" maxlength="7" style="width:70px" aria-label="Heures creuses, kWh par an"></span> <span>kWh / an</span></div>
+          <div class="row" id="akRowG"><span class="clbl">🔥 Gaz</span><input type="text" inputmode="numeric" class="px" id="akKG" maxlength="7" aria-label="Gaz, kWh par an"> <span>kWh / an</span></div>
+          <div class="row" id="akBaseRow" hidden><span class="clbl">Ces kWh sont</span>
+            <div class="opts"><label><input type="radio" name="akBase" value="maison" checked>Tout ce que la maison consomme</label><label><input type="radio" name="akBase" value="cpt" id="akBaseC"><span id="akBaseL">Prélevés au réseau (compteur)</span></label></div>
+          </div>
+        </div>
+        <div id="akPartAk">
         <div class="row"><span class="clbl">Acompte</span><input type="text" inputmode="decimal" class="px" id="akAm" maxlength="8" aria-label="Acompte souhaité"> <span id="akAmU">€ / mois TVAC</span><span id="akTv" hidden style="white-space:nowrap">= <input type="text" inputmode="decimal" class="px" id="akAmT" maxlength="8" aria-label="Acompte souhaité TVAC"> <span id="akAmTU">€ / mois TVAC</span></span></div>
         <div class="hint" id="akMinW" style="color:#9a3b2b;font-weight:600" hidden></div>
         <div class="akmix" id="akSplit">
@@ -1005,17 +1017,33 @@
           <div class="ctl"><input type="range" id="akMix" min="0" max="100" step="any" value="50" aria-label="Part de l'acompte pour l'électricité (le reste va au gaz)"><button type="button" id="akMixR" title="Revenir à 50 % / 50 %">50/50</button></div>
           <div class="hint">Glissez vers la droite pour donner plus à l'électricité, vers la gauche pour le gaz : le total de l'acompte ne change pas. Le curseur s'arrête au minimum ENGIE de <b id="akMinL">5 €</b> par énergie.</div>
         </div>
+        </div>
+        <div id="akElec">
+          <div class="row"><span class="clbl">Compteur</span>
+            <div class="opts"><label><input type="radio" name="akCpt" value="both" checked>Comparer les deux</label><label><input type="radio" name="akCpt" value="simple">Mono</label><label><input type="radio" name="akCpt" value="bi">Bi</label></div>
+            <span id="akPctW" style="white-space:nowrap"><input type="text" inputmode="numeric" class="px" id="akPct" value="50" maxlength="3" style="width:52px" aria-label="Part en heures pleines"> % en ☀️ HI</span>
+          </div>
+          <div class="row"><span class="clbl">Panneaux</span>
+            <div class="opts"><label><input type="radio" name="akPv" value="0" checked>Non</label><label id="akCompL"><input type="radio" name="akPv" value="comp">Compensation</label><label><input type="radio" name="akPv" value="inj">Sans compensation</label></div>
+          </div>
+          <div id="akPvBox" hidden>
+            <div class="row"><span class="clbl">Puissance</span><input type="text" inputmode="decimal" class="px" id="akKva" value="4,5" maxlength="5" style="width:64px"> <span>kVA / kWc</span> <span class="hint" id="akProd"></span></div>
+            <div class="row" id="akPcRow"><span class="clbl">Compteur PV</span><div class="opts"><label><input type="radio" name="akPc" value="classique" checked>Tourne à l'envers</label><label><input type="radio" name="akPc" value="comm">Communicant</label></div></div>
+            <div class="row" id="akAutoRow"><span class="clbl">Sur place</span><input type="text" inputmode="numeric" class="px" id="akAuto" value="30" maxlength="3" style="width:52px"> <span>% de la production</span> <span class="hint">30 sans batterie, environ 65 avec</span></div>
+            <div class="hint" id="akPvW" style="color:#9a3b2b;font-weight:600" hidden></div>
+          </div>
+        </div>
         <div class="row"><span class="clbl">Contrat</span>
           <div class="opts akcts"><label><input type="radio" name="akCt" value="Easy fixe" checked>Easy fixe <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Easy variable">Easy variable <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Flow variable">Flow <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Basic Online variable">Basic <span class="akrec"></span></label><label id="akSoc"><input type="radio" name="akCt" value="Tarif social">Tarif social <span class="akrec"></span></label></div>
         </div>
         <div class="hint" id="akRecHint">Montant à côté de chaque contrat : acompte minimum, qui couvre seulement les frais fixes (abonnement, réseau, taxes) à 0 kWh, et au moins 5 € par mois et par énergie (minimum ENGIE).
         </div>
-        <div class="hint">Gestionnaire de réseau : celui du code postal en haut de la page. Prix du mois en cours, compteur simple et bi-horaire (50 % heures pleines, 50 % heures creuses), sans panneaux solaires.</div>
+        <div class="hint">Gestionnaire de réseau : celui du code postal en haut de la page. Prix du mois en cours, production solaire estimée à 900 kWh par kVA et par an, revenu de l'injection non déduit.</div>
       </fieldset>
       </div>
       <div class="card result" aria-live="polite">
         <div class="cost" id="akRecOut" hidden></div>
-        <h3>kWh couverts par l'acompte <button type="button" class="zcopy sec" data-z="akw">Copier</button></h3>
+        <h3><span id="akTitle">kWh couverts par l'acompte</span> <button type="button" class="zcopy sec" data-z="akw">Copier</button></h3>
         <div class="cost" id="akOut" hidden></div>
         <p class="hint" id="akEmpty">Entrez le code postal en haut et l'acompte souhaité.</p>
       </div>
@@ -3120,6 +3148,42 @@
     $('akTv').hidden = seg !== 'P';
     var tvT = function(x){ return seg === 'P' ? ' (' + money(x * (1 + tva)) + ' € TVAC)' : ''; };
     var both = en0 === 'both', out = $('akOut'), html = '', txt = [];
+    var rv0 = function(nm){ return document.querySelector('input[name="' + nm + '"]:checked').value; };
+    var KA = rv0('akDir') === 'ka', cpt = rv0('akCpt'), pv = en0 === 'g' ? '0' : rv0('akPv'), gE = grdOf($('grdE').value);
+    if (KA) am = null;
+    // Compensation : Wallonie seulement.
+    var noComp = !!gE && gE.region !== 'Wallonie';
+    $('akCompL').style.display = noComp ? 'none' : '';
+    if (noComp && pv === 'comp'){ document.querySelector('input[name="akPv"][value="inj"]').checked = true; pv = 'inj'; }
+    var pcC = rv0('akPc') === 'comm', kva = pnum($('akKva').value) || 0, prod = pv === '0' ? 0 : kva * K.pvKwhKwc, ap = pnum($('akAuto').value); ap = Math.min(100, ap === null ? 30 : ap) / 100;
+    var shP = pnum($('akPct').value); shP = Math.min(100, shP === null ? 50 : shP) / 100;
+    var base = KA && pv !== '0' ? rv0('akBase') : 'maison';
+    $('akPartKa').hidden = !KA; $('akPartAk').hidden = KA; $('akElec').hidden = en0 === 'g'; $('akRowE').hidden = en0 === 'g'; $('akRowG').hidden = en0 === 'e';
+    $('akMonoIn').hidden = cpt === 'bi'; $('akBiIn').hidden = cpt !== 'bi'; $('akPctW').hidden = cpt === 'simple' || (KA && cpt === 'bi');
+    $('akPvBox').hidden = pv === '0'; $('akPcRow').hidden = pv !== 'comp'; $('akBaseRow').hidden = pv === '0';
+    $('akAutoRow').hidden = pv === 'comp' && !pcC;
+    $('akBaseL').textContent = pv === 'comp' && !pcC ? 'Nets du compteur (panneaux déjà déduits)' : 'Prélevés au réseau (compteur)';
+    $('akProd').textContent = prod ? '≈ ' + fmt(prod) + ' kWh produits par an' : '';
+    var pvW = pv === 'comp' && kva > 10 ? 'Plus de 10 kVA : pas de compensation, choisir « Sans compensation ».' : pv !== '0' && !kva ? 'Puissance à remplir.' : '';
+    $('akPvW').textContent = pvW; $('akPvW').hidden = !pvW;
+    $('akTitle').textContent = KA ? 'Acompte pour ces kWh' : 'kWh couverts par l\'acompte';
+    $('akSub').textContent = KA ? 'kWh par an et contrat → acompte à prévoir' : 'Acompte souhaité par le client et contrat → kWh par an que cet acompte permet de payer';
+    // Coût annuel HTVA de x kWh d'électricité (p : prix c€/kWh ; rk : réseau c€/kWh). bs « maison » : x = toute la consommation ; « cpt » : x = kWh du compteur.
+    function elCost(x, bs, q, p, rk){
+      var r = {prod: prod, auto: 0, prel: x, fact: x, pros: 0};
+      if (pv !== '0'){
+        var A = prod * ap; r.auto = bs === 'maison' ? Math.min(x, A) : A; r.prel = bs === 'maison' ? x - r.auto : x; r.inj = prod - r.auto;
+        r.fact = r.prel;
+        if (pv === 'comp' && !pcC){ r.fact = bs === 'maison' ? Math.max(0, x - prod) : x; r.pros = q.soc ? 0 : kva * (q.kva || 0); }
+        if (pv === 'comp' && pcC){   // communicant : le réseau des kWh compensés, plafonné au tarif prosumer
+          r.fact = Math.max(0, r.prel - r.inj);
+          var net = Math.min(r.prel, r.inj) * (rk || 0) / 100, cap = q.kva ? kva * q.kva : Infinity;
+          r.pros = q.soc ? 0 : Math.min(net, cap);
+        }
+      }
+      r.cost = r.fact * p / 100 + r.pros + q.fixe;
+      return r;
+    }
     // Répartition électricité / gaz choisie avec le curseur (50/50 par défaut).
     var nF = FACN(), pw = perW(), mA = minAc();
     $('akMinL').textContent = fmt(mA) + ' €' + (nF === 12 ? '' : ' par ' + pw);
@@ -3151,14 +3215,14 @@
         if (seg !== 'R') return null;
         var se = row('energie', en, c, g.region), st = row('taxes', en, c, g.region);
         if (n(se, 'prix_kwh') === null || n(st, 'prix_kwh') === null) return null;
-        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0)};
+        return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0), soc: true};
       }
       var reg = g.region, re = row('energie', en, c, reg), rs = row('reseau', en, g.code, reg), tx = row('taxes', en, reg, reg), vt = null;
       if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
       var k = [n(re, 'prix_kwh'), en === 'e' ? n(vt, 'vert_kwh') : 0, n(rs, 'prix_kwh'), n(tx, 'prix_kwh')];
       if (k.indexOf(null) >= 0) return null;
       var dn = function(f){ var x = hl(re, rs, f); return x === null ? null : x + k[1] + k[3]; };
-      return {prix: k.reduce(function(a, b){ return a + b; }, 0), j: dn('prix_jour'), n: dn('prix_nuit'), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0)};
+      return {prix: k.reduce(function(a, b){ return a + b; }, 0), j: dn('prix_jour'), n: dn('prix_nuit'), fixe: (n(re, 'fixe_an') || 0) + (n(rs, 'fixe_an') || 0) + (n(tx, 'fixe_an') || 0), rk: n(rs, 'prix_kwh'), rj: n(rs, 'prix_jour'), rn: n(rs, 'prix_nuit'), kva: n(rs, 'prosumer_kwe')};
     }
     // Acompte minimum de chaque contrat : frais fixes seuls (abonnement, réseau, taxes), à consommation zéro, par énergie (arrondi à l'euro supérieur).
     var dfR = seg === 'P' ? 1 : 1 + tva, uR = seg === 'P' ? 'HTVA' : 'TVAC', recTxt = '', recHtml = '';
@@ -3169,7 +3233,8 @@
         var en = ens[i], g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value);
         if (!g) return null;
         var q = pr(en, c, g); if (!q) return null;
-        var m = Math.max(mA, Math.ceil(Math.round(q.fixe * dfR * 100) / 100 / nF)); tot += m; parts.push({en: en, m: m, an: q.fixe * dfR});
+        var fx0 = en === 'e' ? elCost(0, 'maison', q, 0, 0).cost : q.fixe;   // avec le tarif prosumer forfaitaire s'il est dû
+        var m = Math.max(mA, Math.ceil(Math.round(fx0 * dfR * 100) / 100 / nF)); tot += m; parts.push({en: en, m: m, an: fx0 * dfR});
       }
       return {tot: tot, parts: parts};
     }
@@ -3182,40 +3247,106 @@
     if (R0){
       var pp = function(x){ return (x.en === 'e' ? 'électricité ' : 'gaz ') + fmt(x.m) + ' €' + (x.m ? ' (' + fmt(x.an) + ' €/an)' : ' (aucun frais fixe)'); };
       recHtml = '<div class="line acompte"><span>Acompte minimum (' + esc(ct) + ')</span><span>' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + (seg === 'P' ? ' <span class="tvg">(' + fmt(R0.tot * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>' +
-        '<div class="hint">Frais fixes seuls, à 0 kWh (abonnement, réseau, taxes) : ' + R0.parts.map(pp).join(' + ') + '</div>' +
+        '<div class="hint">Frais fixes seuls, à 0 kWh (abonnement, réseau, taxes' + (pv === 'comp' && !pcC ? ', tarif prosumer' : '') + ') : ' + R0.parts.map(pp).join(' + ') + '</div>' +
         (am !== null && am > 0 && am < R0.tot ? '<div class="hint" style="color:#9a3b2b;font-weight:600">L\'acompte souhaité (' + money(am) + ' €' + (seg === 'P' ? ' HTVA, ' + money(am * (1 + tva)) + ' € TVAC' : '') + ') ne couvre pas les frais fixes.</div>' : '');
       recTxt = 'Acompte minimum (' + ct + ', frais fixes à 0 kWh) : ' + fmt(R0.tot) + ' €/' + pw + ' ' + uR + ' (' + R0.parts.map(pp).join(' + ') + ')';
     }
     $('akRecOut').innerHTML = recHtml; $('akRecOut').hidden = !recHtml;
-    var miss = '';
-    if (am === null || am <= 0) miss = 'Entrez l\'acompte souhaité.';
-    else if (!T) miss = 'Prix en cours de chargement…';
+    var miss = '', kIn = {}, TT = {}, df = seg === 'P' ? 1 : 1 + tva, u = seg === 'P' ? 'HTVA' : 'TVAC';
+    // kWh tapés ; à défaut, ceux encodés en haut de la page.
+    function hub(id){ return pnum($(id).value) || null; }
+    function fld(id, h){ $(id).placeholder = h === null ? '' : String(Math.round(h)); var v = pnum($(id).value); return v === null ? h : v; }
+    if (KA){
+      var hH = hub('hubE'), hL = hub('hubEN'), hT = hub('hubET'); if (hT === null && hH !== null) hT = hH + (hL || 0);
+      if (cpt === 'bi'){ var kH = fld('akKH', hH), kL = fld('akKL', hL); kIn.e = kH === null && kL === null ? null : (kH || 0) + (kL || 0); if (kIn.e > 0) shP = (kH || 0) / kIn.e; }
+      else kIn.e = fld('akKE', hT);
+      kIn.g = fld('akKG', hub('hubG'));
+      if ((en0 === 'g' || kIn.e === null) && (en0 === 'e' || kIn.g === null)) miss = 'Entrez les kWh par an.';
+    } else if (am === null || am <= 0) miss = 'Entrez l\'acompte souhaité.';
+    if (!miss && !T) miss = 'Prix en cours de chargement…';
+    function hid(en){ return '<span hidden> ' + (en === 'e' ? 'électricité' : 'gaz') + '</span>'; }
+    var p100 = function(x){ return String(Math.round(x * 100)); };
+    // Détail solaire d'un résultat.
+    function solTxt(r, x, bs){
+      if (pv === '0') return '';
+      var t = ['production ' + fmt(r.prod) + ' kWh'];
+      if (!(pv === 'comp' && !pcC)) t.push('consommés sur place ' + fmt(r.auto) + ' kWh', 'prélevés au réseau ' + fmt(r.prel) + ' kWh');
+      t.push((pv === 'comp' ? 'facturés après compensation ' : 'facturés ') + fmt(r.fact) + ' kWh');
+      if (pv === 'comp') t.push(PR && PR.soc ? 'tarif prosumer pas dû (tarif social)' : pcC ? 'réseau sur les kWh compensés ' + fmt(r.pros * df) + ' €/an ' + u : PR && PR.kva === null ? 'tarif prosumer non encodé' : 'tarif prosumer ' + fmt(r.pros * df) + ' €/an ' + u);
+      return t.join(' · ');
+    }
+    var PR = null;
+    function modes(q){   // prix moyen de chaque compteur demandé
+      var l = [];
+      if (cpt !== 'bi') l.push({id: 'simple', nm: 'compteur simple', p: q.prix, rk: q.rk});
+      if (cpt !== 'simple' && q.j !== null && q.n !== null) l.push({id: 'bi', nm: 'compteur bi-horaire (' + (p100(shP) === '50' ? '50/50' : p100(shP) + ' % HI') + ')', p: q.j * shP + q.n * (1 - shP), rk: q.rj !== null && q.rj !== undefined && q.rn !== null ? q.rj * shP + q.rn * (1 - shP) : q.rk});
+      return l;
+    }
+    function tarif(q, m){ return m.id === 'bi' ? '☀️ ' + num2(q.j * df) + ' · 🌙 ' + num2(q.n * df) + ' c€/kWh' : num2(m.p * df) + ' c€/kWh'; }
+    function hilo(q, kw){
+      return [['☀️', 'Heures pleines (HI)', q.j, kw * shP], ['🌙', 'Heures creuses (LO)', q.n, kw * (1 - shP)]].map(function(x){
+        return '<div class="line akhl"><span><b>' + x[0] + ' ' + x[1] + '</b> <span class="hint">' + num2(x[2] * df) + ' c€/kWh ' + u + (seg === 'P' ? ' (' + num2(x[2] * (1 + tva)) + ' TVAC)' : '') + '</span>' + hid('e') + '</span><span><b>' + fmt(x[3]) + ' kWh</b> <span class="tvg">(' + fmt(x[3] * x[2] / 100 * df) + ' €/an ' + u + (seg === 'P' ? ', ' + fmt(x[3] * x[2] / 100 * (1 + tva)) + ' € TVAC' : '') + ')</span></span></div>';
+      }).join('');
+    }
+    var f3 = pnum($('rgGf').value) || 11.55;
     (both ? ['e', 'g'] : [en0]).forEach(function(en){
       if (miss) return;
       var g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value), lbl = en === 'e' ? 'Électricité' : 'Gaz';
       if (!g){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">code postal en haut à remplir</span></div>'; return; }
-      var reg = g.region, q = pr(en, ct, g);
-      if (!q){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">prix ' + ct + ' non disponible (' + esc(reg) + ')</span></div>'; return; }
-      var prix = q.prix, fixe = q.fixe;
-      var a = both ? am * part(en) : am, anHT = seg === 'P' ? a * nF : a * nF / (1 + tva), kwh = (anHT - fixe) / (prix / 100), df = seg === 'P' ? 1 : 1 + tva, u = seg === 'P' ? 'HTVA' : 'TVAC';
-      html += '<div class="line"' + (html ? ' style="margin-top:12px"' : '') + '><span><b>' + lbl + '</b> : ' + money(a) + ' €/' + pw + (seg === 'P' ? ' HTVA <span class="tvg">' + tvT(a).trim() + '</span>' : '') + ' × ' + nF + '</span><span>' + fmt(a * nF) + ' €/an ' + u + (seg === 'P' ? ' <span class="tvg">(' + fmt(a * nF * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>';
-      html += '<div class="hint used">' + esc(ct) + ', ' + esc(g.nom) + ' : ' + num2(prix * df) + ' c€/kWh + ' + fmt(fixe * df) + ' €/an de frais fixes ' + u + (seg === 'P' ? ' (TVAC : ' + num2(prix * (1 + tva)) + ' c€/kWh + ' + fmt(fixe * (1 + tva)) + ' €/an)' : '') + '</div>';
-      if (kwh <= 0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' ne couvre pas les frais fixes (' + fmt(fixe * df) + ' €/an)'); return; }
-      var f3 = pnum($('rgGf').value) || 11.55, m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '';
-      if (en === 'e') html += '<div class="line akmode"><span>Électricité · compteur simple</span><span></span></div>';
-      html += '<div class="line acompte"><span>' + (en === 'e' ? 'kWh par an<span hidden> électricité</span>' : lbl + ' : kWh par an') + '</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div><div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : '') + '</div>';
-      txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + m3 + ' (~' + fmt(kwh / 12) + ' kWh/mois)');
-      // Compteur bi-horaire : consommation répartie 50 % heures pleines (HI), 50 % heures creuses (LO).
-      if (en === 'e' && q.j !== null && q.n !== null){
-        var kb = (anHT - fixe) / ((q.j + q.n) / 200), h = kb / 2;
-        var bl = function(ic, nm, p){ return '<div class="line akhl"><span><b>' + ic + ' ' + nm + '</b> <span class="hint">' + num2(p * df) + ' c€/kWh ' + u + (seg === 'P' ? ' (' + num2(p * (1 + tva)) + ' TVAC)' : '') + '</span><span hidden> électricité</span></span><span><b>' + fmt(h) + ' kWh</b> <span class="tvg">(' + fmt(h * p / 100 * df) + ' €/an ' + u + (seg === 'P' ? ', ' + fmt(h * p / 100 * (1 + tva)) + ' € TVAC' : '') + ')</span></span></div>'; };
-        html += '<div class="line akmode"><span>Électricité · compteur bi-horaire (50/50)</span><span></span></div>' + bl('☀️', 'Heures pleines (HI)', q.j) + bl('🌙', 'Heures creuses (LO)', q.n) + '<div class="line"><span>Total bi-horaire<span hidden> électricité</span></span><span>' + fmt(kb) + ' kWh/an</span></div><div class="hint">soit environ ' + fmt(kb / 12) + ' kWh par mois (' + fmt(h / 12) + ' HI + ' + fmt(h / 12) + ' LO)</div>';
-        txt.push('Électricité bi-horaire 50/50 → ' + fmt(kb) + ' kWh/an : HI ' + fmt(h) + ' kWh (' + fmt(h * q.j / 100 * df) + ' €/an ' + u + '), LO ' + fmt(h) + ' kWh (' + fmt(h * q.n / 100 * df) + ' €/an ' + u + ')');
+      var q = pr(en, ct, g); PR = q;
+      if (!q){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">prix ' + ct + ' non disponible (' + esc(g.region) + ')</span></div>'; return; }
+      var M = en === 'e' ? modes(q) : [{id: 'g', nm: '', p: q.prix}], tarH = esc(ct) + ', ' + esc(g.nom) + ' : ' + M.map(function(m){ return tarif(q, m); }).join(' ou ') + ' + ' + fmt(q.fixe * df) + ' €/an de frais fixes ' + u;
+      if (en === 'e' && !M.length){ html += '<div class="line"><span>' + lbl + '</span><span class="hint">pas de prix bi-horaire pour ce contrat</span></div>'; return; }
+      var head = function(x){ return x + '<div class="hint used">' + tarH + '</div>'; }, mt = html ? ' style="margin-top:12px"' : '';
+      if (KA){   // ---- kWh → acompte
+        var k = kIn[en];
+        if (k === null){ html += '<div class="line"' + mt + '><span>' + lbl + '</span><span class="hint">kWh par an à remplir</span></div>'; return; }
+        html += head('<div class="line"' + mt + '><span><b>' + lbl + '</b>' + (en === 'e' && pv !== '0' ? (base === 'maison' ? ' : consommation de la maison' : ' : kWh du compteur') : '') + '</span><span>' + fmt(k) + ' kWh/an' + (en === 'g' ? ' ≈ ' + fmt(k / f3) + ' m³' : '') + '</span></div>');
+        M.forEach(function(m){
+          var r = en === 'e' ? elCost(k, base, q, m.p, m.rk) : {fact: k, pros: 0, cost: k * m.p / 100 + q.fixe}, acT = Math.max(mA, Math.round(r.cost * (1 + tva) / nF)), acH = Math.max(mA, Math.round(r.cost / nF));
+          TT[m.id] = {t: acT, h: acH};
+          if (en === 'e') html += '<div class="line akmode"><span>Électricité · ' + m.nm + '</span><span></span></div>';
+          if (m.id === 'bi') html += hilo(q, r.fact);
+          html += '<div class="line"><span>' + fmt(r.fact) + ' kWh facturés + frais fixes' + (r.pros ? (pcC ? ' + réseau compensé' : ' + prosumer') : '') + hid(en) + '</span><span>' + fmt(r.cost * df) + ' €/an ' + u + (seg === 'P' ? ' <span class="tvg">(' + fmt(r.cost * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>';
+          html += '<div class="line acompte"><span>Acompte' + (en === 'e' ? hid('e') : ' gaz') + '</span><span>' + fmt(acT) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' <span class="tvg">(' + fmt(acH) + ' € HTVA)</span>' : '') + '</span></div>';
+          var st = en === 'e' ? solTxt(r) : '';
+          if (st) html += '<div class="hint">☀️ ' + st + '</div>';
+          txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + fmt(k) + ' kWh/an' + (en === 'e' && pv !== '0' ? (base === 'maison' ? ' (consommation de la maison)' : ' (compteur)') : '') + ' (' + ct + ', ' + g.nom + ') → acompte ' + fmt(acT) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' (' + fmt(acH) + ' € HTVA)' : '') + ', coût ' + fmt(r.cost * df) + ' €/an ' + u + (st ? '\n  Panneaux : ' + st : ''));
+        });
+        return;
       }
+      // ---- acompte → kWh
+      var a = both ? am * part(en) : am, anHT = seg === 'P' ? a * nF : a * nF / (1 + tva);
+      html += head('<div class="line"' + mt + '><span><b>' + lbl + '</b> : ' + money(a) + ' €/' + pw + (seg === 'P' ? ' HTVA <span class="tvg">' + tvT(a).trim() + '</span>' : '') + ' × ' + nF + '</span><span>' + fmt(a * nF) + ' €/an ' + u + (seg === 'P' ? ' <span class="tvg">(' + fmt(a * nF * (1 + tva)) + ' € TVAC)</span>' : '') + '</span></div>');
+      var r0 = en === 'e' ? elCost(0, 'maison', q, q.prix, q.rk).cost : q.fixe;
+      if (anHT <= r0){ html += '<div class="line acompte"><span>' + lbl + '</span><span>ne couvre pas les frais fixes</span></div>'; txt.push(lbl + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' ne couvre pas les frais fixes (' + fmt(r0 * df) + ' €/an)'); return; }
+      M.forEach(function(m){
+        var kwh, r;
+        if (en === 'g') kwh = (anHT - q.fixe) / (m.p / 100);
+        else {   // plus grande consommation de la maison que l'acompte paie (le coût ne fait que monter) : dichotomie
+          var x0 = 0, x1 = 1000; while (x1 < 1e7 && elCost(x1, 'maison', q, m.p, m.rk).cost <= anHT) x1 *= 2;
+          for (var i = 0; i < 60; i++){ var xm = (x0 + x1) / 2; if (elCost(xm, 'maison', q, m.p, m.rk).cost <= anHT) x0 = xm; else x1 = xm; }
+          kwh = x0; r = elCost(kwh, 'maison', q, m.p, m.rk);
+        }
+        var m3 = en === 'g' ? ' ≈ ' + fmt(kwh / f3) + ' m³' : '', big = en === 'g' ? 'Gaz : kWh par an' : pv !== '0' ? 'Consommation de la maison' + hid('e') : 'kWh par an' + hid('e');
+        if (en === 'e') html += '<div class="line akmode"><span>Électricité · ' + m.nm + '</span><span></span></div>';
+        if (m.id === 'bi') html += hilo(q, r.fact);
+        if (m.id === 'bi' && pv === '0') html += '<div class="line"><span>Total bi-horaire' + hid('e') + '</span><span>' + fmt(kwh) + ' kWh/an</span></div>';
+        else html += '<div class="line acompte"><span>' + big + '</span><span>' + fmt(kwh) + ' kWh' + m3 + '</span></div>';
+        var st = en === 'e' ? solTxt(r) : '';
+        html += '<div class="hint">soit environ ' + fmt(kwh / 12) + ' kWh par mois' + (en === 'g' ? ' (' + fmt(kwh / 12 / f3) + ' m³) · ' + String(f3).replace('.', ',') + ' kWh par m³' : m.id === 'bi' && pv === '0' ? ' (' + fmt(kwh / 12 * shP) + ' HI + ' + fmt(kwh / 12 * (1 - shP)) + ' LO)' : '') + '</div>' + (st ? '<div class="hint">☀️ ' + st + '</div>' : '');
+        txt.push(lbl + (en === 'e' ? ' ' + m.nm : '') + ' : ' + money(a) + ' €/' + pw + ' ' + u + tvT(a) + ' (' + ct + ', ' + g.nom + ') → ' + fmt(kwh) + ' kWh/an' + (pv !== '0' && en === 'e' ? ' consommés par la maison' : '') + m3 + (m.id === 'bi' ? ' (facturés : HI ' + fmt(r.fact * shP) + ', LO ' + fmt(r.fact * (1 - shP)) + ')' : '') + (st ? '\n  Panneaux : ' + st : ''));
+      });
     });
-    $('akEmpty').textContent = miss || 'Entrez le code postal en haut et l\'acompte souhaité.';
+    if (KA && both && TT.g) ['simple', 'bi'].forEach(function(id){
+      if (!TT[id]) return;
+      var t = TT[id].t + TT.g.t, h = TT[id].h + TT.g.h, nm = TT.simple && TT.bi ? (id === 'bi' ? ' en bi-horaire' : ' en mono') : '';
+      html += '<div class="line acompte big"><span>Acompte total' + nm + '</span><span>' + fmt(t) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' <span class="tvg">(' + fmt(h) + ' € HTVA)</span>' : '') + '</span></div>';
+      txt.push('Acompte total' + nm + ' : ' + fmt(t) + ' €/' + pw + ' TVAC' + (seg === 'P' ? ' (' + fmt(h) + ' € HTVA)' : ''));
+    });
+    $('akEmpty').textContent = miss || 'Entrez le code postal en haut.';
     $('akEmpty').hidden = !!html; out.hidden = !html; out.innerHTML = html; colorLines('akOut');
-    AKTXT = (txt.length ? 'Acompte → kWh' + (both ? ' (' + pct(pE) + ' électricité, ' + pct(100 - pE) + ' gaz)' : '') + '\n' + txt.join('\n') : '') + (recTxt ? (txt.length ? '\n' : '') + recTxt : '');
+    AKTXT = (txt.length ? (KA ? 'kWh → acompte' : 'Acompte → kWh') + (both && !KA ? ' (' + pct(pE) + ' électricité, ' + pct(100 - pE) + ' gaz)' : '') + '\n' + txt.join('\n') : '') + (recTxt ? (txt.length ? '\n' : '') + recTxt : '');
   }
   var AKTXT = '', AKSRC = 'H';
   $('akAm').addEventListener('input', function(){ AKSRC = 'H'; });
