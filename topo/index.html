@@ -92,10 +92,8 @@
   .cl .perso button,.cl .ed{border:0;background:var(--pri);color:#fff;border-radius:7px;padding:4px 8px;font:600 11.5px inherit;cursor:pointer}
   .cl .ed{background:none;color:var(--muted);padding:2px 4px;font-size:13px}
   .cl .pt{font-size:9.5px;font-weight:700;color:#b0611a;margin-left:3px}
-  details.calc{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;text-align:left}
-  details.calc>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);list-style:none}
-  details.calc>summary::-webkit-details-marker{display:none}
-  details.calc>summary::before{content:"▸ "} details.calc[open]>summary::before{content:"▾ "}
+  .calc{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;text-align:left}
+  .calc .ctt{font-size:11px;font-weight:700;color:var(--muted)}
   .calc .crow2{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
   .calc input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
   .calc #calcIn{flex:1;font-variant-numeric:tabular-nums}
@@ -215,8 +213,8 @@
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="freq" id="freq" hidden></div>
-    <details class="calc" id="calc">
-      <summary>🧮 Calculatrice et TVA</summary>
+    <div class="calc" id="calc">
+      <div class="ctt">🧮 Calculatrice et TVA</div>
       <div class="crow2"><input id="calcIn" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 125,40 * 3 + 12 ou 200 - 15 %" aria-label="Calcul"><span class="res" id="calcRes">–</span></div>
       <div class="kp" id="calcKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
       <div class="tv">
@@ -225,7 +223,7 @@
         <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       </div>
       <div class="hint" style="text-align:left;padding:4px 0 0">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15. TVA : tape un montant, les deux autres se calculent.</div>
-    </details>
+    </div>
   </div>
 </div>
 <div id="zone"></div>
@@ -410,7 +408,7 @@
     if (!Object.keys(f).length) S.journal.forEach(function(e){ f[e.r] = (f[e.r] || 0) + 1; });
     qs.forEach(function(e){ dans[e.r] = 1; });
     var ex = {}; toutes().forEach(function(r){ ex[r] = 1; });
-    var l = Object.keys(f).filter(function(r){ return ex[r] && !dans[r]; }).sort(function(a, b){ return f[b] - f[a] || a.localeCompare(b, 'fr'); }).slice(0, 10);
+    var l = Object.keys(f).filter(function(r){ return ex[r] && !dans[r]; }).sort(function(a, b){ return f[b] - f[a] || a.localeCompare(b, 'fr'); }).slice(0, 5);
     if (!l.length){ z.hidden = true; z.innerHTML = ''; return; }
     z.innerHTML = '<div class="tt">⭐ Tes raisons les plus fréquentes</div><div class="fl">' + l.map(function(r){
       var c = codeDe(r); return '<button type="button" data-fr="' + esc(r) + '">' + (c ? '<small>' + c + '</small>' : '') + esc(r) + '</button>';
@@ -476,8 +474,6 @@
       });
     });
   })();
-  $('calc').open = !!lire('topo-calc', false);
-  $('calc').addEventListener('toggle', function(){ ecrire('topo-calc', this.open); });
   function miniListe(n, i){ var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k === i ? ' class="on"' : '') + '></i>'; return '<span class="lst">' + h + '</span>'; }
   function dessinerCloture(qs){
     var z = $('clot');

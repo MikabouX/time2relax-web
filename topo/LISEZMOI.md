@@ -42,11 +42,11 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - ✕ en haut à droite d'un bouton (si compteur > 0) : retirer N encodages de cette raison (les plus récents), N au choix avec −/+ ou « Tout », avec confirmation.
 - Dom / HA sur une 2e ligne. Clôture : pour une raison non classée, chacun peut taper son code (« 6.4 ») et 💾 ;
   gardé dans son navigateur (`S.perso`), étiquette « perso », ✏️ pour corriger ; le code de l'admin reste prioritaire.
-- « ⭐ Tes raisons les plus fréquentes » tout en bas du bloc d'appel (cumul `S.freq` dans le navigateur, 10 max) : clic = ajoutée à l'appel.
+- « ⭐ Tes raisons les plus fréquentes » tout en bas du bloc d'appel (cumul `S.freq` dans le navigateur, 5 max) : clic = ajoutée à l'appel.
 - Case « e-invoice » à côté de Dom / HA (colonne `einv`) : compté dans l'export et dans Topo Admin.
 - Dom / HA / e-invoice ne sont plus dans le texte copié (seulement export Top 3 / Tout et Topo Admin).
 - Topo Admin : le Top 3 suit la période choisie (aujourd'hui, hier, 7 jours, 30 jours, dates libres), titre adapté.
 - Export (9/12/2026) : « Topo des questions du jour (date) », Top 3 / Tout, « Échantillon sur N appels », questions par appel (moyenne seule), cases Dom / HA / e-invoice / autre appelant seulement si cochées dans la fenêtre d'envoi, prénom en signature à la fin.
 - Topo Admin : bouton « 📤 Envoyer le Topo » (même message que la page Topo, période choisie, Top 3 / Tout, cases au choix), signature « Tous agents confondus (N agents) ».
 - Case « 🔒 Infos confidentielles » sous la note : en mémoire seulement (ni enregistrée, ni envoyée, ni copiée), vidée à « Nouvel appel » ; propose des raisons pendant la frappe (clic = ajoutée à l'appel, texte inchangé).
-- « 🧮 Calculatrice et TVA » repliable en bas du bloc d'appel : + − × ÷, parenthèses, % (200 - 15 % = 170), Entrée garde le résultat, 📋 copie ; TVA hors TVA ↔ 6 % ↔ 21 % comme dans le simulateur. État ouvert/fermé retenu (topo-calc).
+- « 🧮 Calculatrice et TVA » toujours affichée en bas du bloc d'appel : + − × ÷, parenthèses, % (200 - 15 % = 170), Entrée garde le résultat, 📋 copie ; TVA hors TVA ↔ 6 % ↔ 21 % comme dans le simulateur.
