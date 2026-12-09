@@ -46,3 +46,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Case « e-invoice » à côté de Dom / HA (colonne `einv`) : compté dans l'export et dans Topo Admin.
 - Dom / HA / e-invoice ne sont plus dans le texte copié (seulement export Top 3 / Tout et Topo Admin).
 - Topo Admin : le Top 3 suit la période choisie (aujourd'hui, hier, 7 jours, 30 jours, dates libres), titre adapté.
+- Export (9/12/2026) : « Topo des questions du jour (date) », Top 3 / Tout, « Échantillon sur N appels », questions par appel (moyenne seule), cases Dom / HA / e-invoice / autre appelant seulement si cochées dans la fenêtre d'envoi, prénom en signature à la fin.

@@ -675,16 +675,17 @@
   }
 
   // ---------- Export ----------
-  function enTete(){ return "Raisons d'appel du " + dateLisible(new Date()) + (S.nom ? ' – ' + S.nom : ''); }
+  // Export : « Topo des questions du jour », signature (prénom) à la fin ; Dom / HA / e-invoice / autre appelant seulement si cochés à l'envoi
+  var EXPO = {};
+  function enTete(){ return 'Topo des questions du jour (' + dateLisible(new Date()) + ')'; }
   function ligneTotal(n){
     var a = appelsDuJour(), f = function(k){ return a.filter(function(x){ return x[k]; }).length; };
-    // Questions par appel : moyenne + répartition (1, 2, 3, 4 et plus)
-    var rep = {}, moy = a.length ? (n / a.length).toFixed(1).replace('.', ',') : '0';
-    a.forEach(function(x){ var k = Math.min(x.q.length, 4); rep[k] = (rep[k] || 0) + 1; });
-    var det = [1, 2, 3, 4].filter(function(k){ return rep[k]; }).map(function(k){ return (k === 4 ? '4 et +' : k) + ' question' + (k > 1 ? 's' : '') + ' : ' + rep[k] + ' appel' + (rep[k] > 1 ? 's' : ''); }).join(' · ');
-    return 'Total : ' + a.length + ' appel' + (a.length > 1 ? 's' : '') + ' · ' + n + ' question' + (n > 1 ? 's' : '') +
-      '\nQuestions par appel : ' + moy + ' en moyenne' + (det ? '\n' + det : '') +
-      '\nDom : ' + f('dom') + ' · HA : ' + f('ha') + ' · e-invoice : ' + f('einv') + ' · Autre appelant : ' + f('autre');
+    var moy = a.length ? (n / a.length).toFixed(1).replace('.', ',') : '0';
+    var out = 'Échantillon sur ' + a.length + ' appel' + (a.length > 1 ? 's' : '') + '\nQuestions par appel : ' + moy + ' en moyenne';
+    var cases = [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].filter(function(c){ return EXPO[c[0]]; })
+      .map(function(c){ return c[1] + ' : ' + f(c[0]); });
+    if (cases.length) out += '\n' + cases.join(' · ');
+    return out + (S.nom ? '\n\n' + S.nom : '');
   }
   function texteTout(){
     var m = compteurs(), tot = S.journal.length, out = [enTete()];
@@ -709,7 +710,11 @@
     nouveauJour();
     if (!S.journal.length){ toast("Aucune raison d'appel comptée aujourd'hui."); return; }
     (S.nom ? Promise.resolve() : demanderNom(false)).then(function(){
-      boite('<h3>Ma journée</h3><div class="seg"><button data-s="1">Top 3</button><button data-s="0">Tout</button></div><pre></pre>' +
+      EXPO = {};
+      boite('<h3>Ma journée</h3><div class="seg"><button data-s="1">Top 3</button><button data-s="0">Tout</button></div>' +
+        '<div class="opts expo" style="margin-bottom:10px"><span class="hint" style="padding:0;align-self:center">Ajouter :</span>' +
+        [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].map(function(c){ return '<label class="flag"><input type="checkbox" data-e="' + c[0] + '"> ' + c[1] + '</label>'; }).join('') +
+        '</div><pre></pre>' +
         '<div class="acts"><button class="b" data-x>Fermer</button><button class="b" data-copy>Copier</button><button class="b f" data-send>Envoyer</button></div>', function(d, fermer){
         function texte(){ return S.top3 ? texteTop3() : texteTout(); }
         function maj(){
@@ -717,6 +722,7 @@
           d.querySelector('pre').textContent = texte();
         }
         d.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ S.top3 = b.dataset.s === '1'; sauver(); maj(); }; });
+        d.querySelectorAll('[data-e]').forEach(function(x){ x.onchange = function(){ EXPO[x.dataset.e] = x.checked; x.parentNode.classList.toggle('on', x.checked); maj(); }; });
         d.querySelector('[data-x]').onclick = function(){ fermer(); };
         d.querySelector('[data-copy]').onclick = function(){
           var t = texte();
@@ -725,7 +731,7 @@
           });
         };
         d.querySelector('[data-send]').onclick = function(){
-          var t = texte(), sujet = "Raisons d'appel du " + dateLisible(new Date());
+          var t = texte(), sujet = 'Topo des questions du jour (' + dateLisible(new Date()) + ')';
           if (navigator.share) navigator.share({title: sujet, text: t}).catch(function(){});
           else location.href = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(t);
         };
