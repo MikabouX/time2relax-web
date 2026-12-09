@@ -1,0 +1,87 @@
+# CLAUDEKEY — Topo (fiche de reprise pour Claude)
+
+Dernière mise à jour : 9 décembre 2026 (Ave Maria). Michaël tutoie, parle français, veut des textes très concis
+et des changements testés. Il travaille dans un centre de contact (sous-traitant d'ENGIE) : Topo sert à ses collègues.
+
+## Quoi
+1. **Topo web** — https://time2relax.app/topo/ (page non référencée) et dans le simulateur
+   (`conso-estimation-r8m3`, bouton « ＋ Log raison d'appel » → volet `#topoPan` avec `topo/?embed=1`, 1280 px).
+   Pendant un appel : on clique les raisons (questions) du client, on écrit une note libre, on copie la note pour le
+   programme officiel, on voit où clôturer (codes du programme). En fin de journée : export « Topo des questions du jour ».
+2. **Topo Admin** — https://time2relax.app/topo/admin/ (connexion Supabase Auth, compte admin T2R, `t2r_is_admin()`).
+   Stats par période, Top 3, envoi « Tous agents confondus (N agents) », classement officiel des raisons.
+3. **APK Android Topo** (première version, 21–26 nov.) — `~/Claude/topo` sur le Mac mini, Flutter, hors ligne, rien n'est envoyé.
+   Source en 1.2.0 (Top 3 / Tout, « raisons d'appel ») ; dernier APK compilé : `Topo_1.1.0-5.apk`. Michaël utilise surtout le web.
+
+## Où
+- Dépôt GitHub `MikabouX/time2relax-web`, branche `main` → GitHub Pages (publié en ~1 min, vérifier avec `gh run list`).
+  Dossier `topo/` (`index.html`, `admin/index.html`, `admin-gp1izb/` = redirection), SQL `supabase/topo.sql`
+  (historique des migrations, la fin du fichier fait foi ; certaines migrations y sont résumées en commentaire).
+- Supabase : projet `gxftbzbvbveocwpdavtt` (clé publique dans les pages). Outils MCP Supabase : `apply_migration`, `execute_sql`.
+- Mac mini : `~/Claude/topo` (APK : `lib/main.dart`, `pubspec.yaml`, `tools/patch_android.py`, `android-icon/`,
+  `compiler-topo.sh`), compilation via `~/Claude/Menu Claude.command` entrée **13** ; journal
+  `~/Claude/Outils/journaux/compiler-topo-log.txt`, compteur `~/Claude/Outils/numeros/numero-topo.txt`, APK dans `~/Claude/APK`
+  (+ Google Drive « Time2Relax APK »). Archive figée : `~/Claude/20261209 Topo/`.
+
+## Page Topo (`topo/index.html`, ~1100 lignes, vanilla JS dans une IIFE)
+- Stockage navigateur : `topo` (état `S` : `categories`, `jour`, `journal` [{id, r, c, at, ap}], `appels` {id: {dom, ha, einv, autre}},
+  `appel` (appel en cours : id, dom, ha, einv, autre, txt = note libre), `fermees`, `cible`, `nom`, `top3`, `freq`, `perso` {raison: code},
+  `central`), `topo-appareil` (uuid secret du navigateur), `topo-file` (file d'envois), `topo-ref` (classement en cache),
+  `topo-vu`, `topo-calc-hist` (30 calculs). Nouveau jour → compteurs à zéro.
+- Envois (file `envoyer(op)` → `vider()`, rejoués si pas de réseau) : `add` (`topo_add`), `del`, `maj` (renommer / changer de
+  catégorie), `agent` (prénom), `eff` (effacer mes données), `appel` (cases Dom/HA/e-invoice/autre). `note` existe mais n'est plus utilisé.
+- **Jamais envoyés** : nom de l'autre appelant (variable `NOM_APPELANT`, mémoire seulement, effacé après copie), note libre
+  (`S.appel.txt`, gardée dans le navigateur jusqu'à « Nouvel appel »), n° d'entreprise, calculs.
+- Bloc d'appel (colonne gauche ≥ 780 px) : ① Client/e / ② Autre appelant (+ nom), Dom · HA · e-invoice, pastilles des raisons (✕),
+  note libre (✕ efface, propositions d'après tout le texte, 5 max ; code EAN 54… → choix de la liste 4 en premier),
+  📋 Copier l'appel (= « Appelant : Nom » si autre + note libre ; pas de raisons ni de codes), 🆕 Nouvel appel, 💾 .txt,
+  🧾 Clôture (code, deux mini-listes, « - N. nom » ; code perso pour une raison non classée), ⭐ 5 fréquentes,
+  🧮 calculatrice (parseur maison sans eval : + − × x ÷ : % parenthèses, € et 1.250,50 ; 🕘 historique) + TVA 0/6/21 %,
+  🏢 n° d'entreprise (modulo 97, ouvre `kbopub…/toonondernemingps.html?lang=fr&ondernemingsnummer=…`).
+- Boutons (colonne droite) : catégories numérotées du programme (classement admin), code sur le bouton, compteur du jour,
+  ✕ = retirer N encodages, appui long / clic droit = menu (retirer 1 ; renommer/supprimer seulement pour les non classées).
+- Export « Ma journée » : `Topo des questions du jour (date)`, Top 3 ou Tout (par catégorie), `Échantillon sur N appels`,
+  `Questions par appel : x en moyenne`, cases cochées à l'envoi seulement, prénom en signature ; Copier / 💾 / Envoyer
+  (`navigator.share`, sinon mailto).
+
+## Données (Supabase)
+- `topo_appels` (une ligne = une question) : id, at, jour (Bruxelles), appareil, agent, categorie, raison, appel (uuid de l'appel),
+  dom, ha, autre, einv, note (ancien). RLS sans politique : accès uniquement par fonctions `security definer`.
+  Purge 6 mois : cron `topo-purge-6-mois` (03:23). Limites : 500 envois/h par navigateur, 5000/10 min au total.
+- `topo_codes` : 48 sous-catégories du programme (« Informative question », liste 1 = catégorie, liste 2 = sous-catégorie), code « 5.1 ».
+- `topo_map` : raison → code ; `0` = masquée ; `=Nom` = alias (raison renommée/fusionnée). Géré dans Topo Admin.
+- Fonctions publiques : `topo_add`, `topo_del`, `topo_maj`, `topo_agent`, `topo_appel`, `topo_effacer`, `topo_ref_get`.
+  Admin (authenticated + `t2r_is_admin`) : `topo_list`, `topo_admin_del`, `topo_ref_admin`, `topo_map_set`. `topo_note` : plus utilisé.
+- Au 9/12/2026 : ~230 lignes, 2 prénoms, depuis le 1/12/2026.
+
+## Topo Admin (`topo/admin/index.html`)
+Connexion mot de passe (sessionStorage `topo-admin`). Période (aujourd'hui, hier, 7 j, 30 j, dates), filtres personne/catégorie,
+chiffres (appels, questions/appel, +DOM, +HA, +E-INVOICE, autre appelant), 🏆 Top 3 de la période, 📤 Envoyer le Topo
+(tous agents), tableaux par catégorie/sous-catégorie, par raison (variantes regroupées), par personne, par heure, liste (🗑️), CSV,
+carte 🗂️ Classement (Non classées / Toutes / Masquées, liste déroulante des 48 codes, renommer/fusionner, ajouter).
+
+## Tester
+Le container n'atteint ni time2relax.app ni supabase.co : tester la page servie depuis le clone avec Playwright
+(`/opt/pw-browsers/chromium-*/chrome-linux64/chrome`) et `page.route` qui sert les fichiers locaux et simule les RPC.
+Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
+
+## Pièges vécus
+- `.total b{display:block;font-size:30px}` : tout `<b>` dans la colonne gauche devient énorme → utiliser des `<span class>`.
+- `var URL = 'https://…supabase.co'` masque `window.URL` : écrire `window.URL.createObjectURL`.
+- Envoi de fichiers au Mac : un commit a été « perdu » (la 1.2.0 de l'APK n'était pas sur le Mac le 9/12) → toujours un nom unique,
+  copier, puis vérifier le md5.
+- D'autres sessions modifient le dépôt : toujours `git pull --rebase` avant de modifier.
+- Michaël change souvent d'avis sur le texte copié : la règle actuelle est ci-dessus (note seule).
+
+## Règles de Michaël
+- Aucune donnée client sur le serveur ; nom de l'appelant et note libre jamais envoyés. Textes très concis dans l'outil.
+- Ne rien supprimer sans lui (déplacer dans `~/Claude/_A SUPPRIMER AAAAMMJJ`). Un seul lanceur sur le Mac (Menu Claude.command),
+  scripts / journaux / compteurs dans `~/Claude/Outils`.
+- Tradition « Ave Maria » en fin de projet (dossier daté, lisez-moi Word, claudekey).
+
+## Pistes
+- Compiler l'APK 1.2.0 (Menu 13) si l'APK sert encore ; l'APK ne parle pas au serveur.
+- Codes « perso » des collègues remontés à l'admin comme propositions.
+- Accès « teamcoach » depuis la page Topo (demandé puis annulé le 7/12/2026).
+- Calculatrice : historique aussi dans le simulateur.
+- Supprimer `topo_note` et la colonne `note` si plus jamais utilisés.
