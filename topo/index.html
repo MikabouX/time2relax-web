@@ -137,8 +137,7 @@
   .sugg button{border:0;border-radius:16px;background:var(--btn-on);color:var(--ink);font:600 13px inherit;padding:7px 12px;cursor:pointer}
   .sugg button b{color:var(--pri)}
   .sugg2{padding:4px 0 2px}
-  textarea.confid{width:100%;margin-top:6px;font:inherit;font-size:13px;padding:7px 9px;border:1.5px dashed #b0611a;border-radius:10px;background:#fffaf3;color:var(--ink);resize:vertical}
-  @media (prefers-color-scheme: dark){ textarea.confid{background:#2a2117} } .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
+  .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
   .add{display:flex;gap:6px;padding:6px 10px 4px}
   .add select,.add input{font:inherit;font-size:13px;border:1px solid #9aa3b1;border-radius:12px;padding:9px 8px;background:#fff;min-width:0}
   .add select{max-width:120px}
@@ -207,8 +206,6 @@
     <div class="cpbox" id="cpbox">
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
-      <textarea id="confid" rows="2" class="confid" autocomplete="off" placeholder="🔒 Infos confidentielles (jamais sauvegardées ni copiées)" aria-label="Infos confidentielles, jamais sauvegardées ni copiées"></textarea>
-      <div class="sugg sugg2" id="sugg3" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
@@ -929,7 +926,6 @@
   }
   function nouvelAppel(silence){
     S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
-    $('confid').value = ''; $('sugg3').hidden = true;
     $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
@@ -987,24 +983,6 @@
     }).join('');
     z.hidden = false;
   }
-  // Case confidentielle : gardée en mémoire seulement (ni enregistrée, ni envoyée, ni copiée), vidée à « Nouvel appel »
-  function suggererConf(){
-    var z = $('sugg3'), res = chercherNote('confid');
-    if (!res){ z.hidden = true; z.innerHTML = ''; return; }
-    z.innerHTML = res.l.map(function(x){
-      var i = x.n.indexOf(res.m[0]), r = x.r;
-      return '<button type="button" data-r="' + esc(r) + '">' + esc(r.slice(0, i)) + '<b>' + esc(r.slice(i, i + res.m[0].length)) + '</b>' + esc(r.slice(i + res.m[0].length)) + '</button>';
-    }).join('');
-    z.hidden = false;
-  }
-  $('confid').addEventListener('input', function(){ suggererConf(); $('nouvel').disabled = false; });
-  $('confid').addEventListener('blur', function(){ setTimeout(function(){ $('sugg3').hidden = true; }, 150); });
-  $('sugg3').addEventListener('mousedown', function(e){ e.preventDefault(); });
-  $('sugg3').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b) return;
-    $('sugg3').hidden = true; $('sugg3').innerHTML = '';
-    ajouterAppel(b.dataset.r);
-  });
   $('sugg2').addEventListener('mousedown', function(e){ e.preventDefault(); });   // garde le curseur dans la case
   $('sugg2').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
