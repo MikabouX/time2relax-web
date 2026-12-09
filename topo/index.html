@@ -124,7 +124,9 @@
   .sugg small{width:100%;font-size:11px;color:var(--muted)}
   .sugg button{border:0;border-radius:16px;background:var(--btn-on);color:var(--ink);font:600 13px inherit;padding:7px 12px;cursor:pointer}
   .sugg button b{color:var(--pri)}
-  .sugg2{padding:4px 0 2px} .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
+  .sugg2{padding:4px 0 2px}
+  textarea.confid{width:100%;margin-top:6px;font:inherit;font-size:13px;padding:7px 9px;border:1.5px dashed #b0611a;border-radius:10px;background:#fffaf3;color:var(--ink);resize:vertical}
+  @media (prefers-color-scheme: dark){ textarea.confid{background:#2a2117} } .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
   .add{display:flex;gap:6px;padding:6px 10px 4px}
   .add select,.add input{font:inherit;font-size:13px;border:1px solid #9aa3b1;border-radius:12px;padding:9px 8px;background:#fff;min-width:0}
   .add select{max-width:120px}
@@ -193,6 +195,8 @@
     <div class="cpbox" id="cpbox">
       <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Clique sur les questions ou tape-les ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
+      <textarea id="confid" rows="2" class="confid" autocomplete="off" placeholder="🔒 Infos confidentielles (jamais sauvegardées ni copiées)" aria-label="Infos confidentielles, jamais sauvegardées ni copiées"></textarea>
+      <div class="sugg sugg2" id="sugg3" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
@@ -842,6 +846,7 @@
   }
   function nouvelAppel(silence){
     S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
+    $('confid').value = ''; $('sugg3').hidden = true;
     $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
@@ -865,16 +870,16 @@
   $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
   // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
-  function fragmentNote(){
-    var t = $('cptxt'), v = t.value, fin = t.selectionStart == null ? v.length : t.selectionStart;
+  function fragmentNote(id){
+    var t = $(id || 'cptxt'), v = t.value, fin = t.selectionStart == null ? v.length : t.selectionStart;
     var debLigne = v.lastIndexOf('\n', fin - 1) + 1, ligne = v.slice(debLigne, fin);
     var m = /^(\s*[-–•]?\s*)(.*)$/.exec(ligne);
     return {deb: debLigne + m[1].length, fin: fin, txt: m[2], debLigne: debLigne};
   }
   // Cherche avec les derniers mots tapés (tous, puis de moins en moins) ; garde où commence le morceau trouvé.
   var NOTE_DEB = null;
-  function chercherNote(){
-    var f = fragmentNote(), deja = {};
+  function chercherNote(id){
+    var f = fragmentNote(id), deja = {};
     questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
     var mots = f.txt.split(/(\s+)/), liste = toutes().filter(function(r){ return !deja[r]; }).map(function(r){ return {r: r, n: sansAccent(r)}; });
     // mots = [mot, espace, mot, espace, …] : on essaie depuis le début de la ligne puis en retirant un mot à la fois
@@ -899,6 +904,24 @@
     }).join('');
     z.hidden = false;
   }
+  // Case confidentielle : gardée en mémoire seulement (ni enregistrée, ni envoyée, ni copiée), vidée à « Nouvel appel »
+  function suggererConf(){
+    var z = $('sugg3'), res = chercherNote('confid');
+    if (!res){ z.hidden = true; z.innerHTML = ''; return; }
+    z.innerHTML = res.l.map(function(x){
+      var i = x.n.indexOf(res.m[0]), r = x.r;
+      return '<button type="button" data-r="' + esc(r) + '">' + esc(r.slice(0, i)) + '<b>' + esc(r.slice(i, i + res.m[0].length)) + '</b>' + esc(r.slice(i + res.m[0].length)) + '</button>';
+    }).join('');
+    z.hidden = false;
+  }
+  $('confid').addEventListener('input', function(){ suggererConf(); $('nouvel').disabled = false; });
+  $('confid').addEventListener('blur', function(){ setTimeout(function(){ $('sugg3').hidden = true; }, 150); });
+  $('sugg3').addEventListener('mousedown', function(e){ e.preventDefault(); });
+  $('sugg3').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    $('sugg3').hidden = true; $('sugg3').innerHTML = '';
+    ajouterAppel(b.dataset.r);
+  });
   $('sugg2').addEventListener('mousedown', function(e){ e.preventDefault(); });   // garde le curseur dans la case
   $('sugg2').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;

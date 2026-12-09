@@ -48,3 +48,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Topo Admin : le Top 3 suit la période choisie (aujourd'hui, hier, 7 jours, 30 jours, dates libres), titre adapté.
 - Export (9/12/2026) : « Topo des questions du jour (date) », Top 3 / Tout, « Échantillon sur N appels », questions par appel (moyenne seule), cases Dom / HA / e-invoice / autre appelant seulement si cochées dans la fenêtre d'envoi, prénom en signature à la fin.
 - Topo Admin : bouton « 📤 Envoyer le Topo » (même message que la page Topo, période choisie, Top 3 / Tout, cases au choix), signature « Tous agents confondus (N agents) ».
+- Case « 🔒 Infos confidentielles » sous la note : en mémoire seulement (ni enregistrée, ni envoyée, ni copiée), vidée à « Nouvel appel » ; propose des raisons pendant la frappe (clic = ajoutée à l'appel, texte inchangé).
