@@ -263,6 +263,11 @@
   .calpop .fin{margin-top:8px;font-weight:700;color:#7a3e00}
   .calpop input{width:100%;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0}
   .calpop .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+  .calbtn .cact{font-weight:800;padding-right:6px;margin-right:6px;border-right:1px solid var(--line)}
+  .calbtn.blink{animation:calbl 1s steps(2,start) infinite}
+  @keyframes calbl{0%{background:#ffb347;border-color:#d9822b;color:#3a1d00}50%{background:#fff3e0}}
+  .calal{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:600;flex-wrap:wrap}
+  .calal input[type=number]{width:52px !important;margin:0 !important;padding:3px 5px !important;text-align:center}
   .hub .hubcp .cpbox{flex:0 1 260px}
   .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}

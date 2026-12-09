@@ -11,6 +11,33 @@
     var c = JSON.parse(localStorage.getItem('cal-cache') || 'null');
     if (c){ EVTS = c.e.map(function(x){ return {d: new Date(x[0]), f: new Date(x[1]), s: x[2]}; }); MAJ = new Date(c.t); }
   } catch (e) {}
+  // Alerte : clignote (et notification si permise) à chaque changement d'activité, et x minutes avant si réglé
+  var AL = {on: false, min: 5};
+  try { var al = JSON.parse(localStorage.getItem('cal-alerte') || 'null'); if (al) AL = al; } catch (e) {}
+  function sauverAl(){ try { localStorage.setItem('cal-alerte', JSON.stringify(AL)); } catch (e) {} }
+  function deja(k){
+    try { var f = JSON.parse(localStorage.getItem('cal-alerte-faite') || '{}'), now = Date.now();
+      Object.keys(f).forEach(function(x){ if (now - f[x] > 6 * 3600000) delete f[x]; });
+      if (f[k]) return true; f[k] = now; localStorage.setItem('cal-alerte-faite', JSON.stringify(f)); return false;
+    } catch (e) { return false; }
+  }
+  var BLINK = 0;
+  function alerter(titre, corps, cle){
+    BLINK = Date.now() + 60000;
+    VUES.forEach(function(v){ v.btn.classList.add('blink'); });
+    if (deja(cle)) return;   // un seul avertissement même si le simulateur et Topo sont ouverts
+    try { if (window.Notification && Notification.permission === 'granted') new Notification(titre, {body: corps, tag: cle, icon: '/topo/icon-192.png'}); } catch (e) {}
+  }
+  function verifier(){
+    if (BLINK && Date.now() > BLINK){ BLINK = 0; VUES.forEach(function(v){ v.btn.classList.remove('blink'); }); }
+    if (!AL.on || !LIEN) return;
+    var now = Date.now();
+    duJour().forEach(function(e){
+      var t = e.d.getTime(), m = Math.max(0, +AL.min || 0);
+      if (m && now >= t - m * 60000 && now < t - m * 60000 + 60000) alerter('Dans ' + m + ' min : ' + e.s, hm(e.d) + '–' + hm(e.f), 'av-' + t + '-' + m);
+      if (now >= t && now < t + 60000) alerter('Maintenant : ' + e.s, hm(e.d) + '–' + hm(e.f), 'go-' + t);
+    });
+  }
   function d2(n){ return String(n).padStart(2, '0'); }
   function hm(d){ return d2(d.getHours()) + ':' + d2(d.getMinutes()); }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
@@ -43,7 +70,9 @@
       (fin > now ? ' <span class="cfin">fin ' + hm(fin) + '</span>' : ' <span class="cfin">journée finie</span>');
   }
   // Heure actuelle à gauche du résumé
-  function dessiner(){ var h = '<span class="chr">' + hm(new Date()) + '</span> '; VUES.forEach(function(v){ v.txt.innerHTML = h + resume(); }); }
+  function dessiner(){
+    var now = new Date(), act = LIEN ? duJour().filter(function(e){ return e.d <= now && e.f > now; }).pop() : null;
+    var h = (act ? '<span class="cact">' + esc(act.s) + '</span>' : '') + '<span class="chr">' + hm(now) + '</span> ' + (AL.on && LIEN ? '🔔 ' : ''); VUES.forEach(function(v){ v.txt.innerHTML = h + resume(); }); verifier(); }
   function detail(v){
     var h;
     if (!LIEN){
@@ -56,10 +85,19 @@
       h = '<h4>3 avant</h4>' + (avant.length ? avant.map(function(e){ return ligne(e, e.f > now ? 'now' : 'passe'); }).join('') : '<div class="hint">—</div>') +
         '<h4>3 après</h4>' + (apres.length ? apres.map(function(e){ return ligne(e, ''); }).join('') : '<div class="hint">—</div>') +
         (j.length ? '<div class="fin">Fin de journée : ' + hm(j[j.length - 1].f) + '</div>' : '') +
+        '<label class="calal"><input type="checkbox" data-al' + (AL.on ? ' checked' : '') + '> M\'avertir <input type="number" min="0" max="60" data-almin value="' + (AL.min || 0) + '"> min avant chaque changement</label>' +
         '<div class="hint" style="margin-top:6px">' + (ERR ? '⚠️ ' + esc(ERR) + ' · ' : '') + (MAJ ? 'Mis à jour à ' + hm(MAJ) : '') + '</div>' +
         '<div class="acts"><button type="button" class="sec" data-c="oub">Oublier le lien</button><button type="button" class="sec" data-c="maj">↻ Actualiser</button><button type="button" class="grdbtn" data-c="x">Fermer</button></div>';
     }
     v.pop.innerHTML = h; v.pop.hidden = false;
+    var ca = v.pop.querySelector('[data-al]'), cm = v.pop.querySelector('[data-almin]');
+    if (ca){
+      ca.addEventListener('change', function(){
+        AL.on = ca.checked; sauverAl(); dessiner();
+        if (AL.on && window.Notification && Notification.permission === 'default') Notification.requestPermission();
+      });
+      cm.addEventListener('input', function(){ var n = Math.round(+cm.value); AL.min = isFinite(n) ? Math.max(0, Math.min(60, n)) : 0; sauverAl(); });
+    }
     var i = v.pop.querySelector('[data-in]'); if (i){ i.focus(); i.addEventListener('keydown', function(e){ if (e.key === 'Enter') enregistrer(v); }); }
   }
   function enregistrer(v){
@@ -91,12 +129,13 @@
   // Même lien entre le simulateur et Topo (même site) : on suit les changements faits dans un autre onglet
   window.addEventListener('storage', function(e){
     if (e.key === 'cal-lien'){ LIEN = e.newValue; if (!LIEN) EVTS = []; charger(false); }
+    if (e.key === 'cal-alerte'){ try { AL = JSON.parse(e.newValue || '{}'); } catch (x) {} dessiner(); }
   });
   window.Planning = {
     init: function(o){
       var v = {btn: o.btn, txt: o.txt, pop: o.pop}; VUES.push(v);
       URL_SB = o.url || URL_SB; KEY_SB = o.key || KEY_SB;
-      v.btn.addEventListener('click', function(e){ e.stopPropagation(); if (!v.pop.hidden){ v.pop.hidden = true; return; } detail(v); });
+      v.btn.addEventListener('click', function(e){ e.stopPropagation(); if (BLINK){ BLINK = 1; verifier(); } if (!v.pop.hidden){ v.pop.hidden = true; return; } detail(v); });
       v.pop.addEventListener('click', function(e){
         e.stopPropagation();
         var b = e.target.closest('[data-c]'); if (!b) return;
