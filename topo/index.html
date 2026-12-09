@@ -280,6 +280,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="../planning.js"></script>
+<script src="../maj.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1157,6 +1158,9 @@
     });
   });
 
+  // Mise à jour auto (maj.js) : tout est déjà gardé dans le navigateur ; on attend la fin de l'appel si un nom d'appelant est tapé
+  window.topoOccupe = function(){ return !!NOM_APPELANT; };
+  if (window.MAJ) MAJ.occupe = window.topoOccupe;
   // Dans le volet du simulateur : 🧰 remplace ce volet par celui des Outils
   if (window.parent !== window){ $('versOutils').hidden = false; $('versOutils').addEventListener('click', function(){ window.parent.postMessage({topoOutils: 1}, location.origin); }); }
   if (window.Planning) Planning.init({btn: $('calBtn'), txt: $('calTxt'), pop: $('calPop'), url: URL, key: KEY});

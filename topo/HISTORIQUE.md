@@ -72,3 +72,8 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 
 ## 2026-12-09 — Synonymes dans la note libre
 - « BBP » et « acompte » (acomptes, accompte) sont équivalents pour les propositions de raisons.
+
+## 2026-12-09 — Mise à jour automatique
+- maj.js (racine) : toutes les 5 min, détecte une nouvelle version en ligne et recharge la page quand elle est au repos (2 min sans clavier/souris ou onglet caché, pas dans un champ, pas de nom d’appelant tapé).
+- Simulateur : simulation, corrections de prix, ristourne, défilement et volet ouvert repris après le rechargement (sessionStorage « simu-maj »). Il surveille aussi /topo/.
+- Topo : tout est déjà gardé dans le navigateur.

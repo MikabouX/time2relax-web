@@ -1169,6 +1169,7 @@
 </main>
 
 <script src="../planning.js"></script>
+<script src="../maj.js"></script>
 <script>
 (function(){
   "use strict";
@@ -3190,6 +3191,11 @@
       rd.onload = function(){
         var d; try { d = JSON.parse(rd.result); } catch (e) { d = null; }
         if (!d || d.app !== 'simulateur-energie'){ alertBox('Ce fichier n\'est pas une simulation enregistrée.'); return; }
+        restaurer(d);
+      };
+      rd.readAsText(f);
+    }
+    function restaurer(d, fin){
         $('reset').click();
         $('cp').value = d.cp || ''; $('cp').dispatchEvent(new Event('input'));
         var essais = 0;
@@ -3201,11 +3207,18 @@
             while (box.querySelectorAll('.ctr').length < l.length) ctrAddRow(en);
             Array.prototype.forEach.call(box.querySelectorAll('.ctr'), function(row, i){ var o = l[i] || {}; Object.keys(o).forEach(function(k){ poser(row.querySelector('.' + k), o[k]); }); });
           });
- setTimeout(function(){ appliquer(d); ['e', 'g'].forEach(function(en){ var x = (d.ristourne || {})[en]; if (x){ VAL[en].ri = JSON.parse(JSON.stringify(x)); buildTable(en); } }); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); }, 600);   // 2e passage : listes remplies après les prix du mois
+ setTimeout(function(){ appliquer(d); ['e', 'g'].forEach(function(en){ var x = (d.ristourne || {})[en]; if (x){ VAL[en].ri = JSON.parse(JSON.stringify(x)); buildTable(en); } }); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); if (fin) fin(d); }, 600);   // 2e passage : listes remplies après les prix du mois
         })();
-      };
-      rd.readAsText(f);
     }
+    // Mise à jour auto (maj.js) : la simulation, la zone, le défilement et le volet ouvert sont repris après le rechargement
+    if (window.MAJ){
+      MAJ.chemins.push('/topo/');
+      MAJ.occupe = function(){ try { var w = $('topoFrame').contentWindow; return !!(w && w.topoOccupe && w.topoOccupe()); } catch (e) { return false; } };
+      MAJ.avant = function(){ var d = lire(); d.y = scrollY; d.volet = !$('topoPan').hidden ? 'topo' : !$('outils').hidden ? 'outils' : ''; d.val = VAL; sessionStorage.setItem('simu-maj', JSON.stringify(d)); };
+    }
+    try { var dm = JSON.parse(sessionStorage.getItem('simu-maj') || 'null'); sessionStorage.removeItem('simu-maj');
+      if (dm && dm.app === 'simulateur-energie') setTimeout(function(){ restaurer(dm, function(d){ if (d.val){ ['e', 'g'].forEach(function(en){ Object.keys(d.val[en] || {}).forEach(function(c){ VAL[en][c] = d.val[en][c]; }); buildTable(en); }); render(); } if (d.volet) $(d.volet === 'topo' ? 'topoBtn' : 'toolsBtn').click(); setTimeout(function(){ scrollTo(0, d.y || 0); }, 300); }); }, 0);
+    } catch (e) {}
     function alertBox(t){ var h = $('cpHint'); h.textContent = t; }
     $('simSave').addEventListener('click', enregistrer);
     $('simOpen').addEventListener('click', function(){ $('simFile').click(); });

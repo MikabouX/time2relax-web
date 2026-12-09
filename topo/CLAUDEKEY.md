@@ -88,3 +88,5 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Accès « teamcoach » depuis la page Topo (demandé puis annulé le 7/12/2026).
 - Calculatrice : historique aussi dans le simulateur.
 - Supprimer `topo_note` et la colonne `note` si plus jamais utilisés.
+
+- maj.js (racine) : rechargement auto quand une nouvelle version est en ligne ; hooks MAJ.avant / MAJ.occupe / MAJ.chemins ; window.topoOccupe() = nom d’appelant tapé.
