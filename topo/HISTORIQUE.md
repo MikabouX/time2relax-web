@@ -64,3 +64,8 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - ✕ en haut à droite de la note libre : efface la note (et le nom de l'appelant) sans enregistrer ni nouvel appel ; les raisons restent.
 - (9/12/2026) 📅 Planning Calabrio (`../planning.js`, partagé avec le simulateur) : bandeau fin dans l'en-tête ; lien gardé dans le navigateur (`cal-lien`, cache `cal-cache`), 3 activités suivantes + fin ; clic = 3 avant / 3 après / fin. Lecture directe sinon relais Supabase `cal-relais` (ne garde rien, hôtes Calabrio/Teleopti seulement).
 - (9/12/2026) Planning : événement en cours en gras à gauche de l'heure ; case « M'avertir x min avant chaque changement » (`cal-alerte`) : le bouton clignote 1 min (clic = arrêt) et notification du navigateur (si permise) x min avant et au changement ; un seul avertissement entre onglets (`cal-alerte-faite`).
+
+## 2026-12-09 — Topo ⇄ Outils
+- 🧰 dans l’en-tête de Topo (volet du simulateur) : remplace le volet Topo par celui des Outils.
+- Boutons de bascule dans les deux en-têtes (🧰 Outils / 📞 Raisons d’appel).
+- Volet Outils aussi large que Topo, outils en grille (code postal + ENGIE à gauche, outils en 2 colonnes à droite).

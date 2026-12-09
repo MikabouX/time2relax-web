@@ -431,6 +431,13 @@
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg,#f4f6fa);z-index:41;overflow:auto;padding:12px 14px 20px;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
   .dhead{display:flex;align-items:center;justify-content:space-between} .dhead h2{margin:0;font-size:18px}
   .drawer .tools{grid-template-columns:1fr}
+  .dsw{display:flex;gap:6px}
+  #outils{width:min(1280px,96vw)}
+  @media (min-width:900px){
+    #outils:not([hidden]){display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);grid-template-areas:"h h" "cp tl" "en tl" "en sf" "en lk";align-content:start;align-items:start;column-gap:14px}
+    #outils .dhead{grid-area:h} #outils #cpSlot{grid-area:cp} #outils #engieBox{grid-area:en} #outils .simfile{grid-area:sf}
+    #outils .tools{grid-area:tl;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #outils .t2rlink{grid-area:lk}
+  }
   .topopan{padding-bottom:0;gap:6px;overflow:hidden;width:min(1280px,96vw)} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
   .toolsbtn{white-space:nowrap}
   @media (max-width:560px){ #topoBtn .lgx{display:none} }
@@ -450,11 +457,11 @@
 </header>
 <div class="dback" id="dback" hidden></div>
 <aside class="drawer topopan" id="topoPan" aria-label="Raisons d'appel" hidden>
-  <div class="dhead"><h2>📞 Raisons d'appel</h2><button type="button" class="sec" id="topoClose" aria-label="Fermer">✕</button></div>
+  <div class="dhead"><h2>📞 Raisons d'appel</h2><span class="dsw"><button type="button" class="sec" id="topoToOutils" title="Passer aux outils">🧰 Outils</button><button type="button" class="sec" id="topoClose" aria-label="Fermer">✕</button></span></div>
   <iframe id="topoFrame" title="Topo : raisons d'appel" allow="clipboard-write"></iframe>
 </aside>
 <aside class="drawer" id="outils" aria-label="Outils" hidden>
-  <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
+  <div class="dhead"><h2>🧰 Outils</h2><span class="dsw"><button type="button" class="sec" id="outilsToTopo" title="Revenir aux raisons d'appel">📞 Raisons d'appel</button><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></span></div>
   <div class="dslot" id="cpSlot"></div>
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
@@ -3123,6 +3130,7 @@
       $('outils').hidden = true; $('dback').hidden = true; $('toolsBtn').setAttribute('aria-expanded', 'false');
     }
     $('toolsBtn').addEventListener('click', function(){ $('outils').hidden ? open() : close(); });
+    window.voletOutils = {open: open, close: close};
     $('grdBtn').addEventListener('click', open);
     $('engieBtn').addEventListener('click', function(){ open(); $('engieBox').open = true; $('engieBox').scrollIntoView({block: 'nearest'}); });
     $('engieBox').addEventListener('click', function(e){
@@ -3207,6 +3215,12 @@
     }
     function close(){ $('topoPan').hidden = true; if ($('outils').hidden) $('dback').hidden = true; $('topoBtn').setAttribute('aria-expanded', 'false'); }
     $('topoBtn').addEventListener('click', function(){ $('topoPan').hidden ? open() : close(); });
+    // Bascule Topo ⇄ Outils : le volet ouvert est remplacé par l'autre (même taille)
+    function versOutils(){ close(); window.voletOutils.open(); }
+    function versTopo(){ window.voletOutils.close(); open(); }
+    $('topoToOutils').addEventListener('click', versOutils);
+    $('outilsToTopo').addEventListener('click', versTopo);
+    window.addEventListener('message', function(ev){ var d = ev.data; if (d && d.topoOutils && ev.source === $('topoFrame').contentWindow) versOutils(); });
     $('topoClose').addEventListener('click', close);
     $('dback').addEventListener('click', close);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('topoPan').hidden) close(); });
