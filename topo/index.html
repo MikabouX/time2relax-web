@@ -53,6 +53,21 @@
   #apnom[hidden]{display:none}
   .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
   body.central #cible{display:none}
+  header h1{flex:0 0 auto !important}
+  .calw{flex:1;min-width:0;position:relative;display:flex;justify-content:flex-end}
+  .calbtn{font:inherit;font-size:12px;padding:2px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+  .calbtn b{color:var(--pri)} .calbtn .cfin{color:#b0611a;font-weight:700}
+  .calpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(340px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px 12px;font-size:13px;text-align:left}
+  .calpop h4{margin:6px 0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .calpop .ev{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+  .calpop .ev b{min-width:88px;font-variant-numeric:tabular-nums}
+  .calpop .ev.passe{color:var(--muted)} .calpop .ev.now{background:var(--pri-soft);border-radius:6px;padding:3px 4px}
+  .calpop .fin{margin-top:8px;font-weight:700;color:#b0611a}
+  .calpop .hint{text-align:left;padding:0}
+  .calpop input{width:100%;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:var(--card);color:var(--ink)}
+  .calpop .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+  .calpop .acts button{font:inherit;font-size:12.5px;border-radius:8px;padding:5px 10px;cursor:pointer;border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+  .calpop .acts .grdbtn{background:var(--pri);color:#fff;border-color:var(--pri)}
   .r{position:relative}
   .r .xb{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:8px;line-height:13px !important;font-size:9px !important;background:#fff;color:#8a92a0;border:1px solid #c9d0da;font-size:10px;line-height:16px;text-align:center;display:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .r.on .xb{display:block}
@@ -200,6 +215,7 @@
 <header>
   <img src="icon-180.png" alt="">
   <h1>Topo</h1>
+  <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
 </header>
 <div class="total">
@@ -255,6 +271,7 @@
 <footer><span id="etat"></span>Topo · <a href="../confidentialite/">Confidentialité</a> · Contact : mb.technogeek@atomicmail.io</footer>
 <div class="toast" id="toast"></div>
 
+<script src="../planning.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1125,6 +1142,7 @@
     });
   });
 
+  if (window.Planning) Planning.init({btn: $('calBtn'), txt: $('calTxt'), pop: $('calPop'), url: URL, key: KEY});
   nouveauJour();
   appliquerRef();
   dessiner();

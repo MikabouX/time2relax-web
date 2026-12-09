@@ -38,6 +38,9 @@ et des changements testés. Il travaille dans un centre de contact (sous-traitan
   🧾 Clôture (code, deux mini-listes, « - N. nom » ; code perso pour une raison non classée), ⭐ 5 fréquentes,
   🧮 calculatrice (parseur maison sans eval : + − × x ÷ : % parenthèses, € et 1.250,50 ; 🕘 historique) + TVA 0/6/21 %,
   🏢 n° d'entreprise (modulo 97, ouvre `kbopub…/toonondernemingps.html?lang=fr&ondernemingsnummer=…`).
+- En-tête : 📅 planning Calabrio (`/planning.js`, même widget dans la barre du haut du simulateur) : lien de partage MyTime
+  gardé dans le navigateur (`cal-lien`, `cal-cache`), 3 activités suivantes + heure de fin, détail 3 avant / 3 après.
+  Lecture directe, sinon Edge Function Supabase `cal-relais` (verify_jwt off, hôtes calabrio/teleopti seulement, ne garde rien).
 - Boutons (colonne droite) : catégories numérotées du programme (classement admin), code sur le bouton, compteur du jour,
   ✕ = retirer N encodages, appui long / clic droit = menu (retirer 1 ; renommer/supprimer seulement pour les non classées).
 - Export « Ma journée » : `Topo des questions du jour (date)`, Top 3 ou Tout (par catégorie), `Échantillon sur N appels`,

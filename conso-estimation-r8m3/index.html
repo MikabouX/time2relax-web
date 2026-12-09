@@ -249,6 +249,19 @@
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
+  .hubcp .calw{margin-left:auto;position:relative;flex:0 1 auto;min-width:0}
+  .hubcp .calw + .segpp{margin-left:0 !important}
+  .calbtn{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;max-width:440px;overflow:hidden;text-overflow:ellipsis;color:#1d2733}
+  .calbtn b{color:var(--accent)} .calbtn .cfin{color:#7a3e00;font-weight:700}
+  .calpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:10px 12px;font-size:13px}
+  .calpop h4{margin:6px 0 4px;font-size:12px;color:#5b6675;text-transform:uppercase;letter-spacing:.03em}
+  .calpop .ev{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #eef1f5}
+  .calpop .ev b{min-width:88px;font-variant-numeric:tabular-nums}
+  .calpop .ev.passe{color:#8a93a0}
+  .calpop .ev.now{background:#eef6ff;border-radius:6px;padding:3px 4px}
+  .calpop .fin{margin-top:8px;font-weight:700;color:#7a3e00}
+  .calpop input{width:100%;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0}
+  .calpop .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
   .hub .hubcp .cpbox{flex:0 1 260px}
   .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
@@ -518,7 +531,8 @@
       <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button><button type="button" class="grdbtn" id="engieBtn" title="ENGIE : compte, adresse, téléphone, guichets bpost">ENGIE ›</button>
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
-      <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
+      <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button>
+        <div class="calpop" id="calPop" hidden></div></span><span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
       <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur d'usage non professionnel : TVA 6 % et accises d'un particulier."><input type="checkbox" id="tva6"> TVA 6 %</label><button type="button" class="tva6i" id="tva6Btn" hidden aria-expanded="false" aria-controls="tva6Info">attestation usage privé ⓘ</button>
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
@@ -1140,6 +1154,7 @@
   <footer>Outil interne non officiel – les données saisies ne sont ni enregistrées ni envoyées, tout est calculé dans votre navigateur – sauf les prix que vous choisissez de proposer pour la liste (n'y indiquez aucune donnée de client). Les visites sont comptées de façon anonyme.</footer>
 </main>
 
+<script src="../planning.js"></script>
 <script>
 (function(){
   "use strict";
@@ -2811,6 +2826,8 @@
     });
     }
   })();
+  // ---------- Mon planning Calabrio (../planning.js : lien gardé sur cet ordinateur, relais qui ne garde rien) ----------
+  if (window.Planning) Planning.init({btn: $('calBtn'), txt: $('calTxt'), pop: $('calPop'), url: SB_URL, key: SB_KEY});
   // ---------- Banque-Carrefour des Entreprises : contrôle modulo 97 et fiche officielle ----------
   (function(){
     function num(t){
