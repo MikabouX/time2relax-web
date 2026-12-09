@@ -1087,8 +1087,15 @@
   // Code EAN (18 chiffres commençant par 54, espaces permis) dans la note : choix de la liste 4 proposés en premier
   var EAN_CHOIX = ['Info sur mon achat', 'Info sur mon contrat actuel', 'Take over', 'PRIV -> PRO', 'PRO -> PRIV'];
   function contientEAN(t){ return /(^|\D)54\d{16}(?!\d)/.test(String(t).replace(/(\d)[\s.]+(?=\d)/g, '$1')); }
+  // Mots équivalents dans la note libre (un mot du groupe trouve les raisons qui contiennent les autres)
+  var SYNONYMES = [['acompte', 'acomptes', 'accompte', 'accomptes', 'bbp']];
+  function avecSynonymes(mots){
+    var out = mots.slice();
+    mots.forEach(function(m){ SYNONYMES.forEach(function(g){ if (g.some(function(w){ return w === m || (m.length >= 3 && w.indexOf(m) === 0); })) g.forEach(function(w){ if (out.indexOf(w) < 0) out.push(w); }); }); });
+    return out;
+  }
   function suggererNote(){
-    var z = $('sugg2'), txt = $('cptxt').value, mots = motsDe(txt), ean = contientEAN(txt);
+    var z = $('sugg2'), txt = $('cptxt').value, mots = avecSynonymes(motsDe(txt)), ean = contientEAN(txt);
     if (!mots.length && !ean){ z.hidden = true; z.innerHTML = ''; return; }
     var deja = {}; questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
     var ex = {}; toutes().forEach(function(r){ ex[r.toLowerCase()] = r; });

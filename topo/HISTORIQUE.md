@@ -69,3 +69,6 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - 🧰 dans l’en-tête de Topo (volet du simulateur) : remplace le volet Topo par celui des Outils.
 - Boutons de bascule dans les deux en-têtes (🧰 Outils / 📞 Raisons d’appel).
 - Volet Outils aussi large que Topo, outils en grille (code postal + ENGIE à gauche, outils en 2 colonnes à droite).
+
+## 2026-12-09 — Synonymes dans la note libre
+- « BBP » et « acompte » (acomptes, accompte) sont équivalents pour les propositions de raisons.
