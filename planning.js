@@ -35,7 +35,7 @@
     duJour().forEach(function(e){
       var t = e.d.getTime(), m = Math.max(0, +AL.min || 0);
       if (m && now >= t - m * 60000 && now < t - m * 60000 + 60000) alerter('Dans ' + m + ' min : ' + e.s, hm(e.d) + '–' + hm(e.f), 'av-' + t + '-' + m);
-      if (now >= t && now < t + 60000) alerter('Maintenant : ' + e.s, hm(e.d) + '–' + hm(e.f), 'go-' + t);
+      if (now >= t && now < t + 60000) alerter('T\'es censé être en ' + e.s + ' 😉', hm(e.d) + '–' + hm(e.f), 'go-' + t);
     });
   }
   function d2(n){ return String(n).padStart(2, '0'); }
@@ -72,7 +72,7 @@
   // Heure actuelle à gauche du résumé
   function dessiner(){
     var now = new Date(), act = LIEN ? duJour().filter(function(e){ return e.d <= now && e.f > now; }).pop() : null;
-    var h = (act ? '<span class="cact">' + esc(act.s) + '</span>' : '') + '<span class="chr">' + hm(now) + '</span> ' + (AL.on && LIEN ? '🔔 ' : ''); VUES.forEach(function(v){ v.txt.innerHTML = h + resume(); }); verifier(); }
+    var h = (act ? '<span class="cact">T\'es censé être en <b>' + esc(act.s) + '</b></span>' : '') + '<span class="chr">' + hm(now) + '</span> ' + (AL.on && LIEN ? '🔔 ' : ''); VUES.forEach(function(v){ v.txt.innerHTML = h + resume(); }); verifier(); }
   function detail(v){
     var h;
     if (!LIEN){
