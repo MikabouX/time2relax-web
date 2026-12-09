@@ -1084,7 +1084,9 @@
   // elles restent affichées tant que leurs mots sont dans la note ; clic = raison ajoutée (le texte ne change pas).
   var MOTS_VIDES = {info: 1, infos: 1, sur: 1, les: 1, des: 1, une: 1, pour: 1, par: 1, mon: 1, mes: 1, son: 1, ses: 1, aux: 1, avec: 1, dans: 1, est: 1, pas: 1, plus: 1, que: 1, qui: 1, the: 1, and: 1, demande: 1, question: 1, autre: 1};
   function racine(a, b){ var i = 0; while (i < a.length && a.charAt(i) === b.charAt(i)) i++; return i; }   // « conteste » ~ « contestation »
-  function motsDe(t){ return sansAccent(t).split(/[^a-z0-9]+/).filter(function(w){ return w.length >= 3 && !MOTS_VIDES[w]; }); }
+  // Sigles de 2 lettres écrits en majuscules dans les raisons (HM, HA…) : reconnus aussi dans la note
+  function sigles(){ var o = {}; toutes().forEach(function(r){ (String(r).match(/\b[A-Z0-9]{2}\b/g) || []).forEach(function(x){ o[x.toLowerCase()] = 1; }); }); return o; }
+  function motsDe(t){ var sg = sigles(); return sansAccent(t).split(/[^a-z0-9]+/).filter(function(w){ return (w.length >= 3 || (w.length === 2 && sg[w])) && !MOTS_VIDES[w]; }); }
   // Code EAN (18 chiffres commençant par 54, espaces permis) dans la note : choix de la liste 4 proposés en premier
   var EAN_CHOIX = ['Info sur mon achat', 'Info sur mon contrat actuel', 'Take over', 'PRIV -> PRO', 'PRO -> PRIV'];
   function contientEAN(t){ return /(^|\D)54\d{16}(?!\d)/.test(String(t).replace(/(\d)[\s.]+(?=\d)/g, '$1')); }

@@ -77,3 +77,6 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - maj.js (racine) : toutes les 5 min, détecte une nouvelle version en ligne et recharge la page quand elle est au repos (2 min sans clavier/souris ou onglet caché, pas dans un champ, pas de nom d’appelant tapé).
 - Simulateur : simulation, corrections de prix, ristourne, défilement et volet ouvert repris après le rechargement (sessionStorage « simu-maj »). Il surveille aussi /topo/.
 - Topo : tout est déjà gardé dans le navigateur.
+
+## 2026-12-09 — Sigles de 2 lettres
+- Note libre : les sigles de 2 lettres écrits en majuscules dans les raisons (HM, HA…) sont reconnus (avant : 3 lettres minimum).
