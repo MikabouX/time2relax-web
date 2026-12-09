@@ -92,6 +92,20 @@
   .cl .perso button,.cl .ed{border:0;background:var(--pri);color:#fff;border-radius:7px;padding:4px 8px;font:600 11.5px inherit;cursor:pointer}
   .cl .ed{background:none;color:var(--muted);padding:2px 4px;font-size:13px}
   .cl .pt{font-size:9.5px;font-weight:700;color:#b0611a;margin-left:3px}
+  details.calc{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;text-align:left}
+  details.calc>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);list-style:none}
+  details.calc>summary::-webkit-details-marker{display:none}
+  details.calc>summary::before{content:"▸ "} details.calc[open]>summary::before{content:"▾ "}
+  .calc .crow2{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .calc input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+  .calc #calcIn{flex:1;font-variant-numeric:tabular-nums}
+  .calc .res{min-width:80px;font-size:17px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
+  .calc .tv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .calc .tv label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--muted);gap:2px;min-width:0}
+  .calc .tv input{width:100%}
+  .calc .kp{display:flex;gap:4px;margin-top:6px}
+  .calc .kp button{flex:1;border:1px solid var(--line);background:var(--btn);border-radius:8px;padding:5px 0;font:700 15px inherit;cursor:pointer;color:var(--ink)}
+  .calc .sm{border:0;background:none;color:var(--pri);font:600 12px inherit;cursor:pointer;padding:4px}
   .freq{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;text-align:left}
   .freq[hidden]{display:none}
   .freq .tt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
@@ -201,6 +215,17 @@
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="freq" id="freq" hidden></div>
+    <details class="calc" id="calc">
+      <summary>🧮 Calculatrice et TVA</summary>
+      <div class="crow2"><input id="calcIn" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 125,40 * 3 + 12 ou 200 - 15 %" aria-label="Calcul"><span class="res" id="calcRes">–</span></div>
+      <div class="kp" id="calcKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
+      <div class="tv">
+        <label>Hors TVA<input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
+        <label>TVAC 6 %<input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
+        <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
+      </div>
+      <div class="hint" style="text-align:left;padding:4px 0 0">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15. TVA : tape un montant, les deux autres se calculent.</div>
+    </details>
   </div>
 </div>
 <div id="zone"></div>
@@ -393,6 +418,66 @@
     z.hidden = false;
   }
   $('freq').addEventListener('click', function(e){ var b = e.target.closest('[data-fr]'); if (b) ajouterAppel(b.dataset.fr); });
+  // ---------- Calculatrice (+ − × ÷, parenthèses, %) et TVA, sans eval ----------
+  function nombreFr(t){ return parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); }
+  function affNb(x){ return x === null || !isFinite(x) ? '–' : (Math.round(x * 1e6) / 1e6).toLocaleString('fr-BE', {maximumFractionDigits: 6}); }
+  function calculer(src){
+    var t = String(src).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2');
+    if (!t) return null;
+    var i = 0;
+    function voir(){ return t.charAt(i); }
+    function expr(){
+      var v = terme();
+      while (voir() === '+' || voir() === '-'){
+        var op = t.charAt(i++), d = terme(true);
+        if (d.pct) d.v = v * d.v;          // 200 - 15 % = 200 - 30
+        v = op === '+' ? v + d.v : v - d.v;
+      }
+      return v;
+    }
+    function terme(av){
+      var f = facteur(), v = f.v, pct = f.pct;
+      while (voir() === '*' || voir() === '/'){
+        var op = t.charAt(i++), g = facteur(); pct = false;
+        v = op === '*' ? v * g.v : v / g.v;
+      }
+      return av ? {v: v, pct: pct} : v;
+    }
+    function facteur(){
+      var v, neg = false;
+      while (voir() === '-' || voir() === '+'){ if (t.charAt(i++) === '-') neg = !neg; }
+      if (voir() === '('){ i++; v = expr(); if (voir() === ')') i++; }
+      else { var m = /^\d*\.?\d+/.exec(t.slice(i)); if (!m) throw 0; v = parseFloat(m[0]); i += m[0].length; }
+      var pct = false; if (voir() === '%'){ i++; v = v / 100; pct = true; }
+      return {v: neg ? -v : v, pct: pct};
+    }
+    try { var res = expr(); return i === t.length && isFinite(res) ? res : null; } catch (e) { return null; }
+  }
+  function majCalc(){ $('calcRes').textContent = affNb(calculer($('calcIn').value)); }
+  $('calcIn').addEventListener('input', majCalc);
+  $('calcIn').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ var v = calculer(this.value); if (v !== null){ this.value = affNb(v).replace(/\s/g, ''); majCalc(); } }
+  });
+  $('calcKp').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var i = $('calcIn');
+    if (b.dataset.k === 'c'){ i.value = ''; majCalc(); i.focus(); return; }
+    if (b.dataset.k === 'cp'){ var v = calculer(i.value); if (v !== null) copierTexte(affNb(v).replace(/\s/g, '')).then(function(){ toast('Résultat copié'); }); return; }
+    var ouv = (i.value.match(/\(/g) || []).length - (i.value.match(/\)/g) || []).length;
+    var k = b.textContent === '( )' ? (ouv > 0 && !/[(+\-−×÷*\/]\s*$/.test(i.value) ? ')' : '(') : b.textContent;
+    i.value += (k === '(' || k === ')' ? k : ' ' + k + ' '); majCalc(); i.focus();
+  });
+  (function(){
+    var F = {tv0: 1, tv6: 1.06, tv21: 1.21};
+    Object.keys(F).forEach(function(id){
+      $(id).addEventListener('input', function(){
+        var v = calculer(this.value), h = v === null ? null : v / F[id];
+        Object.keys(F).forEach(function(o){ if (o !== id) $(o).value = h === null ? '' : affNb(h * F[o]); });
+      });
+    });
+  })();
+  $('calc').open = !!lire('topo-calc', false);
+  $('calc').addEventListener('toggle', function(){ ecrire('topo-calc', this.open); });
   function miniListe(n, i){ var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k === i ? ' class="on"' : '') + '></i>'; return '<span class="lst">' + h + '</span>'; }
   function dessinerCloture(qs){
     var z = $('clot');
