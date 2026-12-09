@@ -218,7 +218,7 @@
     <div class="cpbox" id="cpbox">
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
-      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button></div>
+      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur" style="flex:0 0 auto;padding:0 12px">💾</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="freq" id="freq" hidden></div>
@@ -852,7 +852,7 @@
         '<div class="opts expo" style="margin-bottom:10px"><span class="hint" style="padding:0;align-self:center">Ajouter :</span>' +
         [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].map(function(c){ return '<label class="flag"><input type="checkbox" data-e="' + c[0] + '"> ' + c[1] + '</label>'; }).join('') +
         '</div><pre></pre>' +
-        '<div class="acts"><button class="b" data-x>Fermer</button><button class="b" data-copy>Copier</button><button class="b f" data-send>Envoyer</button></div>', function(d, fermer){
+        '<div class="acts"><button class="b" data-x>Fermer</button><button class="b" data-copy>Copier</button><button class="b" data-file title="Enregistrer dans un fichier texte (.txt)">💾 Fichier</button><button class="b f" data-send>Envoyer</button></div>', function(d, fermer){
         function texte(){ return S.top3 ? texteTop3() : texteTout(); }
         function maj(){
           d.querySelectorAll('[data-s]').forEach(function(b){ b.classList.toggle('on', (b.dataset.s === '1') === !!S.top3); });
@@ -861,6 +861,7 @@
         d.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ S.top3 = b.dataset.s === '1'; sauver(); maj(); }; });
         d.querySelectorAll('[data-e]').forEach(function(x){ x.onchange = function(){ EXPO[x.dataset.e] = x.checked; x.parentNode.classList.toggle('on', x.checked); maj(); }; });
         d.querySelector('[data-x]').onclick = function(){ fermer(); };
+        d.querySelector('[data-file]').onclick = function(){ telecharger('Topo ' + cleJour(new Date()) + (S.top3 ? ' top 3' : '') + '.txt', texte()); };
         d.querySelector('[data-copy]').onclick = function(){
           var t = texte();
           (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast('Copié !'); }, function(){
@@ -978,6 +979,20 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function(ok, ko){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} a.remove(); r ? ok() : ko(); });
   }
+  // Enregistrement dans un fichier texte (téléchargé sur cet ordinateur, rien n'est envoyé)
+  function telecharger(nom, texte){
+    var a = document.createElement('a');
+    a.href = window.URL.createObjectURL(new Blob(['\ufeff' + texte.replace(/\n/g, '\r\n')], {type: 'text/plain;charset=utf-8'}));
+    a.download = nom.replace(/[\\/:*?"<>|]/g, '-');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ window.URL.revokeObjectURL(a.href); }, 2000);
+    toast('Fichier enregistré : ' + a.download);
+  }
+  $('fichierAppel').addEventListener('click', function(){
+    var t = texteAppel(); if (!t.trim()){ toast("Rien à enregistrer pour cet appel"); return; }
+    var d = new Date();
+    telecharger('Appel ' + cleJour(d) + ' ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + '.txt', t);
+  });
   function nouvelAppel(silence){
     S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
     $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
