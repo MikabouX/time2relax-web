@@ -57,6 +57,13 @@
   body:not(.admin) td.del, body:not(.admin) th.del{display:none}
   tr.sel td{background:#eef4fd}
   [hidden]{display:none!important}
+  dialog.env{border:0;border-radius:16px;padding:18px;width:min(560px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog.env::backdrop{background:rgba(15,20,30,.4)}
+  dialog.env h3{margin:0 0 10px}
+  dialog.env pre{white-space:pre-wrap;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#f6f8fb;border-radius:10px;padding:10px;max-height:52vh;overflow:auto;margin:10px 0}
+  .envopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .envopts label{display:flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:16px;padding:3px 10px;font-size:13px;font-weight:600;cursor:pointer}
+  .envopts label.on{border-color:#d9822b;background:#fde9d4;color:#7a3e00}
   .nt{font-size:12px;color:#5b6575;margin-top:2px;white-space:pre-wrap}
 </style>
 </head>
@@ -81,7 +88,8 @@
 
   <div id="app" hidden style="display:grid;gap:14px">
     <section class="card top3">
-      <h2>🏆 Top 3 des raisons d'appel <span id="top3P">du jour</span> <span class="hint">(toutes les personnes)</span></h2>
+      <div class="row" style="margin-top:0"><h2 style="margin:0;flex:1">🏆 Top 3 des raisons d'appel <span id="top3P">du jour</span> <span class="hint">(toutes les personnes)</span></h2>
+        <button class="main" id="envoyerTopo" title="Même message que l'envoi de la page Topo, pour la période choisie">📤 Envoyer le Topo</button></div>
       <ol id="top3"></ol>
     </section>
     <section class="card">
@@ -323,6 +331,63 @@
   }
   function varTxt(v){ return v && v.length > 1 ? ' <span class="var" title="' + esc(v.join(' · ')) + '">(+' + (v.length - 1) + ' variante' + (v.length > 2 ? 's' : '') + ')</span>' : ''; }
   // Top 3 du jour, toutes les personnes confondues
+  // ---------- Envoi du Topo (même structure que la page Topo, tous agents confondus, période choisie) ----------
+  function jlong(iso_){ var d = new Date(iso_ + 'T12:00:00'); return ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d.getDay()] + ' ' + deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function titreTopo(){
+    var du = $('du').value, au = $('au').value;
+    return du === au ? 'Topo des questions du jour (' + jlong(du) + ')' : 'Topo des questions du ' + jlong(du) + ' au ' + jlong(au);
+  }
+  function texteEnvoi(top3_, ex){
+    var l = DATA, m = {}, out = [titreTopo(), ''];
+    l.forEach(function(x){ var g = finale(x.g); m[g] = (m[g] || 0) + 1; });
+    var tri = Object.keys(m).sort(function(a, b){ return m[b] - m[a] || a.localeCompare(b, 'fr'); });
+    if (top3_){
+      out.push('Top 3');
+      tri.slice(0, 3).forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+    } else {
+      var parCat = {};
+      tri.forEach(function(r){ var c = codeDe(r), k = c ? CODE[c].cat : 99; (parCat[k] = parCat[k] || []).push(r); });
+      Object.keys(parCat).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k, i){
+        var rs = parCat[k], st = rs.reduce(function(s_, r){ return s_ + m[r]; }, 0);
+        if (i) out.push('');
+        out.push((k === 99 ? 'Non classé' : k + ' · ' + CODE[codeDe(rs[0])].cat_nom) + ' (' + st + ')');
+        rs.forEach(function(r){ var c = codeDe(r); out.push('• ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+      });
+    }
+    var aps = {}; l.forEach(function(x){ var k = x.appel || x.id; if (!aps[k]) aps[k] = x; });
+    var apl = Object.keys(aps).map(function(k){ return aps[k]; }), nAp = apl.length;
+    out.push('', 'Échantillon sur ' + nAp + ' appel' + (nAp > 1 ? 's' : ''),
+      'Questions par appel : ' + (nAp ? (l.length / nAp).toFixed(1).replace('.', ',') : '0') + ' en moyenne');
+    var cases = [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].filter(function(c){ return ex[c[0]]; })
+      .map(function(c){ return c[1] + ' : ' + apl.filter(function(x){ return x[c[0]]; }).length; });
+    if (cases.length) out.push(cases.join(' · '));
+    var ag = {}; l.forEach(function(x){ ag[x.agent || ''] = 1; }); var nAg = Object.keys(ag).length;
+    out.push('', 'Tous agents confondus (' + nAg + ' agent' + (nAg > 1 ? 's' : '') + ')');
+    return out.join('\n');
+  }
+  $('envoyerTopo').addEventListener('click', function(){
+    if (!DATA.length){ msg('msg', 'Rien à envoyer sur cette période.', 'err'); return; }
+    var top3_ = true, ex = {}, d = document.createElement('dialog'); d.className = 'env';
+    d.innerHTML = '<h3>📤 Topo à envoyer</h3><div class="row" style="margin:0 0 8px"><span class="seg2"><button data-t="1" class="on">Top 3</button><button data-t="0">Tout</button></span></div>' +
+      '<div class="envopts"><span class="hint">Ajouter :</span>' + [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].map(function(c){ return '<label><input type="checkbox" data-e="' + c[0] + '"> ' + c[1] + '</label>'; }).join('') + '</div>' +
+      '<pre></pre><div class="row" style="justify-content:flex-end"><span class="msg" data-m></span><button class="sec" data-x>Fermer</button><button class="sec" data-c>Copier</button><button class="main" data-s>Envoyer</button></div>';
+    document.body.appendChild(d);
+    function maj(){ d.querySelector('pre').textContent = texteEnvoi(top3_, ex); d.querySelectorAll('[data-t]').forEach(function(b){ b.classList.toggle('on', (b.dataset.t === '1') === top3_); }); }
+    d.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ top3_ = b.dataset.t === '1'; maj(); }; });
+    d.querySelectorAll('[data-e]').forEach(function(x){ x.onchange = function(){ ex[x.dataset.e] = x.checked; x.parentNode.classList.toggle('on', x.checked); maj(); }; });
+    function fermer(){ d.close(); d.remove(); }
+    d.addEventListener('close', function(){ if (d.parentNode) d.remove(); });
+    d.querySelector('[data-x]').onclick = fermer;
+    d.querySelector('[data-c]').onclick = function(){
+      navigator.clipboard.writeText(texteEnvoi(top3_, ex)).then(function(){ d.querySelector('[data-m]').textContent = '✓ Copié'; }, function(){ d.querySelector('[data-m]').textContent = 'Copie impossible'; });
+    };
+    d.querySelector('[data-s]').onclick = function(){
+      var t = texteEnvoi(top3_, ex), sujet = titreTopo();
+      if (navigator.share) navigator.share({title: sujet, text: t}).catch(function(){});
+      else location.href = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(t);
+    };
+    maj(); d.showModal();
+  });
   function libPeriode(){
     var du = $('du').value, au = $('au').value, d = new Date(), auj = iso(d); d.setDate(d.getDate() - 1); var hier = iso(d);
     if (du === au) return du === auj ? 'du jour' : du === hier ? "d'hier" : 'du ' + jl(du);
