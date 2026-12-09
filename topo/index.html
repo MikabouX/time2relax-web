@@ -438,7 +438,7 @@
   function nombreFr(t){ return parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); }
   function affNb(x){ return x === null || !isFinite(x) ? '–' : (Math.round(x * 1e6) / 1e6).toLocaleString('fr-BE', {maximumFractionDigits: 6}); }
   function calculer(src){
-    var t = String(src).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2');
+    var t = String(src).replace(/[×xX]/g, '*').replace(/[÷:]/g, '/').replace(/−/g, '-').replace(/[\s€]+/g, '').replace(/\.(?=\d{3}(\D|$))(?=.*,)/g, '').replace(/(\d),(\d)/g, '$1.$2');
     if (!t) return null;
     var i = 0;
     function voir(){ return t.charAt(i); }

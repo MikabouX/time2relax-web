@@ -211,8 +211,10 @@
   .hrtool label{display:flex;align-items:center;gap:6px;font-size:14px}
   .calctool #cxIn{flex:1 1 160px;min-width:0;font-variant-numeric:tabular-nums}
   .bcetool #bceIn{flex:1 1 140px;min-width:0;font-variant-numeric:tabular-nums}
-  .rgcalc{margin:6px 0 8px;padding:6px 8px;border:1px dashed #cfe6df;border-radius:10px;background:#f6fbf9}
-  .rcxres{font-size:16px;color:#23897d;min-width:60px;font-variant-numeric:tabular-nums}
+  .hubcalc{display:flex;align-items:center;gap:5px}
+  .hubcalc input{width:120px !important;font-variant-numeric:tabular-nums;padding:4px 6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px}
+  .rcxres{font-size:14px;color:#23897d;min-width:44px;margin-right:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hubcalc .grdbtn{padding:3px 7px;font-size:12px}
   .cxkp{display:flex;gap:4px;flex:1 0 100%}
   .cxkp button{flex:1;border:1px solid var(--line);background:#f2f5f9;border-radius:8px;padding:5px 0;font:700 14px inherit;cursor:pointer}
   .hrout{font-size:20px;font-weight:700;color:#24508f;font-variant-numeric:tabular-nums}
@@ -545,6 +547,8 @@
         <label class="hk">m³<input type="text" inputmode="decimal" class="px gm3" id="hubM3" maxlength="7" title="Consommation de gaz en m³"></label>
         <label class="hk">× coef.<input type="text" inputmode="decimal" class="px gcf" id="hubGf" value="11,55" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></label>
       </span>
+      <span class="hksep" aria-hidden="true"></span>
+      <span class="kgrp hubcalc" title="Calculatrice : + − × ÷ (x ou : aussi), parenthèses, %. Entrée = garder le résultat."><span class="kt" style="font-size:13px">🧮</span><input type="text" inputmode="decimal" id="rcxIn" autocomplete="off" placeholder="11x125+30" aria-label="Calcul"><b class="rcxres" id="rcxRes">–</b><button type="button" class="grdbtn" id="rcxPut" title="Mettre le résultat dans « Acomptes versés » (régularisation)">→ acomptes</button></span>
       <span class="hint gfnote" id="hubGfNote" hidden></span>
       <span class="hint" id="hubHint" hidden>Vide : l'estimation est utilisée.</span>
     </div>
@@ -941,10 +945,6 @@
         <div class="row rgPrj" hidden style="margin-top:10px"><span class="clbl">Acompte actuel</span><input type="text" inputmode="decimal" class="px" id="rgAcM" style="width:90px"> <span>€ TVAC par mois (électricité + gaz) : remplit le total ci-dessous (11 acomptes sur 1 an, la 12e facture est la régularisation)</span></div>
         <div class="row" style="margin-top:10px"><span class="clbl">Acomptes versés</span><input type="text" class="px" id="rgAc" style="width:190px" placeholder="ex. 3x150 + 10x105" autocomplete="off"> <b id="rgAcC" style="white-space:nowrap" aria-live="polite"></b> <span id="rgAcU">€ TVAC au total sur la période</span> <button type="button" class="sec" id="rgAcX" hidden>🗑 Effacer</button></div>
         <div class="hint" style="margin:-2px 0 4px">Un total ou un calcul : 3x150 + 10x105</div>
-        <div class="rgcalc">
-          <div class="row" style="margin:4px 0"><span class="clbl">🧮 Calculatrice</span><input type="text" inputmode="decimal" id="rcxIn" autocomplete="off" placeholder="ex. 11 * 125 + 2 * 15" aria-label="Calcul" style="width:190px"> <b class="rcxres" id="rcxRes">–</b> <button type="button" class="sec" id="rcxPut" title="Mettre le résultat dans « Acomptes versés »">↑ Dans les acomptes</button></div>
-          <div class="cxkp" id="rcxKp" style="max-width:420px"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
-        </div>
         <details class="explain ocr" id="ocrBox">
           <summary>Calculer les acomptes depuis une capture d'écran des paiements</summary>
           <div class="ocrdrop" id="ocrDrop" tabindex="0">Collez ici la capture (<b>Ctrl+V</b>) ou glissez l'image<br><small>Sélectionnez les lignes des acomptes avec leurs frais (Win+Maj+S), ou <label class="ocrpick">choisissez une image<input type="file" accept="image/*" id="ocrFile" hidden></label></small></div>
@@ -2772,7 +2772,7 @@
   (function(){
     function aff(x){ return x === null || !isFinite(x) ? '–' : (Math.round(x * 1e6) / 1e6).toLocaleString('fr-BE', {maximumFractionDigits: 6}); }
     function calc(src){
-      var t = String(src).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2');
+      var t = String(src).replace(/[×xX]/g, '*').replace(/[÷:]/g, '/').replace(/−/g, '-').replace(/[\s€]+/g, '').replace(/\.(?=\d{3}(\D|$))(?=.*,)/g, '').replace(/(\d),(\d)/g, '$1.$2');
       if (!t) return null;
       var i = 0;
       function voir(){ return t.charAt(i); }
@@ -2790,17 +2790,18 @@
     }
     window.cxCalc = calc; window.cxAff = aff;
     installer('cxIn', 'cxRes', 'cxKp');
-    installer('rcxIn', 'rcxRes', 'rcxKp');
+    installer('rcxIn', 'rcxRes', null);
     $('rcxPut').addEventListener('click', function(){
       var v = calc($('rcxIn').value); if (v === null) return;
       var a = $('rgAc'); a.value = String(Math.round(v * 100) / 100).replace('.', ','); a.dispatchEvent(new Event('input', {bubbles: true}));
+      var z = document.querySelector('.zbtn[data-zone="reg"]'); if (z && !z.classList.contains('on') && z.getAttribute('aria-selected') !== 'true') z.click();
     });
     function installer(inId, resId, kpId){
     var inp = $(inId);
     function maj(){ $(resId).textContent = aff(calc(inp.value)); }
     inp.addEventListener('input', maj);
     inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); var v = calc(inp.value); if (v !== null){ inp.value = aff(v).replace(/\s/g, ''); maj(); } } });
-    $(kpId).addEventListener('click', function(e){
+    if (kpId) $(kpId).addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k === 'c'){ inp.value = ''; maj(); inp.focus(); return; }
       if (b.dataset.k === 'cp'){ var v = calc(inp.value); if (v !== null && navigator.clipboard) navigator.clipboard.writeText(aff(v).replace(/\s/g, '')); return; }
