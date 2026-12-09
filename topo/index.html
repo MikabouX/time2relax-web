@@ -1027,7 +1027,7 @@
   $('ha').addEventListener('change', majCases);
   $('einv').addEventListener('change', majCases);
   $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
-  $('cptxt').addEventListener('input', function(){ $('effNote').hidden = !this.value.trim(); assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
+  $('cptxt').addEventListener('input', function(){ $('effNote').hidden = !this.value.trim(); assurerAppel().txt = this.value; $('copier').disabled = !(this.value.trim() || S.appel.autre); sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
   // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
   function fragmentNote(id){
