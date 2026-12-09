@@ -53,3 +53,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - (9/12/2026) La case de texte devient la **note libre** : gardée dans ce navigateur (localStorage, `S.appel.txt`) même après rafraîchissement, effacée à « Nouvel appel », jamais envoyée au serveur (plus de `note` envoyée). Les raisons viennent des pastilles. Texte copié : « Appelant : Nom » (seulement si autre appelant), « - raison » par raison, puis la note libre.
 - (9/12/2026) Case 🔒 confidentielle (jaune) retirée.
 - (9/12/2026) Boutons de raisons compacts (26 px, une ligne, nom complet au survol). Case « 🏢 N° d'entreprise » sous la calculatrice : contrôle modulo 97, « 🔎 BCE » ouvre la fiche kbopub (rien gardé ni envoyé). Même outil dans le volet Outils du simulateur.
+- (9/12/2026) N° d'entreprise : bloc séparé tout en bas, sans texte d'aide (case verte = valide, rouge = invalide) ; aide de la calculatrice retirée.

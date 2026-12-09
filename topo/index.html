@@ -98,6 +98,8 @@
   .calc input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
   .calc #calcIn{flex:1;font-variant-numeric:tabular-nums}
   .calc #bceIn{flex:1;font-variant-numeric:tabular-nums}
+  .calc #bceIn.ok{border-color:#23805a;background:#effaf4} .calc #bceIn.ko{border-color:#c0392b;background:#fdf0ee}
+  .calc.bce{border-top:2px solid var(--line);margin-top:10px;padding-top:8px}
   .calc .res{min-width:80px;font-size:17px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
   .calc .tv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
   .calc .tv label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--muted);gap:2px;min-width:0}
@@ -220,9 +222,9 @@
         <label>TVAC 6 %<input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
         <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       </div>
-      <div class="crow2 bce"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise"><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
-      <div class="hint" id="bceMsg" style="text-align:left;padding:2px 0 0"></div>
-      <div class="hint" style="text-align:left;padding:4px 0 0">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15. TVA : tape un montant, les deux autres se calculent.</div>
+    </div>
+    <div class="calc bce">
+      <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
     </div>
   </div>
 </div>
@@ -484,7 +486,7 @@
     var ok = 97 - (parseInt(d.slice(0, 8), 10) % 97) === parseInt(d.slice(8), 10);
     return {ok: ok, d: d, f: d.slice(0, 4) + '.' + d.slice(4, 7) + '.' + d.slice(7), msg: ok ? '' : 'Numéro invalide (chiffres de contrôle)'};
   }
-  function bceMaj(){ var n = bceNum($('bceIn').value); $('bceMsg').textContent = n.ok ? '✓ ' + n.f + ' : « 🔎 BCE » ouvre la fiche officielle' : n.msg; $('bceGo').disabled = !n.ok; }
+  function bceMaj(){ var v = $('bceIn').value.trim(), n = bceNum(v); $('bceIn').classList.toggle('ok', n.ok); $('bceIn').classList.toggle('ko', !!v && !n.ok); $('bceGo').disabled = !n.ok; }
   function bceOuvrir(){
     var n = bceNum($('bceIn').value); if (!n.ok) return;
     window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener');
