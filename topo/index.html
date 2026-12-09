@@ -29,7 +29,11 @@
   .total small{font-size:12px}
   .total .last{font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .copier{margin-top:6px;border:0;border-radius:18px;background:var(--pri);color:#fff;font:600 14px inherit;padding:8px 16px;cursor:pointer}
-  .cpbox{margin-top:6px} .cpbox[hidden]{display:none}
+  .cpbox{margin-top:6px;position:relative} .cpbox[hidden]{display:none}
+  .cpbox .clr{position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:11px;background:rgba(0,0,0,.07);color:#6a7383;font-size:12px;line-height:22px;padding:0;cursor:pointer;z-index:1}
+  .cpbox .clr:hover{background:#c0392b;color:#fff}
+  .cpbox .clr[hidden]{display:none}
+  .cpbox textarea{padding-right:32px !important}
   .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
   .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
@@ -216,6 +220,7 @@
     <input id="apnom" type="text" autocomplete="off" placeholder="(Jamais sauvegardé - seulement copié)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="cpbox" id="cpbox">
+      <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur" style="flex:0 0 auto;padding:0 12px">💾</button></div>
@@ -902,6 +907,7 @@
     dessinerCloture(qs);
     dessinerFreq(qs);
     suggererNote();
+    $('effNote').hidden = !$('cptxt').value.trim();
     $('selz').innerHTML = qs.length ? qs.map(function(e){ var c = codeDe(e.r);
       return '<span class="ch">' + (c ? '<small>' + c + '</small>' : '') + esc(e.r) + '<button type="button" data-ann="' + e.id + '" title="Supprimer « ' + esc(e.r) + ' » de l\'appel" aria-label="Supprimer">✕</button></span>';
     }).join('') : '<span class="vide2">Aucune raison sélectionnée</span>';
@@ -988,6 +994,12 @@
     setTimeout(function(){ window.URL.revokeObjectURL(a.href); }, 2000);
     toast('Fichier enregistré : ' + a.download);
   }
+  $('effNote').addEventListener('click', function(){
+    $('cptxt').value = ''; if (S.appel){ S.appel.txt = ''; sauver(); }
+    NOM_APPELANT = ''; $('apnom').value = '';
+    $('sugg2').hidden = true; $('sugg2').innerHTML = '';
+    dessiner(); $('cptxt').focus();
+  });
   $('fichierAppel').addEventListener('click', function(){
     var t = texteAppel(); if (!t.trim()){ toast("Rien à enregistrer pour cet appel"); return; }
     var d = new Date();
@@ -1015,7 +1027,7 @@
   $('ha').addEventListener('change', majCases);
   $('einv').addEventListener('change', majCases);
   $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
-  $('cptxt').addEventListener('input', function(){ assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
+  $('cptxt').addEventListener('input', function(){ $('effNote').hidden = !this.value.trim(); assurerAppel().txt = this.value; sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
   // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
   function fragmentNote(id){
@@ -1047,10 +1059,15 @@
   var MOTS_VIDES = {info: 1, infos: 1, sur: 1, les: 1, des: 1, une: 1, pour: 1, par: 1, mon: 1, mes: 1, son: 1, ses: 1, aux: 1, avec: 1, dans: 1, est: 1, pas: 1, plus: 1, que: 1, qui: 1, the: 1, and: 1, demande: 1, question: 1, autre: 1};
   function racine(a, b){ var i = 0; while (i < a.length && a.charAt(i) === b.charAt(i)) i++; return i; }   // « conteste » ~ « contestation »
   function motsDe(t){ return sansAccent(t).split(/[^a-z0-9]+/).filter(function(w){ return w.length >= 3 && !MOTS_VIDES[w]; }); }
+  // Code EAN (18 chiffres commençant par 54, espaces permis) dans la note : choix de la liste 4 proposés en premier
+  var EAN_CHOIX = ['Info sur mon achat', 'Info sur mon contrat actuel', 'Take over', 'PRIV -> PRO', 'PRO -> PRIV'];
+  function contientEAN(t){ return /(^|\D)54\d{16}(?!\d)/.test(String(t).replace(/(\d)[\s.]+(?=\d)/g, '$1')); }
   function suggererNote(){
-    var z = $('sugg2'), mots = motsDe($('cptxt').value);
-    if (!mots.length){ z.hidden = true; z.innerHTML = ''; return; }
+    var z = $('sugg2'), txt = $('cptxt').value, mots = motsDe(txt), ean = contientEAN(txt);
+    if (!mots.length && !ean){ z.hidden = true; z.innerHTML = ''; return; }
     var deja = {}; questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
+    var ex = {}; toutes().forEach(function(r){ ex[r.toLowerCase()] = r; });
+    var prio = ean ? EAN_CHOIX.map(function(r){ return ex[r.toLowerCase()] || r; }).filter(function(r){ return !deja[r]; }) : [];
     var l = toutes().filter(function(r){ return !deja[r]; }).map(function(r){
       var rm = motsDe(r), trouves = [];
       rm.forEach(function(w){
@@ -1059,11 +1076,12 @@
       });
       return {r: r, n: trouves.length, p: rm.length ? trouves.length / rm.length : 0, t: trouves};
     }).filter(function(x){ return x.n > 0; })
-      .sort(function(a, b){ return b.n - a.n || b.p - a.p || a.r.length - b.r.length || a.r.localeCompare(b.r, 'fr'); }).slice(0, 5);
+      .sort(function(a, b){ return b.n - a.n || b.p - a.p || a.r.length - b.r.length || a.r.localeCompare(b.r, 'fr'); });
+    l = prio.map(function(r){ return {r: r, t: ['EAN'], ean: true}; }).concat(l.filter(function(x){ return prio.indexOf(x.r) < 0; })).slice(0, 5);
     if (!l.length){ z.hidden = true; z.innerHTML = ''; return; }
     z.innerHTML = l.map(function(x){
       var c = codeDe(x.r);
-      return '<button type="button" data-r="' + esc(x.r) + '" title="Mots trouvés : ' + esc(x.t.join(', ')) + '">' + (c ? '<small style="font-size:10px;font-weight:800;color:var(--pri);margin-right:4px">' + c + '</small>' : '') + esc(x.r) + '</button>';
+      return '<button type="button" data-r="' + esc(x.r) + '" title="' + (x.ean ? 'Code EAN dans la note' : 'Mots trouvés : ' + esc(x.t.join(', '))) + '"' + (x.ean ? ' style="border-color:#d9822b"' : '') + '>' + (c ? '<small style="font-size:10px;font-weight:800;color:var(--pri);margin-right:4px">' + c + '</small>' : '') + esc(x.r) + '</button>';
     }).join('');
     z.hidden = false;
   }

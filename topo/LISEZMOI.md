@@ -58,3 +58,5 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - (9/12/2026) Propositions de la note libre d'après TOUT le texte (tapé ou collé, mots n'importe où, racines « conteste » ~ « contestation », sans accents, mots vides ignorés) : 5 au plus, restent affichées tant que les mots sont dans la note ; clic = raison ajoutée, la note ne change pas.
 - (9/12/2026) 💾 Fichier texte : bouton 💾 à côté de « Nouvel appel » (texte de l'appel → « Appel AAAA-MM-JJ HHhMM.txt ») et « 💾 Fichier » dans la fenêtre d'export (« Topo AAAA-MM-JJ [top 3].txt »). Téléchargé sur l'ordinateur, rien d'envoyé.
 - (9/12/2026) Texte copié (et 💾 de l'appel) : seulement « Appelant : Nom » si autre appelant, puis la note libre. Les raisons restent pour le Topo (export, admin).
+- (9/12/2026) Code EAN (18 chiffres commençant par 54) dans la note : propositions de la liste 4 en premier (Info sur mon achat 4.1, Info sur mon contrat actuel 4.2, Take over, PRIV -> PRO, PRO -> PRIV) ; deux raisons ajoutées au classement (4.1, 4.2).
+- ✕ en haut à droite de la note libre : efface la note (et le nom de l'appelant) sans enregistrer ni nouvel appel ; les raisons restent.
