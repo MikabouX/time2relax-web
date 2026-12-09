@@ -210,6 +210,7 @@
   .hrtool input{width:90px;font:inherit;padding:5px 8px;border:1px solid #c9d8ef;border-radius:8px}
   .hrtool label{display:flex;align-items:center;gap:6px;font-size:14px}
   .calctool #cxIn{flex:1 1 160px;min-width:0;font-variant-numeric:tabular-nums}
+  .bcetool #bceIn{flex:1 1 140px;min-width:0;font-variant-numeric:tabular-nums}
   .cxkp{display:flex;gap:4px;flex:1 0 100%}
   .cxkp button{flex:1;border:1px solid var(--line);background:#f2f5f9;border-radius:8px;padding:5px 0;font:700 14px inherit;cursor:pointer}
   .hrout{font-size:20px;font-weight:700;color:#24508f;font-variant-numeric:tabular-nums}
@@ -480,6 +481,12 @@
       <div class="hrout" id="cxRes">–</div>
       <div class="cxkp" id="cxKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
       <span class="hint">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15.</span>
+    </div>
+    <div class="tool bcetool" aria-label="Banque-Carrefour des Entreprises">
+      <strong>N° d'entreprise (BCE)</strong>
+      <input type="text" inputmode="numeric" id="bceIn" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise">
+      <button type="button" class="sec" id="bceGo" disabled>🔎 Fiche BCE</button>
+      <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
     </div>
     <div class="tool hrtool" aria-label="Heures de récupération">
       <strong>HR helper</strong>
@@ -2788,6 +2795,21 @@
       inp.value += (k === '(' || k === ')' ? k : ' ' + k + ' '); maj(); inp.focus();
     });
   })();
+  // ---------- Banque-Carrefour des Entreprises : contrôle modulo 97 et fiche officielle ----------
+  (function(){
+    function num(t){
+      var d = String(t || '').replace(/^\s*BE/i, '').replace(/\D/g, '');
+      if (d.length === 9) d = '0' + d;
+      if (d.length !== 10 || !/^[01]/.test(d)) return {ok: false, msg: d ? '10 chiffres, commençant par 0 ou 1' : "Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré."};
+      var ok = 97 - (parseInt(d.slice(0, 8), 10) % 97) === parseInt(d.slice(8), 10);
+      return {ok: ok, d: d, f: d.slice(0, 4) + '.' + d.slice(4, 7) + '.' + d.slice(7), msg: ok ? '' : 'Numéro invalide (chiffres de contrôle)'};
+    }
+    function maj(){ var n = num($('bceIn').value); $('bceMsg').textContent = n.ok ? '✓ ' + n.f + ' : « Fiche BCE » ouvre la fiche officielle' : n.msg; $('bceGo').disabled = !n.ok; }
+    function ouvrir(){ var n = num($('bceIn').value); if (n.ok) window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener'); }
+    $('bceIn').addEventListener('input', maj);
+    $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); ouvrir(); } });
+    $('bceGo').addEventListener('click', ouvrir);
+  })();
   // ---------- HR helper : heures décimales (SDWorks) ↔ heures et minutes ----------
   $('hrIn').addEventListener('input', function(){
     var t = this.value.trim().replace(/\s+/g, ''), o = $('hrOut'), m;
@@ -3076,7 +3098,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, cxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, cxIn: 1, bceIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};

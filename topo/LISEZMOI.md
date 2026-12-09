@@ -52,3 +52,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - « 🧮 Calculatrice et TVA » toujours affichée en bas du bloc d'appel : + − × ÷, parenthèses, % (200 - 15 % = 170), Entrée garde le résultat, 📋 copie ; TVA hors TVA ↔ 6 % ↔ 21 % comme dans le simulateur.
 - (9/12/2026) La case de texte devient la **note libre** : gardée dans ce navigateur (localStorage, `S.appel.txt`) même après rafraîchissement, effacée à « Nouvel appel », jamais envoyée au serveur (plus de `note` envoyée). Les raisons viennent des pastilles. Texte copié : « Appelant : Nom » (seulement si autre appelant), « - raison » par raison, puis la note libre.
 - (9/12/2026) Case 🔒 confidentielle (jaune) retirée.
+- (9/12/2026) Boutons de raisons compacts (26 px, une ligne, nom complet au survol). Case « 🏢 N° d'entreprise » sous la calculatrice : contrôle modulo 97, « 🔎 BCE » ouvre la fiche kbopub (rien gardé ni envoyé). Même outil dans le volet Outils du simulateur.

@@ -50,7 +50,7 @@
   .r .cd{flex:none;font-size:10px;font-weight:700;color:var(--pri);opacity:.8;font-variant-numeric:tabular-nums}
   body.central #cible{display:none}
   .r{position:relative}
-  .r .xb{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:9px;background:#fff;color:#8a92a0;border:1px solid #c9d0da;font-size:10px;line-height:16px;text-align:center;display:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .r .xb{position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:8px;line-height:13px !important;font-size:9px !important;background:#fff;color:#8a92a0;border:1px solid #c9d0da;font-size:10px;line-height:16px;text-align:center;display:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .r.on .xb{display:block}
   .r .xb:hover{background:#c0392b;color:#fff;border-color:#c0392b}
   .nbx{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 2px}
@@ -97,6 +97,7 @@
   .calc .crow2{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
   .calc input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
   .calc #calcIn{flex:1;font-variant-numeric:tabular-nums}
+  .calc #bceIn{flex:1;font-variant-numeric:tabular-nums}
   .calc .res{min-width:80px;font-size:17px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
   .calc .tv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
   .calc .tv label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--muted);gap:2px;min-width:0}
@@ -118,17 +119,17 @@
   body.embed header img{display:none} body.embed footer{font-size:0} body.embed #etat{font-size:11px}
   body.embed{max-width:none}
   #zone{flex:1;overflow-y:auto;padding:0 10px 6px}
-  .cat{display:flex;align-items:center;gap:4px;padding:8px 4px 4px;cursor:pointer;color:var(--pri);font-weight:700;font-size:13px;user-select:none}
+  .cat{display:flex;align-items:center;gap:4px;padding:5px 4px 3px;cursor:pointer;color:var(--pri);font-weight:700;font-size:13px;user-select:none}
   .cat .fl{width:16px;display:inline-block;text-align:center}
   .cat .nm{flex:1}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;padding-bottom:4px}
-  .r{display:flex;align-items:center;gap:4px;height:46px;padding:0 6px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px;padding-bottom:3px}
+  .r{display:flex;align-items:center;gap:4px;height:26px;padding:0 5px;border:0;border-radius:7px;background:var(--btn);color:var(--ink);
     font:600 12px/1.1 inherit;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
   .r:hover{filter:brightness(.97)}
   .r:active{transform:scale(.97)}
   .r.on{background:var(--btn-on)}
-  .r .t{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .r .n{min-width:22px;height:22px;border-radius:11px;background:var(--badge);color:#3c4554;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .r .t{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px}
+  .r .n{min-width:18px;height:18px;border-radius:9px;font-size:10px !important;background:var(--badge);color:#3c4554;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
   .r.on .n{background:var(--pri);color:var(--pri-ink)}
   .vide{font-size:11px;color:var(--muted);padding:0 6px 6px}
   .hint{font-size:11px;color:#8a92a0;text-align:center;padding:2px 8px}
@@ -219,6 +220,8 @@
         <label>TVAC 6 %<input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
         <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       </div>
+      <div class="crow2 bce"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise"><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
+      <div class="hint" id="bceMsg" style="text-align:left;padding:2px 0 0"></div>
       <div class="hint" style="text-align:left;padding:4px 0 0">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15. TVA : tape un montant, les deux autres se calculent.</div>
     </div>
   </div>
@@ -472,6 +475,24 @@
       });
     });
   })();
+  // ---------- Banque-Carrefour des Entreprises : contrôle du numéro (modulo 97) et ouverture de la fiche officielle ----------
+  // Le numéro n'est ni gardé ni envoyé à Topo : il sert seulement à ouvrir kbopub.economie.fgov.be.
+  function bceNum(t){
+    var d = String(t || '').replace(/^\s*BE/i, '').replace(/\D/g, '');
+    if (d.length === 9) d = '0' + d;
+    if (d.length !== 10 || !/^[01]/.test(d)) return {ok: false, msg: d ? '10 chiffres, commençant par 0 ou 1' : ''};
+    var ok = 97 - (parseInt(d.slice(0, 8), 10) % 97) === parseInt(d.slice(8), 10);
+    return {ok: ok, d: d, f: d.slice(0, 4) + '.' + d.slice(4, 7) + '.' + d.slice(7), msg: ok ? '' : 'Numéro invalide (chiffres de contrôle)'};
+  }
+  function bceMaj(){ var n = bceNum($('bceIn').value); $('bceMsg').textContent = n.ok ? '✓ ' + n.f + ' : « 🔎 BCE » ouvre la fiche officielle' : n.msg; $('bceGo').disabled = !n.ok; }
+  function bceOuvrir(){
+    var n = bceNum($('bceIn').value); if (!n.ok) return;
+    window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener');
+  }
+  $('bceIn').addEventListener('input', bceMaj);
+  $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
+  $('bceGo').addEventListener('click', bceOuvrir);
+  bceMaj();
   function miniListe(n, i){ var h = ''; for (var k = 1; k <= n; k++) h += '<i' + (k === i ? ' class="on"' : '') + '></i>'; return '<span class="lst">' + h + '</span>'; }
   function dessinerCloture(qs){
     var z = $('clot');
@@ -857,7 +878,7 @@
       if (!c.raisons.length) return h + '<div class="vide">Vide : ajoute un bouton avec la case en bas.</div>';
       return h + '<div class="grid">' + c.raisons.map(function(r){
         var n = m[r] || 0;
-        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '">' + (codeDe(r) ? '<span class="cd">' + codeDe(r) + '</span>' : '') + '<span class="t">' + esc(r) + '</span><span class="n">' + n + '</span>' + (n ? '<span class="xb" data-x="1" title="Retirer des appels" role="button">✕</span>' : '') + '</button>';
+        return '<button class="r' + (n ? ' on' : '') + (enCoursIds[r] ? ' in' : '') + '" data-r="' + esc(r) + '" title="' + esc(r) + '">' + (codeDe(r) ? '<span class="cd">' + codeDe(r) + '</span>' : '') + '<span class="t">' + esc(r) + '</span><span class="n">' + n + '</span>' + (n ? '<span class="xb" data-x="1" title="Retirer des appels" role="button">✕</span>' : '') + '</button>';
       }).join('') + '</div>';
     }).join('');
     $('cible').innerHTML = S.categories.map(function(c){ return '<option' + (c.nom === S.cible ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '<option value="+">＋ Nouvelle catégorie…</option>';
