@@ -209,6 +209,9 @@
   .hrtool{background:#eef3fb;border-color:#c9d8ef}
   .hrtool input{width:90px;font:inherit;padding:5px 8px;border:1px solid #c9d8ef;border-radius:8px}
   .hrtool label{display:flex;align-items:center;gap:6px;font-size:14px}
+  .calctool #cxIn{flex:1 1 160px;min-width:0;font-variant-numeric:tabular-nums}
+  .cxkp{display:flex;gap:4px;flex:1 0 100%}
+  .cxkp button{flex:1;border:1px solid var(--line);background:#f2f5f9;border-radius:8px;padding:5px 0;font:700 14px inherit;cursor:pointer}
   .hrout{font-size:20px;font-weight:700;color:#24508f;font-variant-numeric:tabular-nums}
   .hub{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:stretch;position:sticky;top:var(--hh,0px);z-index:15;background:var(--bg);padding:6px 0}
   .hubcp .cpbox{flex:1 1 220px}
@@ -470,6 +473,13 @@
       <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+    </div>
+    <div class="tool calctool" aria-label="Calculatrice">
+      <strong>Calculatrice</strong>
+      <input type="text" inputmode="decimal" id="cxIn" autocomplete="off" placeholder="125,40 * 3 + 12 · 200 - 15 %" aria-label="Calcul">
+      <div class="hrout" id="cxRes">–</div>
+      <div class="cxkp" id="cxKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
+      <span class="hint">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15.</span>
     </div>
     <div class="tool hrtool" aria-label="Heures de récupération">
       <strong>HR helper</strong>
@@ -2745,6 +2755,39 @@
       });
     });
   })();
+  // ---------- Calculatrice : + − × ÷, parenthèses, % (200 - 15 % = 170), sans eval (même calcul que Topo) ----------
+  (function(){
+    function aff(x){ return x === null || !isFinite(x) ? '–' : (Math.round(x * 1e6) / 1e6).toLocaleString('fr-BE', {maximumFractionDigits: 6}); }
+    function calc(src){
+      var t = String(src).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2');
+      if (!t) return null;
+      var i = 0;
+      function voir(){ return t.charAt(i); }
+      function expr(){ var v = terme(); while (voir() === '+' || voir() === '-'){ var op = t.charAt(i++), d = terme(true); if (d.pct) d.v = v * d.v; v = op === '+' ? v + d.v : v - d.v; } return v; }
+      function terme(av){ var f = fact(), v = f.v, pct = f.pct; while (voir() === '*' || voir() === '/'){ var op = t.charAt(i++), g = fact(); pct = false; v = op === '*' ? v * g.v : v / g.v; } return av ? {v: v, pct: pct} : v; }
+      function fact(){
+        var v, neg = false;
+        while (voir() === '-' || voir() === '+'){ if (t.charAt(i++) === '-') neg = !neg; }
+        if (voir() === '('){ i++; v = expr(); if (voir() === ')') i++; }
+        else { var m = /^\d*\.?\d+/.exec(t.slice(i)); if (!m) throw 0; v = parseFloat(m[0]); i += m[0].length; }
+        var pct = false; if (voir() === '%'){ i++; v = v / 100; pct = true; }
+        return {v: neg ? -v : v, pct: pct};
+      }
+      try { var r = expr(); return i === t.length && isFinite(r) ? r : null; } catch (e) { return null; }
+    }
+    var inp = $('cxIn');
+    function maj(){ $('cxRes').textContent = aff(calc(inp.value)); }
+    inp.addEventListener('input', maj);
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); var v = calc(inp.value); if (v !== null){ inp.value = aff(v).replace(/\s/g, ''); maj(); } } });
+    $('cxKp').addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'c'){ inp.value = ''; maj(); inp.focus(); return; }
+      if (b.dataset.k === 'cp'){ var v = calc(inp.value); if (v !== null && navigator.clipboard) navigator.clipboard.writeText(aff(v).replace(/\s/g, '')); return; }
+      var ouv = (inp.value.match(/\(/g) || []).length - (inp.value.match(/\)/g) || []).length;
+      var k = b.textContent === '( )' ? (ouv > 0 && !/[(+\-−×÷*\/]\s*$/.test(inp.value) ? ')' : '(') : b.textContent;
+      inp.value += (k === '(' || k === ')' ? k : ' ' + k + ' '); maj(); inp.focus();
+    });
+  })();
   // ---------- HR helper : heures décimales (SDWorks) ↔ heures et minutes ----------
   $('hrIn').addEventListener('input', function(){
     var t = this.value.trim().replace(/\s+/g, ''), o = $('hrOut'), m;
@@ -3033,7 +3076,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, cxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
