@@ -205,7 +205,7 @@
     <input id="apnom" type="text" autocomplete="off" placeholder="(Jamais sauvegardé - seulement copié)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="cpbox" id="cpbox">
-      <textarea id="cptxt" rows="2" aria-label="Questions de l'appel (modifiable)" placeholder="Clique sur les questions ou tape-les ici" title="Gardé en note de l'appel (sans le nom de l'appelant). Pas de nom ni de numéro de client."></textarea>
+      <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
       <textarea id="confid" rows="2" class="confid" autocomplete="off" placeholder="🔒 Infos confidentielles (jamais sauvegardées ni copiées)" aria-label="Infos confidentielles, jamais sauvegardées ni copiées"></textarea>
       <div class="sugg sugg2" id="sugg3" hidden></div>
@@ -389,6 +389,7 @@
   // Ligne effacée dans la case : une question dont la ligne « - Nom (code) » n'existe plus est retirée de l'appel.
   var tSync = null;
   function syncCase(){
+    return;   // plus de raisons dans la case (note libre)
     clearTimeout(tSync);
     tSync = setTimeout(function(){
       if (!S.appel) return;
@@ -603,6 +604,7 @@
   // Texte de la case : une ligne « - question » par question cliquée. Si la personne a modifié le texte, on ajoute / retire seulement la ligne.
   function genTexte(){ return questionsEnCours().map(function(e){ return ligneQ(e.r); }).join('\n'); }
   function majTexte(sens, r){
+    return;   // depuis le 9/12/2026 la case est une note libre : les raisons viennent des pastilles
     if (!S.appel) return;
     var t = $('cptxt').value, g = genTexte();
     if (t === S.appel.gen || !t.trim()) t = g;
@@ -844,7 +846,7 @@
     $('apnom').hidden = !ap.autre;
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
-    $('copier').disabled = !qs.length && !ap.dom && !ap.ha;
+    $('copier').disabled = !qs.length && !(S.appel && (S.appel.txt || '').trim());
     $('nouvel').disabled = !S.appel && !NOM_APPELANT;
     dessinerCloture(qs);
     dessinerFreq(qs);
@@ -1024,7 +1026,9 @@
   function texteAppel(){
     // Dom / HA / e-invoice ne vont pas dans le texte copié (seulement dans l'export et Topo Admin)
     var ap = S.appel || {}, l = [];
-    l.push(ap.autre ? 'Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)') : 'Appelant : client/e');
+    // 1. autre appelant (s'il y en a un) · 2. raisons · 3. note libre
+    if (ap.autre) l.push('Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)'));
+    questionsEnCours().forEach(function(e){ l.push('- ' + e.r); });
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
   }
@@ -1033,9 +1037,7 @@
     var ap = S.appel || {};
     if (ap.autre && !NOM_APPELANT.trim()){ toast("Indique le nom de l'appelant"); $('apnom').focus(); return; }
     var t = texteAppel();
-    // Note gardée sur la 1re question de l'appel : seulement le texte de la case (jamais le nom de l'appelant).
-    var qs = questionsEnCours(), note = $('cptxt').value.trim();
-    if (qs.length){ var e = qs[0], n = note === S.appel.gen.trim() ? '' : note; if ((e.n || '') !== n){ e.n = n; sauver(); envoyer({t: 'note', id: e.id, n: n}); } }
+    // La note libre n'est jamais envoyée au serveur (gardée seulement dans ce navigateur jusqu'au nouvel appel)
     copierTexte(t).then(function(){
       b.classList.add('ok'); b.textContent = ap.autre ? '✓ Copié · nom oublié' : '✓ Copié';
       NOM_APPELANT = ''; $('apnom').value = '';
