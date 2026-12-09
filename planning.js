@@ -42,7 +42,8 @@
     return apres.map(function(e){ return '<b>' + hm(e.d) + '</b> ' + esc(e.s); }).join(' · ') +
       (fin > now ? ' <span class="cfin">fin ' + hm(fin) + '</span>' : ' <span class="cfin">journée finie</span>');
   }
-  function dessiner(){ VUES.forEach(function(v){ v.txt.innerHTML = resume(); }); }
+  // Heure actuelle à gauche du résumé
+  function dessiner(){ var h = '<span class="chr">' + hm(new Date()) + '</span> '; VUES.forEach(function(v){ v.txt.innerHTML = h + resume(); }); }
   function detail(v){
     var h;
     if (!LIEN){
@@ -109,7 +110,7 @@
       });
       document.addEventListener('click', function(){ v.pop.hidden = true; });
       dessiner();
-      if (!CHARGE){ CHARGE = true; charger(false); setInterval(dessiner, 60000); setInterval(function(){ charger(false); }, 15 * 60000); }
+      if (!CHARGE){ CHARGE = true; charger(false); setInterval(dessiner, 10000); setInterval(function(){ charger(false); }, 15 * 60000); }
     }
   };
 })();
