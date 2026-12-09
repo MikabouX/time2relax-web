@@ -57,3 +57,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - Calculatrice : 🕘 affiche l'historique (calculs gardés avec Entrée ou 📋, 30 derniers, dans ce navigateur, `topo-calc-hist`) ; clic = reprendre le calcul ; « Effacer l'historique ».
 - (9/12/2026) Propositions de la note libre d'après TOUT le texte (tapé ou collé, mots n'importe où, racines « conteste » ~ « contestation », sans accents, mots vides ignorés) : 5 au plus, restent affichées tant que les mots sont dans la note ; clic = raison ajoutée, la note ne change pas.
 - (9/12/2026) 💾 Fichier texte : bouton 💾 à côté de « Nouvel appel » (texte de l'appel → « Appel AAAA-MM-JJ HHhMM.txt ») et « 💾 Fichier » dans la fenêtre d'export (« Topo AAAA-MM-JJ [top 3].txt »). Téléchargé sur l'ordinateur, rien d'envoyé.
+- (9/12/2026) Texte copié (et 💾 de l'appel) : seulement « Appelant : Nom » si autre appelant, puis la note libre. Les raisons restent pour le Topo (export, admin).

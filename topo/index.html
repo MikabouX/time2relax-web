@@ -897,7 +897,7 @@
     $('apnom').hidden = !ap.autre;
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
-    $('copier').disabled = !qs.length && !(S.appel && (S.appel.txt || '').trim());
+    $('copier').disabled = !(S.appel && ((S.appel.txt || '').trim() || S.appel.autre));
     $('nouvel').disabled = !S.appel && !NOM_APPELANT;
     dessinerCloture(qs);
     dessinerFreq(qs);
@@ -1076,9 +1076,9 @@
   function texteAppel(){
     // Dom / HA / e-invoice ne vont pas dans le texte copié (seulement dans l'export et Topo Admin)
     var ap = S.appel || {}, l = [];
-    // 1. autre appelant (s'il y en a un) · 2. raisons · 3. note libre
+    // Texte copié : autre appelant (s'il y en a un) puis la note libre
     if (ap.autre) l.push('Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)'));
-    questionsEnCours().forEach(function(e){ l.push('- ' + e.r); });
+    // les raisons restent pour le Topo (export / admin) : pas dans le texte copié
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
   }
