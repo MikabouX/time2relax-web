@@ -54,3 +54,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 - (9/12/2026) Case 🔒 confidentielle (jaune) retirée.
 - (9/12/2026) Boutons de raisons compacts (26 px, une ligne, nom complet au survol). Case « 🏢 N° d'entreprise » sous la calculatrice : contrôle modulo 97, « 🔎 BCE » ouvre la fiche kbopub (rien gardé ni envoyé). Même outil dans le volet Outils du simulateur.
 - (9/12/2026) N° d'entreprise : bloc séparé tout en bas, sans texte d'aide (case verte = valide, rouge = invalide) ; aide de la calculatrice retirée.
+- Calculatrice : 🕘 affiche l'historique (calculs gardés avec Entrée ou 📋, 30 derniers, dans ce navigateur, `topo-calc-hist`) ; clic = reprendre le calcul ; « Effacer l'historique ».

@@ -106,6 +106,14 @@
   .calc .tv input{width:100%}
   .calc .kp{display:flex;gap:4px;margin-top:6px}
   .calc .kp button{flex:1;border:1px solid var(--line);background:var(--btn);border-radius:8px;padding:5px 0;font:700 15px inherit;cursor:pointer;color:var(--ink)}
+  .calc .hist{margin-top:6px;border:1px solid var(--line);border-radius:8px;max-height:180px;overflow-y:auto;font-size:12.5px;background:var(--bg)}
+  .calc .hist .hl{display:flex;gap:8px;align-items:center;padding:4px 8px;cursor:pointer;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .calc .hist .hl:hover{background:var(--pri-soft)}
+  .calc .hist .hl span{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .calc .hist .hl .hr2{flex:none;color:var(--pri);font-weight:800}
+  .calc .hist .hl small{color:var(--muted);font-size:10.5px}
+  .calc .hist .hv{padding:6px 8px;color:var(--muted);font-style:italic}
+  .calc .hist .hb{display:flex;justify-content:flex-end;padding:3px 6px}
   .calc .sm{border:0;background:none;color:var(--pri);font:600 12px inherit;cursor:pointer;padding:4px}
   .freq{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;text-align:left}
   .freq[hidden]{display:none}
@@ -216,7 +224,8 @@
     <div class="calc" id="calc">
       <div class="ctt">🧮 Calculatrice et TVA</div>
       <div class="crow2"><input id="calcIn" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 125,40 * 3 + 12 ou 200 - 15 %" aria-label="Calcul"><span class="res" id="calcRes">–</span></div>
-      <div class="kp" id="calcKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
+      <div class="kp" id="calcKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button><button type="button" data-k="h" title="Historique des calculs">🕘</button></div>
+      <div class="hist" id="calcHist" hidden></div>
       <div class="tv">
         <label>Hors TVA<input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
         <label>TVAC 6 %<input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
@@ -454,16 +463,36 @@
     }
     try { var res = expr(); return i === t.length && isFinite(res) ? res : null; } catch (e) { return null; }
   }
+  // Historique des calculs (Entrée ou 📋) : 30 derniers, gardés dans ce navigateur ; clic = reprendre le calcul
+  var HIST = lire('topo-calc-hist', []);
+  function noterCalc(expr, v){
+    expr = String(expr).trim(); var res = affNb(v).replace(/\s/g, '');
+    if (!expr || expr === res) return;
+    if (HIST.length && HIST[0].e === expr) return;
+    HIST.unshift({e: expr, r: res, h: heure(new Date())}); HIST = HIST.slice(0, 30); ecrire('topo-calc-hist', HIST);
+    if (!$('calcHist').hidden) dessinerHist();
+  }
+  function dessinerHist(){
+    var z = $('calcHist');
+    z.innerHTML = HIST.length ? HIST.map(function(x, i){ return '<div class="hl" data-h="' + i + '" title="Reprendre ce calcul"><small>' + x.h + '</small><span>' + esc(x.e) + '</span><span class="hr2">= ' + esc(x.r) + '</span></div>'; }).join('') +
+      '<div class="hb"><button type="button" class="sm" data-hclr>Effacer l\'historique</button></div>' : '<div class="hv">Pas encore de calcul (Entrée ou 📋 pour en garder un)</div>';
+  }
+  $('calcHist').addEventListener('click', function(e){
+    if (e.target.closest('[data-hclr]')){ HIST = []; ecrire('topo-calc-hist', HIST); dessinerHist(); return; }
+    var l = e.target.closest('[data-h]'); if (!l) return;
+    $('calcIn').value = HIST[+l.dataset.h].e; majCalc(); $('calcIn').focus();
+  });
   function majCalc(){ $('calcRes').textContent = affNb(calculer($('calcIn').value)); }
   $('calcIn').addEventListener('input', majCalc);
   $('calcIn').addEventListener('keydown', function(e){
-    if (e.key === 'Enter'){ var v = calculer(this.value); if (v !== null){ this.value = affNb(v).replace(/\s/g, ''); majCalc(); } }
+    if (e.key === 'Enter'){ var v = calculer(this.value); if (v !== null){ noterCalc(this.value, v); this.value = affNb(v).replace(/\s/g, ''); majCalc(); } }
   });
   $('calcKp').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     var i = $('calcIn');
     if (b.dataset.k === 'c'){ i.value = ''; majCalc(); i.focus(); return; }
-    if (b.dataset.k === 'cp'){ var v = calculer(i.value); if (v !== null) copierTexte(affNb(v).replace(/\s/g, '')).then(function(){ toast('Résultat copié'); }); return; }
+    if (b.dataset.k === 'h'){ var z = $('calcHist'); z.hidden = !z.hidden; dessinerHist(); return; }
+    if (b.dataset.k === 'cp'){ var v = calculer(i.value); if (v !== null){ noterCalc(i.value, v); } if (v !== null) copierTexte(affNb(v).replace(/\s/g, '')).then(function(){ toast('Résultat copié'); }); return; }
     var ouv = (i.value.match(/\(/g) || []).length - (i.value.match(/\)/g) || []).length;
     var k = b.textContent === '( )' ? (ouv > 0 && !/[(+\-−×÷*\/]\s*$/.test(i.value) ? ')' : '(') : b.textContent;
     i.value += (k === '(' || k === ')' ? k : ' ' + k + ' '); majCalc(); i.focus();
