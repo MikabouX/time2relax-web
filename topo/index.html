@@ -126,6 +126,11 @@
   .calc #calcIn{flex:1;font-variant-numeric:tabular-nums}
   .calc #bceIn{flex:1;font-variant-numeric:tabular-nums}
   .calc #bceIn.ok{border-color:#23805a;background:#effaf4} .calc #bceIn.ko{border-color:#c0392b;background:#fdf0ee}
+  .calc.ids .idr{display:flex;flex-wrap:wrap;gap:1px 6px;align-items:center;margin-top:5px}
+  .calc.ids .idr input{flex:1 1 100%}
+  .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
+  .calc.ids .idv{flex:1 1 100%;font-size:11.5px;font-weight:600;padding-left:4px}
+  .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
   .calc.bce{border-top:2px solid var(--line);margin-top:10px;padding-top:8px}
   .calc .res{min-width:80px;font-size:17px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
   .calc .tv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
@@ -261,6 +266,15 @@
         <label>TVAC 6 %<input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
         <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       </div>
+    </div>
+    <div class="calc ids">
+      <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Compte bancaire et codes EAN</span><button type="button" class="sm" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">🧹 Tout effacer</button></div>
+      <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><span class="idv" id="ibanV"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><span class="idv"></span></div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « Tout effacer » les retire.</div>
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
@@ -553,6 +567,43 @@
     window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener');
   }
   $('bceIn').addEventListener('input', bceMaj);
+  // ---------- Compte bancaire (IBAN) et codes EAN : contrôle, gardés sur cet ordinateur ----------
+  var IBANL = {BE: 16, NL: 18, LU: 20, FR: 27, DE: 22, ES: 24, IT: 27, PT: 25, GB: 22, CH: 21, PL: 28, RO: 24, MA: 28};
+  function ibanCheck(v){
+    var t = v.replace(/[\s.\-]/g, '').toUpperCase(); if (!t) return null;
+    var n = t.length, pays = t.slice(0, 2), att = IBANL[pays];
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(t)) return {ok: false, txt: n + ' caractères · format incorrect (ex. BE + 14 chiffres)'};
+    if (att && n !== att) return {ok: false, txt: n + ' caractères (' + att + ' attendus pour ' + pays + ')'};
+    var r = (t.slice(4) + t.slice(0, 4)).replace(/[A-Z]/g, function(c){ return c.charCodeAt(0) - 55; }), m = 0;
+    for (var i = 0; i < r.length; i++) m = (m * 10 + +r[i]) % 97;
+    return m === 1 ? {ok: true, txt: '✓ ' + n + ' caractères · ' + pays + ' valide'} : {ok: false, txt: n + ' caractères · chiffres de contrôle faux'};
+  }
+  function eanCheck(v){
+    var t = v.replace(/\D/g, ''); if (!t) return null;
+    var n = t.length;
+    if (n !== 18) return {ok: false, txt: n + ' chiffre' + (n > 1 ? 's' : '') + ' (18 attendus)'};
+    if (t.slice(0, 2) !== '54') return {ok: false, txt: '18 chiffres · ne commence pas par 54 (Belgique)'};
+    var sum = 0; for (var i = 0; i < 17; i++) sum += +t[16 - i] * (i % 2 === 0 ? 3 : 1);   // GS1 : poids 3 et 1 en partant de la droite
+    return (10 - sum % 10) % 10 === +t[17] ? {ok: true, txt: '✓ 18 chiffres · EAN valide'} : {ok: false, txt: '18 chiffres · chiffre de contrôle faux'};
+  }
+  var idsIn = [$('iban')].concat(Array.prototype.slice.call(document.querySelectorAll('input.ean')));
+  function idsMaj(sauve){
+    idsIn.forEach(function(el, k){
+      var r = k ? eanCheck(el.value) : ibanCheck(el.value), v = el.nextElementSibling;
+      el.classList.toggle('ok', !!(r && r.ok)); el.classList.toggle('ko', !!(r && !r.ok));
+      v.className = 'idv' + (r ? (r.ok ? ' ok' : ' ko') : ''); v.textContent = r ? r.txt : '';
+    });
+    if (sauve) ecrire('topo-ids', idsIn.map(function(el){ return el.value; }));
+  }
+  (lire('topo-ids', []) || []).forEach(function(v, k){ if (idsIn[k]) idsIn[k].value = v || ''; });
+  idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
+  idsMaj(false);
+  // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
+  $('toutEff').addEventListener('click', function(){
+    document.querySelectorAll('.total input[type=text], .total textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
+    try { localStorage.removeItem('topo-ids'); } catch (e) {}
+    idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
+  });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
   $('bceGo').addEventListener('click', bceOuvrir);
   bceMaj();
