@@ -252,7 +252,7 @@
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
-      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)" style="flex:0 0 auto;padding:0 12px">🧹 Tout effacer</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur" style="flex:0 0 auto;padding:0 12px">💾</button></div>
+      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)" style="flex:0 0 auto;padding:0 12px">❌ Tout effacer</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur" style="flex:0 0 auto;padding:0 12px">💾</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="freq" id="freq" hidden></div>
@@ -274,7 +274,7 @@
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><span class="idv"></span></div>
-      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « 🧹 Tout effacer » (à côté de « Copier l'appel ») les retire.</div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Tout effacer » (à côté de « Copier l'appel ») les retire.</div>
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
