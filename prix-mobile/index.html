@@ -216,6 +216,14 @@
   .hrtool{background:#eef3fb;border-color:#c9d8ef}
   .hrtool input{width:90px;font:inherit;padding:5px 8px;border:1px solid #c9d8ef;border-radius:8px}
   .hrtool label{display:flex;align-items:center;gap:6px;font-size:14px}
+  .calctool #cxIn{flex:1 1 160px;min-width:0;font-variant-numeric:tabular-nums}
+  .bcetool #bceIn{flex:1 1 140px;min-width:0;font-variant-numeric:tabular-nums}
+  .hubcalc{display:flex;align-items:center;gap:5px}
+  .hubcalc input{width:120px !important;font-variant-numeric:tabular-nums;padding:4px 6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px}
+  .rcxres{font-size:14px;color:#23897d;min-width:44px;margin-right:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hubcalc .grdbtn{padding:3px 7px;font-size:12px}
+  .cxkp{display:flex;gap:4px;flex:1 0 100%}
+  .cxkp button{flex:1;border:1px solid var(--line);background:#f2f5f9;border-radius:8px;padding:5px 0;font:700 14px inherit;cursor:pointer}
   .hrout{font-size:20px;font-weight:700;color:#24508f;font-variant-numeric:tabular-nums}
   .hub{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:stretch;position:sticky;top:var(--hh,0px);z-index:15;background:var(--bg);padding:6px 0}
   .hubcp .cpbox{flex:1 1 220px}
@@ -248,6 +256,26 @@
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
+  .hubcp .calw{margin-left:auto;position:relative;flex:0 1 auto;min-width:0}
+  .hubcp .calw + .segpp{margin-left:0 !important}
+  .calbtn{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;max-width:440px;overflow:hidden;text-overflow:ellipsis;color:#1d2733}
+  .calbtn b{color:var(--accent)} .calbtn .cfin{color:#7a3e00;font-weight:700}
+  .calbtn .chr{font-weight:800;font-variant-numeric:tabular-nums;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
+  .calpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:10px 12px;font-size:13px}
+  .calpop h4{margin:6px 0 4px;font-size:12px;color:#5b6675;text-transform:uppercase;letter-spacing:.03em}
+  .calpop .ev{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #eef1f5}
+  .calpop .ev b{min-width:88px;font-variant-numeric:tabular-nums}
+  .calpop .ev.passe{color:#8a93a0}
+  .calpop .ev.now{background:#eef6ff;border-radius:6px;padding:3px 4px}
+  .calpop .fin{margin-top:8px;font-weight:700;color:#7a3e00}
+  .calpop input{width:100%;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0}
+  .calpop .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+  .calbtn .cact b{color:inherit}
+  .calbtn .cact{font-weight:500;padding-right:6px;margin-right:6px;border-right:1px solid var(--line)}
+  .calbtn.blink{animation:calbl 1s steps(2,start) infinite}
+  @keyframes calbl{0%{background:#ffb347;border-color:#d9822b;color:#3a1d00}50%{background:#fff3e0}}
+  .calal{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:600;flex-wrap:wrap}
+  .calal input[type=number]{width:52px !important;margin:0 !important;padding:3px 5px !important;text-align:center}
   .hub .hubcp .cpbox{flex:0 1 260px}
   .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
@@ -410,12 +438,20 @@
   .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg,#f4f6fa);z-index:41;overflow:auto;padding:12px 14px 20px;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px}
   .dhead{display:flex;align-items:center;justify-content:space-between} .dhead h2{margin:0;font-size:18px}
   .drawer .tools{grid-template-columns:1fr}
+  .dsw{display:flex;gap:6px}
+  #outils{width:min(1280px,96vw)}
+  @media (min-width:900px){
+    #outils:not([hidden]){display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);grid-template-areas:"h h" "cp tl" "en tl" "en sf" "en lk";align-content:start;align-items:start;column-gap:14px}
+    #outils .dhead{grid-area:h} #outils #cpSlot{grid-area:cp} #outils #engieBox{grid-area:en} #outils .simfile{grid-area:sf}
+    #outils .tools{grid-area:tl;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #outils .t2rliens{grid-area:lk}
+  }
   .topopan{padding-bottom:0;gap:6px;overflow:hidden;width:min(1280px,96vw)} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
   .toolsbtn{white-space:nowrap}
   @media (max-width:560px){ #topoBtn .lgx{display:none} }
   .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
   .t2rlink:hover{text-decoration:underline}
+  .t2rliens{display:grid;gap:8px}
   .chdet summary{cursor:pointer;font-size:13.5px} .chdet[open] summary .hint{display:none}
   .chdet label.sol{font-size:12.5px;color:var(--muted)} .chdet label.sol.off{opacity:.4}
 
@@ -467,11 +503,11 @@
 </header>
 <div class="dback" id="dback" hidden></div>
 <aside class="drawer topopan" id="topoPan" aria-label="Raisons d'appel" hidden>
-  <div class="dhead"><h2>📞 Raisons d'appel</h2><button type="button" class="sec" id="topoClose" aria-label="Fermer">✕</button></div>
+  <div class="dhead"><h2>📞 Raisons d'appel</h2><span class="dsw"><button type="button" class="sec" id="topoToOutils" title="Passer aux outils">🧰 Outils</button><button type="button" class="sec" id="topoClose" aria-label="Fermer">✕</button></span></div>
   <iframe id="topoFrame" title="Topo : raisons d'appel" allow="clipboard-write"></iframe>
 </aside>
 <aside class="drawer" id="outils" aria-label="Outils" hidden>
-  <div class="dhead"><h2>🧰 Outils</h2><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></div>
+  <div class="dhead"><h2>🧰 Outils</h2><span class="dsw"><button type="button" class="sec" id="outilsToTopo" title="Revenir aux raisons d'appel">📞 Raisons d'appel</button><button type="button" class="sec" id="toolsClose" aria-label="Fermer les outils">✕</button></span></div>
   <div class="dslot" id="cpSlot"></div>
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
@@ -514,7 +550,22 @@
       <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
       <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
-      <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+      <label title="Montant TVAC 6 % diminué de 30 %">Tarif social −30 % <input type="text" inputmode="decimal" id="tvM30" autocomplete="off"></label>
+      <label title="Montant TVAC 6 % augmenté de 30 %">+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
+      <span class="hint">Tapez un montant : les autres se calculent (−30 % et +30 % sur le montant TVAC 6 %).</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+    </div>
+    <div class="tool calctool" aria-label="Calculatrice">
+      <strong>Calculatrice</strong>
+      <input type="text" inputmode="decimal" id="cxIn" autocomplete="off" placeholder="125,40 * 3 + 12 · 200 - 15 %" aria-label="Calcul">
+      <div class="hrout" id="cxRes">–</div>
+      <div class="cxkp" id="cxKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
+      <span class="hint">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15.</span>
+    </div>
+    <div class="tool bcetool" aria-label="Banque-Carrefour des Entreprises">
+      <strong>N° d'entreprise (BCE)</strong>
+      <input type="text" inputmode="numeric" id="bceIn" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise">
+      <button type="button" class="sec" id="bceGo" disabled>🔎 Fiche BCE</button>
+      <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
     </div>
     <div class="tool hrtool" aria-label="Heures de récupération">
       <strong>HR helper</strong>
@@ -530,7 +581,10 @@
       <!-- Place réservée sous la case MDP pour un futur outil. -->
     </div>
   </div>
-  <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : gérer son temps de travail et ses pauses →</a>
+  <div class="t2rliens">
+    <a class="t2rlink" href="../sandwichs-a1r7/" target="_blank" rel="noopener">🥪 Commander mon sandwich du jour →</a>
+    <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : gérer son temps de travail et ses pauses →</a>
+  </div>
 </aside>
 
 <main>
@@ -542,7 +596,8 @@
       <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button><button type="button" class="grdbtn" id="engieBtn" title="ENGIE : compte, adresse, téléphone, guichets bpost">ENGIE ›</button>
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
-      <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
+      <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button>
+        <div class="calpop" id="calPop" hidden></div></span><span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
       <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur d'usage non professionnel : TVA 6 % et accises d'un particulier."><input type="checkbox" id="tva6"> TVA 6 %</label><button type="button" class="tva6i" id="tva6Btn" hidden aria-expanded="false" aria-controls="tva6Info">attestation usage privé ⓘ</button>
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
@@ -571,6 +626,8 @@
         <label class="hk">m³<input type="text" inputmode="decimal" class="px gm3" id="hubM3" maxlength="7" title="Consommation de gaz en m³"></label>
         <label class="hk">× coef.<input type="text" inputmode="decimal" class="px gcf" id="hubGf" value="11,55" maxlength="7" title="Coefficient de conversion (kWh par m³) : celui de la facture"></label>
       </span>
+      <span class="hksep" aria-hidden="true"></span>
+      <span class="kgrp hubcalc" title="Calculatrice : + − × ÷ (x ou : aussi), parenthèses, %. Entrée = garder le résultat."><span class="kt" style="font-size:13px">🧮</span><input type="text" inputmode="decimal" id="rcxIn" autocomplete="off" placeholder="11x125+30" aria-label="Calcul"><b class="rcxres" id="rcxRes">–</b><button type="button" class="grdbtn" id="rcxPut" title="Mettre le résultat dans « Acomptes versés » (régularisation)">→ acomptes</button></span>
       <span class="hint gfnote" id="hubGfNote" hidden></span>
       <span class="hint" id="hubHint" hidden>Vide : l'estimation est utilisée.</span>
     </div>
@@ -1159,9 +1216,16 @@
     <span><strong>Enquête de satisfaction</strong><br>Donnez votre avis</span>
   </a>
 
+  <a class="avis" href="../sandwichs-a1r7/" target="_blank" rel="noopener">
+    <span style="font-size:28px;line-height:1" aria-hidden="true">🥪</span>
+    <span><strong>Sandwichs du jour</strong><br>Commander chez Airport One</span>
+  </a>
+
   <footer>Outil interne non officiel – les données saisies ne sont ni enregistrées ni envoyées, tout est calculé dans votre navigateur – sauf les prix que vous choisissez de proposer pour la liste (n'y indiquez aucune donnée de client). Les visites sont comptées de façon anonyme.</footer>
 </main>
 
+<script src="../planning.js"></script>
+<script src="../maj.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1330,7 +1394,7 @@
   var SB_URL = 'https://gxftbzbvbveocwpdavtt.supabase.co', SB_KEY = 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
   var T = null;  // {mois, mois_dispo, grd, prix}
   var AUTRE = '__autre';
-  var COMPS = [{k: 'en', lbl: 'Énergie (contrat)'}, {k: 'vt', lbl: 'Énergie verte'}, {k: 're', lbl: 'Réseau'}, {k: 'tx', lbl: 'Taxes et surcharges'}];
+  var COMPS = [{k: 'en', lbl: 'Énergie (contrat)'}, {k: 'vt', lbl: 'Énergie verte'}, {k: 'ri', lbl: 'Ristourne'}, {k: 're', lbl: 'Réseau'}, {k: 'tx', lbl: 'Taxes et surcharges'}];
   var VAL = {e: {}, g: {}}, SRC = {e: {}, g: {}};   // valeurs utilisées / valeurs de la liste
   COMPS.forEach(function(c){ VAL.e[c.k] = {}; VAL.g[c.k] = {}; SRC.e[c.k] = null; SRC.g[c.k] = null; });
   function $(id){ return document.getElementById(id); }
@@ -1489,11 +1553,11 @@
     a.hidden = false;
   }
   // Affichage comme sur les cartes ENGIE : particulier TVAC, professionnel HTVA (VAL reste en HTVA).
-  var DEC = {en: 3, vt: 3, re: 2, tx: 4};
+  var DEC = {en: 3, vt: 3, ri: 3, re: 2, tx: 4};
   function DF(){ return SEG() === 'P' ? 1 : 1 + tvaRate(); }
-  function showv(v, c, f){ if (v === null || v === undefined || v === '') return ''; var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * DF() * m) / m).replace('.', ','); }
+  function showv(v, c, f){ if (v === null || v === undefined || v === '') return ''; if (c === 'ri') v = Math.abs(v); var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * DF() * m) / m).replace('.', ','); }
   // Professionnel : montant TVAC en gris à côté du HTVA (TVA 21 %, ou 6 % avec l'attestation).
-  function tvx(v, c, f){ if (SEG() !== 'P' || v === null || v === undefined || v === '') return ''; var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * (1 + tvaRate()) * m) / m).replace('.', ','); }
+  function tvx(v, c, f){ if (SEG() !== 'P' || v === null || v === undefined || v === '') return ''; if (c === 'ri') v = Math.abs(v); var m = Math.pow(10, f === 'f' ? 2 : (DEC[c] || 3)); return String(Math.round(+v * (1 + tvaRate()) * m) / m).replace('.', ','); }
   function tvs(v, c, f){ var x = tvx(v, c, f); return x ? ' (' + x + ' TVAC)' : ''; }
   function isEdited(en, comp, f){ var r = SRC[en][comp], v = VAL[en][comp][f]; if (!r) return false; return showv(v, comp, f) !== showv(rv(r, comp, f), comp, f); }
 
@@ -1541,7 +1605,7 @@
     var html = '<table class="comp"><tr><th></th>' + fs.map(function(f){ return '<th class="n">' + FIELD_LBL[f] + '</th>'; }).join('') + '</tr>';
     COMPS.forEach(function(c){
       if (c.k === 'vt' && en === 'g') return;
-      var lbl = c.lbl + (c.k === 'vt' ? LX('energie-verte') : c.k === 'tx' ? LX('redevances') : '') + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
+      var lbl = c.lbl + (c.k === 'ri' ? ' <span class="hint">(déduite)</span>' : '') + (c.k === 'vt' ? LX('energie-verte') : c.k === 'tx' ? LX('redevances') : '') + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
       html += '<tr><td>' + lbl + '</td>' + fs.map(function(f){
         if (c.k === 'vt' && f === 'f') return '<td class="n hint">–</td>';
         var v = VAL[en][c.k][f];
@@ -1576,7 +1640,12 @@
     $(id).addEventListener('input', function(e){
       var t = e.target; if (!t.dataset || !t.dataset.f) return;
       e.stopPropagation();
-      var pv = pnum(t.value); VAL[t.dataset.en][t.dataset.c][t.dataset.f] = pv === null ? null : pv / DF();
+      var pv = pnum(t.dataset.c === 'ri' ? t.value.replace('-', '') : t.value), V = VAL[t.dataset.en][t.dataset.c], nv = pv === null ? null : pv / DF();
+      if (t.dataset.c === 'ri'){   // ristourne : déduite (négatif) ; c€/kWh identique pour toutes les heures tant qu'on ne les sépare pas
+        if (nv !== null) nv = -nv;
+        if (t.dataset.f !== 'f'){ ['k', 'j', 'n', 'a', 'b', 'c'].forEach(function(g){ if (g !== t.dataset.f && (fields(t.dataset.en).indexOf(g) < 0 || V[g] === null || V[g] === undefined)) V[g] = nv; }); }
+        V[t.dataset.f] = nv; buildTable(t.dataset.en);
+      } else V[t.dataset.f] = nv;
       t.classList.toggle('edit', isEdited(t.dataset.en, t.dataset.c, t.dataset.f));
       refreshSums(t.dataset.en); render();
     });
@@ -1621,6 +1690,7 @@
         if (v.f) bits.push(showv(v.f, c.k, 'f') + ' €/an' + tvs(v.f, c.k, 'f'));
         var edited = fs.some(function(f){ return isEdited(en, c.k, f); });
         if (c.k === 'vt' && (en === 'g' || !bits.length)) return;  // énergie verte : électricité seulement, facultative
+        if (c.k === 'ri'){ if (bits.length) parts.push({lbl: 'Ristourne', txt: '− ' + bits.join(' + '), edited: false, list: false, manual: true}); return; }
         if (c.k === 're' && SOCIAL[en]){ parts.push({lbl: c.lbl, txt: 'compris dans le tarif social', edited: edited, list: true, manual: false}); return; }
         parts.push({lbl: c.lbl.replace(' (contrat)', ''), txt: bits.length ? bits.join(' + ') : 'non renseigné', edited: edited, list: !!SRC[en][c.k], manual: bits.length > 0 && !SRC[en][c.k]});
       });
@@ -2169,7 +2239,7 @@
   // Somme des composantes (énergie + verte + réseau + taxes), HTVA, pour un mois donné.
   function priceSet(m, en, noEn, nm){
     var F = ['k', 'j', 'n', 'a', 'b', 'c', 'f'], out = {};
-    function fill(get){ F.forEach(function(f){ var t = 0, any = false; COMPS.forEach(function(c){ if (c.k === 'vt' && (en === 'g' || f === 'f')) return; if (noEn && c.k === 'en') return; var v = get(c.k, f);
+    function fill(get){ F.forEach(function(f){ var t = 0, any = false; COMPS.forEach(function(c){ if (c.k === 'vt' && (en === 'g' || f === 'f')) return; if (noEn && (c.k === 'en' || c.k === 'ri')) return; var v = get(c.k, f);
       if ((f === 'j' || f === 'n') && (v === null || v === undefined)) v = get(c.k, 'k');
       if ((f === 'a' || f === 'b' || f === 'c') && (v === null || v === undefined)){ v = get(c.k, f === 'a' ? 'j' : 'n'); if (v === null || v === undefined) v = get(c.k, 'k'); }
       if (v !== null && v !== undefined){ t += +v; any = true; } }); out[f] = any ? t : null; }); return out; }
@@ -2181,7 +2251,7 @@
     var soc = !!enR && (enR.cle === 'Tarif social' || /_SOCIAL_/.test(enR.doc || ''));
     var vt = en === 'e' && !soc ? (enR && enR.vert_kwh !== null && enR.vert_kwh !== undefined ? enR : (d.prix || []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0] || null) : null;
     var rows = {en: enR, vt: vt, re: soc ? {prix_kwh: 0, prix_jour: 0, prix_nuit: 0, fixe_an: 0} : (grd ? find('reseau', grd, '*') : null), tx: !soc && TVA6() ? txMix((d.prix || []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), reg) : find('taxes', soc ? 'Tarif social' : reg, segOf('taxes'))};
-    return fill(function(c, f){ return rv(rows[c], c, f); });
+    return fill(function(c, f){ return c === 'ri' ? (noEn || soc ? null : VAL[en].ri[f]) : rv(rows[c], c, f); });
   }
   function kwhCost(S, en, tot, hp, hc, single){
     if (en === 'e' && single) return S.k !== null ? tot * S.k / 100 : null;   // un seul index : ancien compteur mono-horaire
@@ -2781,7 +2851,7 @@
   function inp_pvClassic(){ return val('pv') === '1' && val('comp') === '1' && val('pcpt') !== 'comm'; }
   // ---------- Calculateur TVA : hors TVA ↔ 6 % ↔ 21 % ----------
   (function(){
-    var F = {tv0: 1, tv6: 1.06, tv21: 1.21};
+    var F = {tv0: 1, tv6: 1.06, tv21: 1.21, tvM30: 1.06 * 0.7, tvP30: 1.06 * 1.3};
     function show(x){ return x === null ? '' : (Math.round(x * 100000) / 100000).toLocaleString('fr-BE', {maximumFractionDigits: 5}); }
     Object.keys(F).forEach(function(id){
       $(id).addEventListener('input', function(){
@@ -2789,6 +2859,66 @@
         Object.keys(F).forEach(function(o){ if (o !== id) $(o).value = h === null ? '' : show(h * F[o]); });
       });
     });
+  })();
+  // ---------- Calculatrice : + − × ÷, parenthèses, % (200 - 15 % = 170), sans eval (même calcul que Topo) ----------
+  (function(){
+    function aff(x){ return x === null || !isFinite(x) ? '–' : (Math.round(x * 1e6) / 1e6).toLocaleString('fr-BE', {maximumFractionDigits: 6}); }
+    function calc(src){
+      var t = String(src).replace(/[×xX]/g, '*').replace(/[÷:]/g, '/').replace(/−/g, '-').replace(/[\s€]+/g, '').replace(/\.(?=\d{3}(\D|$))(?=.*,)/g, '').replace(/(\d),(\d)/g, '$1.$2');
+      if (!t) return null;
+      var i = 0;
+      function voir(){ return t.charAt(i); }
+      function expr(){ var v = terme(); while (voir() === '+' || voir() === '-'){ var op = t.charAt(i++), d = terme(true); if (d.pct) d.v = v * d.v; v = op === '+' ? v + d.v : v - d.v; } return v; }
+      function terme(av){ var f = fact(), v = f.v, pct = f.pct; while (voir() === '*' || voir() === '/'){ var op = t.charAt(i++), g = fact(); pct = false; v = op === '*' ? v * g.v : v / g.v; } return av ? {v: v, pct: pct} : v; }
+      function fact(){
+        var v, neg = false;
+        while (voir() === '-' || voir() === '+'){ if (t.charAt(i++) === '-') neg = !neg; }
+        if (voir() === '('){ i++; v = expr(); if (voir() === ')') i++; }
+        else { var m = /^\d*\.?\d+/.exec(t.slice(i)); if (!m) throw 0; v = parseFloat(m[0]); i += m[0].length; }
+        var pct = false; if (voir() === '%'){ i++; v = v / 100; pct = true; }
+        return {v: neg ? -v : v, pct: pct};
+      }
+      try { var r = expr(); return i === t.length && isFinite(r) ? r : null; } catch (e) { return null; }
+    }
+    window.cxCalc = calc; window.cxAff = aff;
+    installer('cxIn', 'cxRes', 'cxKp');
+    installer('rcxIn', 'rcxRes', null);
+    $('rcxPut').addEventListener('click', function(){
+      var v = calc($('rcxIn').value); if (v === null) return;
+      var a = $('rgAc'); a.value = String(Math.round(v * 100) / 100).replace('.', ','); a.dispatchEvent(new Event('input', {bubbles: true}));
+      var z = document.querySelector('.zbtn[data-zone="reg"]'); if (z && !z.classList.contains('on') && z.getAttribute('aria-selected') !== 'true') z.click();
+    });
+    function installer(inId, resId, kpId){
+    var inp = $(inId);
+    function maj(){ $(resId).textContent = aff(calc(inp.value)); }
+    inp.addEventListener('input', maj);
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); var v = calc(inp.value); if (v !== null){ inp.value = aff(v).replace(/\s/g, ''); maj(); } } });
+    if (kpId) $(kpId).addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'c'){ inp.value = ''; maj(); inp.focus(); return; }
+      if (b.dataset.k === 'cp'){ var v = calc(inp.value); if (v !== null && navigator.clipboard) navigator.clipboard.writeText(aff(v).replace(/\s/g, '')); return; }
+      var ouv = (inp.value.match(/\(/g) || []).length - (inp.value.match(/\)/g) || []).length;
+      var k = b.textContent === '( )' ? (ouv > 0 && !/[(+\-−×÷*\/]\s*$/.test(inp.value) ? ')' : '(') : b.textContent;
+      inp.value += (k === '(' || k === ')' ? k : ' ' + k + ' '); maj(); inp.focus();
+    });
+    }
+  })();
+  // ---------- Mon planning Calabrio (../planning.js : lien gardé sur cet ordinateur, relais qui ne garde rien) ----------
+  if (window.Planning) Planning.init({btn: $('calBtn'), txt: $('calTxt'), pop: $('calPop'), url: SB_URL, key: SB_KEY});
+  // ---------- Banque-Carrefour des Entreprises : contrôle modulo 97 et fiche officielle ----------
+  (function(){
+    function num(t){
+      var d = String(t || '').replace(/^\s*BE/i, '').replace(/\D/g, '');
+      if (d.length === 9) d = '0' + d;
+      if (d.length !== 10 || !/^[01]/.test(d)) return {ok: false, msg: d ? '10 chiffres, commençant par 0 ou 1' : "Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré."};
+      var ok = 97 - (parseInt(d.slice(0, 8), 10) % 97) === parseInt(d.slice(8), 10);
+      return {ok: ok, d: d, f: d.slice(0, 4) + '.' + d.slice(4, 7) + '.' + d.slice(7), msg: ok ? '' : 'Numéro invalide (chiffres de contrôle)'};
+    }
+    function maj(){ var n = num($('bceIn').value); $('bceMsg').textContent = n.ok ? '✓ ' + n.f + ' : « Fiche BCE » ouvre la fiche officielle' : n.msg; $('bceGo').disabled = !n.ok; }
+    function ouvrir(){ var n = num($('bceIn').value); if (n.ok) window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener'); }
+    $('bceIn').addEventListener('input', maj);
+    $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); ouvrir(); } });
+    $('bceGo').addEventListener('click', ouvrir);
   })();
   // ---------- HR helper : heures décimales (SDWorks) ↔ heures et minutes ----------
   $('hrIn').addEventListener('input', function(){
@@ -3063,6 +3193,7 @@
       $('outils').hidden = true; $('dback').hidden = true; $('toolsBtn').setAttribute('aria-expanded', 'false');
     }
     $('toolsBtn').addEventListener('click', function(){ $('outils').hidden ? open() : close(); });
+    window.voletOutils = {open: open, close: close};
     $('grdBtn').addEventListener('click', open);
     $('engieBtn').addEventListener('click', function(){ open(); $('engieBox').open = true; $('engieBox').scrollIntoView({block: 'nearest'}); });
     $('engieBox').addEventListener('click', function(e){
@@ -3078,14 +3209,14 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
       champs().forEach(function(el){ if (el.type === 'radio'){ if (el.checked) r[el.name] = el.value; } else v[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
       document.querySelectorAll('.rgCh, .rgSol').forEach(function(c){ v[(c.classList.contains('rgSol') ? 'sol_' : 'ch_') + c.value] = c.checked; });
       ['e', 'g'].forEach(function(en){ ctr[en] = Array.prototype.map.call(ctrBox(en).querySelectorAll('.ctr'), function(row){ var o = {}; row.querySelectorAll('input, select').forEach(function(x){ var k = (x.className.match(/ctr[A-Z][A-Za-z0-9]*/) || [])[0]; if (k) o[k] = x.value; }); return o; }); });
-      return {app: 'simulateur-energie', version: 1, cree: new Date().toISOString(), cp: $('cp').value.trim(), zone: (document.querySelector('.zbtn.on') || {}).dataset ? document.querySelector('.zbtn.on').dataset.zone : '', champs: v, radios: r, periodes: ctr};
+      return {app: 'simulateur-energie', version: 1, cree: new Date().toISOString(), cp: $('cp').value.trim(), zone: (document.querySelector('.zbtn.on') || {}).dataset ? document.querySelector('.zbtn.on').dataset.zone : '', champs: v, radios: r, periodes: ctr, ristourne: {e: VAL.e.ri, g: VAL.g.ri}};
     }
     function enregistrer(){
       var d = lire(), x = new Date(), p2 = function(n){ return String(n).padStart(2, '0'); };
@@ -3116,6 +3247,11 @@
       rd.onload = function(){
         var d; try { d = JSON.parse(rd.result); } catch (e) { d = null; }
         if (!d || d.app !== 'simulateur-energie'){ alertBox('Ce fichier n\'est pas une simulation enregistrée.'); return; }
+        restaurer(d);
+      };
+      rd.readAsText(f);
+    }
+    function restaurer(d, fin){
         $('reset').click();
         $('cp').value = d.cp || ''; $('cp').dispatchEvent(new Event('input'));
         var essais = 0;
@@ -3127,11 +3263,18 @@
             while (box.querySelectorAll('.ctr').length < l.length) ctrAddRow(en);
             Array.prototype.forEach.call(box.querySelectorAll('.ctr'), function(row, i){ var o = l[i] || {}; Object.keys(o).forEach(function(k){ poser(row.querySelector('.' + k), o[k]); }); });
           });
-          setTimeout(function(){ appliquer(d); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); }, 600);   // 2e passage : listes remplies après les prix du mois
+ setTimeout(function(){ appliquer(d); ['e', 'g'].forEach(function(en){ var x = (d.ristourne || {})[en]; if (x){ VAL[en].ri = JSON.parse(JSON.stringify(x)); buildTable(en); } }); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); if (fin) fin(d); }, 600);   // 2e passage : listes remplies après les prix du mois
         })();
-      };
-      rd.readAsText(f);
     }
+    // Mise à jour auto (maj.js) : la simulation, la zone, le défilement et le volet ouvert sont repris après le rechargement
+    if (window.MAJ){
+      MAJ.chemins.push('/topo/');
+      MAJ.occupe = function(){ try { var w = $('topoFrame').contentWindow; return !!(w && w.topoOccupe && w.topoOccupe()); } catch (e) { return false; } };
+      MAJ.avant = function(){ var d = lire(); d.y = scrollY; d.volet = !$('topoPan').hidden ? 'topo' : !$('outils').hidden ? 'outils' : ''; d.val = VAL; sessionStorage.setItem('simu-maj', JSON.stringify(d)); };
+    }
+    try { var dm = JSON.parse(sessionStorage.getItem('simu-maj') || 'null'); sessionStorage.removeItem('simu-maj');
+      if (dm && dm.app === 'simulateur-energie') setTimeout(function(){ restaurer(dm, function(d){ if (d.val){ ['e', 'g'].forEach(function(en){ Object.keys(d.val[en] || {}).forEach(function(c){ VAL[en][c] = d.val[en][c]; }); buildTable(en); }); render(); } if (d.volet) $(d.volet === 'topo' ? 'topoBtn' : 'toolsBtn').click(); setTimeout(function(){ scrollTo(0, d.y || 0); }, 300); }); }, 0);
+    } catch (e) {}
     function alertBox(t){ var h = $('cpHint'); h.textContent = t; }
     $('simSave').addEventListener('click', enregistrer);
     $('simOpen').addEventListener('click', function(){ $('simFile').click(); });
@@ -3147,6 +3290,12 @@
     }
     function close(){ $('topoPan').hidden = true; if ($('outils').hidden) $('dback').hidden = true; $('topoBtn').setAttribute('aria-expanded', 'false'); }
     $('topoBtn').addEventListener('click', function(){ $('topoPan').hidden ? open() : close(); });
+    // Bascule Topo ⇄ Outils : le volet ouvert est remplacé par l'autre (même taille)
+    function versOutils(){ close(); window.voletOutils.open(); }
+    function versTopo(){ window.voletOutils.close(); open(); }
+    $('topoToOutils').addEventListener('click', versOutils);
+    $('outilsToTopo').addEventListener('click', versTopo);
+    window.addEventListener('message', function(ev){ var d = ev.data; if (d && d.topoOutils && ev.source === $('topoFrame').contentWindow) versOutils(); });
     $('topoClose').addEventListener('click', close);
     $('dback').addEventListener('click', close);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('topoPan').hidden) close(); });
@@ -3594,7 +3743,7 @@
     function lines(el){ return Array.prototype.map.call(el.querySelectorAll('.line'), function(l){ var sp = l.querySelectorAll('span'); return sp.length > 1 ? clean(sp[0].textContent) + ' : ' + clean(sp[sp.length - 1].textContent) : clean(l.textContent); }); }
     var out = [];
     if (z === 'akw') return AKTXT;
-    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' €'); }
+    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' € · tarif social −30 % ' + $('tvM30').value + ' € · +30 % ' + $('tvP30').value + ' €'); }
     if (z === 'conso'){
       out.push('Consommation estimée');
       if (!$('boxE').hidden) out.push('Électricité : ' + clean($('totE').textContent) + ' ' + clean($('totEsub').textContent));

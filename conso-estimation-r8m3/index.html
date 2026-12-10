@@ -505,7 +505,9 @@
       <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
       <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
-      <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+      <label title="Montant TVAC 6 % diminué de 30 %">Tarif social −30 % <input type="text" inputmode="decimal" id="tvM30" autocomplete="off"></label>
+      <label title="Montant TVAC 6 % augmenté de 30 %">+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
+      <span class="hint">Tapez un montant : les autres se calculent (−30 % et +30 % sur le montant TVAC 6 %).</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
     </div>
     <div class="tool calctool" aria-label="Calculatrice">
       <strong>Calculatrice</strong>
@@ -2804,7 +2806,7 @@
   function inp_pvClassic(){ return val('pv') === '1' && val('comp') === '1' && val('pcpt') !== 'comm'; }
   // ---------- Calculateur TVA : hors TVA ↔ 6 % ↔ 21 % ----------
   (function(){
-    var F = {tv0: 1, tv6: 1.06, tv21: 1.21};
+    var F = {tv0: 1, tv6: 1.06, tv21: 1.21, tvM30: 1.06 * 0.7, tvP30: 1.06 * 1.3};
     function show(x){ return x === null ? '' : (Math.round(x * 100000) / 100000).toLocaleString('fr-BE', {maximumFractionDigits: 5}); }
     Object.keys(F).forEach(function(id){
       $(id).addEventListener('input', function(){
@@ -3162,7 +3164,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
@@ -3696,7 +3698,7 @@
     function lines(el){ return Array.prototype.map.call(el.querySelectorAll('.line'), function(l){ var sp = l.querySelectorAll('span'); return sp.length > 1 ? clean(sp[0].textContent) + ' : ' + clean(sp[sp.length - 1].textContent) : clean(l.textContent); }); }
     var out = [];
     if (z === 'akw') return AKTXT;
-    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' €'); }
+    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' € · tarif social −30 % ' + $('tvM30').value + ' € · +30 % ' + $('tvP30').value + ' €'); }
     if (z === 'conso'){
       out.push('Consommation estimée');
       if (!$('boxE').hidden) out.push('Électricité : ' + clean($('totE').textContent) + ' ' + clean($('totEsub').textContent));
