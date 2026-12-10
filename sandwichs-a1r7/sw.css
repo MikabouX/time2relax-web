@@ -98,3 +98,12 @@ button.danger{color:var(--err)}
 
 .toast{position:fixed;left:50%;transform:translate(-50%, 20px);bottom:90px;z-index:40;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.rappel{padding:12px 14px}
+.rappel summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rappel summary::-webkit-details-marker{display:none}
+.rappel summary::after{content:'›';margin-left:auto;color:var(--muted);transition:.2s}
+.rappel[open] summary::after{transform:rotate(90deg)}
+.rappel #rEtat{font-size:13px}
+.petit{font-size:13px;margin:8px 0}
+.ractions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}

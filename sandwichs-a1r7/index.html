@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#1d1d22">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥪</text></svg>">
 <title>Sandwichs du jour</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="sw.css">
 </head>
 <body>
@@ -25,6 +27,19 @@
       <label>Nom<input id="nom" autocomplete="family-name" maxlength="60" placeholder="Nom"></label>
     </div>
   </section>
+
+  <details class="card rappel" id="rappelCard">
+    <summary><b>⏰ Rappel à 9 h</b> <span id="rEtat" class="muted">les jours où tu es sur site</span></summary>
+    <p class="muted petit">Une notification à 9 h les jours cochés, sauf si tu as déjà commandé.</p>
+    <div class="puces" id="rJours"></div>
+    <p id="rAide" class="petit" hidden></p>
+    <div class="ractions">
+      <button class="sec" id="rActiver">🔔 Activer le rappel</button>
+      <button class="sec" id="rTest" hidden>Tester</button>
+      <button class="lien danger" id="rOff" hidden style="margin:0">Désactiver</button>
+    </div>
+    <p id="rMsg" class="msg"></p>
+  </details>
 
   <div class="cherche"><input id="q" type="search" placeholder="🔎 Chercher (poulet, veggie, Coca…)" autocomplete="off"></div>
   <nav id="cats" class="cats"></nav>
@@ -297,6 +312,70 @@
   var tt; function toast(t){
     var d = $('toast') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'toast', className: 'toast'}));
     d.textContent = t; d.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ d.classList.remove('on'); }, 2200);
+  }
+
+  // ---------- rappel à 9 h (notification push) ----------
+  var VAPID = 'BJFDLBywnG6h-EK8QMNCVZH-gy-sWQg-2xDsTcHU-ytsaIB1F-tkm_KPHCLFhe0HOMJ6un1kd_nG4xZzAuGVBj8';
+  var JN = ['Lu', 'Ma', 'Me', 'Je', 'Ve'], RJ = SW.ls.get('sw_rappel_jours', []), SUB = null;
+  var iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var installe = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+  function rmsg(t, c){ $('rMsg').textContent = t; $('rMsg').className = 'msg' + (c ? ' ' + c : ''); }
+  function b64(u){ var p = '='.repeat((4 - u.length % 4) % 4), r = atob((u + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function dessinerRappel(){
+    $('rJours').innerHTML = JN.map(function(n, i){
+      return '<label class="puce"><input type="checkbox" value="' + (i + 1) + '"' + (RJ.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span>' + n + '</span></label>';
+    }).join('');
+    $('rActiver').hidden = !!SUB; $('rTest').hidden = !SUB; $('rOff').hidden = !SUB;
+    $('rEtat').textContent = SUB ? '✓ actif : ' + RJ.map(function(j){ return JN[j - 1]; }).join(', ') : 'les jours où tu es sur site';
+  }
+  function envoyerAbo(){
+    var k = SUB.toJSON().keys || {};
+    return SW.rpc('sw_rappel_set', {p_appareil: APP, p_endpoint: SUB.endpoint, p_p256dh: k.p256dh, p_auth: k.auth, p_jours: RJ});
+  }
+  $('rJours').addEventListener('change', function(){
+    RJ = Array.prototype.map.call(this.querySelectorAll('input:checked'), function(x){ return +x.value; });
+    SW.ls.set('sw_rappel_jours', RJ);
+    if (!SUB) return dessinerRappel();
+    if (!RJ.length){ $('rOff').click(); return; }
+    envoyerAbo().then(function(){ dessinerRappel(); rmsg('✓ Jours enregistrés', 'ok'); }).catch(function(e){ rmsg(e.message, 'err'); });
+  });
+  $('rActiver').onclick = function(){
+    if (!RJ.length){ rmsg('Coche au moins un jour.', 'err'); return; }
+    rmsg('Activation…');
+    Notification.requestPermission().then(function(p){
+      if (p !== 'granted') throw new Error('Notifications refusées : autorise-les pour time2relax.app dans les réglages du navigateur.');
+      return navigator.serviceWorker.register('rappel-sw.js').then(function(){ return navigator.serviceWorker.ready; });
+    }).then(function(reg){
+      return reg.pushManager.getSubscription().then(function(s){ return s || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(VAPID)}); });
+    }).then(function(s){ SUB = s; return envoyerAbo(); })
+      .then(function(){ dessinerRappel(); rmsg('✓ Rappel activé. Garde ton navigateur ouvert (ou en arrière-plan) le matin.', 'ok'); })
+      .catch(function(e){
+        SUB = null; dessinerRappel();
+        rmsg(/Registration failed|push service|AbortError|NotAllowed/i.test(e.message + e.name)
+          ? 'Ton navigateur refuse les notifications push (navigation privée ou réglage). Essaie Chrome ou Edge en fenêtre normale.' : e.message, 'err');
+      });
+  };
+  $('rTest').onclick = function(){
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.showNotification('🥪 Sandwichs du jour', {body: 'Test : le rappel arrivera comme ceci à 9 h.', icon: 'icon-192.png', tag: 'sandwichs-test'});
+    }).then(function(){ rmsg('Notification de test envoyée.', 'ok'); }).catch(function(e){ rmsg(e.message, 'err'); });
+  };
+  $('rOff').onclick = function(){
+    var s = SUB; SUB = null;
+    Promise.all([s ? s.unsubscribe().catch(function(){}) : 0, s ? SW.rpc('sw_rappel_del', {p_endpoint: s.endpoint}) : 0])
+      .then(function(){ dessinerRappel(); rmsg('Rappel désactivé.', 'ok'); }).catch(function(e){ rmsg(e.message, 'err'); });
+  };
+  if (SAISIE) $('rappelCard').hidden = true;
+  else if (!pushOK || (iOS && !installe)){
+    $('rActiver').disabled = true;
+    $('rAide').hidden = false;
+    $('rAide').textContent = iOS ? 'Sur iPhone : touche Partager ⬆️ → « Sur l\'écran d\'accueil », puis ouvre « Sandwichs » depuis l\'icône pour activer le rappel.'
+                                 : 'Ce navigateur ne permet pas les notifications. Essaie avec Chrome, Edge ou Firefox.';
+    dessinerRappel();
+  } else {
+    navigator.serviceWorker.getRegistration('./').then(function(reg){ return reg && reg.pushManager.getSubscription(); })
+      .then(function(s){ SUB = s || null; dessinerRappel(); if (SUB) envoyerAbo().catch(function(){}); }).catch(dessinerRappel);
   }
 
   // ---------- démarrage ----------

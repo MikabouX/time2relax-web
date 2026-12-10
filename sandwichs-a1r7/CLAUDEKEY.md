@@ -25,3 +25,13 @@ Commande groupée de sandwichs chez Airport One (Jumet, info@airportone.be, comm
 La cheffe lit aussi Topo Admin (`topo_list`, `topo_ref_admin`), sans classement ni suppression.
 Ajouter une cheffe : créer le compte dans Supabase → Authentication → Users (Auto Confirm), puis
 `insert into public.t2r_roles(email, role) values ('adresse@exemple.be', 'cheffe');`
+
+## Rappel à 9 h (notifications push)
+- Carte « ⏰ Rappel à 9 h » sur la page collègues : jours lu→ve au choix, abonnement Web Push (`rappel-sw.js`,
+  portée `/sandwichs-a1r7/`, sans cache). iPhone : seulement si la page est ajoutée à l'écran d'accueil (`manifest.webmanifest`).
+- SQL : `supabase/sandwichs_rappel.sql` (tables `sw_rappels`, `sw_prive` privée : vapid_pub, vapid_priv, cron_token).
+- Fonction Edge `sw-rappel` (`supabase/functions/sw-rappel/index.ts`, sans JWT, protégée par l'en-tête x-cron) :
+  n'envoie qu'à 9 h à Bruxelles, pas à ceux qui ont déjà commandé, rien si la journée est clôturée ;
+  supprime les abonnements expirés (404/410). `?test=1` ignore l'heure.
+- Cron `sandwichs-rappel-9h` : `0 7,8 * * 1-5` (UTC, couvre heure d'hiver et d'été) via pg_net.
+- Testé le 10/12/2026 : faux abonnement → refusé par FCM (404) → retiré : chiffrement et envoi OK.
