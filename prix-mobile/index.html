@@ -575,6 +575,9 @@
       <strong>N° d'entreprise (BCE)</strong>
       <input type="text" inputmode="numeric" id="bceIn" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise">
       <button type="button" class="sec" id="bceGo" disabled>🔎 Fiche BCE</button>
+      <input type="text" id="socNom" autocomplete="off" placeholder="ou nom de la société" aria-label="Nom de la société" style="flex:2 1 140px;min-width:0">
+      <input type="text" inputmode="numeric" id="socCp" autocomplete="off" placeholder="CP" aria-label="Code postal (facultatif)" style="flex:0 1 64px;min-width:0">
+      <button type="button" class="sec" id="socGo" title="Recherche par nom (phonétique) dans la Banque-Carrefour des Entreprises, entreprises actives">🔎 Par nom</button>
       <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
     </div>
     <div class="tool hrtool" aria-label="Heures de récupération">
@@ -2934,6 +2937,10 @@
     }
     function maj(){ var n = num($('bceIn').value); $('bceMsg').textContent = n.ok ? '✓ ' + n.f + ' : « Fiche BCE » ouvre la fiche officielle' : n.msg; $('bceGo').disabled = !n.ok; }
     function ouvrir(){ var n = num($('bceIn').value); if (n.ok) window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener'); }
+    function socChercher(){ var nm = $('socNom').value.trim(), cp = $('socCp').value.replace(/\D/g, '').slice(0, 4); if (nm.length < 2) return;
+      window.open('https://kbopub.economie.fgov.be/kbopub/zoeknaamfonetischform.html?lang=fr&searchWord=' + encodeURIComponent(nm) + '&_oudeBenaming=on&pstcdeNPRP=' + encodeURIComponent(cp) + '&postgemeente1=&ondNP=true&_ondNP=on&ondRP=true&_ondRP=on&rechtsvormFonetic=ALL&vest=true&_vest=on&filterEnkelActieve=true&_filterEnkelActieve=on&actionNPRP=Rechercher', '_blank', 'noopener'); }
+    $('socGo').addEventListener('click', socChercher);
+    ['socNom', 'socCp'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); socChercher(); } }); });
     $('bceIn').addEventListener('input', maj);
     $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); ouvrir(); } });
     $('bceGo').addEventListener('click', ouvrir);
@@ -3227,7 +3234,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, p30B: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, p30B: 1, cxIn: 1, bceIn: 1, socNom: 1, socCp: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};

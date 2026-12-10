@@ -280,6 +280,7 @@
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
+      <div class="crow2"><input id="socNom" type="text" autocomplete="off" placeholder="Nom de la société" aria-label="Nom de la société" style="flex:2 1 120px;min-width:0"><input id="socCp" type="text" inputmode="numeric" autocomplete="off" placeholder="CP" aria-label="Code postal (facultatif)" style="flex:0 1 60px;min-width:0"><button type="button" class="sm" id="socGo" title="Recherche par nom (phonétique) dans la Banque-Carrefour des Entreprises, entreprises actives">🔎 Nom</button></div>
     </div>
   </div>
 </div>
@@ -569,6 +570,11 @@
     window.open('https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=' + n.d, '_blank', 'noopener');
   }
   $('bceIn').addEventListener('input', bceMaj);
+  // Recherche d'une société par nom (et code postal) : recherche phonétique de la BCE, entreprises actives
+  function socChercher(){ var nm = $('socNom').value.trim(), cp = $('socCp').value.replace(/\D/g, '').slice(0, 4); if (nm.length < 2){ toast('Tape au moins 2 lettres du nom'); return; }
+    window.open('https://kbopub.economie.fgov.be/kbopub/zoeknaamfonetischform.html?lang=fr&searchWord=' + encodeURIComponent(nm) + '&_oudeBenaming=on&pstcdeNPRP=' + encodeURIComponent(cp) + '&postgemeente1=&ondNP=true&_ondNP=on&ondRP=true&_ondRP=on&rechtsvormFonetic=ALL&vest=true&_vest=on&filterEnkelActieve=true&_filterEnkelActieve=on&actionNPRP=Rechercher', '_blank', 'noopener'); }
+  $('socGo').addEventListener('click', socChercher);
+  ['socNom', 'socCp'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter') socChercher(); }); });
   // ---------- Compte bancaire (IBAN) et codes EAN : contrôle, gardés sur cet ordinateur ----------
   var IBANL = {BE: 16, NL: 18, LU: 20, FR: 27, DE: 22, ES: 24, IT: 27, PT: 25, GB: 22, CH: 21, PL: 28, RO: 24, MA: 28};
   function ibanCheck(v){
