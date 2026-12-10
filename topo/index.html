@@ -127,7 +127,9 @@
   .calc #bceIn{flex:1;font-variant-numeric:tabular-nums}
   .calc #bceIn.ok{border-color:#23805a;background:#effaf4} .calc #bceIn.ko{border-color:#c0392b;background:#fdf0ee}
   .calc.ids .idr{display:flex;flex-wrap:wrap;gap:1px 6px;align-items:center;margin-top:5px}
-  .calc.ids .idr input{flex:1 1 100%}
+  .calc.ids .idr input{flex:1 1 0}
+  .calc.ids .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
+  .calc.ids .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
   .calc.ids .idv{flex:1 1 100%;font-size:11.5px;font-weight:600;padding-left:4px}
   .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
@@ -269,11 +271,11 @@
     </div>
     <div class="calc ids">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Compte bancaire et codes EAN</span></div>
-      <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><span class="idv" id="ibanV"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><span class="idv"></span></div>
+      <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Tout effacer » (à côté de « Copier l'appel ») les retire.</div>
     </div>
     <div class="calc bce">
@@ -589,7 +591,7 @@
   var idsIn = [$('iban')].concat(Array.prototype.slice.call(document.querySelectorAll('input.ean')));
   function idsMaj(sauve){
     idsIn.forEach(function(el, k){
-      var r = k ? eanCheck(el.value) : ibanCheck(el.value), v = el.nextElementSibling;
+      var r = k ? eanCheck(el.value) : ibanCheck(el.value), v = el.parentNode.querySelector('.idv');
       el.classList.toggle('ok', !!(r && r.ok)); el.classList.toggle('ko', !!(r && !r.ok));
       v.className = 'idv' + (r ? (r.ok ? ' ok' : ' ko') : ''); v.textContent = r ? r.txt : '';
     });
@@ -597,6 +599,13 @@
   }
   (lire('topo-ids', []) || []).forEach(function(v, k){ if (idsIn[k]) idsIn[k].value = v || ''; });
   idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
+  document.querySelectorAll('.calc.ids .idcp').forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = b.parentNode.querySelector('input'), t = el.id === 'iban' ? el.value.replace(/\s+/g, ' ').trim().toUpperCase() : el.value.replace(/\D/g, '');
+      if (!t) return;
+      copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); });
+    });
+  });
   idsMaj(false);
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){

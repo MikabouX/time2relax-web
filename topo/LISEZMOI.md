@@ -15,4 +15,4 @@ officiel et envoyer le **Topo des questions du jour** au chef. Aussi intégré d
 L'APK Android d'origine (compteur hors ligne, sans serveur) est sur le Mac mini : `~/Claude/topo`.
 - Bloc « 🔢 Compte bancaire et codes EAN » (10/12/2026) : IBAN contrôlé (longueur par pays, modulo 97), 4 EAN contrôlés
   (18 chiffres, commence par 54, chiffre de contrôle GS1) ; gardés dans le navigateur (`topo-ids`), jamais envoyés.
-  « ❌ Tout effacer » (à côté de « Copier l'appel ») vide tous les champs de saisie de la page (note, calculs, TVA, BCE, compte, EAN), pas les compteurs.
+  📋 à côté de chaque IBAN/EAN : copie le code (IBAN avec espaces, EAN en chiffres seuls). « ❌ Tout effacer » (à côté de « Copier l'appel ») vide tous les champs de saisie de la page (note, calculs, TVA, BCE, compte, EAN), pas les compteurs.
