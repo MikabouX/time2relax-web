@@ -133,6 +133,12 @@
         cases('suppG', 'Garniture en plus', SW.GARNITURES, '+' + SW.eur(SW.SUPP.garniture) + ' chacune') +
         cases('suppL', 'Légume en plus', SW.LEGUMES, '+' + SW.eur(SW.SUPP.legume) + ' chacun') +
         radios('acc', 'Accompagnement', ['Aucun', 'Frites', 'Salade'], 'Aucun').replace('</legend>', ' <small>+' + SW.eur(SW.SUPP.accompagnement) + '</small></legend>'));
+    } else if (cat.type === 'compose'){
+      h += radios('pain', 'Pain', SW.PAINS, SW.PAINS[0]);
+      h += cases('cg', 'Garnitures', SW.COMPO.garnitures, '1 comprise, +' + SW.eur(SW.SUPP.garniture) + ' par garniture en plus');
+      h += cases('cl', 'Légumes', SW.LEGUMES, '+' + SW.eur(SW.SUPP.legume) + ' chacun');
+      h += '<label class="bloc">Sauce<input id="fSauce" maxlength="60" placeholder="ex. mayo, andalouse, samouraï…"></label>';
+      h += radios('acc', 'Accompagnement', ['Aucun', 'Frites', 'Salade'], 'Aucun').replace('</legend>', ' <small>+' + SW.eur(SW.SUPP.accompagnement) + '</small></legend>');
     } else if (cat.type === 'salade'){
       h += radios('garn', '1. Garniture', SW.GARNITURES, '');
       h += cases('leg', '2. Légumes', SW.LEGUMES, 'choisis-en 5');
@@ -156,6 +162,14 @@
       if (g.length){ det.push('+ ' + g.join(', ').toLowerCase()); p += g.length * SW.SUPP.garniture; }
       if (l.length){ det.push('+ ' + l.join(', ').toLowerCase()); p += l.length * SW.SUPP.legume; }
       if (acc && acc !== 'Aucun'){ det.push('avec ' + acc.toLowerCase()); p += SW.SUPP.accompagnement; }
+    } else if (cat.type === 'compose'){
+      var pn = coches('pain')[0], cg = coches('cg'), cl = coches('cl'), sc = ($('fSauce').value || '').trim(), ac = coches('acc')[0];
+      if (!cg.length) err = 'Choisis au moins une garniture.';
+      if (pn && pn !== SW.PAINS[0]) det.push(pn.toLowerCase());
+      if (cg.length){ det.push(cg.join(', ').toLowerCase()); p = SW.COMPO.base + (cg.length - 1) * SW.SUPP.garniture; }
+      if (cl.length){ det.push(cl.join(', ').toLowerCase()); p += cl.length * SW.SUPP.legume; }
+      if (sc) det.push('sauce ' + sc);
+      if (ac && ac !== 'Aucun'){ det.push('avec ' + ac.toLowerCase()); p += SW.SUPP.accompagnement; }
     } else if (cat.type === 'salade'){
       var gr = coches('garn')[0], lg = coches('leg'), vi = coches('vin')[0];
       if (!gr) err = 'Choisis une garniture.';
@@ -167,6 +181,7 @@
       if (coches('burrata').length){ det.push('+ burrata'); p += SW.SUPP.burrata; }
     }
     if (cat.type === 'salade') t = 'Salade';
+    if (cat.type === 'compose') t = 'Sandwich à composer';
     return {t: t + (det.length ? ' – ' + det.join(', ') : ''), p: Math.round(p * 100) / 100, err: err};
   }
   function majFiche(){

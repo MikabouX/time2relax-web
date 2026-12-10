@@ -14,6 +14,9 @@ SW.LEGUMES = ['Artichauts', 'Cornichons', 'Carottes', 'Maïs', 'Olives vertes', 
 SW.VINAIGRETTES = ['Ciboulette', 'Miel-moutarde', 'Balsamique', 'César', "Huile d'olive"];
 SW.PAINS = ['Baguette', 'Baguette grise', 'Wrap'];
 SW.SUPP = { garniture: 2.00, legume: 0.35, accompagnement: 3.50, burrata: 4.00 };
+// Sandwich à composer (pas sur la carte : prix estimé) : base = sandwich classique le moins cher, 1 garniture comprise,
+// garniture en plus +2,00 € (tarif « supp. garniture »), légume +0,35 € (tarif « supp. légume »).
+SW.COMPO = { base: 5.50, garnitures: ['Jambon de dinde', 'Fromage', 'Mozzarella', 'Américain maison', 'Thon mayo'].concat(SW.GARNITURES) };
 
 SW.CATS = [
   { id: 'monde', nom: 'Sandwichs du monde', ico: '🌍', type: 'sandwich', items: [
@@ -39,6 +42,9 @@ SW.CATS = [
     { n: 'Burrata', p: 8.50, d: 'burrata, pistache, bresaola, roquette, tomates' },
     { n: 'Tenders', p: 8.50, d: 'tenders, cheddar, tomates, oignons secs, concombre, sauce au choix', sauce: 1 },
     { n: 'Fish', p: 8.50, d: 'poisson pané, tartare, cheddar, salade, concombre' }
+  ]},
+  { id: 'compo', nom: 'Sandwich à composer', ico: '🧑‍🍳', type: 'compose', items: [
+    { n: 'Sandwich à composer', p: 5.50, d: 'tes ingrédients au choix · 1 garniture comprise · prix estimé' }
   ]},
   { id: 'classiques', nom: 'Sandwichs classiques', ico: '🥖', type: 'sandwich', items: [
     { n: 'Jambon de dinde ou fromage', p: 5.50, d: '', seul: 1, choix: ['Jambon de dinde', 'Fromage'] },
