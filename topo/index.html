@@ -37,6 +37,11 @@
   .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
   .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
+  .clirow{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .clirow input{flex:1 1 0;min-width:0;font:inherit;font-size:15px;letter-spacing:.5px;padding:6px 9px;border:1px solid #9aa3b1;border-radius:9px}
+  .clirow .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
+  .clirow .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
+  .clirow .clin{flex:0 0 auto;font-size:11.5px;color:var(--muted);min-width:0}
   .cpacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
   .appel{margin-top:6px;text-align:left;background:var(--card);border-radius:12px;padding:7px 8px;color:var(--ink)}
@@ -250,6 +255,7 @@
     </div>
     <input id="apnom" type="text" autocomplete="off" placeholder="(Jamais sauvegardé - seulement copié)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
+    <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Effacer » le retire."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
     <div class="cpbox" id="cpbox">
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
@@ -613,10 +619,22 @@
     });
   });
   idsMaj(false);
+  // ---------- Numéro de client (BP ou CA) : gardé sur cet ordinateur, copiable ----------
+  function cliMaj(sauve){
+    var d = $('cliNum').value.replace(/\D/g, ''), n = d.length;
+    $('cliN').textContent = !n ? '' : n + ' chiffre' + (n > 1 ? 's' : '') + (n === 12 && d.slice(0, 2) === '70' ? ' · CA' : '');
+    if (sauve) ecrire('topo-cli', $('cliNum').value);
+  }
+  $('cliNum').value = lire('topo-cli', '') || ''; cliMaj(false);
+  $('cliNum').addEventListener('input', function(){ cliMaj(true); });
+  $('cliCp').addEventListener('click', function(){
+    var b = this, t = $('cliNum').value.trim(); if (!t) return;
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); });
+  });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
-    try { localStorage.removeItem('topo-ids'); } catch (e) {}
+    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cli'); } catch (e) {}
     idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });

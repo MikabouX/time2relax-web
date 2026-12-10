@@ -17,3 +17,4 @@ L'APK Android d'origine (compteur hors ligne, sans serveur) est sur le Mac mini 
   (18 chiffres, commence par 54, chiffre de contrôle GS1) ; gardés dans le navigateur (`topo-ids`), jamais envoyés.
   📋 à côté de chaque IBAN/EAN : copie le code (IBAN avec espaces, EAN en chiffres seuls). « ❌ Effacer » (à côté de « 📋 Copier ») vide tous les champs de saisie de la page (note, calculs, TVA, BCE, compte, EAN), pas les compteurs.
 - « 🔎 Nom » (10/12/2026) : recherche phonétique BCE par nom (+ code postal facultatif), entreprises actives, dans un nouvel onglet.
+- Case « BP ou CA » (numéro de client) au-dessus de la note : copiable (📋), nombre de chiffres, gardée dans le navigateur (`topo-cli`), jamais envoyée ; « ❌ Effacer » la vide.
