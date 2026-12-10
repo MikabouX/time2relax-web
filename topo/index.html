@@ -28,7 +28,7 @@
   .total b{display:block;font-size:30px;line-height:1.15}
   .total small{font-size:12px}
   .total .last{font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .copier{margin-top:6px;border:0;border-radius:18px;background:var(--pri);color:#fff;font:600 14px inherit;padding:8px 16px;cursor:pointer}
+  .copier{margin-top:6px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:600 12.5px inherit;padding:5px 10px;cursor:pointer;flex:0 0 auto}
   .cpbox{margin-top:6px;position:relative} .cpbox[hidden]{display:none}
   .cpbox .clr{position:absolute;top:5px;right:6px;width:22px;height:22px;border:0;border-radius:11px;background:rgba(0,0,0,.07);color:#6a7383;font-size:12px;line-height:22px;padding:0;cursor:pointer;z-index:1}
   .cpbox .clr:hover{background:#c0392b;color:#fff}
@@ -37,7 +37,7 @@
   .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
   .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
-  .cpacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .cpacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
   .appel{margin-top:6px;text-align:left;background:var(--card);border-radius:12px;padding:7px 8px;color:var(--ink)}
   .aph{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--pri);margin-bottom:5px}
@@ -254,7 +254,7 @@
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
-      <div class="cpacts"><button type="button" class="copier" id="copier" disabled>📋 Copier l'appel</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)" style="flex:0 0 auto;padding:0 12px">❌ Tout effacer</button><button type="button" class="copier nouv" id="nouvel">🆕 Nouvel appel</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur" style="flex:0 0 auto;padding:0 12px">💾</button></div>
+      <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="freq" id="freq" hidden></div>
@@ -276,7 +276,7 @@
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
-      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Tout effacer » (à côté de « Copier l'appel ») les retire.</div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Effacer » (à côté de « Copier ») les retire.</div>
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
@@ -1099,7 +1099,7 @@
   });
   function nouvelAppel(silence){
     S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
-    $('copier').classList.remove('ok'); $('copier').textContent = "📋 Copier l'appel";
+    $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
   $('nouvel').addEventListener('click', function(){ nouvelAppel(false); });
@@ -1208,10 +1208,10 @@
     var t = texteAppel();
     // La note libre n'est jamais envoyée au serveur (gardée seulement dans ce navigateur jusqu'au nouvel appel)
     copierTexte(t).then(function(){
-      b.classList.add('ok'); b.textContent = ap.autre ? '✓ Copié · nom oublié' : '✓ Copié';
+      b.classList.add('ok'); b.textContent = ap.autre ? '✓ nom oublié' : '✓ Copié';
       NOM_APPELANT = ''; $('apnom').value = '';
     }, function(){ b.textContent = 'Copie impossible'; })
-      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = "📋 Copier l'appel"; }, 1800); });
+      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Copier'; }, 1800); });
   });
   $('menu').addEventListener('click', function(){
     choisir('Menu', (S.central ? [] : [{v: 'cat', l: '📁 Gérer les catégories'}]).concat([
