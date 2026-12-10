@@ -455,6 +455,26 @@
   .t2rliens{display:grid;gap:8px}
   .chdet summary{cursor:pointer;font-size:13.5px} .chdet[open] summary .hint{display:none}
   .chdet label.sol{font-size:12.5px;color:var(--muted)} .chdet label.sol.off{opacity:.4}
+  .pdmbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:2px 0 10px}
+  .pdmbar .seg button.on{background:var(--accent,#0071b5);color:#fff}
+  .pdmwrap{overflow-x:auto}
+  .pdmt{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .pdmt th,.pdmt td{padding:6px 8px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap}
+  .pdmt thead th{background:#f4f7fa;font-size:12.5px;position:sticky;top:0;z-index:1;text-align:center}
+  .pdmt thead th small{font-weight:500;color:var(--muted,#6b7480)}
+  .pdmt th.pdE,.pdmt td.pdE{background:#fff8f0} .pdmt th.pdG,.pdmt td.pdG{background:#f0f6fd}
+  .pdmt thead th.pdE{background:#fde9d3} .pdmt thead th.pdG{background:#dcebfa}
+  .pdmt tr.pdS th{text-align:left;background:#eef2f6;font-size:13.5px;padding-top:9px}
+  .pdmt tr.pdS small{font-weight:500;color:var(--muted,#6b7480)}
+  .pdmt td.pdN{text-align:left;font-weight:600} .pdmt td.pdN small{font-weight:400;color:var(--muted,#6b7480)}
+  .pdmt td.pdD{text-align:left;color:var(--muted,#6b7480);font-size:12px}
+  .pdmt td.pdMin{background:#d9f2e2 !important;font-weight:700;color:#14653a}
+  .pdmt tr.pdX td{color:#7b8590}
+  .pdmt tbody tr:hover td{filter:brightness(.97)}
+  .pdB{display:inline-block;font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+  .pdB.fx{background:#e2f0ff;color:#0b5aa6} .pdB.vr{background:#fff0dc;color:#9a5b00} .pdB.ot{background:#eee;color:#555} .pdB:empty{display:none}
+  .pdmt .tvacg{display:block;font-size:11px;color:#8a939d;font-weight:400}
+  .pdmt td.pdMin .tvacg{color:#3c8a5c}
 
   /* ===== Version mobile (prix-mobile) : générée par tools/build_prix_mobile.py ===== */
   .tools{display:none !important}
@@ -650,6 +670,7 @@
       <button type="button" class="zbtn" data-zone="reg" role="tab">Régul</button>
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte ⇄ kWh</button>
       <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">Concurrence</button>
+      <button type="button" class="zbtn zpdm" data-zone="pdm" role="tab">🏷️ Prix du mois</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
     </div>
@@ -1134,6 +1155,12 @@
         <p class="hint" id="akEmpty">Entrez le code postal en haut et l'acompte souhaité.</p>
       </div>
     </div>
+  </section>
+  <section class="step pdm" data-zone="pdm" aria-label="Prix ENGIE du mois" hidden>
+    <div class="stephead"><span class="num">🏷️</span><div><h2>Prix ENGIE du mois <span id="pdmMois"></span></h2><p>Prix de l'énergie de tous les contrats (énergie verte comprise pour l'électricité), sans réseau ni taxes · particuliers TVAC 6 %, professionnels HTVA <span class="tvacg">(TVAC 21 %)</span></p></div></div>
+    <div class="pdmbar"><div class="seg" id="pdmReg" role="tablist"><button type="button" data-r="Wallonie">Wallonie</button><button type="button" data-r="Bruxelles">Bruxelles</button><button type="button" data-r="Flandre">Flandre</button></div><span class="hint">🟩 le moins cher de chaque colonne (hors Dynamic, logement vide et tarif social)</span></div>
+    <div class="pdmwrap"><table class="pdmt" id="pdmT"></table></div>
+    <p class="hint" id="pdmNote"></p>
   </section>
   <section class="step mar" data-zone="mar" aria-label="Marché de l'énergie" hidden>
     <div class="stephead"><span class="num">📈</span><div><h2>Marché de l'énergie</h2><p>Cours, indices ENGIE et actualité, pour expliquer pourquoi les prix bougent</p></div></div>
@@ -3126,10 +3153,11 @@
   function concLoad(){ var src = 'concurrence/?embed=1&' + CONC_Q, f = $('concFrame'); if (f.getAttribute('src') !== src) f.setAttribute('src', src); }
   window.addEventListener('message', function(ev){ var d = ev.data; if (d && d.t2rConcUp && ev.source === $('concFrame').contentWindow && d.h) $('concFrame').style.height = Math.max(600, d.h + 10) + 'px'; });
   function showZone(z){
-    if (['est', 'prix', 'reg', 'akw', 'conc', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (['est', 'prix', 'reg', 'akw', 'conc', 'pdm', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
     if (z === 'conc') concLoad();
     if (z === 'mar') marLoad();
-    document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex');
+    if (z === 'pdm') pdmDraw();
+    document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex' || z === 'pdm');
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
     if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
@@ -3138,6 +3166,46 @@
     if (z === 'prix') framePost();
     ZONE = z;
   }
+  // ---------- Prix du mois : tous les contrats ENGIE en un tableau (énergie seule, verte comprise) ----------
+  var PDM_REG = null;
+  var PDM_ORD = ['Easy fixe', 'Easy variable', 'Flow variable', 'Direct Online variable', 'Basic Online variable', 'Empower fixe', 'Empower variable', 'Dynamic', 'Maison vide', 'Bâtiment vide', 'Tarif social'];
+  function pdmDraw(){
+    if (!T || !T.prix){ $('pdmT').innerHTML = '<tr><td class="hint">Prix en cours de chargement…</td></tr>'; return; }
+    var reg = PDM_REG || regionOf('e') || 'Wallonie';
+    document.querySelectorAll('#pdmReg button').forEach(function(b){ b.classList.toggle('on', b.dataset.r === reg); });
+    $('pdmMois').textContent = '· ' + moisLbl(T.mois);
+    var P = T.prix.filter(function(p){ return p.type === 'energie' && p.region === reg; });
+    var f2 = function(v){ return v === null || v === undefined || isNaN(v) ? '–' : (Math.round(v * 100) / 100).toLocaleString('fr-BE', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+    var f0 = function(v){ return v === null || v === undefined || isNaN(v) ? '–' : Math.round(v).toLocaleString('fr-BE'); };
+    var h = '<thead><tr><th rowspan="2">Contrat</th><th rowspan="2">Durée</th><th colspan="4" class="pdE">⚡ Électricité</th><th colspan="2" class="pdG">🔥 Gaz</th></tr><tr><th class="pdE">Mono<br><small>c€/kWh</small></th><th class="pdE">Jour<br><small>c€/kWh</small></th><th class="pdE">Nuit<br><small>c€/kWh</small></th><th class="pdE">Redevance<br><small>€/an</small></th><th class="pdG">Prix<br><small>c€/kWh</small></th><th class="pdG">Redevance<br><small>€/an</small></th></tr></thead>';
+    [['R', 'Particuliers', 1.06], ['P', 'Professionnels', 1.21]].forEach(function(S){
+      var seg = S[0], tv = S[2], names = [];
+      P.filter(function(p){ return p.segment === seg; }).forEach(function(p){ if (names.indexOf(p.cle) < 0) names.push(p.cle); });
+      names.sort(function(a, b){ var ia = PDM_ORD.indexOf(a), ib = PDM_ORD.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'fr'); });
+      var row = function(nm, en){ return P.filter(function(p){ return p.segment === seg && p.energie === en && p.cle === nm; })[0] || null; };
+      var horsJeu = function(nm){ return /Dynamic|vide|social/i.test(nm); };
+      var val = function(r, k){ if (!r || r[k] === null || r[k] === undefined) return null; var v = +r[k]; if (k !== 'fixe_an' && r.energie === 'e' && r.vert_kwh !== null && r.vert_kwh !== undefined) v += +r.vert_kwh; return v * (seg === 'R' ? tv : 1); };
+      var cols = [['e', 'prix_kwh'], ['e', 'prix_jour'], ['e', 'prix_nuit'], ['e', 'fixe_an'], ['g', 'prix_kwh'], ['g', 'fixe_an']];
+      var mins = cols.map(function(c){ var m = null; names.forEach(function(nm){ if (horsJeu(nm)) return; var v = val(row(nm, c[0]), c[1]); if (v !== null && (m === null || v < m)) m = v; }); return m; });
+      h += '<tbody><tr class="pdS"><th colspan="8">' + (seg === 'R' ? '🏠 ' : '🏢 ') + S[1] + ' <small>' + (seg === 'R' ? 'TVAC 6 %' : 'HTVA (TVAC 21 % en gris)') + '</small></th></tr>';
+      names.forEach(function(nm){
+        var re = row(nm, 'e'), rg = row(nm, 'g'), any = re || rg, note = (any && any.note) || '', dur = (note.match(/\((\d+ ans?|durée indéterminée)\)/) || [])[1] || '';
+        var typ = /fixe/i.test(nm) ? 'fx' : /variable/i.test(nm) ? 'vr' : 'ot';
+        h += '<tr class="' + (horsJeu(nm) ? 'pdX' : '') + '"><td class="pdN"><span class="pdB ' + typ + '">' + (typ === 'fx' ? 'fixe' : typ === 'vr' ? 'variable' : nm === 'Dynamic' ? 'dynamique' : '') + '</span>' + esc(nm.replace(/ (fixe|variable)$/, '')) + (nm === 'Tarif social' ? ' <small>(réseau compris)</small>' : nm === 'Dynamic' ? ' <small>(moyenne estimée)</small>' : '') + '</td><td class="pdD">' + esc(dur.replace('durée indéterminée', 'indét.')) + '</td>';
+        cols.forEach(function(c, i){
+          var r = c[0] === 'e' ? re : rg, v = val(r, c[1]), isMin = v !== null && mins[i] !== null && Math.abs(v - mins[i]) < 0.005 && !horsJeu(nm);
+          if (c[0] === 'e' && c[1] !== 'prix_kwh' && c[1] !== 'fixe_an' && r && r.prix_jour === r.prix_kwh && r.prix_nuit === r.prix_kwh) v = null;   // pas de bi-horaire
+          var cell = v === null ? '–' : (c[1] === 'fixe_an' ? f0(v) : f2(v)) + (seg === 'P' && v !== null ? '<span class="tvacg">' + (c[1] === 'fixe_an' ? f0(v * tv) : f2(v * tv)) + '</span>' : '');
+          h += '<td class="' + (c[0] === 'e' ? 'pdE' : 'pdG') + (isMin ? ' pdMin' : '') + '">' + cell + '</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody>';
+    });
+    $('pdmT').innerHTML = h;
+    $('pdmNote').textContent = 'Source : cartes tarifaires ENGIE de ' + moisLbl(T.mois) + ' (' + reg + '). Électricité : prix de l\'énergie + énergie verte ; à ajouter : coûts de réseau et taxes (voir l\'estimation). Tarif social : prix CREG tout compris (réseau inclus).';
+  }
+  document.querySelectorAll('#pdmReg button').forEach(function(b){ b.addEventListener('click', function(){ PDM_REG = b.dataset.r; pdmDraw(); }); });
   // ---------- Marché : graphiques (indices ENGIE de la base + cours quotidiens) et fil d'actu (fonction Supabase conso-marche) ----------
   function svgChart(series, unit, o){
     o = o || {};
