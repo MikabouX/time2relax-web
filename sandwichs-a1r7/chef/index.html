@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d1d22">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥪</text></svg>">
+<title>Sandwichs – cheffe</title>
+<link rel="stylesheet" href="../sw.css">
+<style>
+  body{padding-bottom:30px}
+  .tete{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .tete h2{flex:1;margin:0;font-size:18px}
+  .chiffres{display:flex;gap:10px;margin:10px 0 0}
+  .chiffres div{flex:1;background:#f6f4f1;border-radius:12px;padding:8px 10px;text-align:center}
+  .chiffres b{display:block;font-size:24px}
+  .chiffres small{color:var(--muted)}
+  .pers{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto 30px;gap:4px 10px;align-items:start}
+  .pers:first-child{border-top:0}
+  .pers .qui{font-weight:600}
+  .pers ul{grid-column:1/3;margin:0;padding-left:18px;color:#3c3a40;font-size:14px}
+  .pers .rem{grid-column:1/3;font-size:13px;color:#7a4b00}
+  .pers .x{border:0;background:#f3efe9;border-radius:50%;width:28px;height:28px;cursor:pointer;color:var(--muted)}
+  .pers .x:hover{background:var(--err);color:#fff}
+  .recap{font-size:14px;columns:2;column-gap:20px;margin:0;padding-left:18px}
+  @media (max-width:520px){ .recap{columns:1} }
+  .champs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .champs .plein{grid-column:1/-1}
+  @media (max-width:520px){ .champs{grid-template-columns:1fr} }
+  .aide{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .aide code{background:#f1ede7;border-radius:5px;padding:0 4px;font-size:12px;cursor:pointer}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .actions .pri{flex:1 1 220px}
+  .bandeau{background:#fff4e2;border:1px solid #f3cf95;color:#6b4300;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+  .lienC{display:flex;gap:8px} .lienC input{flex:1;font-size:14px}
+  #apercu{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.4;min-height:260px}
+  #modele{min-height:200px;font-size:14px}
+  .modif{font-size:12px;color:var(--orange);margin-left:6px}
+  .login{max-width:380px;margin:30px auto}
+  .login input{margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+  <div class="tt"><h1>Commande du jour</h1><small id="who">Espace cheffe</small></div>
+  <button id="actu" class="ico" hidden title="Actualiser">↻</button>
+  <button id="sortir" class="ico" hidden title="Se déconnecter">⎋</button>
+</header>
+
+<main>
+  <!-- connexion -->
+  <section id="loginCard" class="card login">
+    <h2>Connexion</h2>
+    <p class="muted" style="font-size:14px;margin:0 0 6px">Même compte que pour Topo Admin.</p>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+      <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+      <p id="loginMsg" class="msg"></p>
+      <button class="pri large">Se connecter</button>
+    </form>
+    <p class="aide">Mot de passe oublié ? Demande à Michaël de le réinitialiser.</p>
+  </section>
+
+  <div id="app" hidden>
+    <div id="etat" class="etat" style="width:100%"></div>
+
+    <section class="card">
+      <div class="tete"><h2 id="jourT"></h2><small class="muted" id="maj"></small></div>
+      <div class="chiffres">
+        <div><b id="nCmd">0</b><small>commandes</small></div>
+        <div><b id="nArt">0</b><small>articles</small></div>
+        <div><b id="tot">0,00 €</b><small>total estimé</small></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Lien pour les collègues</h2>
+      <div class="lienC"><input id="lienCol" readonly><button class="sec" id="copLien">Copier</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Commandes</h2>
+      <div id="liste"></div>
+      <details class="plie" id="recapBox" hidden><summary>Récapitulatif par article</summary><ul class="recap" id="recap"></ul></details>
+    </section>
+
+    <section class="card">
+      <h2>Mail pour Airport One</h2>
+      <div id="premiere" class="bandeau" hidden>✏️ <b>Première fois :</b> adapte le modèle ci-dessous (adresse de livraison, signature…) puis <b>Enregistrer le modèle</b>. Il sera repris automatiquement les jours suivants.</div>
+      <div class="champs">
+        <label>À<input id="dest" type="email" multiple></label>
+        <label>Cc (facultatif)<input id="cc" type="text" placeholder="adresse(s) séparées par des virgules"></label>
+        <label class="plein">Objet<input id="objet"></label>
+        <label class="plein">Modèle du mail <span class="modif" id="modifInd" hidden>● non enregistré</span>
+          <textarea id="modele"></textarea></label>
+      </div>
+      <p class="aide">Champs remplis automatiquement (clique pour insérer) : <code data-v="{date}">{date}</code> <code data-v="{commandes}">{commandes}</code>
+        <code data-v="{recap}">{recap}</code> <code data-v="{nombre}">{nombre}</code> <code data-v="{total}">{total}</code></p>
+      <div class="actions"><button class="sec" id="sauver">💾 Enregistrer le modèle</button><span id="sauverMsg" class="msg" style="margin:8px 0"></span></div>
+
+      <label class="bloc">Mail du jour (tu peux encore le retoucher ici, juste pour aujourd'hui)
+        <textarea id="apercu"></textarea></label>
+      <button class="lien" id="regen" hidden>↺ Revenir au texte généré</button>
+      <div class="actions">
+        <button class="pri" id="ouvrir">✉️ Ouvrir dans ma messagerie</button>
+        <button class="sec" id="copier">📋 Copier le mail</button>
+      </div>
+      <p class="aide">Si ta messagerie ne s'ouvre pas, copie le mail et colle-le dans un nouveau message à <span id="destAide"></span>.</p>
+      <p id="mailMsg" class="msg"></p>
+      <div class="actions">
+        <button class="sec" id="bloquer">🔒 Mail envoyé : clôturer les commandes</button>
+        <button class="sec" id="rouvrir" hidden>🔓 Rouvrir les commandes</button>
+      </div>
+    </section>
+  </div>
+  <p class="pied">Données gardées 60 jours. <a href="../../confidentialite/">Confidentialité</a> · Michaël Bardiaux</p>
+</main>
+
+<script src="../menu.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var S = SW.ls.get('sw_chef_session', {}), D = null, APERCU_MODIF = false, MODELE_MODIF = false, timer;
+
+  $('lienCol').value = location.origin + location.pathname.replace(/chef\/?(index\.html)?$/, '');
+
+  // ---------- Supabase Auth ----------
+  function call(path, body, auth){
+    var h = {apikey: SW.KEY, 'Content-Type': 'application/json'};
+    if (auth !== false && S.access) h.Authorization = 'Bearer ' + S.access;
+    return fetch(SW.URL + path, {method: 'POST', headers: h, body: JSON.stringify(body || {})}).then(function(r){
+      return r.text().then(function(t){
+        var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok){ var e = new Error(d && (d.message || d.msg || d.error_description || d.error) || ('Erreur ' + r.status)); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function store(){ SW.ls.set('sw_chef_session', S); }
+  function renew(){
+    return call('/auth/v1/token?grant_type=refresh_token', {refresh_token: S.refresh}, false).then(function(d){ S.access = d.access_token; S.refresh = d.refresh_token; store(); });
+  }
+  function rpc(fn, args){
+    return call('/rest/v1/rpc/' + fn, args).catch(function(e){
+      if ((e.status === 401 || /JWT/i.test(e.message)) && S.refresh) return renew().then(function(){ return call('/rest/v1/rpc/' + fn, args); });
+      throw e;
+    });
+  }
+  $('loginForm').addEventListener('submit', function(e){
+    e.preventDefault(); S.email = $('email').value.trim().toLowerCase(); lmsg('Connexion…');
+    call('/auth/v1/token?grant_type=password', {email: S.email, password: $('pwd').value}, false).then(function(d){
+      S.access = d.access_token; S.refresh = d.refresh_token; store(); $('pwd').value = ''; return entrer();
+    }).then(function(){ lmsg(''); }).catch(function(e){
+      lmsg(/invalid login/i.test(e.message) ? 'E-mail ou mot de passe incorrect.' : e.message, 'err');
+    });
+  });
+  function lmsg(t, c){ $('loginMsg').textContent = t; $('loginMsg').className = 'msg' + (c ? ' ' + c : ''); }
+  $('sortir').onclick = function(){ SW.ls.set('sw_chef_session', {}); location.reload(); };
+
+  function entrer(){
+    return rpc('t2r_role', {}).then(function(role){
+      if (role !== 'admin' && role !== 'cheffe') throw new Error("Ce compte n'a pas accès à la page cheffe.");
+      $('loginCard').hidden = true; $('app').hidden = false; $('sortir').hidden = false; $('actu').hidden = false;
+      $('who').textContent = S.email;
+      return charger(true);
+    });
+  }
+
+  // ---------- données ----------
+  function charger(init){
+    return rpc('sw_chef', {p_jour: SW.aujourdhui()}).then(function(d){
+      D = d; dessiner(init);
+      $('maj').textContent = 'mis à jour à ' + SW.heure(new Date().toISOString());
+    }).catch(function(e){ $('mailMsg').textContent = e.message; $('mailMsg').className = 'msg err'; });
+  }
+  $('actu').onclick = function(){ charger(false); };
+  function auto(){ clearInterval(timer); timer = setInterval(function(){ if (!document.hidden) charger(false); }, 60000); }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && D) charger(false); });
+
+  function dessiner(init){
+    var c = D.commandes || [], art = 0, tot = 0;
+    c.forEach(function(x){ tot += +x.total; (x.lignes || []).forEach(function(l){ art += l.q; }); });
+    $('jourT').textContent = cap(SW.jourLong(D.jour));
+    $('nCmd').textContent = c.length; $('nArt').textContent = art; $('tot').textContent = SW.eur(tot);
+    var fermee = !!D.envoye_at;
+    $('etat').className = 'etat' + (fermee ? ' ferme' : '');
+    $('etat').textContent = fermee ? '🔒 Commandes clôturées à ' + SW.heure(D.envoye_at) + ' : les collègues ne peuvent plus modifier.'
+                                   : '🟢 Commandes ouvertes : les collègues peuvent encore commander ou modifier.';
+    $('bloquer').hidden = fermee; $('rouvrir').hidden = !fermee;
+
+    $('liste').innerHTML = c.length ? c.map(function(x){
+      return '<div class="pers"><span class="qui">' + SW.esc(nomComplet(x)) + '</span><b>' + SW.eur(x.total) + '</b>' +
+        '<button class="x" data-del="' + x.id + '" title="Retirer cette commande">✕</button>' +
+        '<ul>' + (x.lignes || []).map(function(l){ return '<li>' + l.q + '× ' + SW.esc(l.t) + '</li>'; }).join('') + '</ul>' +
+        (x.remarque ? '<div class="rem">💬 ' + SW.esc(x.remarque) + '</div>' : '') + '</div>';
+    }).join('') : '<p class="muted">Pas encore de commande aujourd\'hui. Partage le lien ci-dessus.</p>';
+    var r = recap(c);
+    $('recapBox').hidden = !r.length;
+    $('recap').innerHTML = r.map(function(x){ return '<li>' + x[1] + '× ' + SW.esc(x[0]) + '</li>'; }).join('');
+
+    if (init){
+      var cf = D.config || {};
+      $('dest').value = cf.mail_dest || SW.RESTO.mail; $('cc').value = cf.mail_cc || '';
+      $('objet').value = cf.mail_objet || ''; $('modele').value = cf.mail_corps || '';
+      $('premiere').hidden = cf.mail_modifie === '1';
+      MODELE_MODIF = false; $('modifInd').hidden = true; auto();
+    }
+    $('destAide').textContent = $('dest').value;
+    if (!APERCU_MODIF) $('apercu').value = generer();
+  }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function nomComplet(x){ return (x.prenom + ' ' + (x.nom || '')).trim(); }
+  function recap(c){
+    var m = {};
+    c.forEach(function(x){ (x.lignes || []).forEach(function(l){ m[l.t] = (m[l.t] || 0) + l.q; }); });
+    return Object.keys(m).sort(function(a, b){ return a.localeCompare(b, 'fr'); }).map(function(k){ return [k, m[k]]; });
+  }
+
+  // ---------- mail ----------
+  function remplir(t){
+    var c = D ? D.commandes || [] : [], tot = c.reduce(function(s, x){ return s + +x.total; }, 0);
+    var blocs = c.map(function(x){
+      return nomComplet(x) + ' – ' + SW.eur(x.total) + '\n' + (x.lignes || []).map(function(l){ return '  • ' + l.q + '× ' + l.t; }).join('\n') +
+        (x.remarque ? '\n  Remarque : ' + x.remarque : '');
+    }).join('\n\n') || '(aucune commande)';
+    return String(t || '')
+      .replace(/\{date\}/g, D ? SW.jourLong(D.jour) : '')
+      .replace(/\{commandes\}/g, blocs)
+      .replace(/\{recap\}/g, recap(c).map(function(x){ return '• ' + x[1] + '× ' + x[0]; }).join('\n'))
+      .replace(/\{nombre\}/g, c.length)
+      .replace(/\{total\}/g, SW.eur(tot).replace(' €', ''));
+  }
+  function generer(){ return remplir($('modele').value); }
+  ['modele', 'objet', 'dest', 'cc'].forEach(function(id){ $(id).addEventListener('input', function(){
+    MODELE_MODIF = true; $('modifInd').hidden = false; $('destAide').textContent = $('dest').value;
+    if (!APERCU_MODIF) $('apercu').value = generer();
+  }); });
+  $('apercu').addEventListener('input', function(){ APERCU_MODIF = true; $('regen').hidden = false; });
+  $('regen').onclick = function(){ APERCU_MODIF = false; this.hidden = true; $('apercu').value = generer(); };
+  document.querySelectorAll('code[data-v]').forEach(function(c){ c.onclick = function(){
+    var t = $('modele'), a = t.selectionStart, b = t.selectionEnd;
+    t.value = t.value.slice(0, a) + c.dataset.v + t.value.slice(b); t.focus(); t.selectionStart = t.selectionEnd = a + c.dataset.v.length;
+    t.dispatchEvent(new Event('input'));
+  }; });
+
+  $('sauver').onclick = function(){
+    var m = $('sauverMsg'); m.textContent = 'Enregistrement…'; m.className = 'msg';
+    rpc('sw_chef_modele', {p_dest: $('dest').value, p_cc: $('cc').value, p_objet: $('objet').value, p_corps: $('modele').value}).then(function(){
+      MODELE_MODIF = false; $('modifInd').hidden = true; $('premiere').hidden = true;
+      m.textContent = '✓ Modèle enregistré pour les prochaines fois'; m.className = 'msg ok';
+    }).catch(function(e){ m.textContent = e.message; m.className = 'msg err'; });
+  };
+  window.addEventListener('beforeunload', function(e){ if (MODELE_MODIF){ e.preventDefault(); e.returnValue = ''; } });
+
+  $('ouvrir').onclick = function(){
+    var p = [], cc = $('cc').value.trim();
+    if (cc) p.push('cc=' + encodeURIComponent(cc));
+    p.push('subject=' + encodeURIComponent(remplir($('objet').value)));
+    p.push('body=' + encodeURIComponent($('apercu').value.replace(/\r?\n/g, '\r\n')));
+    location.href = 'mailto:' + encodeURIComponent($('dest').value.trim()).replace(/%40/g, '@').replace(/%2C/gi, ',') + '?' + p.join('&');
+    mmsg('Une fois le mail parti, clique sur « Clôturer les commandes ».', 'ok');
+  };
+  $('copier').onclick = function(){
+    var t = 'Objet : ' + remplir($('objet').value) + '\n\n' + $('apercu').value;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ mmsg('✓ Mail copié (objet compris).', 'ok'); })
+      .catch(function(){ $('apercu').select(); document.execCommand('copy'); mmsg('✓ Texte copié.', 'ok'); });
+  };
+  $('copLien').onclick = function(){
+    var b = this; (navigator.clipboard ? navigator.clipboard.writeText($('lienCol').value) : Promise.reject())
+      .catch(function(){ $('lienCol').select(); document.execCommand('copy'); }).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1500); });
+  };
+  function envoye(v){
+    rpc('sw_chef_envoye', {p_jour: D.jour, p_envoye: v}).then(function(){ return charger(false); })
+      .then(function(){ mmsg(v ? '🔒 Commandes clôturées.' : '🔓 Commandes rouvertes.', 'ok'); })
+      .catch(function(e){ mmsg(e.message, 'err'); });
+  }
+  $('bloquer').onclick = function(){ envoye(true); };
+  $('rouvrir').onclick = function(){ envoye(false); };
+  $('liste').addEventListener('click', function(e){
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var x = (D.commandes || []).filter(function(y){ return y.id === b.dataset.del; })[0];
+    if (!x || !confirm('Retirer la commande de ' + nomComplet(x) + ' ?')) return;
+    rpc('sw_chef_del', {p_id: x.id}).then(function(){ return charger(false); }).catch(function(e){ mmsg(e.message, 'err'); });
+  });
+  function mmsg(t, c){ $('mailMsg').textContent = t; $('mailMsg').className = 'msg' + (c ? ' ' + c : ''); }
+
+  // ---------- démarrage ----------
+  if (S.refresh){
+    renew().then(entrer).catch(function(){ SW.ls.set('sw_chef_session', {}); S = {}; });
+  }
+})();
+</script>
+</body>
+</html>

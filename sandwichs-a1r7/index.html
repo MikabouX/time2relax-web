@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d1d22">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥪</text></svg>">
+<title>Sandwichs du jour</title>
+<link rel="stylesheet" href="sw.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+  <div class="tt"><h1>Sandwichs du jour</h1><small id="sousTitre">Airport One · Jumet</small></div>
+</header>
+
+<div id="etat" class="etat">Chargement…</div>
+
+<main>
+  <section class="card qui">
+    <h2>Qui commande ?</h2>
+    <div class="row2">
+      <label>Prénom<input id="prenom" autocomplete="given-name" maxlength="40" placeholder="Prénom"></label>
+      <label>Nom<input id="nom" autocomplete="family-name" maxlength="60" placeholder="Nom"></label>
+    </div>
+  </section>
+
+  <div class="cherche"><input id="q" type="search" placeholder="🔎 Chercher (poulet, veggie, Coca…)" autocomplete="off"></div>
+  <nav id="cats" class="cats"></nav>
+  <div id="carte"></div>
+
+  <p class="pied">Prix estimés d'après la carte d'Airport One (<span id="carteMois"></span>) ; la sandwicherie peut les ajuster.
+    Tes prénom, nom et commande sont gardés 60 jours pour la commande groupée.
+    <a href="../confidentialite/">Confidentialité</a> · Michaël Bardiaux</p>
+</main>
+
+<!-- barre panier -->
+<button id="barre" class="barre" hidden><span id="barreN">🧺</span><b id="barreT">0,00 €</b><span>Voir ma commande ›</span></button>
+
+<!-- fiche d'un article -->
+<div id="voile" class="voile" hidden></div>
+<section id="fiche" class="feuille" hidden aria-modal="true" role="dialog">
+  <button class="ferme" data-ferme aria-label="Fermer">✕</button>
+  <h3 id="fT"></h3>
+  <p id="fD" class="muted"></p>
+  <div id="fOpts"></div>
+  <div class="qte"><span>Quantité</span><button id="fMoins" aria-label="Moins">−</button><b id="fQ">1</b><button id="fPlus" aria-label="Plus">+</button></div>
+  <button id="fAjout" class="pri large">Ajouter</button>
+</section>
+
+<!-- panier -->
+<section id="panier" class="feuille" hidden aria-modal="true" role="dialog">
+  <button class="ferme" data-ferme aria-label="Fermer">✕</button>
+  <h3>Ma commande</h3>
+  <div id="pListe"></div>
+  <label class="bloc">Remarque pour la sandwicherie (facultatif)
+    <textarea id="remarque" maxlength="300" rows="2" placeholder="ex. sans oignons, bien cuit…"></textarea></label>
+  <div class="totalP"><span>Total estimé</span><b id="pTotal">0,00 €</b></div>
+  <p id="pMsg" class="msg"></p>
+  <button id="envoyer" class="pri large">Envoyer ma commande</button>
+  <button id="annuler" class="lien danger" hidden>Annuler ma commande du jour</button>
+</section>
+
+<script src="menu.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var JOUR = SW.aujourdhui();
+  var APP = SW.ls.get('sw_appareil', null); if (!APP){ APP = SW.uuid(); SW.ls.set('sw_appareil', APP); }
+  var ID = SW.ls.get('sw_id_' + JOUR, null);           // une commande par navigateur et par jour
+  var PANIER = SW.ls.get('sw_panier_' + JOUR, []);      // [{t, q, p}]
+  var ENVOYEE = null, VERROU = false, cour = null, coQ = 1;
+
+  $('carteMois').textContent = SW.RESTO.carte;
+  $('prenom').value = SW.ls.get('sw_prenom', ''); $('nom').value = SW.ls.get('sw_nom', '');
+  ['prenom', 'nom'].forEach(function(k){ $(k).addEventListener('input', function(){ SW.ls.set('sw_' + k, this.value.trim()); }); });
+  $('remarque').value = SW.ls.get('sw_rem_' + JOUR, '');
+  $('remarque').addEventListener('input', function(){ SW.ls.set('sw_rem_' + JOUR, this.value); });
+
+  // ---------- carte ----------
+  $('cats').innerHTML = SW.CATS.map(function(c){ return '<a href="#c-' + c.id + '">' + c.ico + ' ' + SW.esc(c.nom) + '</a>'; }).join('');
+  function dessinerCarte(){
+    var q = sansAcc($('q').value.trim()), h = '';
+    SW.CATS.forEach(function(c, ci){
+      var l = c.items.map(function(it, ii){ return {it: it, ii: ii}; }).filter(function(x){
+        if (!q) return true;
+        var t = sansAcc(c.nom + ' ' + x.it.n + ' ' + x.it.d + ' ' + (x.it.choix || []).join(' ') + (x.it.veg ? ' veggie vegetarien' : ''));
+        return q.split(/\s+/).every(function(m){ return t.indexOf(m) >= 0; });
+      });
+      if (!l.length) return;
+      h += '<section class="cat" id="c-' + c.id + '"><h2>' + c.ico + ' ' + SW.esc(c.nom) + '</h2>';
+      l.forEach(function(x){
+        var it = x.it;
+        h += '<button class="item" data-c="' + ci + '" data-i="' + x.ii + '"><span class="nm">' + SW.esc(it.n) +
+          (it.veg ? ' <em class="veg">veggie</em>' : '') + '</span><span class="px">' + SW.eur(it.p) + '</span>' +
+          (it.d || it.choix ? '<span class="ds">' + SW.esc(it.d || it.choix.join(' · ')) + '</span>' : '') + '<span class="plus">+</span></button>';
+      });
+      h += '</section>';
+    });
+    $('carte').innerHTML = h || '<p class="muted centre">Rien trouvé.</p>';
+  }
+  function sansAcc(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  $('q').addEventListener('input', dessinerCarte);
+  $('carte').addEventListener('click', function(e){
+    var b = e.target.closest('.item'); if (!b) return;
+    if (VERROU){ alerte(); return; }
+    ouvrirFiche(SW.CATS[+b.dataset.c], SW.CATS[+b.dataset.c].items[+b.dataset.i]);
+  });
+
+  // ---------- fiche article ----------
+  function radios(nom, titre, l, def){
+    return '<fieldset><legend>' + titre + '</legend><div class="puces">' + l.map(function(v, i){
+      return '<label class="puce"><input type="radio" name="' + nom + '" value="' + SW.esc(v) + '"' + (v === def ? ' checked' : '') + '><span>' + SW.esc(v) + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function cases(nom, titre, l, info){
+    return '<fieldset><legend>' + titre + (info ? ' <small>' + info + '</small>' : '') + '</legend><div class="puces">' + l.map(function(v){
+      return '<label class="puce"><input type="checkbox" name="' + nom + '" value="' + SW.esc(v) + '"><span>' + SW.esc(v) + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function plie(titre, contenu){ return '<details class="plie"><summary>' + titre + '</summary>' + contenu + '</details>'; }
+
+  function ouvrirFiche(cat, it){
+    cour = {cat: cat, it: it}; coQ = 1;
+    $('fT').textContent = it.n; $('fD').textContent = it.d || ''; $('fD').hidden = !it.d;
+    var h = '';
+    if (it.choix) h += radios('choix', 'Choix', it.choix, it.choix[0]);
+    if (cat.type === 'sandwich'){
+      h += radios('pain', 'Pain', SW.PAINS, SW.PAINS[0]);
+      h += '<label class="bloc">' + (it.sauce ? 'Sauce au choix' : 'Sauce / précision') + '<input id="fSauce" maxlength="60" placeholder="' + (it.sauce ? 'ex. andalouse, samouraï…' : 'facultatif') + '"></label>';
+      h += plie('➕ Suppléments et accompagnement',
+        cases('suppG', 'Garniture en plus', SW.GARNITURES, '+' + SW.eur(SW.SUPP.garniture) + ' chacune') +
+        cases('suppL', 'Légume en plus', SW.LEGUMES, '+' + SW.eur(SW.SUPP.legume) + ' chacun') +
+        radios('acc', 'Accompagnement', ['Aucun', 'Frites', 'Salade'], 'Aucun').replace('</legend>', ' <small>+' + SW.eur(SW.SUPP.accompagnement) + '</small></legend>'));
+    } else if (cat.type === 'salade'){
+      h += radios('garn', '1. Garniture', SW.GARNITURES, '');
+      h += cases('leg', '2. Légumes', SW.LEGUMES, 'choisis-en 5');
+      h += radios('vin', '3. Vinaigrette', SW.VINAIGRETTES, '');
+      h += cases('burrata', 'Supplément', ['Burrata'], '+' + SW.eur(SW.SUPP.burrata));
+    }
+    $('fOpts').innerHTML = h;
+    $('fOpts').oninput = $('fOpts').onchange = majFiche;
+    majFiche(); ouvrir('fiche');
+  }
+  function coches(n){ return Array.prototype.map.call($('fOpts').querySelectorAll('input[name="' + n + '"]:checked'), function(x){ return x.value; }); }
+  // construit {t, p} à partir des options choisies ; err = message bloquant
+  function composer(){
+    var it = cour.it, cat = cour.cat, p = it.p, det = [], err = '';
+    var ch = coches('choix')[0];
+    var t = ch ? (it.seul ? ch : it.n + ' ' + ch) : it.n;
+    if (cat.type === 'sandwich'){
+      var pain = coches('pain')[0]; if (pain && pain !== SW.PAINS[0]) det.push(pain.toLowerCase());
+      var sauce = ($('fSauce').value || '').trim(); if (sauce) det.push((it.sauce ? 'sauce ' : '') + sauce);
+      var g = coches('suppG'), l = coches('suppL'), acc = coches('acc')[0];
+      if (g.length){ det.push('+ ' + g.join(', ').toLowerCase()); p += g.length * SW.SUPP.garniture; }
+      if (l.length){ det.push('+ ' + l.join(', ').toLowerCase()); p += l.length * SW.SUPP.legume; }
+      if (acc && acc !== 'Aucun'){ det.push('avec ' + acc.toLowerCase()); p += SW.SUPP.accompagnement; }
+    } else if (cat.type === 'salade'){
+      var gr = coches('garn')[0], lg = coches('leg'), vi = coches('vin')[0];
+      if (!gr) err = 'Choisis une garniture.';
+      else if (lg.length !== 5) err = 'Choisis 5 légumes (' + lg.length + '/5).';
+      else if (!vi) err = 'Choisis une vinaigrette.';
+      if (gr) det.push(gr.toLowerCase());
+      if (lg.length) det.push(lg.join(', ').toLowerCase());
+      if (vi) det.push('vinaigrette ' + vi.toLowerCase());
+      if (coches('burrata').length){ det.push('+ burrata'); p += SW.SUPP.burrata; }
+    }
+    if (cat.type === 'salade') t = 'Salade';
+    return {t: t + (det.length ? ' – ' + det.join(', ') : ''), p: Math.round(p * 100) / 100, err: err};
+  }
+  function majFiche(){
+    if (cour.cat.type === 'salade'){
+      var n = coches('leg').length;
+      $('fOpts').querySelectorAll('input[name="leg"]').forEach(function(x){ x.disabled = !x.checked && n >= 5; });
+    }
+    var c = composer();
+    $('fQ').textContent = coQ;
+    $('fAjout').textContent = c.err || ('Ajouter · ' + SW.eur(c.p * coQ));
+    $('fAjout').disabled = !!c.err;
+  }
+  $('fMoins').onclick = function(){ if (coQ > 1){ coQ--; majFiche(); } };
+  $('fPlus').onclick = function(){ if (coQ < 20){ coQ++; majFiche(); } };
+  $('fAjout').onclick = function(){
+    var c = composer(); if (c.err) return;
+    var ex = PANIER.filter(function(x){ return x.t === c.t && x.p === c.p; })[0];
+    if (ex) ex.q = Math.min(20, ex.q + coQ); else PANIER.push({t: c.t, q: coQ, p: c.p});
+    sauverPanier(); fermer(); toast('Ajouté : ' + c.t.split(' – ')[0]);
+  };
+
+  // ---------- panier ----------
+  function total(){ return Math.round(PANIER.reduce(function(s, x){ return s + x.p * x.q; }, 0) * 100) / 100; }
+  function sauverPanier(){ SW.ls.set('sw_panier_' + JOUR, PANIER); dessinerPanier(); }
+  function dessinerPanier(){
+    var n = PANIER.reduce(function(s, x){ return s + x.q; }, 0);
+    $('barre').hidden = !n && !ENVOYEE;
+    $('barreN').textContent = '🧺 ' + n + ' article' + (n > 1 ? 's' : '') + (ENVOYEE ? ' · ✓ envoyée' : '');
+    $('barreT').textContent = SW.eur(total());
+    $('pListe').innerHTML = PANIER.length ? PANIER.map(function(x, i){
+      return '<div class="ligne"><div class="lt">' + SW.esc(x.t) + '<small>' + SW.eur(x.p) + ' pièce</small></div>' +
+        (VERROU ? '<b>' + x.q + '×</b>' : '<div class="lq"><button data-m="' + i + '" aria-label="Moins">−</button><b>' + x.q + '</b><button data-p="' + i + '" aria-label="Plus">+</button></div>') +
+        '<div class="lp">' + SW.eur(x.p * x.q) + '</div></div>';
+    }).join('') : '<p class="muted">Ton panier est vide. Choisis dans la carte.</p>';
+    $('pTotal').textContent = SW.eur(total());
+    var modif = ENVOYEE && JSON.stringify(PANIER) + $('remarque').value !== ENVOYEE;
+    $('envoyer').hidden = VERROU;
+    $('envoyer').disabled = !PANIER.length || (ENVOYEE && !modif);
+    $('envoyer').textContent = ENVOYEE ? (modif ? 'Enregistrer les modifications' : '✓ Commande envoyée') : 'Envoyer ma commande';
+    $('annuler').hidden = !ENVOYEE || VERROU;
+    $('remarque').disabled = VERROU;
+  }
+  $('remarque').addEventListener('input', dessinerPanier);
+  $('pListe').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p != null) PANIER[+b.dataset.p].q = Math.min(20, PANIER[+b.dataset.p].q + 1);
+    if (b.dataset.m != null){ var x = PANIER[+b.dataset.m]; if (--x.q < 1) PANIER.splice(+b.dataset.m, 1); }
+    sauverPanier();
+  });
+  $('barre').onclick = function(){ msg(''); ouvrir('panier'); };
+
+  $('envoyer').onclick = function(){
+    var pr = $('prenom').value.trim(), nm = $('nom').value.trim();
+    if (!pr || !nm){ fermer(); $(pr ? 'nom' : 'prenom').focus(); toast('Indique ton prénom et ton nom 🙂'); return; }
+    if (!ID){ ID = SW.uuid(); SW.ls.set('sw_id_' + JOUR, ID); }
+    this.disabled = true; msg('Envoi…');
+    SW.rpc('sw_commander', {p_id: ID, p_appareil: APP, p_prenom: pr, p_nom: nm, p_lignes: PANIER, p_total: total(), p_remarque: $('remarque').value})
+      .then(function(et){
+        ENVOYEE = JSON.stringify(PANIER) + $('remarque').value; montrerEtat(et);
+        msg('✓ C\'est noté ! Tu peux encore modifier tant que la commande n\'est pas partie.', 'ok'); dessinerPanier();
+      }).catch(function(e){ msg(e.message, 'err'); dessinerPanier(); actualiser(); });
+  };
+  $('annuler').onclick = function(){
+    if (!confirm('Annuler ta commande du jour ?')) return;
+    SW.rpc('sw_annuler', {p_id: ID, p_appareil: APP}).then(function(){
+      ENVOYEE = null; ID = null; SW.ls.set('sw_id_' + JOUR, null); PANIER = []; sauverPanier();
+      msg('Commande annulée.', 'ok'); actualiser();
+    }).catch(function(e){ msg(e.message, 'err'); });
+  };
+
+  // ---------- état du jour ----------
+  function montrerEtat(et){
+    VERROU = !!(et && et.envoye_at);
+    var n = et ? et.nombre : 0;
+    $('etat').className = 'etat' + (VERROU ? ' ferme' : '');
+    $('etat').innerHTML = VERROU
+      ? '🔒 La commande est partie chez Airport One à ' + SW.heure(et.envoye_at) + '. Plus de modifications aujourd\'hui.'
+      : '🟢 Commandes ouvertes · ' + SW.jourLong(JOUR) + ' · la commande part avant ' + SW.RESTO.limite +
+        (n ? ' · <b>' + n + '</b> collègue' + (n > 1 ? 's ont' : ' a') + ' déjà commandé' : '');
+    dessinerPanier();
+  }
+  function actualiser(){
+    return SW.rpc('sw_etat').then(montrerEtat).catch(function(){ $('etat').textContent = '⚠️ Serveur injoignable pour l\'instant. Réessaie dans un moment.'; });
+  }
+  function alerte(){ toast('🔒 La commande du jour est déjà partie.'); }
+
+  // ---------- utilitaires d'affichage ----------
+  function ouvrir(id){ $('voile').hidden = false; $(id).hidden = false; document.body.classList.add('bloque'); }
+  function fermer(){ ['fiche', 'panier', 'voile'].forEach(function(id){ $(id).hidden = true; }); document.body.classList.remove('bloque'); }
+  $('voile').onclick = fermer;
+  document.querySelectorAll('[data-ferme]').forEach(function(b){ b.onclick = fermer; });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fermer(); });
+  function msg(t, cls){ $('pMsg').textContent = t; $('pMsg').className = 'msg' + (cls ? ' ' + cls : ''); }
+  var tt; function toast(t){
+    var d = $('toast') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'toast', className: 'toast'}));
+    d.textContent = t; d.classList.add('on'); clearTimeout(tt); tt = setTimeout(function(){ d.classList.remove('on'); }, 2200);
+  }
+
+  // ---------- démarrage ----------
+  dessinerCarte(); dessinerPanier();
+  Promise.all([actualiser(), SW.rpc('sw_ma_commande', {p_appareil: APP}).catch(function(){ return null; })]).then(function(r){
+    var c = r[1];
+    if (c && c.id){
+      ID = c.id; SW.ls.set('sw_id_' + JOUR, ID);
+      PANIER = c.lignes || []; $('remarque').value = c.remarque || ''; SW.ls.set('sw_rem_' + JOUR, c.remarque || '');
+      if (!$('prenom').value) $('prenom').value = c.prenom; if (!$('nom').value) $('nom').value = c.nom;
+      ENVOYEE = JSON.stringify(PANIER) + $('remarque').value; sauverPanier();
+    }
+  });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) actualiser(); });
+})();
+</script>
+</body>
+</html>

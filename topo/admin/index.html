@@ -268,11 +268,12 @@
   });
 
   function enter(){
-    return rpc('t2r_is_admin', {}).then(function(ok){
-      if (ok !== true) throw new Error("Ce compte n'est pas administrateur.");
+    // 'admin' = tous les droits ; 'cheffe' = lecture seule (pas de classement ni de suppression)
+    return rpc('t2r_role', {}).then(function(role){
+      if (role !== 'admin' && role !== 'cheffe') throw new Error("Ce compte n'a pas accès à Topo Admin.");
       $('loginCard').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('who').textContent = S.email;
-      document.body.classList.add('admin');
-      return chargerRef().catch(function(){}).then(function(){ periode(0); chargerCls().catch(function(e){ msg('clsMsg', e.message, 'err'); }); });
+      if (role === 'admin') document.body.classList.add('admin'); else $('clsCard').hidden = true;
+      return chargerRef().catch(function(){}).then(function(){ periode(0); if (role === 'admin') chargerCls().catch(function(e){ msg('clsMsg', e.message, 'err'); }); });
     });
   }
   $('loginForm').addEventListener('submit', function(e){
