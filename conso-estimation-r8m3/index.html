@@ -154,6 +154,7 @@
   .pblock > *, #prixSet > *, #regSet > *, .card > *{min-width:0}
   input[type=date]{padding:5px 6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;max-width:100%}
   .tvacalc input{flex:0 1 110px;min-width:70px}
+  .pulseLnk{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--pri, #0071b5);color:#fff;font-weight:600;text-decoration:none}
   /* Tablette : une colonne, résultats sous le formulaire */
   @media (max-width:820px){
     .card.result{position:static}
@@ -505,9 +506,18 @@
       <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
       <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
-      <label title="Montant TVAC 6 % diminué de 30 %">Tarif social −30 % <input type="text" inputmode="decimal" id="tvM30" autocomplete="off"></label>
-      <label title="Montant TVAC 6 % augmenté de 30 %">+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
-      <span class="hint">Tapez un montant : les autres se calculent (−30 % et +30 % sur le montant TVAC 6 %).</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+      <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+    </div>
+    <div class="tool tvacalc" aria-label="Plus ou moins 30 %">
+      <strong>± 30 %</strong>
+      <label>Montant <input type="text" inputmode="decimal" id="p30B" autocomplete="off"></label>
+      <label>Tarif social −30 % <input type="text" inputmode="decimal" id="tvM30" autocomplete="off"></label>
+      <label>+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
+      <span class="hint">Tapez un montant : les deux autres se calculent (indépendant du bloc TVA).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
+    </div>
+    <div class="tool pulse" aria-label="Pulse">
+      <strong>Pulse</strong>
+      <a class="pulseLnk" href="https://teams.microsoft.com/l/entity/81fef3a6-72aa-4648-a763-de824aeafb7d/_djb2_msteams_prefix_880444826?context=%7B%22channelId%22%3A%2219%3An7J4hPV3bBRqNQevk_csg7-llPb7CBBQTvoMxAyvs181%40thread.tacv2%22%7D&amp;tenantId=24139d14-c62c-4c47-8bdd-ce71ea1d50cf" target="_blank" rel="noopener">📝 Remplir le pulse</a>
     </div>
     <div class="tool calctool" aria-label="Calculatrice">
       <strong>Calculatrice</strong>
@@ -2806,12 +2816,20 @@
   function inp_pvClassic(){ return val('pv') === '1' && val('comp') === '1' && val('pcpt') !== 'comm'; }
   // ---------- Calculateur TVA : hors TVA ↔ 6 % ↔ 21 % ----------
   (function(){
-    var F = {tv0: 1, tv6: 1.06, tv21: 1.21, tvM30: 1.06 * 0.7, tvP30: 1.06 * 1.3};
+    var F = {tv0: 1, tv6: 1.06, tv21: 1.21};
     function show(x){ return x === null ? '' : (Math.round(x * 100000) / 100000).toLocaleString('fr-BE', {maximumFractionDigits: 5}); }
     Object.keys(F).forEach(function(id){
       $(id).addEventListener('input', function(){
         var v = pnum(this.value), h = v === null ? null : v / F[id];
         Object.keys(F).forEach(function(o){ if (o !== id) $(o).value = h === null ? '' : show(h * F[o]); });
+      });
+    });
+    // ± 30 % : montant, −30 % (tarif social), +30 %, liés entre eux seulement
+    var G = {p30B: 1, tvM30: 0.7, tvP30: 1.3};
+    Object.keys(G).forEach(function(id){
+      $(id).addEventListener('input', function(){
+        var v = pnum(this.value), b = v === null ? null : v / G[id];
+        Object.keys(G).forEach(function(o){ if (o !== id) $(o).value = b === null ? '' : show(b * G[o]); });
       });
     });
   })();
@@ -3164,7 +3182,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, p30B: 1, cxIn: 1, bceIn: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
@@ -3698,7 +3716,8 @@
     function lines(el){ return Array.prototype.map.call(el.querySelectorAll('.line'), function(l){ var sp = l.querySelectorAll('span'); return sp.length > 1 ? clean(sp[0].textContent) + ' : ' + clean(sp[sp.length - 1].textContent) : clean(l.textContent); }); }
     var out = [];
     if (z === 'akw') return AKTXT;
-    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' € · tarif social −30 % ' + $('tvM30').value + ' € · +30 % ' + $('tvP30').value + ' €'); }
+    if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' €'); }
+    if (z === 'p30'){ if (!$('p30B').value) return ''; out.push('Montant ' + $('p30B').value + ' € · tarif social −30 % ' + $('tvM30').value + ' € · +30 % ' + $('tvP30').value + ' €'); }
     if (z === 'conso'){
       out.push('Consommation estimée');
       if (!$('boxE').hidden) out.push('Électricité : ' + clean($('totE').textContent) + ' ' + clean($('totEsub').textContent));
