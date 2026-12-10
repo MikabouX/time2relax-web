@@ -81,6 +81,13 @@
     </section>
 
     <section class="card">
+      <h2>📅 Jours de commande</h2>
+      <div class="puces" id="joursO"></div>
+      <p class="aide">Les autres jours, la page des collègues est fermée et le rappel de 9 h ne part pas. Samedi et dimanche : jamais.</p>
+      <p id="joursMsg" class="msg" style="margin:4px 0 0"></p>
+    </section>
+
+    <section class="card">
       <h2>Lien pour les collègues</h2>
       <div class="lienC"><input id="lienCol" readonly><button class="sec" id="copLien">Copier</button></div>
     </section>
@@ -201,6 +208,12 @@
     $('etat').textContent = fermee ? '🔒 Commandes clôturées à ' + SW.heure(D.envoye_at) + ' : les collègues ne peuvent plus modifier.'
                                    : '🟢 Commandes ouvertes : les collègues peuvent encore commander ou modifier.';
     $('bloquer').hidden = fermee; $('rouvrir').hidden = !fermee;
+    var ouverts = String((D.config || {}).jours_ouverts || '').split(',').map(Number).filter(Boolean);
+    var auj = new Date(D.jour + 'T12:00:00').getDay() || 7;
+    if (!fermee && ouverts.indexOf(auj) < 0){ $('etat').className = 'etat ferme'; $('etat').textContent = '🚫 Aujourd\'hui n\'est pas un jour de commande : la page des collègues est fermée.'; }
+    $('joursO').innerHTML = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'].map(function(n, i){
+      return '<label class="puce"><input type="checkbox" value="' + (i + 1) + '"' + (ouverts.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span>' + n + '</span></label>';
+    }).join('');
 
     $('liste').innerHTML = c.length ? c.map(function(x){
       return '<div class="pers"><span class="qui">' + SW.esc(nomComplet(x)) + '</span><b>' + SW.eur(x.total) + '</b>' +
@@ -303,6 +316,14 @@
   function fermerS(){ $('voileS').hidden = true; $('saisie').hidden = true; document.body.classList.remove('bloque'); charger(false); }
   $('fermeS').onclick = fermerS; $('voileS').onclick = fermerS;
   window.addEventListener('message', function(e){ if (e.data === 'sw-maj') charger(false); });
+  $('joursO').addEventListener('change', function(){
+    var j = Array.prototype.map.call(this.querySelectorAll('input:checked'), function(x){ return +x.value; });
+    var m = $('joursMsg'); m.textContent = 'Enregistrement…'; m.className = 'msg';
+    rpc('sw_chef_jours', {p_jours: j}).then(function(){
+      m.textContent = j.length ? '✓ Enregistré' : '✓ Enregistré : aucun jour, les commandes sont suspendues'; m.className = 'msg ok';
+      return charger(false);
+    }).catch(function(e){ m.textContent = e.message; m.className = 'msg err'; });
+  });
   function mmsg(t, c){ $('mailMsg').textContent = t; $('mailMsg').className = 'msg' + (c ? ' ' + c : ''); }
 
   // ---------- démarrage ----------

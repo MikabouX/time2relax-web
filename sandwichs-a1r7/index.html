@@ -287,11 +287,21 @@
   };
 
   // ---------- état du jour ----------
+  var OUVERTS = null;   // jours de commande choisis par la cheffe (1 = lundi … 5 = vendredi)
+  function prochainJour(jours){
+    var d = new Date(JOUR + 'T12:00:00');
+    for (var i = 1; i <= 7; i++){ d.setDate(d.getDate() + 1); var w = d.getDay() || 7; if (jours.indexOf(w) >= 0) return d.toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'long'}); }
+    return '';
+  }
   function montrerEtat(et){
-    VERROU = !!(et && et.envoye_at);
-    var n = et ? et.nombre : 0;
+    var ferme = !!(et && et.ouvert === false);
+    if (et && et.jours){ var neuf = JSON.stringify(OUVERTS) !== JSON.stringify(et.jours); OUVERTS = et.jours; if (neuf && window.dessinerRappel) dessinerRappel(); }
+    VERROU = !!(et && et.envoye_at) || ferme;
+    var n = et ? et.nombre : 0, pj = ferme ? prochainJour(OUVERTS || []) : '';
     $('etat').className = 'etat' + (VERROU ? ' ferme' : '');
-    $('etat').innerHTML = VERROU
+    $('etat').innerHTML = ferme
+      ? '🚫 Pas de commande de sandwichs aujourd\'hui.' + (pj ? ' Prochaine commande : <b>' + pj + '</b>.' : ' Les commandes sont suspendues pour l\'instant.')
+      : VERROU
       ? '🔒 La commande est partie chez Airport One à ' + SW.heure(et.envoye_at) + '. Plus de modifications aujourd\'hui.'
       : '🟢 Commandes ouvertes · ' + SW.jourLong(JOUR) + ' · la commande part avant ' + SW.RESTO.limite +
         (n ? ' · <b>' + n + '</b> collègue' + (n > 1 ? 's ont' : ' a') + ' déjà commandé' : '');
@@ -300,7 +310,7 @@
   function actualiser(){
     return SW.rpc('sw_etat').then(montrerEtat).catch(function(){ $('etat').textContent = '⚠️ Serveur injoignable pour l\'instant. Réessaie dans un moment.'; });
   }
-  function alerte(){ toast('🔒 La commande du jour est déjà partie.'); }
+  function alerte(){ toast($('etat').classList.contains('ferme') && /Pas de commande/.test($('etat').textContent) ? '🚫 Pas de commande aujourd\'hui.' : '🔒 La commande du jour est déjà partie.'); }
 
   // ---------- utilitaires d'affichage ----------
   function ouvrir(id){ $('voile').hidden = false; $(id).hidden = false; document.body.classList.add('bloque'); }
@@ -324,11 +334,14 @@
   function b64(u){ var p = '='.repeat((4 - u.length % 4) % 4), r = atob((u + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
   function dessinerRappel(){
     $('rJours').innerHTML = JN.map(function(n, i){
-      return '<label class="puce"><input type="checkbox" value="' + (i + 1) + '"' + (RJ.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span>' + n + '</span></label>';
+      var off = OUVERTS && OUVERTS.indexOf(i + 1) < 0;
+      return '<label class="puce" title="' + (off ? 'Pas de commande ce jour-là' : '') + '"><input type="checkbox" value="' + (i + 1) + '"' +
+        (RJ.indexOf(i + 1) >= 0 && !off ? ' checked' : '') + (off ? ' disabled' : '') + '><span>' + n + '</span></label>';
     }).join('');
     $('rActiver').hidden = !!SUB; $('rTest').hidden = !SUB; $('rOff').hidden = !SUB;
     $('rEtat').textContent = SUB ? '✓ actif : ' + RJ.map(function(j){ return JN[j - 1]; }).join(', ') : 'les jours où tu es sur site';
   }
+  window.dessinerRappel = dessinerRappel;
   function envoyerAbo(){
     var k = SUB.toJSON().keys || {};
     return SW.rpc('sw_rappel_set', {p_appareil: APP, p_endpoint: SUB.endpoint, p_p256dh: k.p256dh, p_auth: k.auth, p_jours: RJ});

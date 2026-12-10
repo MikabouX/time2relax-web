@@ -35,3 +35,9 @@ Ajouter une cheffe : créer le compte dans Supabase → Authentication → Users
   supprime les abonnements expirés (404/410). `?test=1` ignore l'heure.
 - Cron `sandwichs-rappel-9h` : `0 7,8 * * 1-5` (UTC, couvre heure d'hiver et d'été) via pg_net.
 - Testé le 10/12/2026 : faux abonnement → refusé par FCM (404) → retiré : chiffrement et envoi OK.
+
+## Jours de commande
+- Page cheffe : carte « 📅 Jours de commande » (lundi → vendredi) → RPC `sw_chef_jours` → `sw_config.jours_ouverts` (« 1,2,3,4,5 »).
+- Samedi et dimanche toujours fermés. Hors jours ouverts : `sw_commander` refuse, la page collègues affiche
+  « Pas de commande aujourd'hui · prochaine commande : … », le rappel de 9 h ne part pas (`sw_rappel_cibles`),
+  et les jours fermés sont grisés dans le choix du rappel. SQL : `supabase/sandwichs_jours.sql`.
