@@ -1,5 +1,6 @@
 // Carte Airport One (Jumet), recopiée des photos du dépliant (décembre 2026).
 // Pour changer un prix : modifier « p » ici, puis pousser sur GitHub (publié en 1–2 min).
+// Pas d'alcool (Jupiler retirée à la demande de Michaël, 10/12/2026).
 // Types : sandwich (pain, suppléments, accompagnement, sauce), salade (à composer), simple (+ « choix » éventuel).
 window.SW = window.SW || {};
 SW.RESTO = {
@@ -99,8 +100,7 @@ SW.CATS = [
     { n: "Jus d'orange frais pressé", p: 5.00, d: '' },
     { n: 'Cécémel', p: 3.00, d: '' },
     { n: 'Minute Maid', p: 3.00, d: '', choix: ['Orange', 'Pomme', 'Multivitamine'] },
-    { n: 'San Pellegrino', p: 3.00, d: '', choix: ['Aranciata', 'Pompelmo', 'Aranciata rossa', 'Limonata'] },
-    { n: 'Jupiler', p: 3.00, d: '' }
+    { n: 'San Pellegrino', p: 3.00, d: '', choix: ['Aranciata', 'Pompelmo', 'Aranciata rossa', 'Limonata'] }
   ]}
 ];
 
