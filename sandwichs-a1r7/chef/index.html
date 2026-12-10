@@ -39,6 +39,11 @@
   .modif{font-size:12px;color:var(--orange);margin-left:6px}
   .login{max-width:380px;margin:30px auto}
   .login input{margin-top:8px}
+  .saisieF{padding:0;height:92vh;overflow:hidden;width:min(640px,100%);display:flex;flex-direction:column}
+  .barreS{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .barreS b{flex:1}
+  @media (min-width:700px){ .saisieF{height:86vh} }
+  .saisieF iframe{border:0;width:100%;flex:1;display:block}
 </style>
 </head>
 <body>
@@ -82,6 +87,7 @@
 
     <section class="card">
       <h2>Commandes</h2>
+      <button class="pri large" id="encoder" style="margin-bottom:10px">➕ Encoder une commande</button>
       <div id="liste"></div>
       <details class="plie" id="recapBox" hidden><summary>Récapitulatif par article</summary><ul class="recap" id="recap"></ul></details>
     </section>
@@ -118,6 +124,12 @@
   <p class="pied">Données gardées 60 jours. <a href="../../confidentialite/">Confidentialité</a> · Michaël Bardiaux</p>
 </main>
 
+<!-- encodage d'une commande pour quelqu'un (page collègues en mode saisie) -->
+<div id="voileS" class="voile" hidden></div>
+<section id="saisie" class="feuille saisieF" hidden role="dialog" aria-modal="true">
+  <div class="barreS"><b>Encoder une commande</b><button class="sec" id="fermeS">Terminé</button></div>
+  <iframe id="saisieF" title="Encoder une commande"></iframe>
+</section>
 <script src="../menu.js"></script>
 <script>
 (function(){
@@ -284,6 +296,13 @@
     if (!x || !confirm('Retirer la commande de ' + nomComplet(x) + ' ?')) return;
     rpc('sw_chef_del', {p_id: x.id}).then(function(){ return charger(false); }).catch(function(e){ mmsg(e.message, 'err'); });
   });
+  $('encoder').onclick = function(){
+    var f = $('saisieF'); if (!f.src) f.src = '../index.html?saisie=1';
+    $('voileS').hidden = false; $('saisie').hidden = false; document.body.classList.add('bloque');
+  };
+  function fermerS(){ $('voileS').hidden = true; $('saisie').hidden = true; document.body.classList.remove('bloque'); charger(false); }
+  $('fermeS').onclick = fermerS; $('voileS').onclick = fermerS;
+  window.addEventListener('message', function(e){ if (e.data === 'sw-maj') charger(false); });
   function mmsg(t, c){ $('mailMsg').textContent = t; $('mailMsg').className = 'msg' + (c ? ' ' + c : ''); }
 
   // ---------- démarrage ----------

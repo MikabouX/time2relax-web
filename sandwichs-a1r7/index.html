@@ -66,6 +66,17 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
+  // ?saisie=1 : ouverte depuis la page cheffe pour encoder la commande de quelqu'un d'autre.
+  // Rien n'est gardé dans le navigateur et chaque commande a son propre identifiant.
+  var SAISIE = /[?&]saisie=1/.test(location.search);
+  if (SAISIE){
+    var MEM = {};
+    SW.ls = { get: function(k, d){ return k in MEM ? MEM[k] : d; }, set: function(k, v){ MEM[k] = v; } };
+    document.querySelector('.top h1').textContent = 'Encoder une commande';
+    $('sousTitre').textContent = 'pour un ou une collègue';
+    document.querySelector('.qui h2').textContent = 'Pour qui ?';
+    document.querySelector('.pied').hidden = true;
+  }
   var JOUR = SW.aujourdhui();
   var APP = SW.ls.get('sw_appareil', null); if (!APP){ APP = SW.uuid(); SW.ls.set('sw_appareil', APP); }
   var ID = SW.ls.get('sw_id_' + JOUR, null);           // une commande par navigateur et par jour
@@ -240,6 +251,14 @@
     this.disabled = true; msg('Envoi…');
     SW.rpc('sw_commander', {p_id: ID, p_appareil: APP, p_prenom: pr, p_nom: nm, p_lignes: PANIER, p_total: total(), p_remarque: $('remarque').value})
       .then(function(et){
+        if (SAISIE){ // prête pour la commande suivante
+          var qui = (pr + ' ' + nm).trim();
+          MEM = {}; APP = SW.uuid(); ID = null; ENVOYEE = null; PANIER = [];
+          $('prenom').value = ''; $('nom').value = ''; $('remarque').value = '';
+          montrerEtat(et); sauverPanier(); fermer(); toast('✓ Commande de ' + qui + ' enregistrée');
+          try { parent.postMessage('sw-maj', '*'); } catch (e) {}
+          window.scrollTo(0, 0); return;
+        }
         ENVOYEE = JSON.stringify(PANIER) + $('remarque').value; montrerEtat(et);
         msg('✓ C\'est noté ! Tu peux encore modifier tant que la commande n\'est pas partie.', 'ok'); dessinerPanier();
       }).catch(function(e){ msg(e.message, 'err'); dessinerPanier(); actualiser(); });

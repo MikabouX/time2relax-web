@@ -7,6 +7,7 @@ Commande groupée de sandwichs chez Airport One (Jumet, info@airportone.be, comm
 - `index.html` : page des collègues (prénom + nom, carte, options, panier, prix estimé). Une commande par
   navigateur et par jour, modifiable jusqu'à la clôture.
 - `chef/` : page de la cheffe (connexion e-mail + mot de passe Supabase Auth) : commandes du jour, récap,
+  « Encoder une commande » (iframe `../index.html?saisie=1` : rien gardé dans le navigateur, nouvel identifiant par commande),
   modèle de mail enregistré (`{date} {commandes} {recap} {nombre} {total}`), mailto / copier, clôture.
 - `menu.js` : la carte (prix de décembre 2026, d'après les photos du dépliant) + outils communs.
   « Sandwich à composer » (hors carte) : prix estimé = 5,50 € avec 1 garniture, +2,00 €/garniture, +0,35 €/légume (`SW.COMPO`).
