@@ -248,6 +248,8 @@
   .drawer .cpgrd{display:none}
   @media (max-width:900px){ .hub .hubcp{flex-wrap:wrap!important} .cpcity{white-space:normal} }
   .grdcp{font-size:11.5px;padding:2px 7px;margin:0;vertical-align:baseline}
+  .idx .idxl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px} .idx input[type=text],.idx select{margin-left:4px;padding:4px 8px} .idx input[type=text]{width:auto}
+  .idx .idxo{background:var(--bg,#f4f6fa);border:1px solid var(--line);border-radius:8px;padding:8px 10px;user-select:all}
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
@@ -497,7 +499,21 @@
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
   <div id="engieCol">
   <details class="tool bpt" id="mailBox">
-    <summary><strong>✉️ E-mails</strong> <span class="hint">envoyer des preuves</span></summary>
+    <summary><strong>✉️ E-mails</strong> <span class="hint">relevé d'index, preuves</span></summary>
+    <div class="idx" id="idx">
+      <h3>📟 Relevé d'index</h3>
+      <div class="idxl"><label>Code postal <input type="text" inputmode="numeric" maxlength="4" id="ixCp" autocomplete="off" size="5"></label>
+        <label><input type="checkbox" id="ixE"> Élec</label> <label><input type="checkbox" id="ixG"> Gaz</label></div>
+      <div class="idxl" id="ixEz" hidden><label>Index élec (kWh) <input type="text" inputmode="decimal" id="ixEi" autocomplete="off" size="10"></label>
+        <label>Nuit (si bi-horaire) <input type="text" inputmode="decimal" id="ixEn" autocomplete="off" size="10"></label>
+        <label id="ixEgL" hidden>Réseau élec <select id="ixEg"></select></label></div>
+      <div class="idxl" id="ixGz" hidden><label>Index gaz (m³) <input type="text" inputmode="decimal" id="ixGi" autocomplete="off" size="10"></label>
+        <label id="ixGgL" hidden>Réseau gaz <select id="ixGg"></select></label></div>
+      <p class="idxo" id="ixOut" hidden></p>
+      <p class="hint" id="ixMsg"></p>
+      <div class="idxl"><button type="button" class="sec" id="ixCopy" disabled>📋 Copier la phrase</button> <button type="button" class="sec" id="ixRaz">Effacer</button></div>
+    </div>
+    <h3>📎 Envoyer des preuves</h3>
     <div id="engiePrv"></div>
   </details>
   <details class="tool bpt" id="engieBox">
@@ -1885,6 +1901,73 @@
     function fin(x){ b.textContent = x; setTimeout(function(){ b.textContent = '📋 Phrase'; }, 1500); }
     if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cpy).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
   });
+  // ---------- Volet E-mails : phrase « relevé d'index » à envoyer au client ----------
+  (function(){
+    var NOMS = {ores: 'ORES', resa: 'RESA', aieg: 'AIEG', aiesh: 'AIESH', rew: 'REW', sibelga: 'Sibelga', fluvius: 'Fluvius'};
+    var CP = '', RES = null, ERR = false, seq = 0, phrase = '';
+    function cle(c){ return /^fl-/.test(c) ? 'fluvius' : c; }
+    // Index tel qu'au compteur : « 12345,6 » → « 12345,600 ». Renvoie null si ce n'est pas un nombre.
+    function index(v){ var m = /^(\d{1,8})(?:[.,](\d{0,3}))?$/.exec(v.replace(/\s/g, '')); return m ? m[1] + ',' + ((m[2] || '') + '000').slice(0, 3) : null; }
+    function reseaux(en){
+      var sel = $(en === 'e' ? 'ixEg' : 'ixGg'), lbl = $(en === 'e' ? 'ixEgL' : 'ixGgL');
+      var l = (RES && RES[en] || []).map(cle).filter(function(x, i, a){ return NOMS[x] && a.indexOf(x) === i; });
+      var libre = !l.length && CP && (RES || ERR);
+      if (libre) l = Object.keys(NOMS);
+      var avant = sel.value;
+      sel.innerHTML = (l.length > 1 ? '<option value="">à choisir</option>' : '') + l.map(function(c){ return '<option value="' + c + '">' + NOMS[c] + '</option>'; }).join('');
+      if (l.indexOf(avant) >= 0) sel.value = avant;
+      lbl.hidden = !l.length;
+    }
+    function maj(){
+      var e = $('ixE').checked, g = $('ixG').checked, manque = [];
+      $('ixEz').hidden = !e; $('ixGz').hidden = !g; phrase = '';
+      if (!CP) manque.push('le code postal');
+      if (!e && !g) manque.push('élec et/ou gaz');
+      var vals = [], res = [];
+      if (e){
+        var j = index($('ixEi').value), n = $('ixEn').value.trim() ? index($('ixEn').value) : '';
+        if (j === null || n === null) manque.push('l\'index élec');
+        else vals.push(n ? j + ' kWh (jour), ' + n + ' kWh (nuit)' : j + ' kWh');
+        if (CP && !$('ixEg').value) manque.push('le réseau élec'); else res.push(['électricité', $('ixEg').value]);
+      }
+      if (g){
+        var m = index($('ixGi').value);
+        if (m === null) manque.push('l\'index gaz'); else vals.push(m + ' m³');
+        if (CP && !$('ixGg').value) manque.push('le réseau gaz'); else res.push(['gaz', $('ixGg').value]);
+      }
+      if (!manque.length){
+        var deux = res.length > 1 && res[0][1] !== res[1][1];
+        var via = deux ? res.map(function(r){ return grdPhrase(GRD_TEL[r[1]]) + ' (' + r[0] + ')'; }).join(' et ') : grdPhrase(GRD_TEL[res[0][1]]);
+        phrase = 'Nous vous invitons dès lors à prendre contact directement avec ' + (deux ? 'vos gestionnaires de réseau' : 'votre gestionnaire de réseau') +
+          ' afin de lui communiquer les index relevés, à savoir ' + vals.join(' et ') + ', et demander la mise à jour de votre dossier, ' + via + '.';
+        if (deux) phrase = phrase.replace('de lui communiquer', 'de leur communiquer');
+      }
+      $('ixOut').textContent = phrase; $('ixOut').hidden = !phrase;
+      $('ixMsg').textContent = phrase ? '' : 'Il manque : ' + manque.join(', ') + '.';
+      if (ERR) $('ixMsg').textContent += ' Recherche du code postal impossible : choisissez le réseau.';
+      $('ixCopy').disabled = !phrase;
+    }
+    function chercher(){
+      var v = $('ixCp').value.trim(), my = ++seq;
+      CP = /^\d{4}$/.test(v) ? v : ''; RES = null; ERR = false; $('ixEg').value = ''; $('ixGg').value = ''; reseaux('e'); reseaux('g'); maj();
+      if (!CP) return;
+      rpcPub('conso_cp_get', {p_code: +CP}).then(function(d){ if (my !== seq) return; RES = d.connu ? d : {e: [], g: []}; reseaux('e'); reseaux('g'); maj(); })
+        .catch(function(){ if (my !== seq) return; ERR = true; reseaux('e'); reseaux('g'); maj(); });
+    }
+    $('ixCp').addEventListener('input', chercher);
+    ['ixE', 'ixG', 'ixEg', 'ixGg'].forEach(function(id){ $(id).addEventListener('change', maj); });
+    ['ixEi', 'ixEn', 'ixGi'].forEach(function(id){ $(id).addEventListener('input', maj); });
+    $('ixRaz').addEventListener('click', function(){
+      ['ixCp', 'ixEi', 'ixEn', 'ixGi'].forEach(function(id){ $(id).value = ''; });
+      $('ixE').checked = false; $('ixG').checked = false; chercher();
+    });
+    $('ixCopy').addEventListener('click', function(){
+      var b = this;
+      function fin(x){ b.textContent = x; setTimeout(function(){ b.textContent = '📋 Copier la phrase'; }, 1500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(phrase).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
+    });
+    maj();
+  })();
   function telShow(){
     var out = [];
     preuvesShow();
