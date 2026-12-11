@@ -499,7 +499,7 @@
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
   <div id="engieCol">
   <details class="tool bpt" id="mailBox">
-    <summary><strong>✉️ E-mails</strong> <span class="hint">relevé d'index, preuves</span></summary>
+    <summary><strong>✉️ Traitement de mails</strong> <span class="hint">relevé d'index, preuves</span></summary>
     <div class="idx" id="idx">
       <h3>📟 Relevé d'index</h3>
       <div class="idxl"><label>Code postal <input type="text" inputmode="numeric" maxlength="4" id="ixCp" autocomplete="off" size="5"></label>
@@ -1901,7 +1901,7 @@
     function fin(x){ b.textContent = x; setTimeout(function(){ b.textContent = '📋 Phrase'; }, 1500); }
     if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cpy).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
   });
-  // ---------- Volet E-mails : phrase « relevé d'index » à envoyer au client ----------
+  // ---------- Volet Traitement de mails : phrase « relevé d'index » à envoyer au client ----------
   (function(){
     var NOMS = {ores: 'ORES', resa: 'RESA', aieg: 'AIEG', aiesh: 'AIESH', rew: 'REW', sibelga: 'Sibelga', fluvius: 'Fluvius'};
     var CP = '', RES = null, ERR = false, seq = 0, phrase = '';
