@@ -958,10 +958,17 @@
     out.push('', ligneTotal(tot));
     return out.join('\n');
   }
+  // Deux Top 3 : général, puis sans la catégorie 7 du programme (« Mon produit ou service »).
   function texteTop3(){
-    var m = compteurs(), l = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).slice(0, 3);
-    var out = [enTete(), '', 'Top 3'];
-    l.forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+    var m = compteurs(), tri = Object.keys(m).sort(function(a, b){ return m[b] - m[a]; });
+    var out = [enTete()];
+    function top(titre, l){
+      out.push('', titre);
+      l.slice(0, 3).forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+      if (!l.length) out.push('—');
+    }
+    top('Top 3', tri);
+    top('Top 3 hors 7 · Produits et services', tri.filter(function(r){ return parseInt(codeDe(r), 10) !== 7; }));
     out.push('', ligneTotal(S.journal.length));
     return out.join('\n');
   }

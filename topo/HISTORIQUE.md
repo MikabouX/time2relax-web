@@ -80,3 +80,4 @@ Version web de l'APK Topo : boutons de raisons d'appel rangés par catégorie, +
 
 ## 2026-12-09 — Sigles de 2 lettres
 - Note libre : les sigles de 2 lettres écrits en majuscules dans les raisons (HM, HA…) sont reconnus (avant : 3 lettres minimum).
+- 11/12/2026 : deux Top 3 (général et hors catégorie 7 « Mon produit ou service ») dans l'export « Ma journée » et dans Topo Admin (écran et envoi).

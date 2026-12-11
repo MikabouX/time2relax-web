@@ -48,6 +48,7 @@
   .seg2 button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
   tr.catrow td{background:#eef3fb;font-weight:700}
   .login{max-width:380px}
+  .top3 h3.top3h{margin:14px 0 0;font-size:14px}
   .top3 ol{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:8px}
   .top3 li{display:flex;align-items:center;gap:10px;font-size:17px}
   .top3 li b.m{font-size:24px;width:32px;text-align:center}
@@ -91,6 +92,8 @@
       <div class="row" style="margin-top:0"><h2 style="margin:0;flex:1">🏆 Top 3 des raisons d'appel <span id="top3P">du jour</span> <span class="hint">(toutes les personnes)</span></h2>
         <button class="main" id="envoyerTopo" title="Même message que l'envoi de la page Topo, pour la période choisie">📤 Envoyer le Topo</button></div>
       <ol id="top3"></ol>
+      <h3 class="top3h">Hors 7 · Produits et services</h3>
+      <ol id="top3b"></ol>
     </section>
     <section class="card">
       <div class="row">
@@ -343,8 +346,14 @@
     l.forEach(function(x){ var g = finale(x.g); m[g] = (m[g] || 0) + 1; });
     var tri = Object.keys(m).sort(function(a, b){ return m[b] - m[a] || a.localeCompare(b, 'fr'); });
     if (top3_){
-      out.push('Top 3');
-      tri.slice(0, 3).forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+      var top = function(titre, rs){
+        out.push(titre);
+        rs.slice(0, 3).forEach(function(r, i){ var c = codeDe(r); out.push((i + 1) + '. ' + (c ? c + ' ' : '') + r + ' : ' + m[r]); });
+        if (!rs.length) out.push('—');
+      };
+      top('Top 3', tri);
+      out.push('');
+      top('Top 3 hors 7 · Produits et services', tri.filter(horsProduits));
     } else {
       var parCat = {};
       tri.forEach(function(r){ var c = codeDe(r), k = c ? CODE[c].cat : 99; (parCat[k] = parCat[k] || []).push(r); });
@@ -396,12 +405,17 @@
   }
   function top3(l){
     $('top3P').textContent = libPeriode();
-    var g = grouper(l, function(x){ return x.g; }).slice(0, 3), m = ['🥇', '🥈', '🥉'];
-    $('top3').innerHTML = g.length ? g.map(function(t, i){
+    var tous = grouper(l, function(x){ return x.g; }), m = ['🥇', '🥈', '🥉'];
+    function liste(id, g){ $(id).innerHTML = g.length ? g.map(function(t, i){
       var lx = l.filter(function(x){ return x.g === t[0]; }), who = grouper(lx, function(x){ return nom(x.agent); }).length;
       return '<li><b class="m">' + m[i] + '</b><span>' + esc(t[0]) + varTxt(lx[0].gv) + ' <small>' + who + ' personne' + (who > 1 ? 's' : '') + '</small></span><span class="n">' + t[1] + '</span></li>';
     }).join('') : '<li class="hint">Aucune raison d\'appel encodée sur cette période.</li>';
+    }
+    liste('top3', tous.slice(0, 3));
+    liste('top3b', tous.filter(function(t){ return horsProduits(t[0]); }).slice(0, 3));
   }
+  // Catégorie 7 du programme = « Mon produit ou service ».
+  function horsProduits(r){ return parseInt(codeDe(r), 10) !== 7; }
   function remplirFiltres(){
     [['fAgent', 'agent', 'Toutes les personnes'], ['fCat', 'categorie', 'Toutes les catégories']].forEach(function(f){
       var sel = $(f[0]), v = sel.value, vals = {};
