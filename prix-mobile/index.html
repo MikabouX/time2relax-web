@@ -481,7 +481,7 @@
   .pdmt th.pdI,.pdmt td.pdI{background:#fffbe0} .pdmt thead th.pdI{background:#fff0a8}
   .cregInfo{margin:12px 0 4px;padding-left:20px} .cregInfo li{margin:3px 0} .cregH{font-size:15px;margin:14px 0 6px} .cregH small{font-weight:500;color:var(--muted,#6b7480)}
   .cregt td{text-align:right} .cregt td.pdN{text-align:left}
-  .p30m{margin-left:8px} .p30w{width:100%;overflow-x:auto} .p30t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:4px 0} .p30t{width:100%} .p30t th,.p30t td{padding:3px 5px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap} .p30t th[rowspan],.p30t td:nth-last-child(4){text-align:left} .p30t tr.p30a td{font-weight:700} .p30t td.p30v{cursor:pointer} .p30t td.p30v:hover{background:#e2f0ff}
+  .p30m{margin-left:8px} .p30w{width:100%;overflow-x:auto} .p30t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:4px 0} .p30t{width:100%} .p30t th,.p30t td{padding:3px 5px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap} .p30t th[rowspan],.p30t td:nth-last-child(4){text-align:left} .p30t tr.p30a td{font-weight:700;background:#f4f7fa} .p30t td.p30d{color:#14653a} .p30t td.p30d2{color:#6b7480} .p30t td.p30v{cursor:pointer} .p30t td.p30v:hover{background:#e2f0ff}
   .pdmt td.pdMin{background:#d9f2e2 !important;font-weight:700;color:#14653a}
   .pdmt tr.pdX td{color:#7b8590}
   .pdmt tbody tr:hover td{filter:brightness(.97)}
@@ -605,8 +605,8 @@
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
     </div>
-    <div class="tool tvacalc" aria-label="Plus ou moins 30 %">
-      <strong>± 30 %</strong> <label class="p30m">Mois <select id="p30M"></select></label>
+    <div class="tool tvacalc" aria-label="Écart tarif social / contrats">
+      <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
       <div class="p30w"><table class="p30t" id="p30T"></table></div>
       <span class="hint" id="p30H"></span>
       <label>Autre montant <input type="text" inputmode="decimal" id="p30B" autocomplete="off"></label>
@@ -3396,23 +3396,24 @@
     if (!T){ $('p30T').innerHTML = ''; $('p30H').textContent = 'Prix en cours de chargement…'; return; }
     var md = (T.mois_dispo && T.mois_dispo.length ? T.mois_dispo : [T.mois]).map(function(m){ return String(m).slice(0, 10); });
     if (sel.dataset.k !== md.join()){ var keep = sel.value; sel.innerHTML = md.map(function(m){ return '<option value="' + m + '">' + moisLbl(m) + '</option>'; }).join(''); sel.value = md.indexOf(keep) >= 0 ? keep : T.mois; sel.dataset.k = md.join(); }
-    var m = sel.value || T.mois, pro = SEG() === 'P', f = DF(), h = '', txt = [], pend = false;
-    var f2 = function(v){ return v === null ? '–' : num2(v); };
+    var m = sel.value || T.mois, f = DF(), h = '', txt = [], pend = false;
+    if (SEG() === 'P'){ $('p30T').innerHTML = ''; $('p30H').textContent = 'Tarif social : particuliers seulement (choisis « Particulier »).'; P30_TXT = ''; return; }
+    var px = function(en, nm){ var S = priceSet(m, en, false, nm); if (S === 'load'){ pend = true; return null; } return S && S.k !== null ? S.k * f : null; };
+    var pc = function(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-BE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %'; };
     [['e', '⚡ Électricité'], ['g', '🔥 Gaz']].forEach(function(E){
       var en = E[0]; if (!regionOf(en)) return;
-      var vals = P30_CT.map(function(nm){ var S = priceSet(m, en, false, nm); if (S === 'load'){ pend = true; return null; } return S && S.k !== null ? S.k * f : null; });
-      var ok = vals.filter(function(v){ return v !== null; }), avg = ok.length ? ok.reduce(function(a, b){ return a + b; }, 0) / ok.length : null;
-      var lines = P30_CT.map(function(nm, i){ return [nm.replace(' variable', ''), vals[i], false]; }).concat([['Moyenne', avg, true]]);
+      var soc = px(en, 'Tarif social'), lines = [['Tarif social', soc, null]].concat(P30_CT.map(function(nm){ return [nm.replace(' variable', ''), px(en, nm), true]; }));
       lines.forEach(function(L, i){
-        h += '<tr' + (L[2] ? ' class="p30a"' : '') + '>' + (i === 0 ? '<th rowspan="' + lines.length + '" title="' + E[1].replace(/^\S+\s/, '') + '">' + E[1].split(' ')[0] + '</th>' : '') + '<td>' + L[0] + '</td>' + [1, 0.7, 1.3].map(function(k){ return '<td' + (L[1] !== null ? ' class="p30v" data-v="' + (L[1] * k) + '"' : '') + '>' + f2(L[1] === null ? null : L[1] * k) + '</td>'; }).join('') + '</tr>';
-        if (L[1] !== null) txt.push(E[1].replace(/^\S+\s/, '') + ' ' + L[0] + ' : ' + f2(L[1]) + ' c€/kWh · −30 % ' + f2(L[1] * 0.7) + ' · +30 % ' + f2(L[1] * 1.3));
+        var v = L[1], d = L[2] && v !== null && soc !== null ? (soc - v) / v * 100 : null, d2 = L[2] && v !== null && soc !== null ? (v - soc) / soc * 100 : null;
+        h += '<tr' + (L[2] ? '' : ' class="p30a"') + '>' + (i === 0 ? '<th rowspan="' + lines.length + '" title="' + E[1].replace(/^\S+\s/, '') + '">' + E[1].split(' ')[0] + '</th>' : '') + '<td>' + L[0] + '</td><td' + (v !== null ? ' class="p30v" data-v="' + v + '"' : '') + '>' + (v === null ? '–' : num2(v)) + '</td><td class="p30d">' + (d === null ? (L[2] ? '–' : 'référence') : '<b>' + pc(d) + '</b>') + '</td><td class="p30d2">' + (d2 === null ? '' : pc(d2)) + '</td></tr>';
+        if (d !== null) txt.push(E[1].replace(/^\S+\s/, '') + ' : tarif social ' + num2(soc) + ' c€/kWh, ' + L[0] + ' ' + num2(v) + ' c€/kWh → tarif social ' + pc(d) + ' (' + L[0] + ' ' + pc(d2) + ')');
       });
     });
     if (!h){ $('p30T').innerHTML = ''; $('p30H').textContent = 'Entre un code postal en haut de la page (réseau et taxes de la région).'; P30_TXT = ''; return; }
-    $('p30T').innerHTML = '<thead><tr><th></th><th>Contrat</th><th>Prix</th><th>−30 %</th><th>+30 %</th></tr></thead><tbody>' + h + '</tbody>';
+    $('p30T').innerHTML = '<thead><tr><th></th><th>Contrat</th><th>c€/kWh</th><th title="Écart du tarif social par rapport au contrat">Tarif social</th><th title="Écart du contrat par rapport au tarif social">Contrat</th></tr></thead><tbody>' + h + '</tbody>';
     var gn = [$('grdE').value, $('grdG').value].filter(Boolean).map(function(c){ var g = grdOf(c); return g ? g.nom : c; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).join(' / ');
-    $('p30H').textContent = (pend ? 'Chargement du mois… ' : '') + 'c€/kWh tout compris (énergie, énergie verte, réseau, taxes), compteur simple, ' + (pro ? 'HTVA' : 'TVAC') + ', ' + moisLbl(m) + (gn ? ', ' + gn : '') + ' ; hors redevance.';
-    P30_TXT = '± 30 % (' + moisLbl(m) + (gn ? ', ' + gn : '') + ', ' + (pro ? 'HTVA' : 'TVAC') + ')\n' + txt.join('\n');
+    $('p30H').textContent = (pend ? 'Chargement du mois… ' : '') + 'Prix tout compris (énergie, verte, réseau, taxes), compteur simple, TVAC, ' + moisLbl(m) + (gn ? ', ' + gn : '') + ', hors redevance. Écart : le tarif social coûte X % de moins que le contrat (colonne « Tarif social ») ; le contrat coûte Y % de plus que le tarif social (colonne « Contrat »).';
+    P30_TXT = 'Tarif social vs contrats (' + moisLbl(m) + (gn ? ', ' + gn : '') + ', TVAC, tout compris)\n' + txt.join('\n');
   }
   $('p30M').addEventListener('change', function(e){ e.stopPropagation(); p30Draw(); });
   $('p30T').addEventListener('click', function(e){ var c = e.target.closest('.p30v'); if (!c) return; $('p30B').value = num2(+c.dataset.v / 1).replace(/\s/g, ''); $('p30B').dispatchEvent(new Event('input')); });
