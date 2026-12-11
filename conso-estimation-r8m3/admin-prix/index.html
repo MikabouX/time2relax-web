@@ -158,6 +158,12 @@
       <div class="tw"><table id="tEn"></table></div>
       <div><button id="addEn">+ Ajouter un contrat</button></div>
     </div>
+    <div class="sec" id="injSec">
+      <h3>1 bis. Injection – prix de rachat <span id="segLbl4">particuliers</span> (fiches d'injection, par région)</h3>
+      <p class="hint" style="margin:0 0 6px">HTVA. Même nom de contrat que la fiche de consommation. La redevance est indiquée sur les deux fiches mais n'est payée qu'une fois si consommation et injection sont sur le même contrat.</p>
+      <div class="tw"><table id="tIn"></table></div>
+      <div><button id="addIn">+ Ajouter un contrat d'injection</button></div>
+    </div>
     <div class="sec">
       <h3>2. Coûts de réseau (par gestionnaire) – communs particuliers et professionnels</h3>
       <p class="hint" style="margin:0">Distribution + transport. Prosumer (électricité, Wallonie) : tarif capacitaire en €/kWe par an, pour les panneaux avec compensation (installés avant 2024).</p>
@@ -333,7 +339,7 @@
       $('visitDays').textContent = (v.days || []).length ? 'Par jour : ' + v.days.map(function(d){ return new Date(d.day).toLocaleDateString('fr-BE', {day: 'numeric', month: 'short'}) + ' ' + d.n; }).join(' · ') : '';
     }).catch(function(){});
   }
-  var TYPE_LBL = {energie: 'Énergie (contrat)', reseau: 'Réseau', taxes: 'Taxes'};
+  var TYPE_LBL = {energie: 'Énergie (contrat)', reseau: 'Réseau', taxes: 'Taxes', injection: 'Injection'};
   function grdNom(code){ var g = DATA && (DATA.grd || []).filter(function(x){ return x.code === code; })[0]; return g ? g.nom : code; }
   function val2(p){
     var b = [];
@@ -387,7 +393,7 @@
   function confirmLeave(){ return !dirty || confirm('Des modifications ne sont pas enregistrées. Continuer sans enregistrer ?'); }
   function setTab(x){ if (x === en || !confirmLeave()) return; en = x; $('tabE').classList.toggle('on', en === 'e'); $('tabG').classList.toggle('on', en === 'g'); dirty = false; draw(); msg('msg', ''); }
   function setSeg(x){ if (x === seg || !confirmLeave()) return; seg = x; $('segR').classList.toggle('on', seg === 'R'); $('segP').classList.toggle('on', seg === 'P');
-    $('segLbl1').textContent = $('segLbl3').textContent = seg === 'P' ? 'professionnels' : 'particuliers'; dirty = false; draw(); msg('msg', ''); }
+    $('segLbl1').textContent = $('segLbl3').textContent = $('segLbl4').textContent = seg === 'P' ? 'professionnels' : 'particuliers'; dirty = false; draw(); msg('msg', ''); }
   $('segR').addEventListener('click', function(){ setSeg('R'); });
   $('segP').addEventListener('click', function(){ setSeg('P'); });
   $('tabE').addEventListener('click', function(){ setTab('e'); });
@@ -407,9 +413,13 @@
   }
   function regSel(v){ return '<select data-f="region">' + REGIONS.map(function(r){ return '<option' + (r === v ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>'; }
   function enRow(p){ return '<tr><td><input class="nm" data-f="cle" maxlength="80" value="' + esc(p.cle) + '" placeholder="Nom du contrat"></td><td>' + regSel(p.region || 'Wallonie') + '</td>' + priceCells(p, undefined, true) + '<td><button class="danger del" title="Retirer">✕</button></td></tr>'; }
+  function inRow(p){ return '<tr><td><input class="nm" data-f="cle" maxlength="80" value="' + esc(p.cle) + '" placeholder="Nom du contrat"></td><td>' + regSel(p.region || 'Wallonie') + '</td>' + priceCells(p) + '<td><button class="danger del" title="Retirer">✕</button></td></tr>'; }
+  function inHead(){ return '<tr><th>Contrat</th><th>Région</th><th>Simple c€/kWh</th><th>Jour c€/kWh</th><th>Nuit c€/kWh</th><th>Redevance €/an</th><th>Source / remarque</th><th></th></tr>'; }
   function draw(){
     var en_ = rows('energie').slice().sort(function(a, b){ return a.cle.localeCompare(b.cle, 'fr') || REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region); });
     $('tEn').innerHTML = head('Contrat') + en_.map(enRow).join('');
+    $('injSec').hidden = en !== 'e';
+    $('tIn').innerHTML = inHead() + rows('injection').slice().sort(function(a, b){ return a.cle.localeCompare(b.cle, 'fr') || REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region); }).map(inRow).join('');
     var re = {}; rows('reseau').forEach(function(p){ re[p.cle] = p; });
     $('tRe').innerHTML = head('Gestionnaire') + (DATA.grd || []).filter(function(g){ return en === 'e' ? g.elec : g.gaz; }).map(function(g){
       var p = re[g.code] || {}; return '<tr data-cle="' + esc(g.code) + '" data-region="' + esc(g.region) + '"><td>' + esc(g.nom) + ' <span class="hint">' + esc(g.region) + '</span></td>' + priceCells(p, en === 'e' ? g.region === 'Wallonie' : undefined) + '</tr>';
@@ -423,6 +433,11 @@
     var tb = $('tEn').tBodies[0] || $('tEn').appendChild(document.createElement('tbody'));
     tb.insertAdjacentHTML('beforeend', enRow({})); dirty = true; tb.lastElementChild.querySelector('input').focus();
   });
+  $('addIn').addEventListener('click', function(){
+    var tb = $('tIn').tBodies[0] || $('tIn').appendChild(document.createElement('tbody'));
+    tb.insertAdjacentHTML('beforeend', inRow({})); dirty = true; tb.lastElementChild.querySelector('input').focus();
+  });
+  $('tIn').addEventListener('click', function(e){ if (e.target.classList.contains('del')){ e.target.closest('tr').remove(); dirty = true; } });
   $('tEn').addEventListener('click', function(e){ if (e.target.classList.contains('del')){ e.target.closest('tr').remove(); dirty = true; } });
   document.getElementById('app').addEventListener('input', function(){ dirty = true; });
 
@@ -442,8 +457,8 @@
   }
   $('save').addEventListener('click', function(){
     var m = monthIso(); if (!m) return;
-    var a = collect('tEn', true), b = collect('tRe'), c = collect('tTx');
-    var bad = a.bad.concat(b.bad, c.bad);
+    var a = collect('tEn', true), b = collect('tRe'), c = collect('tTx'), d = en === 'e' ? collect('tIn', true) : {rows: [], bad: []};
+    var bad = a.bad.concat(b.bad, c.bad, d.bad);
     document.querySelectorAll('#app input').forEach(function(el){ el.style.borderColor = ''; });
     if (bad.length){ bad.forEach(function(el){ el.style.borderColor = 'var(--err)'; }); msg('msg', 'Certaines valeurs ne sont pas des nombres (en rouge).', 'err'); return; }
     var seen = {}, dup = a.rows.filter(function(r){ var k = r.cle + '|' + r.region; if (seen[k]) return true; seen[k] = 1; return false; });
@@ -452,6 +467,7 @@
     rpc('conso_prix_save', {p_mois: m, p_segment: seg, p_type: 'energie', p_energie: en, p_rows: a.rows})
       .then(function(){ return rpc('conso_prix_save', {p_mois: m, p_segment: '*', p_type: 'reseau', p_energie: en, p_rows: b.rows}); })
       .then(function(){ return rpc('conso_prix_save', {p_mois: m, p_segment: seg, p_type: 'taxes', p_energie: en, p_rows: c.rows}); })
+      .then(function(){ return en === 'e' ? rpc('conso_prix_save', {p_mois: m, p_segment: seg, p_type: 'injection', p_energie: 'e', p_rows: d.rows}) : null; })
       .then(function(){ return load(); })
       .then(function(){ msg('msg', 'Enregistré (' + (seg === 'P' ? 'professionnels' : 'particuliers') + ', ' + (en === 'e' ? 'électricité' : 'gaz') + ', ' + moisLbl(m) + ').', 'ok'); })
       .catch(function(e){ msg('msg', e.message, 'err'); })

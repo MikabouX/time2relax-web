@@ -482,3 +482,12 @@ grant execute on function public.conso_cp_admin_save(int, text[], text[], numeri
 -- conso_prix_get renvoie aussi est_kwh, est_jour, est_nuit, est_t1, est_t2, est_t3.
 alter table public.conso_prix add column if not exists est_kwh numeric, add column if not exists est_jour numeric, add column if not exists est_nuit numeric,
   add column if not exists est_t1 numeric, add column if not exists est_t2 numeric, add column if not exists est_t3 numeric;
+
+-- ===== Injection sur fiches séparées (migration conso_prix_type_injection, 11 décembre 2026) =====
+-- type 'injection' (électricité) : prix de rachat c€/kWh (simple, jour, nuit) et redevance €/an de la fiche d'injection.
+-- La redevance figure sur les deux fiches mais n'est payée qu'une fois si consommation et injection sont sur le même contrat.
+-- Le tarif social n'est plus sur les cartes ENGIE : prix CREG (conso_tarif_social), le simulateur crée les lignes « Tarif social » à partir du trimestre.
+alter table public.conso_prix drop constraint conso_prix_type_check;
+alter table public.conso_prix add constraint conso_prix_type_check check (type in ('energie','reseau','taxes','injection'));
+alter table public.conso_prix drop constraint conso_prix_doc_check;
+alter table public.conso_prix add constraint conso_prix_doc_check check (doc is null or doc ~ '^[EG]_[A-Z0-9_]+_[VBW]_F$');

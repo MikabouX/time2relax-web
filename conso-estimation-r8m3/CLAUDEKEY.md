@@ -92,3 +92,13 @@ Décision de Michaël (11/12/2026) : l'icône du simulateur est la **boîte à o
 (`conso-estimation-r8m3/icon.svg`, `icon-32.png`, `icon-180.png` ; `prix-mobile/icon-180/192/512.png`).
 Ne jamais la remplacer, même pour une autre page du site (sandwichs, Topo… gardent leurs propres icônes dans leur dossier).
 Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
+
+## Changement des cartes ENGIE (préparé le 11/12/2026)
+- **Injection** sur des fiches séparées : lignes `conso_prix` de type `injection` (électricité, par segment / région, même nom
+  de contrat que la consommation) : prix de rachat simple / jour / nuit + redevance €/an. admin-prix : tableau « 1 bis. Injection ».
+  Régularisation (outil 3, panneaux « injection ») : prix d'injection vide = fiche du contrat choisi (jour/nuit si bi-horaire) ;
+  redevance payée une seule fois si même contrat ; case « Injection sur un autre contrat » = redevance d'injection en plus (prorata, TVA).
+  Prix du mois : colonne « ☀️ Injection » dès qu'il y a des lignes d'injection (rachat le plus élevé en vert).
+- **Tarif social** plus sur les cartes : `socFromCreg()` crée les lignes énergie « Tarif social » (R, 3 régions) depuis
+  `conso_tarif_social` (trimestre du mois) quand le mois n'en a pas. Continuer à encoder chaque mois la ligne **taxes « Tarif social »**.
+- Onglet **🏛️ CREG** (`cregDraw()`) : trimestre en cours HTVA / TVAC, évolution, trimestre suivant, historique, liens CREG.

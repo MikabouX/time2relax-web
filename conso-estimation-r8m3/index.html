@@ -471,6 +471,9 @@
   .pdmt tr.pdS small{font-weight:500;color:var(--muted,#6b7480)}
   .pdmt td.pdN{text-align:left;font-weight:600} .pdmt td.pdN small{font-weight:400;color:var(--muted,#6b7480)}
   .pdmt td.pdD{text-align:left;color:var(--muted,#6b7480);font-size:12px}
+  .pdmt th.pdI,.pdmt td.pdI{background:#fffbe0} .pdmt thead th.pdI{background:#fff0a8}
+  .cregInfo{margin:12px 0 4px;padding-left:20px} .cregInfo li{margin:3px 0} .cregH{font-size:15px;margin:14px 0 6px} .cregH small{font-weight:500;color:var(--muted,#6b7480)}
+  .cregt td{text-align:right} .cregt td.pdN{text-align:left}
   .pdmt td.pdMin{background:#d9f2e2 !important;font-weight:700;color:#14653a}
   .pdmt tr.pdX td{color:#7b8590}
   .pdmt tbody tr:hover td{filter:brightness(.97)}
@@ -661,6 +664,7 @@
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte ⇄ kWh</button>
       <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">Concurrence</button>
       <button type="button" class="zbtn zpdm" data-zone="pdm" role="tab">🏷️ Prix du mois</button>
+      <button type="button" class="zbtn zcreg" data-zone="creg" role="tab">🏛️ CREG</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
     </div>
@@ -1028,7 +1032,8 @@
           <div class="row" id="rgPcRow" hidden><span class="clbl">Compteur</span><select id="rgPc"><option value="classique">Classique (tourne à l'envers)</option><option value="comm">Communicant / double flux</option></select></div>
           <div class="row" id="rgIRow" hidden><span class="clbl" id="rgILbl">Injection</span><input type="text" inputmode="decimal" class="px" id="rgI1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgI2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgI1t"></span></div>
           <div class="row" id="rgINRow" hidden><span class="clbl">Injection creuses</span><input type="text" inputmode="decimal" class="px" id="rgIN1" placeholder="début" style="width:90px"> → <input type="text" inputmode="decimal" class="px" id="rgIN2" placeholder="fin" style="width:90px"> <span>kWh</span> <span class="idxtot" id="rgIN1t"></span></div>
-          <div class="row" id="rgPIRow" hidden><span class="clbl">Prix d'injection</span><input type="text" inputmode="decimal" class="px" id="rgPI" placeholder="c€/kWh" style="width:70px"> <span class="hint">c€/kWh, carte ENGIE du contrat (« injection »)</span></div>
+          <div class="row" id="rgPIRow" hidden><span class="clbl">Prix d'injection</span><input type="text" inputmode="decimal" class="px" id="rgPI" placeholder="c€/kWh" style="width:70px"> <span class="hint" id="rgPIh">c€/kWh HTVA, fiche d'injection du contrat</span></div>
+          <div class="row" id="rgPIfRow" hidden><span class="clbl">Redevance</span><label><input type="checkbox" id="rgPIct" class="rgCh"> Injection sur un autre contrat que la consommation</label> <span id="rgPIfx2" hidden><input type="text" inputmode="decimal" class="px" id="rgPIfx" placeholder="€/an" style="width:70px"> <span>€/an HTVA</span></span> <span class="hint" id="rgPIfh">même contrat : redevance payée une seule fois (déjà dans les frais fixes)</span></div>
           <div class="hint" id="rgPvHint" hidden style="margin:-2px 0 4px"></div>
           <div class="ctrs" data-en="e"><div class="ctrRows"></div><button type="button" class="sec ctrAdd">+ Ajouter une période (autre contrat)</button> <span class="hint ctrHint"></span></div>
         </div>
@@ -1151,6 +1156,19 @@
     <div class="pdmbar"><div class="seg" id="pdmReg" role="tablist"><button type="button" data-r="Wallonie">Wallonie</button><button type="button" data-r="Bruxelles">Bruxelles</button><button type="button" data-r="Flandre">Flandre</button></div><span class="hint">🟩 le moins cher de chaque colonne (hors Dynamic, logement vide et tarif social)</span></div>
     <div class="pdmwrap"><table class="pdmt" id="pdmT"></table></div>
     <p class="hint" id="pdmNote"></p>
+  </section>
+  <section class="step creg" data-zone="creg" aria-label="Tarif social CREG" hidden>
+    <div class="stephead"><span class="num">🏛️</span><div><h2>Tarif social <span id="cregQ"></span></h2><p>Prix fixés chaque trimestre par la CREG (1er janvier, avril, juillet, octobre), identiques chez tous les fournisseurs. Source : CREG (plus les cartes ENGIE).</p></div></div>
+    <div class="pdmwrap"><table class="pdmt cregt" id="cregT"></table></div>
+    <ul class="hint cregInfo">
+      <li><b>Réseau compris</b> (distribution et transport) et <b>pas de redevance annuelle</b> du fournisseur.</li>
+      <li>En plus : cotisation, accise réduite et, en Wallonie, redevance de raccordement (comptées à part par le simulateur, ligne « taxes tarif social »).</li>
+      <li>Particuliers seulement, TVA 6 %. Un client au tarif social paie le même prix quel que soit son contrat.</li>
+      <li>Régularisation sur plusieurs trimestres : le simulateur découpe automatiquement la période au prix de chaque trimestre.</li>
+    </ul>
+    <h3 class="cregH">Trimestres précédents <small>(c€/kWh TVAC 6 %)</small></h3>
+    <div class="pdmwrap"><table class="pdmt cregt" id="cregH"></table></div>
+    <p class="hint" id="cregL"></p>
   </section>
   <section class="step mar" data-zone="mar" aria-label="Marché de l'énergie" hidden>
     <div class="stephead"><span class="num">📈</span><div><h2>Marché de l'énergie</h2><p>Cours, indices ENGIE et actualité, pour expliquer pourquoi les prix bougent</p></div></div>
@@ -1528,6 +1546,11 @@
     fillGrd($('grdE'), 'e'); fillGrd($('grdG'), 'g');
     fillContracts('e'); fillContracts('g');
   }
+  // Fiche d'injection (cartes ENGIE séparées) du contrat d'électricité choisi, mois en cours, segment et région.
+  function injAuto(){
+    var nm = contractName('e'), reg = regionOf('e'); if (!T || !nm || !reg) return null;
+    return (T.prix || []).filter(function(p){ return p.type === 'injection' && p.energie === 'e' && p.segment === SEG() && p.region === reg && p.cle === nm; })[0] || null;
+  }
   function contractName(en){
     var sel = $(en === 'e' ? 'selE' : 'selG'), txt = $(en === 'e' ? 'cE' : 'cG');
     if (en === 'g' && $('same').checked && !$('blkE').hidden) return contractName('e');
@@ -1803,7 +1826,7 @@
   function loadMonth(m){
     return fetch(SB_URL + '/rest/v1/rpc/conso_prix_get', {method: 'POST', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({p_mois: m || null})})
       .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){ T = d; fillLists(); applyPrices('e'); applyPrices('g'); render(); })
+      .then(function(d){ T = d; socFromCreg(T); fillLists(); applyPrices('e'); applyPrices('g'); render(); })
       .catch(function(){ T = null; fillLists(); buildTable('e'); buildTable('g'); render(); });
   }
   $('mois').addEventListener('change', function(e){ e.stopPropagation(); loadMonth(this.value); });
@@ -2265,7 +2288,22 @@
   var MCACHE = {};
   // Tarif social CREG par trimestre (c€/kWh HTVA, réseau compris) : {'2026-10-01': {e_mono, e_jour, e_nuit, e_excl, g}}
   var TSQ = null;
-  rpcPub('conso_tarif_social_get', {}).then(function(l){ TSQ = {}; (l || []).forEach(function(r){ TSQ[String(r.trimestre).slice(0, 10)] = r; }); render(); }).catch(function(){ TSQ = {}; });
+  rpcPub('conso_tarif_social_get', {}).then(function(l){ TSQ = {}; (l || []).forEach(function(r){ TSQ[String(r.trimestre).slice(0, 10)] = r; });
+    Object.keys(MCACHE).forEach(function(k){ if (MCACHE[k] && typeof MCACHE[k] === 'object') socFromCreg(MCACHE[k]); });
+    if (socFromCreg(T)){ fillLists(); applyPrices('e'); applyPrices('g'); }
+    render(); if (ZONE === 'creg') cregDraw(); if (ZONE === 'pdm') pdmDraw(); }).catch(function(){ TSQ = {}; });
+  // Les cartes ENGIE ne donnent plus le tarif social : lignes « Tarif social » créées à partir du prix CREG du trimestre.
+  function socFromCreg(d){
+    if (!TSQ || !d || !d.mois || !d.prix) return false;
+    if (d.prix.some(function(p){ return p.type === 'energie' && p.cle === 'Tarif social'; })) return false;
+    var m = String(d.mois).slice(0, 10), qs = Object.keys(TSQ).filter(function(q){ return q <= m; }).sort(), q = qs[qs.length - 1]; if (!q) return false;
+    var Q = TSQ[q], n = function(v){ return v === null || v === undefined ? null : +v; }, note = 'Tarif social CREG ' + trimLbl(q) + ' (réseau compris)';
+    ['Wallonie', 'Bruxelles', 'Flandre'].forEach(function(r){
+      if (Q.e_mono !== null) d.prix.push({segment: 'R', type: 'energie', energie: 'e', cle: 'Tarif social', region: r, prix_kwh: n(Q.e_mono), prix_jour: n(Q.e_jour), prix_nuit: n(Q.e_nuit), vert_kwh: null, fixe_an: 0, note: note, doc: null, creg: true});
+      if (Q.g !== null) d.prix.push({segment: 'R', type: 'energie', energie: 'g', cle: 'Tarif social', region: r, prix_kwh: n(Q.g), prix_jour: null, prix_nuit: null, vert_kwh: null, fixe_an: 0, note: note, doc: null, creg: true});
+    });
+    return true;
+  }
   function trimLbl(q){ var p = q.split('-'); return 'T' + ((+p[1] + 2) / 3) + ' ' + p[0]; }
   // Formules des contrats variables (par mois de signature) et paramètres d'indexation mensuels.
   var FQ = null;
@@ -2340,7 +2378,7 @@
   function monthData(m){
     if (T && T.mois === m) return T;
     if (MCACHE[m] && MCACHE[m] !== 'load') return MCACHE[m];
-    if (!MCACHE[m]){ MCACHE[m] = 'load'; rpcPub('conso_prix_get', {p_mois: m}).then(function(d){ MCACHE[m] = d; render(); }).catch(function(){ MCACHE[m] = {prix: []}; render(); }); }
+    if (!MCACHE[m]){ MCACHE[m] = 'load'; rpcPub('conso_prix_get', {p_mois: m}).then(function(d){ MCACHE[m] = d; socFromCreg(d); render(); }).catch(function(){ MCACHE[m] = {prix: []}; render(); }); }
     return null;
   }
   // Somme des composantes (énergie + verte + réseau + taxes), HTVA, pour un mois donné.
@@ -2560,7 +2598,12 @@
     var biI = !$('rgIRow').hidden && !$('rgENRow').hidden;   // compteur bi-horaire : injection en heures pleines et en heures creuses
     $('rgINRow').hidden = !biI; $('rgILbl').textContent = biI ? 'Injection pleines' : 'Injection';
     var c1 = pnum($('rgIN1').value), c2 = pnum($('rgIN2').value); $('rgIN1t').textContent = c1 !== null && c2 !== null ? '= ' + fmt(c2 - c1) + ' kWh' : '';
-    $('rgPIRow').hidden = m !== 'inj';
+    $('rgPIRow').hidden = m !== 'inj'; $('rgPIfRow').hidden = m !== 'inj';
+    var IR = injAuto(), ct2 = $('rgPIct').checked;
+    $('rgPI').placeholder = IR ? num2(IR.prix_kwh !== null && IR.prix_kwh !== undefined ? +IR.prix_kwh : +IR.prix_jour) : 'c€/kWh';
+    $('rgPIh').textContent = IR ? 'c€/kWh HTVA : fiche d\'injection « ' + IR.cle + ' » de ' + moisLbl(T.mois) + (IR.prix_jour !== null && IR.prix_nuit !== null && +IR.prix_jour !== +IR.prix_nuit ? ' (jour ' + num2(+IR.prix_jour) + ' / nuit ' + num2(+IR.prix_nuit) + ')' : '') + ' ; vide = ce prix' : 'c€/kWh HTVA, fiche d\'injection du contrat (pas encore encodée : à taper)';
+    $('rgPIfx2').hidden = !ct2; $('rgPIfx').placeholder = IR && IR.fixe_an !== null ? num2(+IR.fixe_an) : '€/an';
+    $('rgPIfh').textContent = ct2 ? 'redevance du contrat d\'injection, au prorata des jours' + (IR && IR.fixe_an !== null ? ' (vide = ' + num2(+IR.fixe_an) + ' €/an de la fiche)' : '') : 'même contrat : redevance payée une seule fois (déjà dans les frais fixes)';
     var h = m === 'comp' ? (comm ? 'Index « prélèvement » ci-dessus, « injection » ici : l\'injection compense le prélèvement, heures pleines et heures creuses séparément ; les kWh compensés ne paient pas l\'énergie mais bien le réseau ; le gestionnaire ristourne ce qui dépasse le tarif prosumer (kVA × tarif). Les kWh non compensés paient énergie, réseau et taxes.' : 'Compteur qui tourne à l\'envers : index nets ci-dessus (heures pleines et creuses compensées séparément), + tarif prosumer (kVA × tarif) au prorata des jours.')
       : m === 'inj' ? 'Index « prélèvement » ci-dessus (énergie, réseau et taxes) ; l\'injection est déduite au prix d\'injection du contrat.' : '';
     $('rgPvHint').textContent = h; $('rgPvHint').hidden = !h;
@@ -2752,7 +2795,7 @@
       if (Me){
         hp = Me.hp; hc = Me.hc;
         var tot = hp + (hc || 0), perdu = 0, back = inp_pvClassic();
-        var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), injN = !$('rgINRow').hidden ? d('rgIN1', 'rgIN2') : null, preleve = tot, kComp = 0, injRev = null, pvTxt = '';
+        var pvM = rgPvMode(), pvComm = val('pcpt') === 'comm', inj = d('rgI1', 'rgI2'), injN = !$('rgINRow').hidden ? d('rgIN1', 'rgIN2') : null, preleve = tot, kComp = 0, injRev = null, injTxt = '', injFxAn = null, pvTxt = '';
         if (!$('rgINRow').hidden && inj !== null && injN === null && hc !== null) { miss.push('électricité : index d\'injection en heures creuses (début et fin)'); inj = null; }
         if (PFe && injN !== null) injN = injN * PFe.fpv;
         if (PFe && inj !== null){ var inj0 = inj, injN0 = injN !== null ? injN / PFe.fpv : null; inj = inj * PFe.fpv; projTxtE += ' ; injection ' + (injN !== null ? 'pleines ' + fmt(inj0) + ' + creuses ' + fmt(injN0) + ' = ' + fmt(inj0 + injN0) : fmt(inj0)) + ' kWh relevés (' + Math.round(100 / PFe.fpv) + ' % de la production de l\'année selon le profil solaire) → ' + fmt(inj + (injN || 0)) + ' kWh estimés'; }
@@ -2774,10 +2817,13 @@
           }
         }
         if (pvM === 'inj'){
-          var pI = pnum($('rgPI').value);
+          var pI = pnum($('rgPI').value), IRa = injAuto(), pIj = null, pIn = null;
+          if (pI === null && IRa){ pI = IRa.prix_kwh !== null && IRa.prix_kwh !== undefined ? +IRa.prix_kwh : (IRa.prix_jour !== null ? +IRa.prix_jour : null); if (IRa.prix_jour !== null && IRa.prix_nuit !== null){ pIj = +IRa.prix_jour; pIn = +IRa.prix_nuit; } }
+          if ($('rgPIct').checked){ injFxAn = pnum($('rgPIfx').value); if (injFxAn === null && IRa && IRa.fixe_an !== null) injFxAn = +IRa.fixe_an; if (injFxAn === null) miss.push('électricité : redevance du contrat d\'injection (€/an)'); }
           if (inj === null) miss.push('électricité : index d\'injection (début et fin)');
           else if (pI === null) miss.push('électricité : prix d\'injection (c€/kWh)');
-          else { if (injN !== null) inj += injN; injRev = inj * pI / 100; }
+          else if (injN !== null && pIj !== null){ injTxt = fmt(inj) + ' kWh pleines × ' + num2(pIj) + ' c€ + ' + fmt(injN) + ' kWh creuses × ' + num2(pIn) + ' c€'; injRev = (inj * pIj + injN * pIn) / 100; inj += injN; }
+          else { if (injN !== null) inj += injN; injRev = inj * pI / 100; injTxt = fmt(inj) + ' kWh × ' + num2(pI) + ' c€'; }
         }
         // Compteur qui tourne à l'envers (panneaux, compensation) : un index en baisse est normal ; le surplus est perdu.
         // Compensation par période tarifaire : un registre en négatif (surplus) est perdu, il ne compense pas l'autre.
@@ -2813,8 +2859,13 @@
           if (injRev !== null){   // injection : revenu déduit (particulier : sans TVA ; professionnel : + TVA)
             var injT = injRev * (SEG() === 'P' ? 1 + rate : 1); totT -= injT;
             cur.push({en: 'e', per: perLbl('E', dE), contrat: 'Injection', kwh: -inj, cost: -injT});
-            out += '<div class="line"><span>Injection : ' + fmt(inj) + ' kWh × ' + num2(pnum($('rgPI').value)) + ' c€</span><span>− ' + fmt(injT) + ' €' + (SEG() === 'P' ? ' TVAC' : '') + '</span></div>';
-            out += '<div class="hint used">Électricité injectée sur le réseau, rachetée au prix d\'injection du contrat' + (SEG() === 'P' ? ' (+ TVA)' : ' (sans TVA pour un particulier)') + ', déduite de la facture.</div>';
+            out += '<div class="line"><span>Injection : ' + injTxt + '</span><span>− ' + fmt(injT) + ' €' + (SEG() === 'P' ? ' TVAC' : '') + '</span></div>';
+            out += '<div class="hint used">Électricité injectée sur le réseau, rachetée au prix d\'injection du contrat' + (pnum($('rgPI').value) === null && injAuto() ? ' (fiche d\'injection ' + moisLbl(T.mois) + ')' : '') + (SEG() === 'P' ? ' (+ TVA)' : ' (sans TVA pour un particulier)') + ', déduite de la facture.' + ($('rgPIct').checked ? '' : ' Même contrat que la consommation : redevance payée une seule fois.') + '</div>';
+            if ($('rgPIct').checked && injFxAn !== null){
+              var fxI = injFxAn * dE / 365 * (1 + rate); totT += fxI;
+              cur.push({en: 'e', per: perLbl('E', dE), contrat: 'Redevance injection', kwh: 0, cost: fxI});
+              out += '<div class="line"><span>Redevance du contrat d\'injection : ' + num2(injFxAn) + ' €/an × ' + fmt(dE) + '/365 jours</span><span>' + fmt(fxI) + ' € TVAC</span></div>';
+            }
           }
           // Estimation future : surplus encore utilisable sans payer (le client peut consommer plus, ex. chauffer à l'électricité, jusqu'à arriver à zéro).
           if (PFe && !PFe.err && perdu > 0 && back && $('rgVZ').checked){
@@ -3254,11 +3305,12 @@
   function concLoad(){ var src = 'concurrence/?embed=1&' + CONC_Q, f = $('concFrame'); if (f.getAttribute('src') !== src) f.setAttribute('src', src); }
   window.addEventListener('message', function(ev){ var d = ev.data; if (d && d.t2rConcUp && ev.source === $('concFrame').contentWindow && d.h) $('concFrame').style.height = Math.max(600, d.h + 10) + 'px'; });
   function showZone(z){
-    if (['est', 'prix', 'reg', 'akw', 'conc', 'pdm', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (['est', 'prix', 'reg', 'akw', 'conc', 'pdm', 'creg', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
+    if (z === 'creg') cregDraw();
     if (z === 'conc') concLoad();
     if (z === 'mar') marLoad();
     if (z === 'pdm') pdmDraw();
-    document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex' || z === 'pdm');
+    document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex' || z === 'pdm' || z === 'creg');
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
     if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
@@ -3266,6 +3318,28 @@
     if (z !== 'lex' && z !== 'mar') try { localStorage.setItem('t2rZone', z); } catch (e){}
     if (z === 'prix') framePost();
     ZONE = z;
+  }
+  // ---------- CREG : tarif social par trimestre (table conso_tarif_social, encodée depuis les fiches CREG) ----------
+  function cregDraw(){
+    if (!TSQ){ $('cregT').innerHTML = '<tr><td class="hint">Chargement…</td></tr>'; return; }
+    var qs = Object.keys(TSQ).sort().reverse(); if (!qs.length){ $('cregT').innerHTML = '<tr><td class="hint">Aucun trimestre encodé.</td></tr>'; return; }
+    var now = new Date(), qNow = now.getFullYear() + '-' + String(Math.floor(now.getMonth() / 3) * 3 + 1).padStart(2, '0') + '-01';
+    var cur = qs.filter(function(q){ return q <= qNow; })[0] || qs[qs.length - 1], nxt = qs.filter(function(q){ return q > qNow; }).pop() || null, prv = qs.filter(function(q){ return q < cur; })[0] || null;
+    var f3 = function(v){ return v === null || v === undefined ? '–' : (Math.round(v * 1000) / 1000).toLocaleString('fr-BE', {minimumFractionDigits: 3, maximumFractionDigits: 3}); };
+    var L = [['e_mono', '⚡ Électricité, compteur simple'], ['e_jour', '⚡ Bi-horaire, heures pleines'], ['e_nuit', '⚡ Bi-horaire, heures creuses'], ['e_excl', '⚡ Exclusif nuit'], ['g', '🔥 Gaz']];
+    var Q = TSQ[cur], P = prv ? TSQ[prv] : null, N = nxt ? TSQ[nxt] : null;
+    $('cregQ').textContent = '· ' + trimLbl(cur);
+    var h = '<thead><tr><th>c€/kWh</th><th>HTVA</th><th>TVAC 6 %</th>' + (P ? '<th>vs ' + trimLbl(prv) + '</th>' : '') + (N ? '<th class="pdI">' + trimLbl(nxt) + ' (TVAC)</th>' : '') + '</tr></thead><tbody>';
+    L.forEach(function(x){
+      var v = Q[x[0]] === null ? null : +Q[x[0]], pv = P && P[x[0]] !== null ? +P[x[0]] : null, d = v !== null && pv !== null ? (v - pv) / pv * 100 : null;
+      h += '<tr><td class="pdN">' + x[1] + '</td><td>' + f3(v) + '</td><td><b>' + f3(v === null ? null : v * 1.06) + '</b></td>' + (P ? '<td style="color:' + (d === null || Math.abs(d) < 0.05 ? '#6b7480' : d > 0 ? '#9a3b2b' : '#14653a') + '">' + (d === null ? '–' : (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ') + d.toLocaleString('fr-BE', {maximumFractionDigits: 1}) + ' %') + '</td>' : '') + (N ? '<td class="pdI">' + f3(N[x[0]] === null ? null : N[x[0]] * 1.06) + '</td>' : '') + '</tr>';
+    });
+    $('cregT').innerHTML = h + '</tbody>';
+    $('cregH').innerHTML = '<thead><tr><th>Trimestre</th><th>Simple</th><th>Pleines</th><th>Creuses</th><th>Excl. nuit</th><th>Gaz</th></tr></thead><tbody>' + qs.filter(function(q){ return q !== cur && q !== nxt; }).map(function(q){
+      var R = TSQ[q]; return '<tr><td class="pdN">' + trimLbl(q) + '</td>' + L.map(function(x){ return '<td>' + f3(R[x[0]] === null ? null : R[x[0]] * 1.06) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    var yq = cur.slice(0, 4) + '-Q' + ((+cur.slice(5, 7) + 2) / 3);
+    $('cregL').innerHTML = 'Sources : <a href="https://www.creg.be/fr/consommateurs/prix-et-tarifs/tarif-social/tarif-social-pour-lenergie-quest-ce-que-cest-et-qui-y-a" target="_blank" rel="noopener">page tarif social de la CREG</a> · fiches ' + trimLbl(cur) + ' : <a href="https://www.creg.be/sites/default/files/assets/Tarifs/Social/E-TSS-FR-' + yq + '.pdf" target="_blank" rel="noopener">électricité</a>, <a href="https://www.creg.be/sites/default/files/assets/Tarifs/Social/G-TSS-FR-' + yq + '.pdf" target="_blank" rel="noopener">gaz</a>.' + (N ? '' : ' Le trimestre suivant est publié par la CREG vers la mi-' + ['décembre', 'mars', 'juin', 'septembre'][(+cur.slice(5, 7) - 1) / 3] + '.');
   }
   // ---------- Prix du mois : tous les contrats ENGIE en un tableau (énergie seule, verte comprise) ----------
   var PDM_REG = null;
@@ -3276,35 +3350,39 @@
     document.querySelectorAll('#pdmReg button').forEach(function(b){ b.classList.toggle('on', b.dataset.r === reg); });
     $('pdmMois').textContent = '· ' + moisLbl(T.mois);
     var P = T.prix.filter(function(p){ return p.type === 'energie' && p.region === reg; });
+    var PI = T.prix.filter(function(p){ return p.type === 'injection' && p.energie === 'e' && p.region === reg; }), hasI = PI.length > 0;
     var f2 = function(v){ return v === null || v === undefined || isNaN(v) ? '–' : (Math.round(v * 100) / 100).toLocaleString('fr-BE', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
     var f0 = function(v){ return v === null || v === undefined || isNaN(v) ? '–' : Math.round(v).toLocaleString('fr-BE'); };
-    var h = '<thead><tr><th rowspan="2">Contrat</th><th rowspan="2">Durée</th><th colspan="4" class="pdE">⚡ Électricité</th><th colspan="2" class="pdG">🔥 Gaz</th></tr><tr><th class="pdE">Mono<br><small>c€/kWh</small></th><th class="pdE">Jour<br><small>c€/kWh</small></th><th class="pdE">Nuit<br><small>c€/kWh</small></th><th class="pdE">Redevance<br><small>€/an</small></th><th class="pdG">Prix<br><small>c€/kWh</small></th><th class="pdG">Redevance<br><small>€/an</small></th></tr></thead>';
+    var h = '<thead><tr><th rowspan="2">Contrat</th><th rowspan="2">Durée</th><th colspan="4" class="pdE">⚡ Électricité</th><th colspan="2" class="pdG">🔥 Gaz</th>' + (hasI ? '<th class="pdI">☀️ Injection</th>' : '') + '</tr><tr><th class="pdE">Mono<br><small>c€/kWh</small></th><th class="pdE">Jour<br><small>c€/kWh</small></th><th class="pdE">Nuit<br><small>c€/kWh</small></th><th class="pdE">Redevance<br><small>€/an</small></th><th class="pdG">Prix<br><small>c€/kWh</small></th><th class="pdG">Redevance<br><small>€/an</small></th>' + (hasI ? '<th class="pdI">Rachat<br><small>c€/kWh</small></th>' : '') + '</tr></thead>';
     [['R', 'Particuliers', 1.06], ['P', 'Professionnels', 1.21]].forEach(function(S){
       var seg = S[0], tv = S[2], names = [];
       P.filter(function(p){ return p.segment === seg; }).forEach(function(p){ if (names.indexOf(p.cle) < 0) names.push(p.cle); });
       names.sort(function(a, b){ var ia = PDM_ORD.indexOf(a), ib = PDM_ORD.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b, 'fr'); });
-      var row = function(nm, en){ return P.filter(function(p){ return p.segment === seg && p.energie === en && p.cle === nm; })[0] || null; };
+      var row = function(nm, en){ if (en === 'i') return PI.filter(function(p){ return p.segment === seg && p.cle === nm; })[0] || null; return P.filter(function(p){ return p.segment === seg && p.energie === en && p.cle === nm; })[0] || null; };
       var horsJeu = function(nm){ return /Dynamic|vide|social/i.test(nm); };
-      var val = function(r, k){ if (!r || r[k] === null || r[k] === undefined) return null; var v = +r[k]; if (k !== 'fixe_an' && r.energie === 'e' && r.vert_kwh !== null && r.vert_kwh !== undefined) v += +r.vert_kwh; return v * (seg === 'R' ? tv : 1); };
-      var cols = [['e', 'prix_kwh'], ['e', 'prix_jour'], ['e', 'prix_nuit'], ['e', 'fixe_an'], ['g', 'prix_kwh'], ['g', 'fixe_an']];
-      var mins = cols.map(function(c){ var m = null; names.forEach(function(nm){ if (horsJeu(nm)) return; var v = val(row(nm, c[0]), c[1]); if (v !== null && (m === null || v < m)) m = v; }); return m; });
-      h += '<tbody><tr class="pdS"><th colspan="8">' + (seg === 'R' ? '🏠 ' : '🏢 ') + S[1] + ' <small>' + (seg === 'R' ? 'TVAC 6 %' : 'HTVA (TVAC 21 % en gris)') + '</small></th></tr>';
+      var val = function(r, k){ if (!r || r[k] === null || r[k] === undefined) return null; var v = +r[k]; if (r.type === 'injection') return v;   /* rachat : sans TVA pour un particulier */ if (k !== 'fixe_an' && r.energie === 'e' && r.vert_kwh !== null && r.vert_kwh !== undefined) v += +r.vert_kwh; return v * (seg === 'R' ? tv : 1); };
+      var cols = [['e', 'prix_kwh'], ['e', 'prix_jour'], ['e', 'prix_nuit'], ['e', 'fixe_an'], ['g', 'prix_kwh'], ['g', 'fixe_an']].concat(hasI ? [['i', 'prix_kwh']] : []);
+      // le meilleur : le moins cher, sauf l'injection (le rachat le plus élevé)
+      var mins = cols.map(function(c){ var m = null; names.forEach(function(nm){ if (horsJeu(nm)) return; var v = val(row(nm, c[0]), c[1]); if (v !== null && (m === null || (c[0] === 'i' ? v > m : v < m))) m = v; }); return m; });
+      h += '<tbody><tr class="pdS"><th colspan="' + (hasI ? 9 : 8) + '">' + (seg === 'R' ? '🏠 ' : '🏢 ') + S[1] + ' <small>' + (seg === 'R' ? 'TVAC 6 %' : 'HTVA (TVAC 21 % en gris)') + '</small></th></tr>';
       names.forEach(function(nm){
         var re = row(nm, 'e'), rg = row(nm, 'g'), any = re || rg, note = (any && any.note) || '', dur = (note.match(/\((\d+ ans?|durée indéterminée)\)/) || [])[1] || '';
         var typ = /fixe/i.test(nm) ? 'fx' : /variable/i.test(nm) ? 'vr' : 'ot';
         h += '<tr class="' + (horsJeu(nm) ? 'pdX' : '') + '"><td class="pdN"><span class="pdB ' + typ + '">' + (typ === 'fx' ? 'fixe' : typ === 'vr' ? 'variable' : nm === 'Dynamic' ? 'dynamique' : '') + '</span>' + esc(nm.replace(/ (fixe|variable)$/, '')) + (nm === 'Tarif social' ? ' <small>(réseau compris)</small>' : nm === 'Dynamic' ? ' <small>(moyenne estimée)</small>' : '') + '</td><td class="pdD">' + esc(dur.replace('durée indéterminée', 'indét.')) + '</td>';
         cols.forEach(function(c, i){
-          var r = c[0] === 'e' ? re : rg, v = val(r, c[1]), isMin = v !== null && mins[i] !== null && Math.abs(v - mins[i]) < 0.005 && !horsJeu(nm);
+          var r = c[0] === 'e' ? re : c[0] === 'i' ? row(nm, 'i') : rg, v = val(r, c[1]), isMin = v !== null && mins[i] !== null && Math.abs(v - mins[i]) < 0.005 && !horsJeu(nm);
           if (c[0] === 'e' && c[1] !== 'prix_kwh' && c[1] !== 'fixe_an' && r && r.prix_jour === r.prix_kwh && r.prix_nuit === r.prix_kwh) v = null;   // pas de bi-horaire
+          if (c[0] === 'i' && r && r.prix_kwh === null && r.prix_jour !== null) v = +r.prix_jour;
           var cell = v === null ? '–' : (c[1] === 'fixe_an' ? f0(v) : f2(v)) + (seg === 'P' && v !== null ? '<span class="tvacg">' + (c[1] === 'fixe_an' ? f0(v * tv) : f2(v * tv)) + '</span>' : '');
-          h += '<td class="' + (c[0] === 'e' ? 'pdE' : 'pdG') + (isMin ? ' pdMin' : '') + '">' + cell + '</td>';
+          if (c[0] === 'i' && v !== null && r.prix_jour !== null && r.prix_nuit !== null && +r.prix_jour !== +r.prix_nuit) cell = f2(+r.prix_jour) + ' / ' + f2(+r.prix_nuit) + '<span class="tvacg">jour / nuit' + (seg === 'P' ? ', HTVA' : ', sans TVA') + '</span>';
+          h += '<td class="' + (c[0] === 'e' ? 'pdE' : c[0] === 'i' ? 'pdI' : 'pdG') + (isMin ? ' pdMin' : '') + '">' + cell + '</td>';
         });
         h += '</tr>';
       });
       h += '</tbody>';
     });
     $('pdmT').innerHTML = h;
-    $('pdmNote').textContent = 'Source : cartes tarifaires ENGIE de ' + moisLbl(T.mois) + ' (' + reg + '). Électricité : prix de l\'énergie + énergie verte ; à ajouter : coûts de réseau et taxes (voir l\'estimation). Tarif social : prix CREG tout compris (réseau inclus).';
+    $('pdmNote').textContent = 'Source : cartes tarifaires ENGIE de ' + moisLbl(T.mois) + ' (' + reg + '). Électricité : prix de l\'énergie + énergie verte ; à ajouter : coûts de réseau et taxes (voir l\'estimation). Tarif social : prix CREG du trimestre, tout compris (réseau inclus).' + (hasI ? ' Injection : prix de rachat de la fiche d\'injection (particuliers sans TVA) ; redevance payée une seule fois si consommation et injection sont sur le même contrat.' : '');
   }
   document.querySelectorAll('#pdmReg button').forEach(function(b){ b.addEventListener('click', function(){ PDM_REG = b.dataset.r; pdmDraw(); }); });
   // ---------- Marché : graphiques (indices ENGIE de la base + cours quotidiens) et fil d'actu (fonction Supabase conso-marche) ----------
