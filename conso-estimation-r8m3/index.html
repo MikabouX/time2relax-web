@@ -1846,13 +1846,13 @@
   // Téléphones des gestionnaires de réseau (vérifiés en novembre 2026 : sites des GRD, CallMePower, Selectra).
   // h : heures d'ouverture du service clients (vérifiées le 2 décembre 2026) ; o : plages [jour 1-6 (lundi-samedi), début, fin] en heures.
   var GRD_TEL = {
-    ores:    {h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 15 78 01', e: ['Panne', '078 78 78 00'], g: ['Odeur de gaz', '0800 87 087']},
-    resa:    {h: 'lu-ve 8-18 h', o: [[1, 5, 8, 18]], c: '04 220 12 11', e: ['Panne', '04 263 18 80'], g: ['Odeur de gaz', '04 362 98 38']},
-    aieg:    {h: 'lu-ve 8-12 h, 13-16 h 30', o: [[1, 5, 8, 12], [1, 5, 13, 16.5]], c: '085 27 49 00'},
-    aiesh:   {h: 'lu-ve 7 h 30-12 h 15, 13-15 h', o: [[1, 5, 7.5, 12.25], [1, 5, 13, 15]], c: '060 45 91 60', e: ['Panne', '060 41 10 10']},
-    rew:     {h: 'lu-ve 8-12 h', o: [[1, 5, 8, 12]], c: '010 22 26 53'},
-    sibelga: {h: 'lu-ve 8-17 h', o: [[1, 5, 8, 17]], c: '02 549 41 00', e: ['Panne', '02 274 40 66'], g: ['Odeur de gaz', '0800 19 400']},
-    fluvius: {h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 35 35 34', e: ['Panne', '078 35 35 00'], g: ['Odeur de gaz', '0800 65 065']}
+    ores:    {w: 'ores.be', h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 15 78 01', e: ['Panne', '078 78 78 00'], g: ['Odeur de gaz', '0800 87 087']},
+    resa:    {w: 'resa.be', h: 'lu-ve 8-18 h', o: [[1, 5, 8, 18]], c: '04 220 12 11', e: ['Panne', '04 263 18 80'], g: ['Odeur de gaz', '04 362 98 38']},
+    aieg:    {w: 'aieg.be', h: 'lu-ve 8-12 h, 13-16 h 30', o: [[1, 5, 8, 12], [1, 5, 13, 16.5]], c: '085 27 49 00'},
+    aiesh:   {w: 'aiesh.be', h: 'lu-ve 7 h 30-12 h 15, 13-15 h', o: [[1, 5, 7.5, 12.25], [1, 5, 13, 15]], c: '060 45 91 60', e: ['Panne', '060 41 10 10']},
+    rew:     {w: 'rew.be', h: 'lu-ve 8-12 h', o: [[1, 5, 8, 12]], c: '010 22 26 53'},
+    sibelga: {w: 'sibelga.be', h: 'lu-ve 8-17 h', o: [[1, 5, 8, 17]], c: '02 549 41 00', e: ['Panne', '02 274 40 66'], g: ['Odeur de gaz', '0800 19 400']},
+    fluvius: {w: 'fluvius.be', h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 35 35 34', e: ['Panne', '078 35 35 00'], g: ['Odeur de gaz', '0800 65 065']}
   };
   function telLink(n){ return '<a href="tel:+32' + n.replace(/\s/g, '').replace(/^0/, '') + '">' + n + '</a>'; }
   // Ouvert maintenant ? (heure de Bruxelles ; jours fériés non gérés)
@@ -1880,7 +1880,7 @@
         var t = GRD_TEL[/^fl-/.test(code) ? 'fluvius' : code]; if (!t) return;
         var g = grdOf(code), urg = t[x[0]];
         var op = grdOpen(t);
-        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + (t.h ? ' <span class="grdh">' + t.h + (op === null ? '' : op ? ' · <span class="grdo">ouvert</span>' : ' · <span class="grdf">fermé</span>') + '</span>' : '') + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
+        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + ' · <a href="https://www.' + t.w + '" target="_blank" rel="noopener">🌐 ' + t.w + '</a>' + (t.h ? ' <span class="grdh">' + t.h + (op === null ? '' : op ? ' · <span class="grdo">ouvert</span>' : ' · <span class="grdf">fermé</span>') + '</span>' : '') + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
       });
     });
     $('cpTel').innerHTML = out.join('<br>'); $('cpTel').hidden = !out.length;
