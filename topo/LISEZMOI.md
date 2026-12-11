@@ -19,3 +19,8 @@ L'APK Android d'origine (compteur hors ligne, sans serveur) est sur le Mac mini 
 - « 🔎 Nom » (10/12/2026) : recherche phonétique BCE par nom (+ code postal facultatif), entreprises actives, dans un nouvel onglet.
 - Case « BP ou CA » (numéro de client) au-dessus de la note : copiable (📋), nombre de chiffres, gardée dans le navigateur (`topo-cli`), jamais envoyée ; « ❌ Effacer » la vide.
 - IBAN belge valide : la banque s'affiche (code à 3 chiffres → liste BNB des codes d'identification, version 01/01/2026, tirée de python-stdnum stdnum/be/banks.dat ; tableau BANQUES dans index.html, à mettre à jour si une banque change).
+
+## Bouton 💾 (fichier de l'appel) — 11/12/2026
+Télécharge un .txt avec tout l'appel : date/heure, conseiller, n° de client, appelant (nom de l'autre appelant
+gardé en mémoire jusqu'à « Nouveau », même après la copie), options Dom/HA/e-invoice, raisons d'appel cliquées,
+compte (+ banque), EAN, n° d'entreprise, société, note libre. Rien n'est envoyé au serveur (`texteFichier()`).

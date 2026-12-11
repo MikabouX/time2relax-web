@@ -253,7 +253,7 @@
       <label class="flag" id="lha"><input type="checkbox" id="ha"> HA</label>
       <label class="flag" id="leinv"><input type="checkbox" id="einv"> e-invoice</label>
     </div>
-    <input id="apnom" type="text" autocomplete="off" placeholder="(Jamais sauvegardé - seulement copié)" hidden>
+    <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Effacer » le retire."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
     <div class="cpbox" id="cpbox">
@@ -340,6 +340,7 @@
   // Appel en cours : S.appel = {id, at, dom, ha, autre, gen (texte généré), txt}. Cases de chaque appel du jour : S.appels.
   // Le nom de l'autre appelant n'est gardé qu'en mémoire (jamais enregistré ni envoyé) et oublié après la copie.
   var NOM_APPELANT = '';
+  var NOM_FICHIER = '';   // copie du nom pour le fichier 💾 (en mémoire seulement, oubliée à « Nouveau »)
   if (!S.appels) S.appels = {};
   if (S.appel === undefined) S.appel = null;
   delete S.cur;
@@ -1116,12 +1117,12 @@
     dessiner(); $('cptxt').focus();
   });
   $('fichierAppel').addEventListener('click', function(){
-    var t = texteAppel(); if (!t.trim()){ toast("Rien à enregistrer pour cet appel"); return; }
+    var t = texteFichier(); if (!t.trim()){ toast("Rien à enregistrer pour cet appel"); return; }
     var d = new Date();
     telecharger('Appel ' + cleJour(d) + ' ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + '.txt', t);
   });
   function nouvelAppel(silence){
-    S.appel = null; NOM_APPELANT = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
+    S.appel = null; NOM_APPELANT = ''; NOM_FICHIER = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
     $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
@@ -1141,7 +1142,7 @@
   $('dom').addEventListener('change', majCases);
   $('ha').addEventListener('change', majCases);
   $('einv').addEventListener('change', majCases);
-  $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; $('nouvel').disabled = false; });
+  $('apnom').addEventListener('input', function(){ NOM_APPELANT = this.value; NOM_FICHIER = this.value; $('nouvel').disabled = false; });
   $('cptxt').addEventListener('input', function(){ $('effNote').hidden = !this.value.trim(); assurerAppel().txt = this.value; $('copier').disabled = !(this.value.trim() || S.appel.autre); sauver(); $('nouvel').disabled = false; suggererNote(); syncCase(); });
   // Propositions pendant la frappe dans la case : la ligne en cours (sans « - ») est comparée aux raisons existantes.
   // Clic = la question est ajoutée à l'appel (bouton ✓, +1) et remplace ce qui était tapé.
@@ -1215,6 +1216,26 @@
     ajouterAppel(b.dataset.r);   // la note reste telle quelle ; la liste se met à jour (la raison ajoutée en sort)
     suggererNote();
   });
+  // Fichier 💾 : tout l'appel (reste sur cet ordinateur, rien n'est envoyé)
+  function texteFichier(){
+    var ap = S.appel || {}, l = [], d = new Date(), v = function(id){ var e = $(id); return e ? e.value.trim() : ''; };
+    var ligne = function(lbl, val){ if (val) l.push(lbl + ' : ' + val); };
+    l.push('Appel du ' + d.toLocaleDateString('fr-BE') + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (S.nom ? ' — ' + S.nom : ''));
+    l.push('');
+    ligne('N° de client', v('cliNum'));
+    ligne('Appelant', ap.autre ? (NOM_FICHIER.trim() || NOM_APPELANT.trim() || '(autre appelant, nom non indiqué)') : 'le client');
+    var fl = []; if (ap.dom) fl.push('Dom'); if (ap.ha) fl.push('HA'); if (ap.einv) fl.push('e-invoice'); ligne('Options', fl.join(', '));
+    var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
+    if (qs.length){ l.push(''); l.push("Raisons d'appel :"); l = l.concat(qs); }
+    var ids = [];
+    if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim()); });
+    if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
+    if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
+    if (ids.length){ l.push(''); l = l.concat(ids); }
+    var t = $('cptxt').value.trim(); if (t){ l.push(''); l.push('Note :'); l.push(t); }
+    return l.length > 2 ? l.join('\n') : '';
+  }
   function texteAppel(){
     // Dom / HA / e-invoice ne vont pas dans le texte copié (seulement dans l'export et Topo Admin)
     var ap = S.appel || {}, l = [];
