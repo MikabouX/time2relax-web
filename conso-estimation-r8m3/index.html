@@ -474,7 +474,7 @@
   .pdmt th.pdI,.pdmt td.pdI{background:#fffbe0} .pdmt thead th.pdI{background:#fff0a8}
   .cregInfo{margin:12px 0 4px;padding-left:20px} .cregInfo li{margin:3px 0} .cregH{font-size:15px;margin:14px 0 6px} .cregH small{font-weight:500;color:var(--muted,#6b7480)}
   .cregt td{text-align:right} .cregt td.pdN{text-align:left}
-  .p30m{margin-left:8px} .p30w{width:100%;overflow-x:auto} .p30t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:4px 0} .p30t{width:100%} .p30t th,.p30t td{padding:3px 5px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap} .p30t th[rowspan],.p30t td:nth-last-child(4){text-align:left} .p30t tr.p30a td{font-weight:700;background:#f4f7fa} .p30t td.p30d{color:#14653a} .p30t td.p30d2{color:#6b7480} .p30t td.p30v{cursor:pointer} .p30t td.p30v:hover{background:#e2f0ff}
+  .p30m{margin-left:8px} .p30w{width:100%;overflow-x:auto} .p30t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:4px 0} .p30t{width:100%} .p30t th,.p30t td{padding:3px 5px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap} .p30t th[rowspan],.p30t td:nth-last-child(4){text-align:left} .p30t tr.p30a td{font-weight:700;background:#f4f7fa} .p30t td.p30d{color:#14653a} .p30t td.p30d2{color:#6b7480} .p30ac{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0} .p30o{font-size:13px}
   .pdmt td.pdMin{background:#d9f2e2 !important;font-weight:700;color:#14653a}
   .pdmt tr.pdX td{color:#7b8590}
   .pdmt tbody tr:hover td{filter:brightness(.97)}
@@ -564,10 +564,9 @@
       <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
       <div class="p30w"><table class="p30t" id="p30T"></table></div>
       <span class="hint" id="p30H"></span>
-      <label>Autre montant <input type="text" inputmode="decimal" id="p30B" autocomplete="off"></label>
-      <label>−30 % <input type="text" inputmode="decimal" id="tvM30" autocomplete="off"></label>
-      <label>+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
-      <span class="hint">Clic sur un prix du tableau, ou tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
+      <div class="p30ac"><label>⚡ Acompte au tarif social <input type="text" inputmode="decimal" id="p30Ae" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Oe"></span></div>
+      <div class="p30ac"><label>🔥 Acompte au tarif social <input type="text" inputmode="decimal" id="p30Ag" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Og"></span></div>
+      <span class="hint">Acompte idéal au tarif normal = acompte au tarif social × écart du contrat (même consommation) + redevance et frais fixes du contrat ÷ 12, arrondi à l'euro (minimum 5 €).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
     </div>
     <div class="tool echtool" aria-label="Calendrier des échéances">
       <strong>Échéance et domiciliation</strong>
@@ -3020,14 +3019,6 @@
         Object.keys(F).forEach(function(o){ if (o !== id) $(o).value = h === null ? '' : show(h * F[o]); });
       });
     });
-    // ± 30 % : montant, −30 % (tarif social), +30 %, liés entre eux seulement
-    var G = {p30B: 1, tvM30: 0.7, tvP30: 1.3};
-    Object.keys(G).forEach(function(id){
-      $(id).addEventListener('input', function(){
-        var v = pnum(this.value), b = v === null ? null : v / G[id];
-        Object.keys(G).forEach(function(o){ if (o !== id) $(o).value = b === null ? '' : show(b * G[o]); });
-      });
-    });
   })();
   // ---------- Calculatrice : + − × ÷, parenthèses, % (200 - 15 % = 170), sans eval (même calcul que Topo) ----------
   (function(){
@@ -3354,10 +3345,14 @@
     var m = sel.value || T.mois, f = DF(), h = '', txt = [], pend = false;
     if (SEG() === 'P'){ $('p30T').innerHTML = ''; $('p30H').textContent = 'Tarif social : particuliers seulement (choisis « Particulier »).'; P30_TXT = ''; return; }
     var px = function(en, nm){ var S = priceSet(m, en, false, nm); if (S === 'load'){ pend = true; return null; } return S && S.k !== null ? S.k * f : null; };
+    var fx = function(en, nm){ var S = priceSet(m, en, false, nm); return S && S !== 'load' && S.f !== null ? S.f * f : 0; };
+    P30R = {};
     var pc = function(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-BE', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %'; };
     [['e', '⚡ Électricité'], ['g', '🔥 Gaz']].forEach(function(E){
       var en = E[0]; if (!regionOf(en)) return;
-      var soc = px(en, 'Tarif social'), lines = [['Tarif social', soc, null]].concat(P30_CT.map(function(nm){ return [nm.replace(' variable', ''), px(en, nm), true]; }));
+      var soc = px(en, 'Tarif social');
+      P30R[en] = P30_CT.map(function(nm){ var v = px(en, nm); return soc !== null && v !== null ? {n: nm.replace(' variable', ''), r: v / soc, fx: fx(en, nm) - fx(en, 'Tarif social')} : null; }).filter(Boolean);
+      var lines = [['Tarif social', soc, null]].concat(P30_CT.map(function(nm){ return [nm.replace(' variable', ''), px(en, nm), true]; }));
       lines.forEach(function(L, i){
         var v = L[1], d = L[2] && v !== null && soc !== null ? (soc - v) / v * 100 : null, d2 = L[2] && v !== null && soc !== null ? (v - soc) / soc * 100 : null;
         h += '<tr' + (L[2] ? '' : ' class="p30a"') + '>' + (i === 0 ? '<th rowspan="' + lines.length + '" title="' + E[1].replace(/^\S+\s/, '') + '">' + E[1].split(' ')[0] + '</th>' : '') + '<td>' + L[0] + '</td><td' + (v !== null ? ' class="p30v" data-v="' + v + '"' : '') + '>' + (v === null ? '–' : num2(v)) + '</td><td class="p30d">' + (d === null ? (L[2] ? '–' : 'référence') : '<b>' + pc(d) + '</b>') + '</td><td class="p30d2">' + (d2 === null ? '' : pc(d2)) + '</td></tr>';
@@ -3368,10 +3363,19 @@
     $('p30T').innerHTML = '<thead><tr><th></th><th>Contrat</th><th>c€/kWh</th><th title="Écart du tarif social par rapport au contrat">Tarif social</th><th title="Écart du contrat par rapport au tarif social">Contrat</th></tr></thead><tbody>' + h + '</tbody>';
     var gn = [$('grdE').value, $('grdG').value].filter(Boolean).map(function(c){ var g = grdOf(c); return g ? g.nom : c; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).join(' / ');
     $('p30H').textContent = (pend ? 'Chargement du mois… ' : '') + 'Prix tout compris (énergie, verte, réseau, taxes), compteur simple, TVAC, ' + moisLbl(m) + (gn ? ', ' + gn : '') + ', hors redevance. Écart : le tarif social coûte X % de moins que le contrat (colonne « Tarif social ») ; le contrat coûte Y % de plus que le tarif social (colonne « Contrat »).';
+    p30Acpt();
     P30_TXT = 'Tarif social vs contrats (' + moisLbl(m) + (gn ? ', ' + gn : '') + ', TVAC, tout compris)\n' + txt.join('\n');
   }
+  var P30R = {};
+  function p30Acpt(){
+    ['e', 'g'].forEach(function(en){
+      var a = pnum($('p30A' + en).value), L = P30R[en] || [];
+      $('p30O' + en).innerHTML = a === null || !L.length ? (a !== null ? '<span class="hint">entre un code postal</span>' : '') : L.map(function(x){ var v = Math.max(5, Math.round(a * x.r + x.fx / 12)); return x.n + ' <b>' + v + ' €</b>'; }).join(' · ');
+      $('p30O' + en).dataset.t = '';
+    });
+  }
+  ['p30Ae', 'p30Ag'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); p30Acpt(); }); });
   $('p30M').addEventListener('change', function(e){ e.stopPropagation(); p30Draw(); });
-  $('p30T').addEventListener('click', function(e){ var c = e.target.closest('.p30v'); if (!c) return; $('p30B').value = num2(+c.dataset.v / 1).replace(/\s/g, ''); $('p30B').dispatchEvent(new Event('input')); });
   // ---------- Prix du mois : tous les contrats ENGIE en un tableau (énergie seule, verte comprise) ----------
   var PDM_REG = null;
   var PDM_ORD = ['Easy fixe', 'Easy variable', 'Flow variable', 'Direct Online variable', 'Basic Online variable', 'Empower fixe', 'Empower variable', 'Dynamic', 'Maison vide', 'Bâtiment vide', 'Tarif social'];
@@ -3512,7 +3516,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, tvM30: 1, tvP30: 1, p30B: 1, p30M: 1, cxIn: 1, bceIn: 1, socNom: 1, socCp: 1, rcxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, p30Ae: 1, p30Ag: 1, p30M: 1, cxIn: 1, bceIn: 1, socNom: 1, socCp: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
@@ -4047,7 +4051,7 @@
     var out = [];
     if (z === 'akw') return AKTXT;
     if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' €'); }
-    if (z === 'p30'){ if (P30_TXT) out.push(P30_TXT); if ($('p30B').value) out.push('Montant ' + $('p30B').value + ' · −30 % ' + $('tvM30').value + ' · +30 % ' + $('tvP30').value); if (!out.length) return ''; }
+    if (z === 'p30'){ if (P30_TXT) out.push(P30_TXT); ['e', 'g'].forEach(function(en){ var t = $('p30O' + en).textContent; if ($('p30A' + en).value && t) out.push((en === 'e' ? 'Électricité' : 'Gaz') + ' : acompte tarif social ' + $('p30A' + en).value + ' €/mois → ' + t); }); if (!out.length) return ''; }
     if (z === 'conso'){
       out.push('Consommation estimée');
       if (!$('boxE').hidden) out.push('Électricité : ' + clean($('totE').textContent) + ' ' + clean($('totEsub').textContent));
