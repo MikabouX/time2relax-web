@@ -33,7 +33,7 @@ et des changements testés. Il travaille dans un centre de contact (sous-traitan
 - **Jamais envoyés** : nom de l'autre appelant (variable `NOM_APPELANT`, mémoire seulement, effacé après copie), note libre
   (`S.appel.txt`, gardée dans le navigateur jusqu'à « Nouvel appel »), n° d'entreprise, calculs.
 - Bloc d'appel (colonne gauche ≥ 780 px) : ① Client/e / ② Autre appelant (+ nom), Dom · HA · e-invoice, pastilles des raisons (✕),
-  note libre (✕ efface, propositions d'après tout le texte, 5 max ; code EAN 54… → choix de la liste 4 en premier),
+  note libre (✕ efface, propositions d'après tout le texte, 10 max en petits boutons compacts ; code EAN 54… → choix de la liste 4 en premier),
   📋 Copier l'appel (= « Appelant : Nom » si autre + note libre ; pas de raisons ni de codes), 🆕 Nouvel appel, 💾 .txt,
   🧾 Clôture (code, deux mini-listes, « - N. nom » ; code perso pour une raison non classée), ⭐ 5 fréquentes,
   🧮 calculatrice (parseur maison sans eval : + − × x ÷ : % parenthèses, € et 1.250,50 ; 🕘 historique) + TVA 0/6/21 %,

@@ -186,7 +186,8 @@
   .sugg small{width:100%;font-size:11px;color:var(--muted)}
   .sugg button{border:0;border-radius:16px;background:var(--btn-on);color:var(--ink);font:600 13px inherit;padding:7px 12px;cursor:pointer}
   .sugg button b{color:var(--pri)}
-  .sugg2{padding:4px 0 2px}
+  .sugg2{padding:4px 0 2px;gap:4px}
+  .sugg2 button{font-family:inherit;font-size:11.5px;font-weight:600;line-height:1.25;padding:3px 8px;border-radius:10px;min-height:0;text-align:left}
   .sugg2 button b{display:inline;font-size:inherit;line-height:inherit}
   .add{display:flex;gap:6px;padding:6px 10px 4px}
   .add select,.add input{font:inherit;font-size:13px;border:1px solid #9aa3b1;border-radius:12px;padding:9px 8px;background:#fff;min-width:0}
@@ -1203,7 +1204,7 @@
       return {r: r, n: trouves.length, p: rm.length ? trouves.length / rm.length : 0, t: trouves};
     }).filter(function(x){ return x.n > 0; })
       .sort(function(a, b){ return b.n - a.n || b.p - a.p || a.r.length - b.r.length || a.r.localeCompare(b.r, 'fr'); });
-    l = prio.map(function(r){ return {r: r, t: ['EAN'], ean: true}; }).concat(l.filter(function(x){ return prio.indexOf(x.r) < 0; })).slice(0, 5);
+    l = prio.map(function(r){ return {r: r, t: ['EAN'], ean: true}; }).concat(l.filter(function(x){ return prio.indexOf(x.r) < 0; })).slice(0, 10);
     if (!l.length){ z.hidden = true; z.innerHTML = ''; return; }
     z.innerHTML = l.map(function(x){
       var c = codeDe(x.r);
