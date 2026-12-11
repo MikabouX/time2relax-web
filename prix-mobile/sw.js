@@ -3,12 +3,12 @@
 // - Données Supabase (appels « rpc », en POST) : réseau d'abord, la dernière réponse est gardée et resservie hors ligne.
 // - Codes postaux : sans connexion, la recherche se fait dans cp.json (liste embarquée).
 // - À l'ouverture de l'appli, les prix de tous les mois en ligne sont téléchargés d'avance.
-const CACHE = 'prix-mobile-v3';
+const CACHE = 'prix-mobile-v4';
 const DATA = 'prix-mobile-data';
 const SB = 'https://gxftbzbvbveocwpdavtt.supabase.co';
 const KEY = 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
 const CORE = ['/prix-mobile/', '/prix-mobile/prix/?embed=1', '/prix-mobile/concurrence/', '/prix-mobile/cp.json', '/prix-mobile/manifest.webmanifest',
-  '/prix-mobile/icon-192.png', '/prix-mobile/icon-180.png', '/conso-estimation-r8m3/concurrence/cartes.json', '/conso-estimation-r8m3/icon.svg', '/conso-estimation-r8m3/icon-32.png'];
+  '/prix-mobile/icon-192.png?v=2', '/prix-mobile/icon-180.png?v=2', '/conso-estimation-r8m3/concurrence/cartes.json', '/conso-estimation-r8m3/icon.svg?v=2', '/conso-estimation-r8m3/icon-32.png?v=2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))).then(() => self.skipWaiting()));

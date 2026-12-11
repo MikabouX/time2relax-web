@@ -23,17 +23,17 @@ def rep(old, new, count=1):
     s = s.replace(old, new, count)
 
 # 1. En-tête : liens relatifs vers le dossier du simulateur, appli installable
-rep('<link rel="icon" href="icon.svg" type="image/svg+xml">',
+rep('<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">',
     '<link rel="manifest" href="/prix-mobile/manifest.webmanifest">\n'
     '<meta name="theme-color" content="#0071b5">\n'
     '<meta name="apple-mobile-web-app-capable" content="yes">\n'
     '<meta name="mobile-web-app-capable" content="yes">\n'
     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
     '<meta name="apple-mobile-web-app-title" content="Simulateur">\n'
-    '<link rel="icon" href="icon.svg" type="image/svg+xml">')
-rep('<link rel="apple-touch-icon" href="icon-180.png">', '<link rel="apple-touch-icon" href="/prix-mobile/icon-180.png">')
-rep('href="icon.svg"', 'href="/conso-estimation-r8m3/icon.svg"')
-rep('href="icon-32.png"', 'href="/conso-estimation-r8m3/icon-32.png"')
+    '<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">')
+rep('<link rel="apple-touch-icon" href="icon-180.png?v=2">', '<link rel="apple-touch-icon" href="/prix-mobile/icon-180.png?v=2">')
+rep('href="icon.svg?v=2"', 'href="/conso-estimation-r8m3/icon.svg?v=2"')
+rep('href="icon-32.png?v=2"', 'href="/conso-estimation-r8m3/icon-32.png?v=2"')
 rep('<a class="avis" href="avis/">', '<a class="avis" href="/conso-estimation-r8m3/avis/">')
 s = re.sub(r'<meta name="viewport"[^>]*>', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', s, count=1)
 
@@ -105,7 +105,7 @@ HEAD = '<!DOCTYPE html>\n<!-- Fichier généré par tools/build_prix_mobile.py :
 SW = "<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/prix-mobile/sw.js', {scope: '/prix-mobile/'}).catch(function(){});</script>\n</body>"
 for sub in ('prix', 'concurrence'):
     t = (ROOT / 'conso-estimation-r8m3' / sub / 'index.html').read_text(encoding='utf-8')
-    t = t.replace('href="../icon.svg"', 'href="/conso-estimation-r8m3/icon.svg"').replace('href="../icon-32.png"', 'href="/conso-estimation-r8m3/icon-32.png"').replace('href="../icon-180.png"', 'href="/prix-mobile/icon-180.png"')
+    t = t.replace('href="../icon.svg?v=2"', 'href="/conso-estimation-r8m3/icon.svg?v=2"').replace('href="../icon-32.png?v=2"', 'href="/conso-estimation-r8m3/icon-32.png?v=2"').replace('href="../icon-180.png?v=2"', 'href="/prix-mobile/icon-180.png?v=2"')
     t = t.replace("fetch('cartes.json'", "fetch('/conso-estimation-r8m3/concurrence/cartes.json'")
     t = t.replace('<!DOCTYPE html>', HEAD, 1).replace('</body>', SW, 1)
     if sub == 'concurrence':

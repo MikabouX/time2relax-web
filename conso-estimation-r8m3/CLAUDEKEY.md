@@ -86,3 +86,9 @@ https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seul
 - Table `conso_gaz_coef` (code postal → PCS moyen 12 mois de la station ORES, 12/2025 à 11/2026), rpc `conso_gaz_coef_get`. 267 codes postaux ; ailleurs 11,55 (moyenne).
 - Sources : ORES `pcs-par-sra.xlsx` et carte des SRA d'octobre 2023. Détail : doc du projet claude.ai « ores-communes-coefficients ». Le coefficient de la facture prime (saisie à la main gardée).
 - Correction par Michaël : admin-prix → « Codes postaux » (réseaux + coefficient ; rpc `conso_cp_admin_get/save`, journal `conso_cp_journal`). Coefficient saisi à la main : `station = ''`, à conserver lors d'un recalcul ORES. La liste hors ligne `prix-mobile/cp.json` ne suit pas : la régénérer (et changer CACHE dans sw.js).
+
+## Icône (figée — ne plus jamais la changer)
+Décision de Michaël (11/12/2026) : l'icône du simulateur est la **boîte à outils blanche avec éclair jaune sur fond bleu**
+(`conso-estimation-r8m3/icon.svg`, `icon-32.png`, `icon-180.png` ; `prix-mobile/icon-180/192/512.png`).
+Ne jamais la remplacer, même pour une autre page du site (sandwichs, Topo… gardent leurs propres icônes dans leur dossier).
+Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
