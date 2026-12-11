@@ -356,7 +356,7 @@
   var NC = 'Non classé';
   var REF = lire('topo-ref', null);
   function finale(r){ var n = 0; while (REF && REF.map[r] && REF.map[r].charAt(0) === '=' && n++ < 10) r = REF.map[r].slice(1); return r; }
-  function codeAdmin(r){ if (!REF) return ''; var c = REF.map[finale(r)]; return c && c !== '0' && c.charAt(0) !== '=' ? c : ''; }
+  function codeAdmin(r){ if (!REF) return ''; var c = REF.map[finale(r)]; return c && c !== 'x' && c.charAt(0) !== '=' ? c : ''; }
   function codeValide(c){ return !!(REF && REF.codes && REF.codes.some(function(x){ return x[0] === c; })); }
   // Code de l'admin d'abord ; sinon le code enregistré soi-même (gardé dans ce navigateur)
   function codeDe(r){ var a = codeAdmin(r); if (a) return a; var p = (S.perso || {})[finale(r)]; return p && codeValide(p) ? p : ''; }
@@ -374,7 +374,7 @@
     // Raisons perso (pas dans la liste de l'admin) et raisons encodées aujourd'hui : « Non classé », sauf si masquées
     var perso = [];
     toutes().concat(S.journal.map(function(e){ return e.r; })).forEach(function(r){
-      r = finale(r); if (vus[r] || REF.map[r] === '0' || perso.indexOf(r) >= 0) return;
+      r = finale(r); if (vus[r] || REF.map[r] === 'x' || perso.indexOf(r) >= 0) return;
       var pc = (S.perso || {})[r];   // code enregistré soi-même : rangé dans sa catégorie
       if (pc && info[pc]){ (parCat[info[pc][1]] = parCat[info[pc][1]] || []).push(r); vus[r] = 1; return; }
       perso.push(r);
@@ -385,6 +385,7 @@
       var l = parCat[c[1]].sort(function(a, b){ var ca = info[codeDe(a)], cb = info[codeDe(b)]; return ca[2] - cb[2] || a.localeCompare(b, 'fr'); });
       cats.push({num: c[1], nom: c[1] + ' · ' + c[3], raisons: l});
     });
+    if (cats.length && cats[0].num === 0) cats.push(cats.shift());   // code 0 « Hors scope » : en dernier
     if (perso.length) cats.push({nom: NC, raisons: perso});
     S.categories = cats.map(function(c){ return {nom: c.nom, raisons: c.raisons}; });
     if (!S.categories.length) S.categories.push({nom: NC, raisons: []});
@@ -662,6 +663,10 @@
         return;
       }
       var monCode = !codeAdmin(e.r);
+      if (c === '0'){   // hors scope : pas de listes à choisir
+        h += '<div class="cl" title="' + esc(e.r) + '"><span class="num">0' + (monCode ? '<span class="pt">perso</span>' : '') + '</span><span class="txt">Hors scope : ' + esc(e.r) + '</span>' + (monCode ? '<button type="button" class="ed" data-pced="' + esc(e.r) + '" title="Changer mon code">✏️</button>' : '') + ann + '</div>';
+        return;
+      }
       h += '<div class="cl" title="' + esc(e.r) + '"><span class="num">' + c + (monCode ? '<span class="pt">perso</span>' : '') + '</span><span class="mini">' + miniListe(nbCat, x[1]) + miniListe(nbSub[x[1]], x[2]) + '</span>' +
         '<span class="txt">- <span class="ln">' + x[1] + '.</span> ' + esc(x[3]) + '<br>- <span class="ln">' + x[2] + '.</span> ' + esc(x[4]) + '</span>' + (monCode ? '<button type="button" class="ed" data-pced="' + esc(e.r) + '" title="Changer mon code">✏️</button>' : '') + ann + '</div>';
     });

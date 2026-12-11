@@ -207,14 +207,14 @@
     });
   }
   function finale(r){ var n = 0; while (REF.map[r] && REF.map[r].charAt(0) === '=' && n++ < 10) r = REF.map[r].slice(1); return r; }
-  function codeDe(r){ var c = REF.map[finale(r)]; return c && c !== '0' && c.charAt(0) !== '=' ? c : ''; }
+  function codeDe(r){ var c = REF.map[finale(r)]; return c && c !== 'x' && c.charAt(0) !== '=' ? c : ''; }
   function optionsCode(sel){
-    var h = '<option value=""' + (sel ? '' : ' selected') + '>— non classée —</option>', cat = 0;
+    var h = '<option value=""' + (sel ? '' : ' selected') + '>— non classée —</option>', cat = null;
     REF.codes.forEach(function(c){
-      if (c[1] !== cat){ if (cat) h += '</optgroup>'; cat = c[1]; h += '<optgroup label="' + c[1] + ' · ' + esc(c[3]) + '">'; }
+      if (c[1] !== cat){ if (cat !== null) h += '</optgroup>'; cat = c[1]; h += '<optgroup label="' + c[1] + ' · ' + esc(c[3]) + '">'; }
       h += '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[0] + ' ' + esc(c[4]) + '</option>';
     });
-    return h + '</optgroup><option value="0"' + (sel === '0' ? ' selected' : '') + '>🚫 Masquée (plus dans Topo)</option>';
+    return h + '</optgroup><option value="x"' + (sel === 'x' ? ' selected' : '') + '>🚫 Masquée (plus dans Topo)</option>';
   }
   function chargerCls(){
     return rpc('topo_ref_admin', {}).then(function(l){ CLS = l || []; dessinerCls(); });
@@ -222,12 +222,12 @@
   function dessinerCls(){
     var q = sansAcc($('clsQ').value.trim()), nc = 0;
     CLS.forEach(function(x){ if (!x.code) nc++; });
-    $('clsInfo').textContent = '(' + (nc ? nc + ' non classée' + (nc > 1 ? 's' : '') + ' · ' : '') + CLS.filter(function(x){ return x.code && x.code !== '0' && x.code.charAt(0) !== '='; }).length + ' classées)';
+    $('clsInfo').textContent = '(' + (nc ? nc + ' non classée' + (nc > 1 ? 's' : '') + ' · ' : '') + CLS.filter(function(x){ return x.code && x.code !== 'x' && x.code.charAt(0) !== '='; }).length + ' classées)';
     if (nc) $('clsCard').open = true;
     var l = CLS.filter(function(x){
       if (q && sansAcc(x.raison).indexOf(q) < 0) return false;
       if (clsF === 'nc') return !x.code;
-      if (clsF === '0') return x.code === '0';
+      if (clsF === '0') return x.code === 'x';
       return !x.code || x.code.charAt(0) !== '=' ;
     });
     $('tCls').innerHTML = '<tr><th>Raison d\'appel</th><th class="n">Encodée</th><th>Sous-catégorie</th><th></th></tr>' + (l.length ? l.map(function(x, i){
@@ -238,7 +238,7 @@
       var x = CLS[+sel.dataset.i], v = sel.value || null;
       rpc('topo_map_set', {p_raison: x.raison, p_code: v}).then(function(){
         x.code = v; if (v) REF.map[x.raison] = v; else delete REF.map[x.raison];
-        msg('clsMsg', '✓ « ' + x.raison + ' » ' + (v === '0' ? 'masquée' : v ? '→ ' + v : 'déclassée'), 'ok');
+        msg('clsMsg', '✓ « ' + x.raison + ' » ' + (v === 'x' ? 'masquée' : v ? '→ ' + v : 'déclassée'), 'ok');
         if (clsF === 'nc') setTimeout(dessinerCls, 400); else dessinerCls();
         afficher();
       }).catch(function(e){ msg('clsMsg', e.message, 'err'); });
