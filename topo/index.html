@@ -255,7 +255,7 @@
     </div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
-    <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Effacer » le retire."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
+    <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Nouveau » et « Effacer » le retirent."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
     <div class="cpbox" id="cpbox">
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
@@ -632,7 +632,7 @@
     if (sauve) ecrire('topo-cli', $('cliNum').value);
   }
   $('cliNum').value = lire('topo-cli', '') || ''; cliMaj(false);
-  $('cliNum').addEventListener('input', function(){ cliMaj(true); });
+  $('cliNum').addEventListener('input', function(){ cliMaj(true); $('nouvel').disabled = !this.value && !S.appel && !NOM_APPELANT; });
   $('cliCp').addEventListener('click', function(){
     var b = this, t = $('cliNum').value.trim(); if (!t) return;
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); });
@@ -1019,7 +1019,7 @@
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
     $('copier').disabled = !(S.appel && ((S.appel.txt || '').trim() || S.appel.autre));
-    $('nouvel').disabled = !S.appel && !NOM_APPELANT;
+    $('nouvel').disabled = !S.appel && !NOM_APPELANT && !$('cliNum').value;
     dessinerCloture(qs);
     dessinerFreq(qs);
     suggererNote();
@@ -1123,6 +1123,7 @@
   });
   function nouvelAppel(silence){
     S.appel = null; NOM_APPELANT = ''; NOM_FICHIER = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
+    if (!silence){ $('cliNum').value = ''; cliMaj(true); }
     $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
