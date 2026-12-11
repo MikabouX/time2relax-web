@@ -254,6 +254,7 @@
   .cpgrd .dot{margin:0 3px 0 10px}
   .drawer .cpgrd{display:none}
   @media (max-width:900px){ .hub .hubcp{flex-wrap:wrap!important} .cpcity{white-space:normal} }
+  .grdcp{font-size:11.5px;padding:2px 7px;margin:0;vertical-align:baseline}
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
@@ -1895,12 +1896,22 @@
       return t.o.some(function(r){ return d >= r[0] && d <= r[1] && h >= r[2] && h < r[3]; });
     } catch (e){ return null; }
   }
-  // Adresses pour envoyer des preuves, selon la Région du code postal. Flandre : adresse en néerlandais à compléter dans PREUVES.nl.
-  var PREUVES = {fr: ['preuves@engie.com', 'proof@engie.com'], nl: []};
+  // Adresses pour envoyer des preuves, selon la Région du code postal : [langue, adresse].
+  var PREUVES = {wb: [['NL', 'bewijs@engie.com'], ['FR', 'preuves@engie.com'], ['EN', 'proof@engie.com']], fl: [['', 'invorderingen@engie.com']]};
   function preuvesShow(){
-    var reg = regionOf('e') || regionOf('g'), fl = reg === 'Flandre', L = fl ? PREUVES.nl : PREUVES.fr;
-    $('engiePrv').innerHTML = '<span class="hint">' + (fl ? 'Flandre' : reg || 'Wallonie et Bruxelles') + ' :</span> ' + (L.length ? L.map(function(m){ return '<div><a href="mailto:' + m + '">' + m + '</a> <button type="button" class="sec cpy" data-cpy="' + m + '">Copier</button></div>'; }).join('') : '<span class="hint">adresse en néerlandais à confirmer</span>');
+    var reg = regionOf('e') || regionOf('g'), fl = reg === 'Flandre';
+    function liste(L){ return L.map(function(x){ var m = x[1]; return '<div>' + (x[0] ? x[0] + ' : ' : '') + '<a href="mailto:' + m + '">' + m + '</a> <button type="button" class="sec cpy" data-cpy="' + m + '">Copier</button></div>'; }).join(''); }
+    function bloc(titre, L){ return '<span class="hint">' + titre + ' :</span> ' + liste(L); }
+    // Sans code postal : les deux Régions sont affichées.
+    $('engiePrv').innerHTML = fl ? bloc('Flandre', PREUVES.fl) : bloc(reg || 'Wallonie et Bruxelles', PREUVES.wb) + (reg ? '' : bloc('Flandre', PREUVES.fl));
   }
+  // Phrase toute faite à copier : « via le 078/15.78.01 ou www.ores.be ».
+  function grdPhrase(t){ return 'via le ' + t.c.replace(' ', '/').replace(/ /g, '.') + ' ou www.' + t.w; }
+  $('cpTel').addEventListener('click', function(e){
+    var b = e.target.closest('.grdcp'); if (!b) return;
+    function fin(x){ b.textContent = x; setTimeout(function(){ b.textContent = '📋 Phrase'; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cpy).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
+  });
   function telShow(){
     var out = [];
     preuvesShow();
@@ -1911,7 +1922,7 @@
         var t = GRD_TEL[/^fl-/.test(code) ? 'fluvius' : code]; if (!t) return;
         var g = grdOf(code), urg = t[x[0]];
         var op = grdOpen(t);
-        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + ' · <a href="https://www.' + t.w + '" target="_blank" rel="noopener">🌐 ' + t.w + '</a>' + (t.h ? ' <span class="grdh">' + t.h + (op === null ? '' : op ? ' · <span class="grdo">ouvert</span>' : ' · <span class="grdf">fermé</span>') + '</span>' : '') + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
+        out.push('<b>' + x[2] + '</b> · ' + esc(g ? g.nom : code) + ' : ' + telLink(t.c) + ' · <a href="https://www.' + t.w + '" target="_blank" rel="noopener">🌐 ' + t.w + '</a> <button type="button" class="sec grdcp" data-cpy="' + grdPhrase(t) + '" title="Copier : ' + grdPhrase(t) + '">📋 Phrase</button>' + (t.h ? ' <span class="grdh">' + t.h + (op === null ? '' : op ? ' · <span class="grdo">ouvert</span>' : ' · <span class="grdf">fermé</span>') + '</span>' : '') + (urg ? ' · ' + urg[0] + ' 24 h/24 : ' + telLink(urg[1]) : ''));
       });
     });
     $('cpTel').innerHTML = out.join('<br>'); $('cpTel').hidden = !out.length;
