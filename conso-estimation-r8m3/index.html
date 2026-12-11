@@ -444,7 +444,7 @@
   #outils{width:min(1280px,96vw)}
   @media (min-width:900px){
     #outils:not([hidden]){display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);grid-template-areas:"h h" "cp tl" "en tl" "en sf" "en lk";align-content:start;align-items:start;column-gap:14px}
-    #outils .dhead{grid-area:h} #outils #cpSlot{grid-area:cp} #outils #engieBox{grid-area:en} #outils .simfile{grid-area:sf}
+    #outils .dhead{grid-area:h} #outils #cpSlot{grid-area:cp} #outils #engieCol{grid-area:en;min-width:0} #outils .simfile{grid-area:sf}
     #outils .tools{grid-area:tl;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #outils .t2rliens{grid-area:lk}
   }
   .topopan{padding-bottom:0;gap:6px;overflow:hidden;width:min(1280px,96vw)} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
@@ -495,8 +495,13 @@
   <div class="dslot" id="cpSlot"></div>
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
+  <div id="engieCol">
+  <details class="tool bpt" id="mailBox">
+    <summary><strong>✉️ E-mails</strong> <span class="hint">envoyer des preuves</span></summary>
+    <div id="engiePrv"></div>
+  </details>
   <details class="tool bpt" id="engieBox">
-    <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, preuves, guichets bpost</span></summary>
+    <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, guichets bpost</span></summary>
     <h3>Paiement</h3>
     <dl>
       <dt>IBAN</dt><dd><b>BE46 0003 2544 8336</b> <button type="button" class="sec cpy" data-cpy="BE46 0003 2544 8336">Copier</button></dd>
@@ -513,14 +518,13 @@
       <dt>Téléphone</dt><dd><a href="tel:+3278353333">078 35 33 33</a>, lu-ve 8-18 h</dd>
       <dt>Contact</dt><dd><a href="https://www.engie.be/fr/contact/" target="_blank" rel="noopener">engie.be/fr/contact</a></dd>
     </dl>
-    <h3>📎 Envoyer des preuves</h3>
-    <div id="engiePrv"></div>
     <h3>📮 Guichets chez bpost</h3>
     <p>Nouveau contrat ou questions sur un contrat ENGIE en cours. Deux bureaux de poste, à Schaerbeek :</p>
     <p><b>Bruxelles Gare du Nord</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Rue+du+Progr%C3%A8s+76+1030+Schaerbeek" target="_blank" rel="noopener">Rue du Progrès 76-80, 1030 Schaerbeek</a><br>Lu, me : 9h30-17h · Ma, je : 9h30-18h<br>Ve : 9h30-12h et 14h-17h · Sa : à vérifier</p>
     <p><b>Schaerbeek Rogier</b><br><a href="https://www.google.com/maps/search/?api=1&amp;query=bpost+Avenue+Rogier+162+1030+Schaerbeek" target="_blank" rel="noopener">Avenue Rogier 162, 1030 Schaerbeek</a><br>Lu, me, ve : 9h30-17h · Ma, je : 9h30-18h<br>Sa : 9h30-13h</p>
     <p class="hint">Heures du bureau de poste (indicatives) : le guichet ENGIE peut avoir les siennes. Anvers et Gilly ne sont plus dans la liste de bpost. Sources : <a href="https://www.engie.be/fr/energie/electricite-gaz/prix-conditions/conditions-generales/" target="_blank" rel="noopener">conditions générales ENGIE</a>, <a href="https://www.bpost.be/site/fr/recevoir/partenaires-services/engie-electrabel" target="_blank" rel="noopener">bpost</a>, 8/12/2026.</p>
   </details>
+  </div>
   <div class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
     <strong>Simulation</strong>
     <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
@@ -3303,7 +3307,7 @@
     window.voletOutils = {open: open, close: close};
     $('grdBtn').addEventListener('click', open);
     $('engieBtn').addEventListener('click', function(){ open(); $('engieBox').open = true; $('engieBox').scrollIntoView({block: 'nearest'}); });
-    $('engieBox').addEventListener('click', function(e){
+    $('engieCol').addEventListener('click', function(e){
       var b = e.target.closest('.cpy'); if (!b) return;
       function fin(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Copier'; }, 1500); }
       if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cpy).then(function(){ fin('Copié ✓'); }, function(){ fin('Échec'); }); else fin('Échec');
