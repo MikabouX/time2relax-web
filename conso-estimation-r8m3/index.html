@@ -383,6 +383,13 @@
   .hubkwh .gaz3 input.gcf,[data-zone=est] input.gcf{width:58px}
   [data-zone=est] #knM3Row input.gm3{width:64px} [data-zone=est] #knM3Row input.gcf{width:58px}
   .gfnote{font-size:11.5px}
+  .eccal{flex:1 1 220px;max-width:280px} .ecnav{display:flex;align-items:center;justify-content:space-between;font-size:13px;text-transform:capitalize}
+  .tools .ecnav button,.tools .ecgrid button{margin:0;border:0;background:none;color:var(--ink,#1b2733);font:inherit;cursor:pointer;min-height:0;min-width:0;border-radius:6px;box-shadow:none}
+  .tools .ecnav button{padding:0 10px;font-size:18px}
+  .ecgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:12px;text-align:center} .ecgrid i{font-style:normal;color:var(--muted,#6b7785);font-size:10px}
+  .tools .ecgrid button{padding:3px 0;line-height:1.3} .tools .ecgrid button.we{color:var(--muted,#6b7785)}
+  .tools .ecgrid button.f{background:#1b2733;color:#fff} .tools .ecgrid button.d4{background:#2e8b57;color:#fff} .tools .ecgrid button.d18{background:#d9822b;color:#fff}
+  .ecres{flex:1 1 100%;display:grid;gap:3px;font-size:13px} .ecres span{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
   .toolcol{display:flex;flex-direction:column;gap:12px}
   .mdptool{padding:6px 10px;gap:4px;align-content:flex-start} .tools .mdptool > strong{font-size:12px}
   .mdpc{font-size:14px;font-weight:700;background:#f4f6f8;border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
@@ -535,9 +542,15 @@
       <label>+30 % <input type="text" inputmode="decimal" id="tvP30" autocomplete="off"></label>
       <span class="hint">Tapez un montant : les deux autres se calculent (indépendant du bloc TVA).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
     </div>
-    <div class="tool pulse" aria-label="Pulse">
-      <strong>Pulse</strong>
-      <a class="pulseLnk" href="https://teams.microsoft.com/l/entity/81fef3a6-72aa-4648-a763-de824aeafb7d/_djb2_msteams_prefix_880444826?context=%7B%22channelId%22%3A%2219%3An7J4hPV3bBRqNQevk_csg7-llPb7CBBQTvoMxAyvs181%40thread.tacv2%22%7D&amp;tenantId=24139d14-c62c-4c47-8bdd-ce71ea1d50cf" target="_blank" rel="noopener">📝 Remplir le pulse</a>
+    <div class="tool echtool" aria-label="Calendrier des échéances">
+      <strong>Échéance et domiciliation</strong>
+      <label>Date de la facture <input type="date" id="ecD"></label>
+      <div class="eccal">
+        <div class="ecnav"><button type="button" id="ecP" aria-label="Mois précédent">‹</button><b id="ecM"></b><button type="button" id="ecN" aria-label="Mois suivant">›</button></div>
+        <div class="ecgrid" id="ecG"></div>
+      </div>
+      <div class="ecres" id="ecR" aria-live="polite"></div>
+      <span class="hint">Cliquez la date de la facture. Jours calendrier.</span>
     </div>
     <div class="tool calctool" aria-label="Calculatrice">
       <strong>Calculatrice</strong>
@@ -555,8 +568,9 @@
       <button type="button" class="sec" id="socGo" title="Recherche par nom (phonétique) dans la Banque-Carrefour des Entreprises, entreprises actives">🔎 Par nom</button>
       <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
     </div>
-    <div class="tool hrtool" aria-label="Heures de récupération">
+    <div class="tool hrtool" aria-label="HR helper : pulse et heures de récupération">
       <strong>HR helper</strong>
+      <a class="pulseLnk" href="https://teams.microsoft.com/l/entity/81fef3a6-72aa-4648-a763-de824aeafb7d/_djb2_msteams_prefix_880444826?context=%7B%22channelId%22%3A%2219%3An7J4hPV3bBRqNQevk_csg7-llPb7CBBQTvoMxAyvs181%40thread.tacv2%22%7D&amp;tenantId=24139d14-c62c-4c47-8bdd-ce71ea1d50cf" target="_blank" rel="noopener">📝 Remplir le pulse</a>
       <label>Heures (SDWorks) <input type="text" inputmode="decimal" id="hrIn" autocomplete="off" placeholder="4,5"></label>
       <div class="hrout" id="hrOut">–</div>
       <span class="hint">4,5 → 4 h 30 min. Fonctionne aussi dans l'autre sens : 4h30 → 4,5.</span>
@@ -2926,6 +2940,40 @@
     $('bceIn').addEventListener('input', maj);
     $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); ouvrir(); } });
     $('bceGo').addEventListener('click', ouvrir);
+  })();
+  // ---------- Échéance et domiciliation à partir de la date de facture (jours calendrier) ----------
+  (function(){
+    var inp = $('ecD'), F = null, M = new Date(); M = new Date(M.getFullYear(), M.getMonth(), 1);
+    function plus(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function txt(d){ return d.toLocaleDateString('fr-BE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'}); }
+    function dessiner(){
+      $('ecM').textContent = M.toLocaleDateString('fr-BE', {month: 'long', year: 'numeric'});
+      var h = ['lu', 'ma', 'me', 'je', 've', 'sa', 'di'].map(function(j){ return '<i>' + j + '</i>'; }).join('');
+      var vide = (M.getDay() + 6) % 7, nb = new Date(M.getFullYear(), M.getMonth() + 1, 0).getDate();
+      for (var v = 0; v < vide; v++) h += '<i></i>';
+      var marques = {}; if (F){ marques[iso(F)] = 'f'; marques[iso(plus(F, 4))] = 'd4'; marques[iso(plus(F, 18))] = 'd18'; }
+      for (var n = 1; n <= nb; n++){
+        var d = new Date(M.getFullYear(), M.getMonth(), n), c = marques[iso(d)] || (d.getDay() % 6 === 0 ? 'we' : '');
+        h += '<button type="button" data-d="' + iso(d) + '" class="' + c + '">' + n + '</button>';
+      }
+      $('ecG').innerHTML = h;
+      $('ecR').innerHTML = !F ? '' :
+        '<div><span style="background:#2e8b57"></span>Domiciliation privé : <b>' + txt(plus(F, 4)) + '</b></div>' +
+        '<div><span style="background:#d9822b"></span>Échéance privé et pro : <b>' + txt(plus(F, 18)) + '</b></div>' +
+        '<div><span style="background:#d9822b"></span>Domiciliation pro : <b>' + txt(plus(F, 18)) + '</b></div>';
+    }
+    function choisir(v, suivre){
+      var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || '');
+      F = m && +m[1] > 1999 ? new Date(+m[1], m[2] - 1, +m[3]) : null;
+      if (F && suivre) M = new Date(F.getFullYear(), F.getMonth(), 1);
+      dessiner();
+    }
+    inp.addEventListener('input', function(){ choisir(this.value, true); });
+    $('ecG').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.d; choisir(b.dataset.d, false); });
+    $('ecP').addEventListener('click', function(){ M = new Date(M.getFullYear(), M.getMonth() - 1, 1); dessiner(); });
+    $('ecN').addEventListener('click', function(){ M = new Date(M.getFullYear(), M.getMonth() + 1, 1); dessiner(); });
+    dessiner();
   })();
   // ---------- HR helper : heures décimales (SDWorks) ↔ heures et minutes ----------
   $('hrIn').addEventListener('input', function(){

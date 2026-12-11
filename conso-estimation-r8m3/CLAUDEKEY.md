@@ -5,7 +5,7 @@ Dernière mise à jour : 26 novembre 2026 (Ave Maria). Michaël tutoie, parle fr
 ## Quoi
 Outil interne pour les collègues de Michaël (centre de contact, sous-traitant d'ENGIE) :
 https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seule page avec :
-- vignettes : TVA (HT ↔ 6 % ↔ 21 %), HR helper (4,5 ↔ 4 h 30), code postal → gestionnaire de réseau
+- vignettes : TVA (HT ↔ 6 % ↔ 21 %), HR helper (lien pulse Teams + 4,5 ↔ 4 h 30), calendrier « Échéance et domiciliation » (jours calendrier après facture : domiciliation privé J+4, domiciliation pro J+18, échéance J+18), code postal → gestionnaire de réseau
   (secteur ORES, téléphones par énergie) ;
 - barre commune : code postal + consommation (élec ☀️ HI + 🌙 LO | ☀️/🌙 TH = total auto, ou mono-horaire tapé dans TH ; gaz) + 3 boutons de zone :
   1. **Estimation** (grille du formateur, profils Économe −20 %, Relax −10 %, Calories + +10 %) ;
