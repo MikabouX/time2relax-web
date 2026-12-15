@@ -273,8 +273,8 @@
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
-  .hubcp .calw{margin-left:auto;position:relative;flex:0 1 auto;min-width:0}
-  .hubcp .calw + .segpp{margin-left:0 !important}
+  header .calw{position:relative;flex:0 1 auto;min-width:0}
+  header .calbtn{max-width:min(440px,46vw)}
   .calbtn{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;max-width:440px;overflow:hidden;text-overflow:ellipsis;color:#1d2733}
   .calbtn b{color:var(--accent)} .calbtn .cfin{color:#7a3e00;font-weight:700}
   .calbtn .chr{font-weight:800;font-variant-numeric:tabular-nums;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
@@ -294,7 +294,7 @@
   .calal{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:600;flex-wrap:wrap}
   .calal input[type=number]{width:52px !important;margin:0 !important;padding:3px 5px !important;text-align:center}
   .hub .hubcp .cpbox{flex:0 1 260px}
-  .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
+  .hubcp .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
@@ -472,6 +472,7 @@
   .topopan{padding-bottom:0;gap:6px;overflow:hidden;width:min(1280px,96vw)} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
   .toolsbtn{white-space:nowrap}
   @media (max-width:560px){ #topoBtn .lgx{display:none} }
+  @media (max-width:600px){ header{gap:8px} header .calw{position:static} header .calbtn{max-width:27vw} header .calpop{position:fixed;left:8px;right:8px;width:auto;top:calc(var(--hh,56px) + 4px)} }
   .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
   .t2rlink:hover{text-decoration:underline}
@@ -508,6 +509,7 @@
 <header>
   <button type="button" class="rstbtn" id="reset" title="Tout recommencer" aria-label="Tout recommencer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
+  <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button type="button" class="toolsbtn" id="topoBtn" aria-controls="topoPan" aria-expanded="false" title="Encoder la raison de l'appel (Topo)">＋ Log<span class="lgx"> raison d'appel</span></button>
   <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
 </header>
@@ -644,8 +646,7 @@
       <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button><button type="button" class="grdbtn" id="engieBtn" title="ENGIE : compte, adresse, téléphone, guichets bpost">ENGIE ›</button>
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
-      <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button>
-        <div class="calpop" id="calPop" hidden></div></span><span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
+      <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
       <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur d'usage non professionnel : TVA 6 % et accises d'un particulier."><input type="checkbox" id="tva6"> TVA 6 %</label><button type="button" class="tva6i" id="tva6Btn" hidden aria-expanded="false" aria-controls="tva6Info">attestation usage privé ⓘ</button>
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
