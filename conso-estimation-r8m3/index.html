@@ -26,7 +26,8 @@
   .steps{display:grid;gap:22px}
   .step{border-radius:14px;padding:14px;background:#edf5f9;border:1px solid #d3e5ee}
   .apcsum{margin:12px 0 4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
-  .apcsum .as-t{font-weight:700;margin-bottom:6px}
+  .apcsum .as-t{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .apcsum .apcdel{margin-left:auto;padding:2px 10px;font-size:12px}
   .apcsum .as-r{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 12px}
   .apcsum .as-r>div{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}
   .apcsum .as-r b{font-size:20px;color:var(--ink)}
@@ -926,7 +927,7 @@
       <div class="row"><label for="apcPick" class="clbl">Ajouter</label>
         <select id="apcPick"></select>
         <button type="button" id="apcAdd">Ajouter l'appareil</button>
-        <button type="button" class="sec" id="apcClear">Tout effacer</button></div>
+        <button type="button" class="sec" id="apcClear" title="Retire tous les appareils et leur supplément du total">🗑 Supprimer les estimations appareils</button></div>
       <div class="apctw"><table class="apct">
         <thead><tr><th>Appareil</th><th>Puissance (W)</th><th>Heures / jour</th><th>Jours / an</th><th>kWh / an</th><th></th></tr></thead>
         <tbody id="apcBody"></tbody>
@@ -1870,6 +1871,7 @@
     render();
   }
   document.addEventListener('apc', function(){ render(); });
+  $('apcSum').addEventListener('click', function(e){ if (e.target.closest('.apcdel')) $('apcClear').click(); });
   ['grdE', 'selE'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); }); });
   $('cE').addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); });
   ['grdG', 'selG', 'cG'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('g'); }); });
@@ -2210,9 +2212,9 @@
     document.getElementById('detail').innerHTML = rows;
     var as = $('apcSum');   // bloc séparé : conso estimée + supplément appareils = total / an (électricité)
     if (showE && apcT > 0 && knE === null){
-      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small></div><div class="as-r"><div><span>Conso estimée</span><b>' + fmt(r.e - r.extra) + '</b></div><i>+</i><div><span>Supplément appareils</span><b>' + fmt(r.extra) + '</b></div><i>=</i><div class="tt"><span>Total / an</span><b>' + fmt(r.e) + '</b> <small>kWh</small></div></div>'; as.hidden = false;
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small> <button type="button" class="sec apcdel" title="Retire tous les appareils et leur supplément du total">🗑 Supprimer</button></div><div class="as-r"><div><span>Conso estimée</span><b>' + fmt(r.e - r.extra) + '</b></div><i>+</i><div><span>Supplément appareils</span><b>' + fmt(r.extra) + '</b></div><i>=</i><div class="tt"><span>Total / an</span><b>' + fmt(r.e) + '</b> <small>kWh</small></div></div>'; as.hidden = false;
     } else if (showE && apcT > 0){
-      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small></div><div class="hint">Consommation connue : les ' + fmt(apcT) + ' kWh d\'appareils ne sont pas ajoutés (ils sont déjà dans le compteur).</div>'; as.hidden = false;
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small> <button type="button" class="sec apcdel" title="Retire tous les appareils">🗑 Supprimer</button></div><div class="hint">Consommation connue : les ' + fmt(apcT) + ' kWh d\'appareils ne sont pas ajoutés (ils sont déjà dans le compteur).</div>'; as.hidden = false;
     } else { as.hidden = true; as.innerHTML = ''; }
 
     var s = document.getElementById('solar'), solarTxt = '';
