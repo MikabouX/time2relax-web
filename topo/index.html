@@ -52,6 +52,12 @@
   .opts input{margin:0;accent-color:var(--pri)}
   .opts label.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri-soft-ink)}
   .opts2{margin-top:5px}
+  .opts2 .fg{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .opts2 .vend{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--pri)}
+  .opts2 .vend[hidden]{display:none}
+  .opts2 .vend b{min-width:18px;text-align:center;font-size:15px;color:var(--ink)}
+  .opts2 .vend .vb{border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:1px 9px;font-size:15px;line-height:1.3;cursor:pointer;color:var(--ink)}
+  #ventesTot{margin:2px 2px 0;font-weight:700}
   .opts .sep{width:1px;background:var(--line);margin:2px 2px}
   .opts label.flag.on{border-color:#d9822b;background:#fde9d4;color:#7a3e00}
   #apnom{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--pri);border-radius:10px;background:#fff;color:var(--ink)}
@@ -149,10 +155,6 @@
   .calc.ids .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
   .calc.ids input.cpt{flex:0 1 140px;text-transform:uppercase}
-  .calc.ids .ventes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px}
-  .calc.ids .ventes .vt{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
-  .calc.ids .ventes .vt b{min-width:26px;text-align:center;font-size:18px}
-  .calc.ids .ventes .vb{padding:2px 10px;font-size:16px;line-height:1.2}
   .calc.ids .grdbtn{flex:0 0 auto;font-size:15px;font-weight:800;padding:6px 18px;border-radius:8px;border:1.5px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer}
   .calc.ids .grdbtn:disabled{opacity:.45;cursor:not-allowed}
   .calc.ids .grdbtn.on{background:var(--pri);color:#fff}
@@ -278,10 +280,17 @@
       <label id="lqa"><input type="radio" name="qui" value="autre"> ② Autre appelant</label>
     </div>
     <div class="opts opts2">
+      <span class="fg">
       <label class="flag" id="ldom"><input type="checkbox" id="dom"> Dom</label>
+      <span class="vend" id="vendDom" hidden>vendue(s) <button type="button" class="vb" data-v="dom" data-d="-1" aria-label="Retirer une domiciliation vendue">−</button><b id="vDom">0</b><button type="button" class="vb" data-v="dom" data-d="1" aria-label="Ajouter une domiciliation vendue">+</button></span>
+      </span>
+      <span class="fg">
       <label class="flag" id="lha"><input type="checkbox" id="ha"> HA</label>
+      <span class="vend" id="vendHa" hidden>vendu(s) <button type="button" class="vb" data-v="ha" data-d="-1" aria-label="Retirer un HA vendu">−</button><b id="vHa">0</b><button type="button" class="vb" data-v="ha" data-d="1" aria-label="Ajouter un HA vendu">+</button></span>
+      </span>
       <label class="flag" id="leinv"><input type="checkbox" id="einv"> e-invoice</label>
     </div>
+    <div class="hint" id="ventesTot" hidden></div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Nouveau » et « Effacer » le retirent."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
@@ -307,12 +316,7 @@
     </div>
     <span id="idsHome" hidden></span>
     <div class="calc ids" id="idsBox">
-      <div class="ventes" id="ventes" aria-label="Ventes du jour">
-        <span class="ctt">💳 Ventes du jour</span>
-        <span class="vt">Dom <button type="button" class="sec vb" data-v="dom" data-d="-1" aria-label="Retirer une domiciliation">−</button><b id="vDom">0</b><button type="button" class="sec vb" data-v="dom" data-d="1" aria-label="Ajouter une domiciliation">+</button></span>
-        <span class="vt">HA <button type="button" class="sec vb" data-v="ha" data-d="-1" aria-label="Retirer un HA">−</button><b id="vHa">0</b><button type="button" class="sec vb" data-v="ha" data-d="1" aria-label="Ajouter un HA">+</button></span>
-      </div>
-      <div class="crow2" style="margin-top:6px"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
+            <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
       <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="idv" id="cpCommune"></span></div>
       <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
@@ -677,13 +681,27 @@
     });
   });
   idsMaj(false);
-  // ---------- Ventes du jour (Dom / HA) : compteurs gardés sur cet ordinateur, jamais envoyés ----------
+  // ---------- Ventes du jour (Dom / HA) : « vendu(s) » à côté des cases Dom et HA de l'appel ; totaux gardés sur cet ordinateur, jamais envoyés ----------
   if (!S.ventes) S.ventes = {dom: 0, ha: 0};
-  function ventesMaj(){ $('vDom').textContent = S.ventes.dom; $('vHa').textContent = S.ventes.ha; }
-  $('ventes').addEventListener('click', function(e){
+  function ventesMaj(){
+    var ap = S.appel || {};
+    [['dom', 'Dom', 'vDom', 'vendDom'], ['ha', 'Ha', 'vHa', 'vendHa']].forEach(function(x){
+      $(x[2]).textContent = ap[x[0] + 'V'] || 0; $(x[3]).hidden = !ap[x[0]];
+    });
+    var t = []; if (S.ventes.dom > 0) t.push('Domiciliations vendues : ' + S.ventes.dom); if (S.ventes.ha > 0) t.push('HA vendus : ' + S.ventes.ha);
+    $('ventesTot').textContent = t.length ? 'Aujourd\'hui : ' + t.join(' · ') : ''; $('ventesTot').hidden = !t.length;
+  }
+  document.querySelector('.opts2').addEventListener('click', function(e){
     var b = e.target.closest('.vb'); if (!b) return;
-    var k = b.dataset.v; S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) + (+b.dataset.d)); sauver(); ventesMaj();
+    var ap = assurerAppel(), k = b.dataset.v, n = ap[k + 'V'] || 0, m = Math.max(0, n + (+b.dataset.d)), dl = m - n;
+    if (!dl) return;
+    ap[k + 'V'] = m; S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) + dl); sauver(); ventesMaj();
   });
+  // décocher Dom / HA retire les ventes saisies pour cet appel
+  ['dom', 'ha'].forEach(function(k){ $(k).addEventListener('change', function(){
+    var ap = S.appel; if (ap && !this.checked && ap[k + 'V']){ S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) - ap[k + 'V']); ap[k + 'V'] = 0; sauver(); }
+    ventesMaj();
+  }); });
   ventesMaj();
   // ---------- GRD : gestionnaire de réseau d'après le code postal (contacts, horaires, site) ----------
   var GRD_TEL = {
@@ -1153,6 +1171,7 @@
     $('lqc').classList.toggle('on', !ap.autre); $('lqa').classList.toggle('on', !!ap.autre);
     $('ldom').classList.toggle('on', !!ap.dom); $('lha').classList.toggle('on', !!ap.ha); $('leinv').classList.toggle('on', !!ap.einv);
     $('apnom').hidden = !ap.autre;
+    if (typeof ventesMaj === 'function') ventesMaj();
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
     $('copier').disabled = !(S.appel && ((S.appel.txt || '').trim() || S.appel.autre));
