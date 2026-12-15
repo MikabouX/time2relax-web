@@ -165,7 +165,7 @@
 (function(){
   "use strict";
   var URL = 'https://gxftbzbvbveocwpdavtt.supabase.co', KEY = 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
-  var S = {access: null, refresh: null, email: ''}, DATA = [], timer = null;
+  var S = {access: null, refresh: null, email: ''}, DATA = [], VENTES = [], timer = null;
   var JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
   function $(id){ return document.getElementById(id); }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -301,7 +301,8 @@
 
   function charger(){
     msg('msg', 'Chargement…');
-    return rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}).then(function(l){
+    var vp = rpc('topo_ventes_list', {p_du: $('du').value, p_au: $('au').value}).catch(function(){ return []; });   // ventes Dom / HA (si la fonction manque : 0)
+    return rpc('topo_list', {p_du: $('du').value, p_au: $('au').value}).then(function(l){ return vp.then(function(v){ VENTES = v || []; return l; }); }).then(function(l){
       DATA = prep(l || []);
       top3(DATA);   // le Top 3 suit la période choisie
       remplirFiltres(); afficher(); msg('msg', 'Mis à jour à ' + hm(new Date()), 'ok');
@@ -371,6 +372,8 @@
     var cases = [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].filter(function(c){ return ex[c[0]]; })
       .map(function(c){ return c[1] + ' : ' + apl.filter(function(x){ return x[c[0]]; }).length; });
     if (cases.length) out.push(cases.join(' · '));
+    var vs = ventesSomme(), vt = []; if (vs.dom > 0) vt.push('Domiciliations vendues : ' + vs.dom); if (vs.ha > 0) vt.push('HA vendus : ' + vs.ha);
+    if (vt.length) out.push(vt.join(' · '));
     var ag = {}; l.forEach(function(x){ ag[x.agent || ''] = 1; }); var nAg = Object.keys(ag).length;
     out.push('', 'Tous agents confondus (' + nAg + ' agent' + (nAg > 1 ? 's' : '') + ')');
     return out.join('\n');
@@ -432,6 +435,12 @@
   }
   function grouper(l, f){ var m = {}; l.forEach(function(x){ var k = f(x); m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function(k){ return [k, m[k]]; }).sort(function(a, b){ return b[1] - a[1]; }); }
 
+  // Ventes de la période (filtre par personne comme le reste)
+  function ventesSomme(){
+    var a = $('fAgent').value, d = 0, h = 0;
+    VENTES.forEach(function(v){ if (!a || 'v:' + v.agent === a){ d += v.dom || 0; h += v.ha || 0; } });
+    return {dom: d, ha: h};
+  }
   function afficher(){
     var l = filtre(), tot = l.length;
     var agents = grouper(l, function(x){ return x.agent; }), raisons = grouper(l, function(x){ return x.g; });
@@ -446,6 +455,8 @@
       [cpt('dom'), 'appels +DOM'],
       [cpt('ha'), 'appels +HA'],
       [cpt('einv'), 'appels +E-INVOICE'],
+      [ventesSomme().dom, 'domiciliations vendues'],
+      [ventesSomme().ha, 'HA vendus'],
       [cpt('autre'), 'autre appelant'],
       [agents.length, 'personne(s)'],
       [raisons.length ? esc(raisons[0][0]) : '—', 'raison la plus fréquente'],

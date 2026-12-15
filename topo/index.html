@@ -683,6 +683,7 @@
   idsMaj(false);
   // ---------- Ventes du jour (Dom / HA) : « vendu(s) » à côté des cases Dom et HA de l'appel ; totaux gardés sur cet ordinateur, jamais envoyés ----------
   if (!S.ventes) S.ventes = {dom: 0, ha: 0};
+  function envoyerVente(ap){ envoyer({t: 'vente', ap: ap.id, a: S.nom, dom: ap.domV || 0, ha: ap.haV || 0}); }   // nombre de ventes de cet appel (sans donnée client)
   function ventesMaj(){
     var ap = S.appel || {};
     [['dom', 'Dom', 'vDom', 'vendDom'], ['ha', 'Ha', 'vHa', 'vendHa']].forEach(function(x){
@@ -695,11 +696,11 @@
     var b = e.target.closest('.vb'); if (!b) return;
     var ap = assurerAppel(), k = b.dataset.v, n = ap[k + 'V'] || 0, m = Math.max(0, n + (+b.dataset.d)), dl = m - n;
     if (!dl) return;
-    ap[k + 'V'] = m; S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) + dl); sauver(); ventesMaj();
+    ap[k + 'V'] = m; S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) + dl); sauver(); ventesMaj(); envoyerVente(ap);
   });
   // décocher Dom / HA retire les ventes saisies pour cet appel
   ['dom', 'ha'].forEach(function(k){ $(k).addEventListener('change', function(){
-    var ap = S.appel; if (ap && !this.checked && ap[k + 'V']){ S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) - ap[k + 'V']); ap[k + 'V'] = 0; sauver(); }
+    var ap = S.appel; if (ap && !this.checked && ap[k + 'V']){ S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) - ap[k + 'V']); ap[k + 'V'] = 0; sauver(); envoyerVente(ap); }
     ventesMaj();
   }); });
   ventesMaj();
@@ -842,6 +843,8 @@
       case 'maj': return rpc('topo_maj', {p_appareil: APPAREIL, p_ancien: op.ancien, p_nouveau: op.nouveau, p_categorie: op.c});
       case 'agent': return rpc('topo_agent', {p_appareil: APPAREIL, p_agent: op.a});
       case 'eff': return rpc('topo_effacer', {p_appareil: APPAREIL});
+      case 'vente': return rpc('topo_vente', {p_appareil: APPAREIL, p_appel: op.ap, p_agent: op.a || '', p_dom: op.dom || 0, p_ha: op.ha || 0});
+      case 'veff': return rpc('topo_ventes_effacer', {p_appareil: APPAREIL});
       case 'note': return rpc('topo_note', {p_appareil: APPAREIL, p_id: op.id, p_note: op.n});
     }
     return Promise.resolve();
@@ -1073,7 +1076,8 @@
     confirmer('Effacer mes données envoyées ?', "Tout ce que ce navigateur a envoyé est supprimé du serveur (aussi chez ton chef). Les compteurs d'aujourd'hui repartent à 0.", 'Effacer').then(function(ok){
       if (!ok) return;
       S.journal = []; S.appels = {}; nouvelAppel(true); sauver(); dessiner();
-      FILE = []; ecrire('topo-file', FILE); envoyer({t: 'eff'});
+      S.ventes = {dom: 0, ha: 0}; if (S.appel){ S.appel.domV = 0; S.appel.haV = 0; } sauver(); if (typeof ventesMaj === 'function') ventesMaj();
+      FILE = []; ecrire('topo-file', FILE); envoyer({t: 'eff'}); envoyer({t: 'veff'});
       toast('Données effacées.');
     });
   }

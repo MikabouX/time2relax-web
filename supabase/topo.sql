@@ -382,3 +382,65 @@ alter table public.topo_appels add column if not exists einv boolean not null de
 -- ===== Code 0 « Hors scope » (migration topo_code_0_hors_scope, 11 décembre 2026) =====
 -- topo_codes ('0', 0, 0, 'Hors scope', 'Question hors scope') ; topo_map « Question hors scope » -> '0'.
 -- La marque « masquée » de topo_map passe de '0' à 'x' (topo_map_set accepte 'x' sans code existant).
+
+
+-- ===== 15 décembre 2026 : ventes Dom / HA du jour (cases Dom et HA de l'appel, compteur « vendu(s) ») =====
+-- Une ligne par appel (appareil + appel) ; aucune donnée client. Gardé 6 mois. Lu par Topo Admin.
+create table if not exists public.topo_ventes (
+  appareil uuid not null,
+  appel uuid not null,
+  jour date not null,                       -- jour à Bruxelles (calculé par le serveur)
+  at timestamptz not null default now(),
+  agent text not null default '' check (char_length(agent) <= 60),
+  dom integer not null default 0 check (dom between 0 and 20),
+  ha integer not null default 0 check (ha between 0 and 20),
+  primary key (appareil, appel)
+);
+create index if not exists topo_ventes_jour on public.topo_ventes (jour);
+alter table public.topo_ventes enable row level security;
+revoke all on public.topo_ventes from anon, authenticated;
+
+-- Page web (anonyme) : fixe le nombre de ventes d'un appel ; 0 et 0 = ligne supprimée. Purge 6 mois au passage.
+create or replace function public.topo_vente(p_appareil uuid, p_appel uuid, p_agent text, p_dom integer, p_ha integer)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  d integer := greatest(0, least(20, coalesce(p_dom, 0)));
+  h integer := greatest(0, least(20, coalesce(p_ha, 0)));
+begin
+  if d = 0 and h = 0 then
+    delete from public.topo_ventes where appareil = p_appareil and appel = p_appel;
+    return;
+  end if;
+  insert into public.topo_ventes(appareil, appel, jour, at, agent, dom, ha)
+  values (p_appareil, p_appel, (now() at time zone 'Europe/Brussels')::date, now(), left(coalesce(p_agent, ''), 60), d, h)
+  on conflict (appareil, appel) do update set agent = excluded.agent, dom = excluded.dom, ha = excluded.ha;
+  delete from public.topo_ventes where jour < (now() at time zone 'Europe/Brussels')::date - interval '6 months';
+end $$;
+
+create or replace function public.topo_ventes_effacer(p_appareil uuid)
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from public.topo_ventes where appareil = p_appareil;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Admin : ventes entre deux jours (inclus)
+create or replace function public.topo_ventes_list(p_du date, p_au date)
+returns table(appel uuid, at timestamptz, jour date, agent text, dom integer, ha integer)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.t2r_is_admin() then raise exception 'réservé aux administrateurs'; end if;
+  return query
+    select v.appel, v.at, v.jour, v.agent, v.dom, v.ha from public.topo_ventes v
+     where v.jour between coalesce(p_du, current_date) and coalesce(p_au, current_date)
+     order by v.at desc limit 50000;
+end $$;
+
+revoke all on function public.topo_vente(uuid, uuid, text, integer, integer) from public;
+revoke all on function public.topo_ventes_effacer(uuid) from public;
+revoke all on function public.topo_ventes_list(date, date) from public, anon;
+grant execute on function public.topo_vente(uuid, uuid, text, integer, integer) to anon, authenticated;
+grant execute on function public.topo_ventes_effacer(uuid) to anon, authenticated;
+grant execute on function public.topo_ventes_list(date, date) to authenticated;
