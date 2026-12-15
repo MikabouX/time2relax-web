@@ -247,7 +247,7 @@
   <h1>Topo</h1>
   <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button class="ico" id="versOutils" title="Outils du simulateur" aria-label="Outils" hidden>🧰</button>
-  <button class="ico" id="catBtn" title="Afficher ou masquer les raisons d'appel" aria-label="Raisons d'appel" aria-pressed="false" hidden>☰ Raisons</button>
+  <button class="ico" id="catBtn" title="Afficher ou masquer les raisons d'appel" aria-label="Gestion de l'appel" aria-pressed="false" hidden>☰ Gestion de l'appel</button>
   <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
 </header>
 <div class="total">
@@ -1326,7 +1326,7 @@
   }
   btn.addEventListener('click', function(){
     var on = document.body.classList.toggle('cats-on'); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.textContent = on ? '✕ Fermer les raisons' : '☰ Raisons';
+    btn.textContent = on ? '✕ Fermer la gestion de l\'appel' : '☰ Gestion de l\'appel';
   });
   (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place));
   place();
