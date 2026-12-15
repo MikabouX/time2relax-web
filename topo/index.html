@@ -148,7 +148,10 @@
   .calc.ids .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
   .calc.ids .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
-  .calc.ids input.cpt{flex:0 1 120px}
+  .calc.ids input.cpt{flex:0 1 140px;text-transform:uppercase}
+  .calc.ids input.cpt::placeholder{text-transform:none}
+  .calc.ids input.idx{flex:0 1 110px}
+  .calc.ids input#codePostal{flex:0 1 160px}
   .calc.ids .idv{flex:1 1 100%;font-size:11.5px;font-weight:600;padding-left:4px}
   .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
   .calc.bce{border-top:2px solid var(--line);margin-top:10px;padding-top:8px}
@@ -293,12 +296,13 @@
     </div>
     <span id="idsHome" hidden></span>
     <div class="calc ids" id="idsBox">
-      <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Compte bancaire et codes EAN</span></div>
+      <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
+      <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 1"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 2"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 3"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 4"><span class="idv"></span></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Effacer » (à côté de « Copier ») les retire.</div>
     </div>
     <div class="calc bce">
@@ -639,9 +643,14 @@
     if (sauve) ecrire('topo-ids', idsIn.map(function(el){ return el.value; }));
   }
   (lire('topo-ids', []) || []).forEach(function(v, k){ if (idsIn[k]) idsIn[k].value = v || ''; });
-  var cptIn = Array.prototype.slice.call(document.querySelectorAll('input.cpt'));
+  var cptIn = Array.prototype.slice.call(document.querySelectorAll('input.cpt')), idxIn = Array.prototype.slice.call(document.querySelectorAll('input.idx')), cpIn = $('codePostal');
   (lire('topo-cpt', []) || []).forEach(function(v, k){ if (cptIn[k]) cptIn[k].value = v || ''; });
-  cptIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .-]/g, ''); ecrire('topo-cpt', cptIn.map(function(x){ return x.value; })); }); });
+  (lire('topo-idx', []) || []).forEach(function(v, k){ if (idxIn[k]) idxIn[k].value = v || ''; });
+  cpIn.value = lire('topo-cp', '') || '';
+  function cptSave(){ ecrire('topo-cpt', cptIn.map(function(x){ return x.value; })); ecrire('topo-idx', idxIn.map(function(x){ return x.value; })); ecrire('topo-cp', cpIn.value); }
+  cptIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^0-9A-Za-z .\/-]/g, '').toUpperCase(); cptSave(); }); });
+  idxIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); cptSave(); }); });
+  cpIn.addEventListener('input', function(){ cpIn.value = cpIn.value.replace(/\D/g, '').slice(0, 4); cptSave(); });
   idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
   document.querySelectorAll('.calc.ids .idcp').forEach(function(b){
     b.addEventListener('click', function(){
@@ -666,7 +675,7 @@
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
-    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-cli'); } catch (e) {}
+    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); } catch (e) {}
     idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
@@ -1266,8 +1275,9 @@
     var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
     if (qs.length){ l.push(''); l.push("Raisons d'appel :"); l = l.concat(qs); }
     var ids = [];
+    if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '')); } });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? ' · Index : ' + ix.value.trim() : '')); } });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
