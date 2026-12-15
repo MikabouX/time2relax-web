@@ -25,6 +25,18 @@
   main > *, .steps > *, .cols > *{min-width:0}
   .steps{display:grid;gap:22px}
   .step{border-radius:14px;padding:14px;background:#edf5f9;border:1px solid #d3e5ee}
+  .step.apc{margin-top:14px}
+  .step.apc .stephead .num{font-size:20px}
+  .apctw{overflow-x:auto;margin-top:10px}
+  table.apct{width:100%;border-collapse:collapse;font-size:14px}
+  table.apct th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.apct td{padding:5px 6px;border-bottom:1px solid var(--line)}
+  table.apct td.n,table.apct th:nth-child(n+2){text-align:right}
+  table.apct td input.px{width:72px}
+  table.apct td input.nm{width:100%;min-width:130px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px}
+  table.apct tfoot td{border-bottom:0;padding-top:8px}
+  table.apct button.del{padding:2px 8px;line-height:1.2}
+  @media (max-width:600px){table.apct td input.px{width:58px}}
   .step.prix{background:linear-gradient(135deg,#fef3ea 0%,#f6f5f4 50%,#e6f5fc 100%);border-color:#e3dfdb}
   .step.regul{background:#ecf6f3;border-color:#cfe6df}
   .step.regul .stephead .num{background:#23897d}
@@ -898,6 +910,33 @@
       </ul>
     </details>
       </div>
+    </div>
+  </section>
+  <section class="step apc" data-zone="est" aria-label="Consommation des appareils">
+    <div class="stephead"><span class="num">+</span><div><h2>Consommation des appareils</h2><p>Puissance × heures par jour × jours par an ÷ 1 000 = kWh par an</p></div></div>
+    <div class="card">
+      <div class="row"><label for="apcPick" class="clbl">Ajouter</label>
+        <select id="apcPick"></select>
+        <button type="button" id="apcAdd">Ajouter l'appareil</button>
+        <button type="button" class="sec" id="apcClear">Tout effacer</button></div>
+      <div class="apctw"><table class="apct">
+        <thead><tr><th>Appareil</th><th>Puissance (W)</th><th>Heures / jour</th><th>Jours / an</th><th>kWh / an</th><th></th></tr></thead>
+        <tbody id="apcBody"></tbody>
+        <tfoot><tr><td colspan="4"><b>Total</b></td><td class="n"><b id="apcTot">–</b></td><td></td></tr></tfoot>
+      </table></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="sec" id="apcCopy">Copier</button>
+        <span class="hint" id="apcHint">Ajoute un appareil, ou « Autre appareil » pour saisir la puissance de sa plaque.</span></div>
+      <details>
+        <summary>Mode d'emploi et sources</summary>
+        <ul>
+          <li>Puissance : en watts, sur la plaque de l'appareil, l'étiquette énergie ou le mode d'emploi. Si elle est donnée en kW, multiplier par 1 000.</li>
+          <li>Appareils à fonctionnement intermittent (frigo, congélateur, chauffe-eau…) : compter les heures réelles de fonctionnement du compresseur ou de la résistance, pas 24 h. Un frigo-congélateur de 100 W compte en moyenne 8 h par jour.</li>
+          <li>Pompe à chaleur : utiliser la puissance électrique absorbée (puissance de chauffe ÷ COP), pas la puissance de chauffe.</li>
+          <li>Les valeurs préremplies sont indicatives (ordres de grandeur courants) : les remplacer par celles de l'appareil du client. Aperçu de la méthode : Energuide, « Comment calculer la consommation d'un appareil électrique ».</li>
+          <li>La veille n'est pas comptée : l'ajouter comme un appareil à part (puissance de veille en W, 24 h par jour).</li>
+        </ul>
+      </details>
     </div>
   </section>
 
@@ -4116,6 +4155,57 @@
   buildTable('e'); buildTable('g');
   render();
   loadMonth(null);
+})();
+</script>
+<script>
+(function(){
+  // Outil « Consommation des appareils » : kWh/an = W × h/jour × jours/an ÷ 1 000 (méthode Energuide). Valeurs indicatives, modifiables.
+  var PRE = [
+    ['Ampoule LED', 6, 3, 330], ['Aspirateur', 600, 2, 52], ['Réfrigérateur-congélateur', 100, 8, 365],
+    ['Congélateur', 80, 8, 365], ['Télévision', 100, 4, 365], ['Ordinateur portable', 50, 4, 300],
+    ['Lave-linge', 500, 1, 200], ['Lave-vaisselle', 1000, 1, 250], ['Sèche-linge à condensation', 2000, 1.5, 100],
+    ['Four électrique', 2000, 0.7, 200], ['Plaques de cuisson', 2000, 1, 300], ['Bouilloire', 2000, 0.25, 365],
+    ['Pompe à chaleur (puissance électrique)', 2300, 7.2, 210], ['Autre appareil', 0, 1, 365]
+  ];
+  var body = document.getElementById('apcBody'), pick = document.getElementById('apcPick'); if (!body || !pick) return;
+  var KEY = 'conso.apc.v1';
+  function num(v){ v = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? v : 0; }
+  function fmt(x){ return Math.round(x).toLocaleString('fr-BE'); }
+  PRE.forEach(function(p, i){ var o = document.createElement('option'); o.value = i; o.textContent = p[0]; pick.appendChild(o); });
+  function kwh(tr){ var q = tr.querySelectorAll('input'); return num(q[1].value) * num(q[2].value) * num(q[3].value) / 1000; }
+  function save(){ try { var rows = []; body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'); rows.push([q[0].value, q[1].value, q[2].value, q[3].value]); }); sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+  function calc(){
+    var tot = 0, n = 0;
+    body.querySelectorAll('tr').forEach(function(tr){ var k = kwh(tr); tr.querySelector('.k').textContent = fmt(k); tot += k; n++; });
+    document.getElementById('apcTot').textContent = n ? fmt(tot) : '–';
+    save();
+  }
+  function addRow(r){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="text" class="nm" maxlength="40"></td>' +
+      '<td><input type="text" inputmode="decimal" class="px" maxlength="6"></td>' +
+      '<td><input type="text" inputmode="decimal" class="px" maxlength="5"></td>' +
+      '<td><input type="text" inputmode="numeric" class="px" maxlength="3"></td>' +
+      '<td class="n k">0</td><td><button type="button" class="sec del" title="Retirer" aria-label="Retirer">✕</button></td>';
+    var q = tr.querySelectorAll('input'); for (var i = 0; i < 4; i++) q[i].value = r[i];
+    body.appendChild(tr); calc(); return tr;
+  }
+  document.getElementById('apcAdd').addEventListener('click', function(){
+    var p = PRE[+pick.value]; var tr = addRow([p[0], p[1] || '', p[2], p[3]]);
+    if (!p[1]) tr.querySelectorAll('input')[1].focus();
+  });
+  document.getElementById('apcClear').addEventListener('click', function(){ body.innerHTML = ''; calc(); });
+  body.addEventListener('input', calc);
+  body.addEventListener('click', function(e){ var b = e.target.closest('.del'); if (b){ b.closest('tr').remove(); calc(); } });
+  document.getElementById('apcCopy').addEventListener('click', function(){
+    var b = this, lines = [], tot = 0;
+    body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'), k = kwh(tr); if (!k) return; tot += k;
+      lines.push((q[0].value || 'Appareil') + ' : ' + q[1].value + ' W × ' + q[2].value + ' h/jour × ' + q[3].value + ' jours/an = ' + fmt(k) + ' kWh/an'); });
+    var t = lines.length ? lines.join('\n') + '\nTotal : ' + fmt(tot) + ' kWh/an' : '';
+    function done(ok){ b.textContent = ok ? 'Copié ✓' : (t ? 'Copie impossible' : 'Rien à copier'); setTimeout(function(){ b.textContent = 'Copier'; }, 1500); }
+    if (t && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(false); }); else done(false);
+  });
+  try { var s = JSON.parse(sessionStorage.getItem(KEY) || '[]'); s.forEach(addRow); } catch (e) {}
 })();
 </script>
 <script src="../visit.js" data-page="conso"></script>
