@@ -334,12 +334,14 @@
       <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
+      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
       </div>
       <div class="eg gaz"><div class="egt">🔥 Gaz</div>
+      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
@@ -696,7 +698,7 @@
   cpIn.addEventListener('input', function(){ cpIn.value = cpIn.value.replace(/\D/g, '').slice(0, 4); cptSave(); });
   idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
   // Dossier : 2e index (nuit) des EAN 1-2, contrat / acompte / date souhaités, e-invoice ; texte structuré à copier. Local seulement, jamais envoyé.
-  var idnIn = Array.prototype.slice.call(document.querySelectorAll('input.idn')), dosIn = Array.prototype.slice.call(document.querySelectorAll('input.dos')), gMeme = $('gMeme'), dosEinv = $('dosEinv');
+  var idnIn = Array.prototype.slice.call(document.querySelectorAll('input.idn')), dosIn = Array.prototype.slice.call(document.querySelectorAll('.dos')), gMeme = $('gMeme'), dosEinv = $('dosEinv');
   (lire('topo-idn', []) || []).forEach(function(v, k){ if (idnIn[k]) idnIn[k].value = v || ''; });
   var dosSv = lire('topo-dos', {}) || {};
   dosIn.forEach(function(el){ if (dosSv[el.dataset.k]) el.value = dosSv[el.dataset.k]; });
@@ -704,7 +706,7 @@
   function dosSave(){ var o = {gm: gMeme.checked}; dosIn.forEach(function(el){ o[el.dataset.k] = el.value; }); ecrire('topo-dos', o); ecrire('topo-idn', idnIn.map(function(x){ return x.value; })); }
   function gdMaj(){ $('gdate').closest('.dosl').style.display = gMeme.checked ? 'none' : ''; }
   idnIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); dosSave(); }); });
-  dosIn.forEach(function(el){ el.addEventListener('input', dosSave); });
+  dosIn.forEach(function(el){ el.addEventListener('input', dosSave); el.addEventListener('change', dosSave); });
   gMeme.addEventListener('change', function(){ gdMaj(); dosSave(); }); gdMaj();
   dosEinv.addEventListener('change', function(){ var e = $('einv'); if (e.checked !== dosEinv.checked) e.click(); });
   setInterval(function(){ var e = $('einv'); if (e && dosEinv.checked !== e.checked) dosEinv.checked = e.checked; }, 500);
@@ -714,12 +716,12 @@
     var o = [], cp = cpIn.value.trim(), ib = $('iban').value.trim();
     if (cp) o.push('Code postal : ' + cp);
     if (ib) o.push('Compte : ' + ib);
-    function bloc(titre, rangs, c, a, date){
-      var l = [];
+    function bloc(titre, rangs, c, a, date, sc){
+      var l = []; if (sc) l.push('Scénario : ' + sc);
       rangs.forEach(function(i){
         var e = idsIn[i + 1].value.trim(), cm = cptIn[i].value.trim(), ix = idxIn[i].value.trim(), nu = idnIn[i] ? idnIn[i].value.trim() : '';
         if (!(e || cm || ix || nu)) return;
-        if (e) l.push('EAN ' + (i + 1) + ' : ' + e); else l.push('EAN ' + (i + 1));
+        l.push(e ? 'EAN : ' + e : 'EAN');
         if (cm) l.push('Compteur : ' + cm);
         if (idnIn[i]){ if (ix) l.push('Index jour : ' + ix); if (nu) l.push('Index nuit : ' + nu); } else if (ix) l.push('Index : ' + ix);
       });
@@ -729,8 +731,8 @@
       if (l.length){ if (o.length) o.push(''); o.push(titre); o = o.concat(l); }
     }
     var de = dateFr(d.ed), dg = gMeme.checked ? (de ? 'identique à l\'électricité (' + de + ')' : '') : dateFr(d.gd);
-    bloc('⚡ ÉLECTRICITÉ', [0, 1], d.ec, d.ea, de);
-    bloc('🔥 GAZ', [2, 3], d.gc, d.ga, dg);
+    bloc('⚡ ÉLECTRICITÉ', [0, 1], d.ec, d.ea, de, d.es);
+    bloc('🔥 GAZ', [2, 3], d.gc, d.ga, dg, d.gs);
     if (o.length){ o.push(''); o.push('Facture e-invoice : ' + ($('einv').checked ? 'oui' : 'non')); }
     return o.join('\n');
   }
@@ -851,7 +853,7 @@
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); } catch (e) {}
-    gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
+    document.querySelectorAll('#idsBox select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
   $('bceGo').addEventListener('click', bceOuvrir);
@@ -1458,7 +1460,7 @@
     var ids = [];
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i < 2 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i < 2 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i < 2 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i < 2 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
