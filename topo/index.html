@@ -164,6 +164,19 @@
   .calc.ids .grdpan button.sec{padding:1px 8px;font-size:12px}
   .calc.ids input.cpt::placeholder{text-transform:none}
   .calc.ids input.idx{flex:0 1 110px}
+  .calc.ids .eg{border:2px solid;border-radius:10px;padding:2px 8px 8px;margin-top:8px}
+  .calc.ids .eg.elec{border-color:#f08a24;background:#fff8f0} .calc.ids .eg.gaz{border-color:#1f7fc4;background:#f2f8fe}
+  .calc.ids .egt{font-weight:800;font-size:12.5px;margin-top:5px} .calc.ids .eg.elec .egt{color:#b85f00} .calc.ids .eg.gaz .egt{color:#14609a}
+  .calc.ids input.idn{flex:0 1 110px}
+  .calc.ids input.dosa{flex:0 1 90px}
+  .calc.ids .dosc{flex:2 1 160px} .calc.ids .dosc input{flex:1 1 auto}
+  .calc.ids .dosl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;flex:1 1 auto}
+  .calc.ids .dosl input{flex:0 1 150px}
+  .calc.ids .dosa2{flex:0 1 auto}
+  .calc.ids .dosm{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  .calc.ids .dosm input{flex:0 0 auto;width:auto}
+  .calc.ids .dosf{margin-top:8px;justify-content:space-between}
+  .calc.ids .dosf .copier{flex:0 0 auto}
   .calc.ids input#codePostal{flex:0 1 160px}
   .calc.ids .idv{flex:1 1 100%;font-size:11.5px;font-weight:600;padding-left:4px}
   .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
@@ -320,11 +333,20 @@
       <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="idv" id="cpCommune"></span></div>
       <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 1"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 2"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 3"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 4"><span class="idv"></span></div>
-      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Effacer » (à côté de « Copier ») les retire.</div>
+      <div class="eg elec"><div class="egt">⚡ Électricité</div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
+      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
+      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
+      </div>
+      <div class="eg gaz"><div class="egt">🔥 Gaz</div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
+      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
+      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
+      </div>
+      <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés (l'option e-invoice suit la case de l'appel). « ❌ Effacer » (à côté de « Copier ») les retire.</div>
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
@@ -673,6 +695,51 @@
   idxIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); cptSave(); }); });
   cpIn.addEventListener('input', function(){ cpIn.value = cpIn.value.replace(/\D/g, '').slice(0, 4); cptSave(); });
   idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
+  // Dossier : 2e index (nuit) des EAN 1-2, contrat / acompte / date souhaités, e-invoice ; texte structuré à copier. Local seulement, jamais envoyé.
+  var idnIn = Array.prototype.slice.call(document.querySelectorAll('input.idn')), dosIn = Array.prototype.slice.call(document.querySelectorAll('input.dos')), gMeme = $('gMeme'), dosEinv = $('dosEinv');
+  (lire('topo-idn', []) || []).forEach(function(v, k){ if (idnIn[k]) idnIn[k].value = v || ''; });
+  var dosSv = lire('topo-dos', {}) || {};
+  dosIn.forEach(function(el){ if (dosSv[el.dataset.k]) el.value = dosSv[el.dataset.k]; });
+  if (dosSv.gm === false) gMeme.checked = false;
+  function dosSave(){ var o = {gm: gMeme.checked}; dosIn.forEach(function(el){ o[el.dataset.k] = el.value; }); ecrire('topo-dos', o); ecrire('topo-idn', idnIn.map(function(x){ return x.value; })); }
+  function gdMaj(){ $('gdate').closest('.dosl').style.display = gMeme.checked ? 'none' : ''; }
+  idnIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); dosSave(); }); });
+  dosIn.forEach(function(el){ el.addEventListener('input', dosSave); });
+  gMeme.addEventListener('change', function(){ gdMaj(); dosSave(); }); gdMaj();
+  dosEinv.addEventListener('change', function(){ var e = $('einv'); if (e.checked !== dosEinv.checked) e.click(); });
+  setInterval(function(){ var e = $('einv'); if (e && dosEinv.checked !== e.checked) dosEinv.checked = e.checked; }, 500);
+  function dateFr(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function dosTexte(){
+    var d = {}; dosIn.forEach(function(el){ d[el.dataset.k] = el.value.trim(); });
+    var o = [], cp = cpIn.value.trim(), ib = $('iban').value.trim();
+    if (cp) o.push('Code postal : ' + cp);
+    if (ib) o.push('Compte : ' + ib);
+    function bloc(titre, rangs, c, a, date){
+      var l = [];
+      rangs.forEach(function(i){
+        var e = idsIn[i + 1].value.trim(), cm = cptIn[i].value.trim(), ix = idxIn[i].value.trim(), nu = idnIn[i] ? idnIn[i].value.trim() : '';
+        if (!(e || cm || ix || nu)) return;
+        if (e) l.push('EAN ' + (i + 1) + ' : ' + e); else l.push('EAN ' + (i + 1));
+        if (cm) l.push('Compteur : ' + cm);
+        if (idnIn[i]){ if (ix) l.push('Index jour : ' + ix); if (nu) l.push('Index nuit : ' + nu); } else if (ix) l.push('Index : ' + ix);
+      });
+      if (c) l.push('Contrat souhaité : ' + c);
+      if (a) l.push('Acompte souhaité : ' + a + (/^[\d\s.,]+$/.test(a) ? ' €' : ''));
+      if (date) l.push('Début souhaité : ' + date);
+      if (l.length){ if (o.length) o.push(''); o.push(titre); o = o.concat(l); }
+    }
+    var de = dateFr(d.ed), dg = gMeme.checked ? (de ? 'identique à l\'électricité (' + de + ')' : '') : dateFr(d.gd);
+    bloc('⚡ ÉLECTRICITÉ', [0, 1], d.ec, d.ea, de);
+    bloc('🔥 GAZ', [2, 3], d.gc, d.ga, dg);
+    if (o.length){ o.push(''); o.push('Facture e-invoice : ' + ($('einv').checked ? 'oui' : 'non')); }
+    return o.join('\n');
+  }
+  $('dosCopy').addEventListener('click', function(){
+    var t = dosTexte(); if (!t){ if (typeof toast === 'function') toast('Rien à copier'); return; }
+    var ok = function(){ if (typeof toast === 'function') toast('Dossier copié !'); };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, function(){
+      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} ta.remove(); });
+  });
   document.querySelectorAll('.calc.ids .idcp').forEach(function(b){
     b.addEventListener('click', function(){
       var el = b.parentNode.querySelector('input'), t = el.id === 'iban' ? el.value.replace(/\s+/g, ' ').trim().toUpperCase() : el.value.replace(/\D/g, '');
@@ -782,9 +849,9 @@
   });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
-    document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
-    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); } catch (e) {}
-    idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
+    document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
+    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); } catch (e) {}
+    gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
   $('bceGo').addEventListener('click', bceOuvrir);
@@ -1391,7 +1458,7 @@
     var ids = [];
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? ' · Index : ' + ix.value.trim() : '')); } });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i < 2 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i < 2 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
