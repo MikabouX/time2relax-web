@@ -108,10 +108,12 @@
     body.cats-on #catBtn{background:var(--pri);color:#fff}
     #rcol{grid-column:2;grid-row:2/6;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding:0 10px 8px}
     #rcol[hidden]{display:none}
-    #rnote{flex:3 1 300px;display:flex;flex-direction:column;min-height:0}
+    #rnote{flex:1 1 200px;display:flex;flex-direction:column;min-height:0}
     #rnote .cpbox{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:0}
-    #rnote #cptxt{flex:1;min-height:240px;resize:none;font-size:15px}
-    #rtools{flex:1 0 130px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
+    #rnote #cptxt{flex:1;min-height:150px;resize:none;font-size:15px}
+    #rids{flex:0 0 auto}
+    #rids .calc.ids{margin:0}
+    #rtools{flex:1 0 90px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
     body:not(.cats-on) #zone,body:not(.cats-on) > .hint,body:not(.cats-on) > #sugg,body:not(.cats-on) > .add{display:none}
     body.cats-on #rcol{display:none}
   }
@@ -146,6 +148,7 @@
   .calc.ids .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
   .calc.ids .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
+  .calc.ids input.cpt{flex:0 1 120px}
   .calc.ids .idv{flex:1 1 100%;font-size:11.5px;font-weight:600;padding-left:4px}
   .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
   .calc.bce{border-top:2px solid var(--line);margin-top:10px;padding-top:8px}
@@ -288,13 +291,14 @@
         <label>TVAC 21 %<input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       </div>
     </div>
-    <div class="calc ids">
+    <span id="idsHome" hidden></span>
+    <div class="calc ids" id="idsBox">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Compte bancaire et codes EAN</span></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><span class="idv"></span></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés. « ❌ Effacer » (à côté de « Copier ») les retire.</div>
     </div>
     <div class="calc bce">
@@ -305,6 +309,7 @@
 </div>
 <div id="rcol" hidden>
   <div id="rnote"></div>
+  <div id="rids"></div>
   <div id="rtools" aria-label="Espace pour de nouveaux outils"><span>Espace réservé aux nouveaux outils</span></div>
 </div>
 <div id="zone"></div>
@@ -634,6 +639,9 @@
     if (sauve) ecrire('topo-ids', idsIn.map(function(el){ return el.value; }));
   }
   (lire('topo-ids', []) || []).forEach(function(v, k){ if (idsIn[k]) idsIn[k].value = v || ''; });
+  var cptIn = Array.prototype.slice.call(document.querySelectorAll('input.cpt'));
+  (lire('topo-cpt', []) || []).forEach(function(v, k){ if (cptIn[k]) cptIn[k].value = v || ''; });
+  cptIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .-]/g, ''); ecrire('topo-cpt', cptIn.map(function(x){ return x.value; })); }); });
   idsIn.forEach(function(el){ el.addEventListener('input', function(){ idsMaj(true); }); });
   document.querySelectorAll('.calc.ids .idcp').forEach(function(b){
     b.addEventListener('click', function(){
@@ -657,8 +665,8 @@
   });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
-    document.querySelectorAll('.total input[type=text], .total textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
-    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cli'); } catch (e) {}
+    document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
+    try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-cli'); } catch (e) {}
     idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
@@ -1259,7 +1267,7 @@
     if (qs.length){ l.push(''); l.push("Raisons d'appel :"); l = l.concat(qs); }
     var ids = [];
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim()); });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i]; ids.push('EAN ' + (i + 1) + ' : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '')); } });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
@@ -1318,11 +1326,11 @@
 <script>
 (function(){
   var mq = window.matchMedia('(min-width:780px)'), home = document.getElementById('cpHome'), box = document.getElementById('cpbox'),
-      rnote = document.getElementById('rnote'), rcol = document.getElementById('rcol'), btn = document.getElementById('catBtn');
+      rnote = document.getElementById('rnote'), ids = document.getElementById('idsBox'), idsHome = document.getElementById('idsHome'), rids = document.getElementById('rids'), rcol = document.getElementById('rcol'), btn = document.getElementById('catBtn');
   if (!home || !box || !rnote || !rcol || !btn) return;
   function place(){
-    if (mq.matches){ rnote.appendChild(box); rcol.hidden = false; btn.hidden = false; }
-    else { home.parentNode.insertBefore(box, home.nextSibling); rcol.hidden = true; btn.hidden = true; document.body.classList.remove('cats-on'); }
+    if (mq.matches){ rnote.appendChild(box); if (ids && rids) rids.appendChild(ids); rcol.hidden = false; btn.hidden = false; }
+    else { home.parentNode.insertBefore(box, home.nextSibling); if (ids && idsHome) idsHome.parentNode.insertBefore(ids, idsHome.nextSibling); rcol.hidden = true; btn.hidden = true; document.body.classList.remove('cats-on'); }
   }
   btn.addEventListener('click', function(){
     var on = document.body.classList.toggle('cats-on'); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
