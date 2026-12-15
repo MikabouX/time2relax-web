@@ -25,6 +25,13 @@
   main > *, .steps > *, .cols > *{min-width:0}
   .steps{display:grid;gap:22px}
   .step{border-radius:14px;padding:14px;background:#edf5f9;border:1px solid #d3e5ee}
+  .apcsum{margin:12px 0 4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+  .apcsum .as-t{font-weight:700;margin-bottom:6px}
+  .apcsum .as-r{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 12px}
+  .apcsum .as-r>div{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}
+  .apcsum .as-r b{font-size:20px;color:var(--ink)}
+  .apcsum .as-r i{font-style:normal;font-size:20px;font-weight:700;padding-bottom:2px}
+  .apcsum .as-r .tt b{color:var(--accent)}
   .step.apc{margin-top:14px}
   .step.apc .stephead .num{font-size:20px}
   .apctw{overflow-x:auto;margin-top:10px}
@@ -892,6 +899,7 @@
       <thead id="head"></thead>
       <tbody id="detail"></tbody>
     </table>
+    <div class="apcsum" id="apcSum" hidden></div>
 
     <details>
       <summary>Hypothèses et sources</summary>
@@ -1433,6 +1441,8 @@
       lines.push({label: 'Maison vide (visites)', e: vE - e, g: vG - g});
       e = vE; g = vG;
     }
+    var extra = input.extraE > 0 ? Math.round(input.extraE) : 0;   // supplément « appareils » : bloc séparé, hors tableau de détail
+    e += extra;
     if (input.pv && (input.kwc > 0 || input.prodKnown > 0)){
       // Production et injection connues (relevés) : elles remplacent l'estimation (kWc × 900, 30 % / 65 % autoconsommés).
       var prod = input.prodKnown > 0 ? Math.round(input.prodKnown) : r100(input.kwc * K.pvKwhKwc);
@@ -1449,7 +1459,7 @@
         solar = {mode: 'inj', prod: prod, auto: auto, reseau: e - auto, injecte: prod - auto};
       }
     }
-    return {e: e, g: g, lines: lines, solar: solar};
+    return {e: e, g: g, lines: lines, solar: solar, extra: extra};
   }
 
   function read(){
@@ -1859,6 +1869,7 @@
     applyPrices(en);
     render();
   }
+  document.addEventListener('apc', function(){ render(); });
   ['grdE', 'selE'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); }); });
   $('cE').addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); });
   ['grdG', 'selG', 'cG'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('g'); }); });
@@ -2165,6 +2176,8 @@
     $('knPRow').hidden = !(showE && inp.pv);
     inp.prodKnown = knP; inp.injKnown = knI;
     var P = prixUI(showE, showG);
+    var apcT = Math.max(0, Math.round(window.APC_TOT || 0));
+    inp.extraE = showE && knE === null ? apcT : 0;
     var r = compute(inp);
 
     // Consommation connue : elle seule compte. Elle est encadrée ; l'estimation reste visible en gris, à titre de comparaison
@@ -2172,7 +2185,7 @@
     document.getElementById('totE').textContent = fmt(knE !== null ? knE : r.e);
     document.getElementById('totG').textContent = fmt(knG !== null ? knG : r.g);
     $('boxE').classList.toggle('known', knE !== null); $('boxG').classList.toggle('known', knG !== null);
-    document.getElementById('totEsub').innerHTML = knE !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.e) + '</span>' : (r.solar ? 'kWh / an consommés au total' : 'kWh / an');
+    document.getElementById('totEsub').innerHTML = knE !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.e) + '</span>' : (r.solar ? 'kWh / an consommés au total' : 'kWh / an') + (r.extra ? '<span class="est">dont appareils : ' + fmt(r.extra) + '</span>' : '');
     $('totGsub').innerHTML = knG !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.g) + '</span>' : 'kWh / an';
     hubSync(showE, showG, knE !== null ? knE : r.e, knG !== null ? knG : r.g, knE, knG, $('knEN').value.trim() !== '');
 
@@ -2184,7 +2197,7 @@
     var rows = '';
     if (anyKn){
       rows += '<tr class="known-row"><td>Consommation connue<br><small>prix et acompte</small></td>' +
-        (showE ? '<td class="n">' + (knE !== null ? fmt(knE) : fmt(r.e) + '<br><small>(estimée)</small>') + '</td>' : '') +
+        (showE ? '<td class="n">' + (knE !== null ? fmt(knE) : fmt(r.e - r.extra) + '<br><small>(estimée)</small>') + '</td>' : '') +
         (showG ? '<td class="n">' + (knG !== null ? fmt(knG) : fmt(r.g) + '<br><small>(estimée)</small>') + '</td>' : '') + '</tr>' +
         '<tr class="sep-row"><td colspan="' + (1 + (showE ? 1 : 0) + (showG ? 1 : 0)) + '">Détail inactif : consommation connue</td></tr>';
     }
@@ -2193,8 +2206,14 @@
       if (k === 0) return '<tr>' + lbl + (showE ? dim('<td class="n">' + fmt(l.e) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(l.g) + '</td>', dG) : '') + '</tr>';
       return '<tr>' + lbl + (showE ? dim(cell(l.e), dE) : '') + (showG ? dim(cell(l.g), dG) : '') + '</tr>';
     }).join('');
-    rows += '<tr class="tot-row"><td' + (anyKn && (!showE || dE) && (!showG || dG) ? ' class="dim"' : '') + '>' + (anyKn ? 'Total estimé' : 'Total consommé') + '</td>' + (showE ? dim('<td class="n">' + fmt(r.e) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(r.g) + '</td>', dG) : '') + '</tr>';
+    rows += '<tr class="tot-row"><td' + (anyKn && (!showE || dE) && (!showG || dG) ? ' class="dim"' : '') + '>' + (anyKn ? 'Total estimé' : 'Total consommé') + '</td>' + (showE ? dim('<td class="n">' + fmt(r.e - r.extra) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(r.g) + '</td>', dG) : '') + '</tr>';
     document.getElementById('detail').innerHTML = rows;
+    var as = $('apcSum');   // bloc séparé : conso estimée + supplément appareils = total / an (électricité)
+    if (showE && apcT > 0 && knE === null){
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small></div><div class="as-r"><div><span>Conso estimée</span><b>' + fmt(r.e - r.extra) + '</b></div><i>+</i><div><span>Supplément appareils</span><b>' + fmt(r.extra) + '</b></div><i>=</i><div class="tt"><span>Total / an</span><b>' + fmt(r.e) + '</b> <small>kWh</small></div></div>'; as.hidden = false;
+    } else if (showE && apcT > 0){
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small></div><div class="hint">Consommation connue : les ' + fmt(apcT) + ' kWh d\'appareils ne sont pas ajoutés (ils sont déjà dans le compteur).</div>'; as.hidden = false;
+    } else { as.hidden = true; as.innerHTML = ''; }
 
     var s = document.getElementById('solar'), solarTxt = '';
     if (r.solar){
@@ -4178,6 +4197,7 @@
     var tot = 0, n = 0;
     body.querySelectorAll('tr').forEach(function(tr){ var k = kwh(tr); tr.querySelector('.k').textContent = fmt(k); tot += k; n++; });
     document.getElementById('apcTot').textContent = n ? fmt(tot) : '–';
+    window.APC_TOT = tot; document.dispatchEvent(new Event('apc'));
     save();
   }
   function addRow(r){
