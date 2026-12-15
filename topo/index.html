@@ -108,12 +108,12 @@
     body.cats-on #catBtn{background:var(--pri);color:#fff}
     #rcol{grid-column:2;grid-row:2/6;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding:0 10px 8px}
     #rcol[hidden]{display:none}
-    #rnote{flex:1 1 200px;display:flex;flex-direction:column;min-height:0}
-    #rnote .cpbox{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:0}
-    #rnote #cptxt{flex:1;min-height:150px;resize:none;font-size:15px}
+    #rnote{flex:0 0 auto;display:flex;flex-direction:column}
+    #rnote .cpbox{display:flex;flex-direction:column;margin-top:0}
+    #rnote #cptxt{height:190px;min-height:150px;resize:none;font-size:15px}
     #rids{flex:0 0 auto}
     #rids .calc.ids{margin:0}
-    #rtools{flex:1 0 90px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
+    #rtools{flex:1 0 70px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
     body:not(.cats-on) #zone,body:not(.cats-on) > .hint,body:not(.cats-on) > #sugg,body:not(.cats-on) > .add{display:none}
     body.cats-on #rcol{display:none}
   }
@@ -149,6 +149,17 @@
   .calc.ids .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .calc.ids input{flex:1 1 auto;min-width:0;font:inherit;font-size:14px;letter-spacing:.5px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px}
   .calc.ids input.cpt{flex:0 1 140px;text-transform:uppercase}
+  .calc.ids .ventes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px}
+  .calc.ids .ventes .vt{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+  .calc.ids .ventes .vt b{min-width:26px;text-align:center;font-size:18px}
+  .calc.ids .ventes .vb{padding:2px 10px;font-size:16px;line-height:1.2}
+  .calc.ids .grdbtn{flex:0 0 auto;font-size:15px;font-weight:800;padding:6px 18px;border-radius:8px;border:1.5px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer}
+  .calc.ids .grdbtn:disabled{opacity:.45;cursor:not-allowed}
+  .calc.ids .grdbtn.on{background:var(--pri);color:#fff}
+  .calc.ids .grdpan{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;margin-top:6px;font-size:13.5px;line-height:1.6}
+  .calc.ids .grdpan .gb{padding:4px 0;border-bottom:1px dashed var(--line)} .calc.ids .grdpan .gb:last-child{border-bottom:0}
+  .calc.ids .grdpan .op{font-weight:700;font-size:12px} .calc.ids .grdpan .op.y{color:#1f8a4c} .calc.ids .grdpan .op.n{color:#c0392b}
+  .calc.ids .grdpan button.sec{padding:1px 8px;font-size:12px}
   .calc.ids input.cpt::placeholder{text-transform:none}
   .calc.ids input.idx{flex:0 1 110px}
   .calc.ids input#codePostal{flex:0 1 160px}
@@ -296,8 +307,14 @@
     </div>
     <span id="idsHome" hidden></span>
     <div class="calc ids" id="idsBox">
-      <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
-      <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button></div>
+      <div class="ventes" id="ventes" aria-label="Ventes du jour">
+        <span class="ctt">💳 Ventes du jour</span>
+        <span class="vt">Dom <button type="button" class="sec vb" data-v="dom" data-d="-1" aria-label="Retirer une domiciliation">−</button><b id="vDom">0</b><button type="button" class="sec vb" data-v="dom" data-d="1" aria-label="Ajouter une domiciliation">+</button></span>
+        <span class="vt">HA <button type="button" class="sec vb" data-v="ha" data-d="-1" aria-label="Retirer un HA">−</button><b id="vHa">0</b><button type="button" class="sec vb" data-v="ha" data-d="1" aria-label="Ajouter un HA">+</button></span>
+      </div>
+      <div class="crow2" style="margin-top:6px"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
+      <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="idv" id="cpCommune"></span></div>
+      <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 1"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index du compteur de l'EAN 2"><span class="idv"></span></div>
@@ -660,6 +677,78 @@
     });
   });
   idsMaj(false);
+  // ---------- Ventes du jour (Dom / HA) : compteurs gardés sur cet ordinateur, jamais envoyés ----------
+  if (!S.ventes) S.ventes = {dom: 0, ha: 0};
+  function ventesMaj(){ $('vDom').textContent = S.ventes.dom; $('vHa').textContent = S.ventes.ha; }
+  $('ventes').addEventListener('click', function(e){
+    var b = e.target.closest('.vb'); if (!b) return;
+    var k = b.dataset.v; S.ventes[k] = Math.max(0, (+S.ventes[k] || 0) + (+b.dataset.d)); sauver(); ventesMaj();
+  });
+  ventesMaj();
+  // ---------- GRD : gestionnaire de réseau d'après le code postal (contacts, horaires, site) ----------
+  var GRD_TEL = {
+    ores:    {w: 'ores.be', h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 15 78 01', e: ['Panne', '078 78 78 00'], g: ['Odeur de gaz', '0800 87 087']},
+    resa:    {w: 'resa.be', h: 'lu-ve 8-18 h', o: [[1, 5, 8, 18]], c: '04 220 12 11', e: ['Panne', '04 263 18 80'], g: ['Odeur de gaz', '04 362 98 38']},
+    aieg:    {w: 'aieg.be', h: 'lu-ve 8-12 h, 13-16 h 30', o: [[1, 5, 8, 12], [1, 5, 13, 16.5]], c: '085 27 49 00'},
+    aiesh:   {w: 'aiesh.be', h: 'lu-ve 7 h 30-12 h 15, 13-15 h', o: [[1, 5, 7.5, 12.25], [1, 5, 13, 15]], c: '060 45 91 60', e: ['Panne', '060 41 10 10']},
+    rew:     {w: 'rew.be', h: 'lu-ve 8-12 h', o: [[1, 5, 8, 12]], c: '010 22 26 53'},
+    sibelga: {w: 'sibelga.be', h: 'lu-ve 8-17 h', o: [[1, 5, 8, 17]], c: '02 549 41 00', e: ['Panne', '02 274 40 66'], g: ['Odeur de gaz', '0800 19 400']},
+    fluvius: {w: 'fluvius.be', h: 'lu-ve 8-20 h, sa 9-13 h', o: [[1, 5, 8, 20], [6, 6, 9, 13]], c: '078 35 35 34', e: ['Panne', '078 35 35 00'], g: ['Odeur de gaz', '0800 65 065']}
+  };
+  var GRD_NOM = {ores: 'ORES', resa: 'RESA', aieg: 'AIEG', aiesh: 'AIESH', rew: 'REW', sibelga: 'Sibelga'};
+  function grdNom(c){ return GRD_NOM[c] || (/^fl-/.test(c) ? 'Fluvius ' + c.slice(3).replace(/(^|-)([a-z])/g, function(m, a, l){ return a + l.toUpperCase(); }) : c); }
+  function grdTel(n){ return '<a href="tel:+32' + n.replace(/\s/g, '').replace(/^0/, '') + '">' + esc(n) + '</a>'; }
+  function grdOuvert(t){
+    try {
+      var P = {}; new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Brussels', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).forEach(function(x){ P[x.type] = x.value; });
+      var d = {Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7}[P.weekday], h = +P.hour + (+P.minute) / 60;
+      return t.o.some(function(r){ return d >= r[0] && d <= r[1] && h >= r[2] && h < r[3]; });
+    } catch (e){ return null; }
+  }
+  function grdPhrase(t){ return 'via le ' + t.c.replace(' ', '/').replace(/ /g, '.') + ' ou www.' + t.w; }
+  var GRD = {cp: '', data: null, err: false, commune: '', seq: 0};
+  function grdDessin(){
+    var btn = $('grdBtn'), pan = $('grdPan'), d = GRD.data, codes = [];
+    if (d && d.connu) [['e', 'Électricité'], ['g', 'Gaz']].forEach(function(x){ (d[x[0]] || []).forEach(function(c){ var o = codes.filter(function(z){ return z.c === c; })[0]; if (o) o.en.push(x[1]); else codes.push({c: c, en: [x[1]]}); }); });
+    btn.disabled = !GRD.cp;
+    var noms = codes.map(function(z){ return grdNom(z.c); }).filter(function(n, i, a){ return a.indexOf(n) === i; });
+    btn.textContent = noms.length ? 'GRD · ' + noms.join(' / ') : 'GRD';
+    $('cpCommune').textContent = GRD.commune || '';
+    var h = '';
+    if (!GRD.cp) h = '';
+    else if (GRD.err) h = '<span class="ko">Recherche impossible (pas de connexion ?).</span>';
+    else if (!d) h = 'Recherche…';
+    else if (!d.connu) h = 'Code postal inconnu : gestionnaire non trouvé.';
+    else h = codes.map(function(z){
+      var t = GRD_TEL[/^fl-/.test(z.c) ? 'fluvius' : z.c], nom = grdNom(z.c);
+      var l = '<div class="gb"><b>' + esc(nom) + '</b> <span class="hint">' + z.en.join(' + ') + '</span>';
+      if (!t) return l + '<br><span class="hint">Pas de coordonnées enregistrées pour ce réseau.</span></div>';
+      var op = grdOuvert(t);
+      l += ' <span class="op ' + (op ? 'y' : 'n') + '">' + (op ? '● Ouvert' : '● Fermé') + '</span> <span class="hint">' + esc(t.h) + '</span>';
+      l += '<br>📞 ' + grdTel(t.c) + ' · <a href="https://www.' + t.w + '" target="_blank" rel="noopener">🌐 ' + t.w + '</a> <button type="button" class="sec" data-cpy="' + esc(grdPhrase(t)) + '" title="Copier : ' + esc(grdPhrase(t)) + '">📋 Phrase</button>';
+      [t.e, t.g].forEach(function(u, i){ if (u && z.en.indexOf(i ? 'Gaz' : 'Électricité') >= 0) l += '<br>' + (i ? '🔥 ' : '⚡ ') + esc(u[0]) + ' : ' + grdTel(u[1]); });
+      return l + '</div>';
+    }).join('');
+    pan.innerHTML = h;
+    if (!GRD.cp || !h){ pan.hidden = true; btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
+  }
+  function grdChercher(){
+    var v = cpIn.value.trim(), my = ++GRD.seq;
+    GRD.cp = /^\d{4}$/.test(v) ? v : ''; GRD.data = null; GRD.err = false; GRD.commune = '';
+    grdDessin(); if (!GRD.cp) return;
+    rpc('conso_cp_get', {p_code: +GRD.cp}).then(function(d){ if (my !== GRD.seq) return; GRD.data = d || {connu: false}; grdDessin(); }, function(){ if (my !== GRD.seq) return; GRD.err = true; grdDessin(); });
+    rpc('conso_cp_search', {p_q: GRD.cp}).then(function(l){ if (my !== GRD.seq) return; var x = l && l[0]; GRD.commune = x ? (x.nom || x.commune || '') : ''; $('cpCommune').textContent = GRD.commune; }, function(){});
+  }
+  $('grdBtn').addEventListener('click', function(){
+    var pan = $('grdPan'); if (!GRD.cp) return;
+    pan.hidden = !pan.hidden || !pan.innerHTML; this.classList.toggle('on', !pan.hidden); this.setAttribute('aria-expanded', pan.hidden ? 'false' : 'true');
+  });
+  $('grdPan').addEventListener('click', function(e){
+    var b = e.target.closest('[data-cpy]'); if (!b) return;
+    copierTexte(b.dataset.cpy).then(function(){ toast('Copié'); }, function(){ toast('Copie impossible'); });
+  });
+  cpIn.addEventListener('input', grdChercher);
+  grdChercher();
   // ---------- Numéro de client (BP ou CA) : gardé sur cet ordinateur, copiable ----------
   function cliMaj(sauve){
     var d = $('cliNum').value.replace(/\D/g, ''), n = d.length;
@@ -717,7 +806,7 @@
   }
   function nouveauJour(){
     var j = cleJour(new Date());
-    if (S.jour !== j){ S.jour = j; S.journal = []; S.appels = {}; S.appel = null; NOM_APPELANT = ''; sauver(); dessiner(); }
+    if (S.jour !== j){ S.jour = j; S.journal = []; S.appels = {}; S.appel = null; NOM_APPELANT = ''; S.ventes = {dom: 0, ha: 0}; sauver(); dessiner(); if (typeof ventesMaj === 'function') ventesMaj(); }
   }
 
   // ---------- Envois vers le serveur (file d'attente, rejouée si la connexion revient) ----------
@@ -982,6 +1071,8 @@
     var cases = [['dom', 'Dom'], ['ha', 'HA'], ['einv', 'e-invoice'], ['autre', 'Autre appelant']].filter(function(c){ return EXPO[c[0]]; })
       .map(function(c){ return c[1] + ' : ' + f(c[0]); });
     if (cases.length) out += '\n' + cases.join(' · ');
+    var vt = []; if (S.ventes && S.ventes.dom > 0) vt.push('Domiciliations vendues : ' + S.ventes.dom); if (S.ventes && S.ventes.ha > 0) vt.push('HA vendus : ' + S.ventes.ha);
+    if (vt.length) out += '\n' + vt.join(' · ');
     return out + (S.nom ? '\n\n' + S.nom : '');
   }
   function texteTout(){
