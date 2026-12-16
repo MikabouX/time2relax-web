@@ -118,9 +118,12 @@
       <label><input type="checkbox" id="excl"> + exclusif nuit</label>
     </div>
     <div class="row" id="capRow" hidden><span class="lbl">Tarif capacitaire</span><input type="text" inputmode="decimal" id="capKw" placeholder="2,5" style="width:70px"> <span class="hint">kW : moyenne des pointes mensuelles (sur la facture ou l'app Fluvius) ; minimum 2,5 kW</span></div>
-    <div class="row"><span class="lbl">Contrat signé en</span><select id="mois"></select></div>
-    <div class="row" hidden><span class="lbl"><span class="dot de"></span>Électricité</span><select id="ctE"></select></div>
-    <div class="row" hidden><span class="lbl"><span class="dot dg"></span>Gaz</span><select id="ctG"></select> <label><input type="checkbox" id="sameG" checked> même contrat</label></div>
+    <div class="row" hidden><span class="lbl"><span class="dot de"></span>Électricité</span><select id="ctE"></select> <label>signé en <select id="moisE"></select></label></div>
+    <div class="row" hidden><span class="lbl"><span class="dot dg"></span>Gaz</span><select id="ctG"></select> <label>signé en <select id="moisG"></select></label> <label><input type="checkbox" id="sameG" checked> même contrat</label></div>
+    <div class="row" id="resRow"><span class="lbl">Réseau et taxes</span>
+      <label><input type="checkbox" id="resLast" checked> les derniers en date</label>
+      <span id="resSel" hidden><label id="resELbl"><span class="dot de"></span>fiche de <select id="resE"></select></label> <label id="resGLbl"><span class="dot dg"></span>fiche de <select id="resG"></select></label></span>
+    </div>
     <div class="row"><span class="lbl"></span><span class="hint" id="vHint">Choisissez le contrat pour voir le détail des prix. La consommation vient de la barre du haut.</span></div>
     <div class="row noemb"><span class="lbl">Consommation de référence</span>
       <input type="number" id="refE" value="3500" min="0" step="100" style="width:100px"> <span class="hint">kWh élec.</span>
@@ -147,13 +150,19 @@
   function num(v){ return v === null || v === undefined ? null : +v; }
 
   var T = null, FQ = {f: [], ix: {}}, CPD = null, GRD = [], DET = [];
+  // Prix chargés par mois : TL = le plus récent. Chaque énergie a son mois de signature et son mois de réseau.
+  var TL = null, TC = {}, GTOUCH = false;
+  function use(m){ T = TC[m] || TL; }
+  function MOIS(en){ return $(en === 'e' ? 'moisE' : 'moisG').value; }
+  // Mois des coûts de réseau et taxes : le dernier en date (case cochée), sinon celui choisi ('' = pas encore choisi).
+  function RES(en){ return $('resLast').checked ? monthsR()[0] || '' : $(en === 'e' ? 'resE' : 'resG').value; }
   function SEG(){ return document.querySelector('input[name="seg"]:checked').value; }
   function DF(){ return SEG() === 'P' ? 1 : 1.06; }
   // Professionnel : montant TVAC en gris sous le HTVA (21 %, ou 6 % avec l'attestation d'usage privé).
   function TT(){ return TV6 ? 1.06 : 1.21; }
   function frT(v, d, sfx){ return SEG() === 'P' && typeof v === 'number' && !isNaN(v) ? ' <span class="tvg">(' + fr(v * TT(), d) + (sfx || '') + ')</span>' : ''; }
   function grdOf(code){ return GRD.filter(function(g){ return g.code === code; })[0] || null; }
-  function rowOf(type, en, cle, reg, seg){ return T.prix.filter(function(p){ return p.type === type && p.energie === en && p.cle === cle && p.region === reg && p.segment === seg; })[0] || null; }
+  function rowOf(type, en, cle, reg, seg, N){ return (N || T).prix.filter(function(p){ return p.type === type && p.energie === en && p.cle === cle && p.region === reg && p.segment === seg; })[0] || null; }
 
   // Valeur d'une tranche avec repli : tri-horaire → jour/nuit → simple.
   var FB = {k: ['prix_kwh'], j: ['prix_jour', 'prix_kwh'], n: ['prix_nuit', 'prix_kwh'], a: ['prix_t1', 'prix_jour', 'prix_kwh'], b: ['prix_t2', 'prix_nuit', 'prix_kwh'], c: ['prix_t3', 'prix_nuit', 'prix_kwh']};
@@ -166,15 +175,15 @@
   function hasEst(r){ return !!r && r.est_kwh !== null && r.est_kwh !== undefined; }
   var EST_NOTE = "Prix annuel estimé : moyenne attendue sur 12 mois, calculée par ENGIE avec l'indice annuel estimé (méthode de la Vlaamse Nutsregulator) et imprimée sur la carte. Indicatif : le prix facturé suit l'indice de chaque mois.";
   // Composantes d'un contrat (HTVA) : énergie, énergie verte, réseau, taxes.
-  function comps(en, cle, reg, grd, seg){
+  function comps(en, cle, reg, grd, seg, N){
     var E = rowOf('energie', en, cle, reg, seg); if (!E) return null;
     var soc = cle === 'Tarif social' || /_SOCIAL_/.test(E.doc || '');
     var vt = null;
     if (en === 'e' && !soc){ vt = E.vert_kwh !== null && E.vert_kwh !== undefined ? +E.vert_kwh : null;
       if (vt === null){ var any = T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0]; vt = any ? +any.vert_kwh : null; } }
-    var R = soc ? {prix_kwh: 0, fixe_an: 0} : (grd ? rowOf('reseau', en, grd, reg, '*') : null);
-    var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg === 'P' && TV6 ? 'R' : seg);
-    if (X && !soc && seg === 'P' && TV6){ var XP = rowOf('taxes', en, reg, reg, 'P'), Xm = {}; for (var kx in X) Xm[kx] = X[kx]; if (XP) Xm.fixe_an = XP.fixe_an; X = Xm; }   // accises d'un particulier, montants fixes régionaux du pro   // attestation d'usage non professionnel : accises d'un particulier
+    var R = soc ? {prix_kwh: 0, fixe_an: 0} : (grd ? rowOf('reseau', en, grd, reg, '*', N) : null);
+    var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg === 'P' && TV6 ? 'R' : seg, N);
+    if (X && !soc && seg === 'P' && TV6){ var XP = rowOf('taxes', en, reg, reg, 'P', N), Xm = {}; for (var kx in X) Xm[kx] = X[kx]; if (XP) Xm.fixe_an = XP.fixe_an; X = Xm; }   // accises d'un particulier, montants fixes régionaux du pro   // attestation d'usage non professionnel : accises d'un particulier
     var tri = en === 'e' && !!((E.prix_t1 !== null && E.prix_t1 !== undefined) || (R && R.prix_t1 !== null && R.prix_t1 !== undefined));
     var bi = en === 'e', T_ = en === 'e' ? (tri ? ['k', 'j', 'n', 'a', 'b', 'c'] : ['k', 'j', 'n']) : ['k'];
     var o = {E: E, R: R, X: X, soc: soc, cols: T_, en: {}, vt: {}, re: {}, tx: {}, tot: {}, fix: {}, est: hasEst(E) ? {} : null, estTot: {}};
@@ -279,11 +288,11 @@
   function detOf(en, reg, m, sg){ sg = sg || SEG(); var r = null; DET.forEach(function(d){ if (d.segment === sg && d.energie === en && d.region === reg && iso(d.mois) <= m) r = d; }); return r; }
   // Pro avec attestation d'usage privé (loi du 19/03/2023, FAQ SPF Finances) : accises fédérales par kWh d'un particulier
   // (cotisation sur l'énergie + droit d'accise spécial, liste de prix du mois, HTVA) ; montants fixes régionaux de la fiche pro.
-  function taxesParticulier(F, en, reg){
-    var X = T ? rowOf('taxes', en, reg, reg, 'R') : null; if (!X || X.prix_kwh === null || X.prix_kwh === undefined) return F;
+  function taxesParticulier(F, en, reg, rm){
+    var N = TC[rm] || TL, X = N ? rowOf('taxes', en, reg, reg, 'R', N) : null; if (!X || X.prix_kwh === null || X.prix_kwh === undefined) return F;
     F.kwh = [{name: 'Accises d\'un particulier', val: +X.prix_kwh, how: '', tv6: true}];
     F.groups = F.groups.filter(function(g){ return g.unit !== 'kwh'; });
-    F.tv6 = T.mois; return F;
+    F.tv6 = N.mois; return F;
   }
   function grdRow(tab, code){ return (tab || []).filter(function(r){ return r[0] === code; })[0] || null; }
   function tranches(lbl){
@@ -374,7 +383,7 @@
   function sectionR(en){
     var box = $(en === 'e' ? 'secE' : 'secG'), grd = $(en === 'e' ? 'grdE' : 'grdG').value, G = grdOf(grd);
     if (!GRD.length || !G){ box.hidden = true; box.innerHTML = ''; return ''; }
-    var reg = G.region, m = $('mois').value, ref = +$(en === 'e' ? 'refE' : 'refG').value || 0, lblE = en === 'e' ? 'Électricité' : 'Gaz';
+    var reg = G.region, m = MOIS(en), ref = +$(en === 'e' ? 'refE' : 'refG').value || 0, lblE = en === 'e' ? 'Électricité' : 'Gaz';
     var D = detOf(en, reg, m), F = D ? fiche(en, D, grd, ref) : null;
     var head = '<h2><span><span class="dot"></span>' + lblE + ' – ' + esc(G.nom) + ' (' + esc(reg) + ')</span><button type="button" class="btn" data-copy="' + en + '">Copier</button></h2>';
     if (!F){ box.hidden = false; box.innerHTML = head + '<p class="hint">Pas de fiche réseau encodée pour ce gestionnaire en ' + moisLbl(m) + '.</p>'; return ''; }
@@ -493,12 +502,12 @@
         CPD = {connu: true};
         fillGrd('e', d.grdE ? [d.grdE] : []); fillGrd('g', d.grdG ? [d.grdG] : []);
       }
-      if (segCh){ buildMonths(); show(); } else render();
+      if (segCh) buildMonths(); show();
       if (!d.grdE && !d.grdG){ $('secE').hidden = false; $('secE').innerHTML = '<p class="hint">Entrez un code postal dans la barre du haut pour voir tous les prix du gestionnaire de réseau.</p>'; upH(); }
     });
     document.addEventListener('click', function(e){
       var tr = e.target.closest && e.target.closest('tr[data-pick]'); if (!tr) return;
-      up({pick: {en: tr.dataset.en, cle: tr.dataset.pick, mois: $('mois').value}});
+      up({pick: {en: tr.dataset.en, cle: tr.dataset.pick, mois: MOIS(tr.dataset.en)}});
     });
     document.addEventListener('toggle', upH, true);
     if (window.ResizeObserver) new ResizeObserver(upH).observe(document.body);
@@ -549,16 +558,17 @@
       '\n- Fixe : 0 €/an ; pas de coûts de réseau ni de tarif prosumer' + (cost !== null ? '\n- ≈ ' + fr(cost, 0) + ' €/an pour ' + costLbl : '');
     return {html: h, txt: txt};
   }
-  function vigR(en, G, m, cle, ref){
-    if (cle === 'Tarif social' || (T && /_SOCIAL_/.test((rowOf('energie', en, cle, G.region, 'R') || {}).doc || ''))) return vigSocial(en, G, m, ref);
-    var TVA = SEG() === 'R' ? 1.06 : 1, reg = G.region, D = detOf(en, reg, m), F = D ? fiche(en, D, G.code, ref) : null, E = energy(en, cle, m, reg);
-    if (F && SEG() === 'P' && TV6) F = taxesParticulier(F, en, reg);
+  function vigR(en, G, m, rm, cle, ref){
+    if (cle === 'Tarif social' || (T && /_SOCIAL_/.test((rowOf('energie', en, cle, G.region, 'R') || {}).doc || ''))) return vigSocial(en, G, rm, ref);
+    var TVA = SEG() === 'R' ? 1.06 : 1, reg = G.region, D = detOf(en, reg, rm), F = D ? fiche(en, D, G.code, ref) : null, E = energy(en, cle, m, reg);
+    var DS = detOf(en, reg, m) || D;   // énergie verte : liée au contrat, donc au mois de signature
+    if (F && SEG() === 'P' && TV6) F = taxesParticulier(F, en, reg, rm);
     var TV = SEG() === 'P' ? [] : null;   // professionnel : TVAC en gris sous chaque montant
-    if (!F) return {html: '<p class="hint">Pas de fiche réseau encodée pour ' + esc(G.nom) + ' en ' + moisLbl(m) + '.</p>', txt: ''};
+    if (!F) return {html: '<p class="hint">Pas de fiche réseau encodée pour ' + esc(G.nom) + ' en ' + moisLbl(rm) + '.</p>', txt: ''};
     if (!E) return {html: '<p class="hint">Pas de prix pour ce contrat en ' + moisLbl(m) + '.</p>', txt: ''};
     var B = bandsFor(en, reg).filter(function(t){ return t !== 'x' || bandVal(E, 'x') !== null; });
     if (en === 'e' && CPT() === 'tri' && F.dist.a === undefined) B = B.map(function(t){ return t === 'a' ? 'j' : t === 'b' ? 'n' : t; }).filter(function(t){ return t !== 'c'; });
-    var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * TVA : F.vert) : null, trans = F.trans || 0, sk = kwhSupp(F);
+    var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * TVA : num(DS.data.v)) : null, trans = F.trans || 0, sk = kwhSupp(F);
     var dist = function(t){ return F.dist[t] !== undefined ? F.dist[t] : F.dist.k; };
     var en_ = B.map(function(t){ var v = E.miss ? null : bandVal(E, t); return v === null ? null : v * TVA; });
     var tot = B.map(function(t, i){ return en_[i] === null ? null : en_[i] + (vt || 0) + dist(t) + trans + sk; });
@@ -596,12 +606,14 @@
     h += '<p class="vn">' + esc(fm) + (/variable/i.test(fm) ? LX('indices') : '') + ' Réseau et taxes : fiche de ' + moisLbl(iso(D.mois)) + (F.tv6 ? ' ; attestation d\'usage privé : accises d\'un particulier' : '') + '.' + (url ? ' <a href="' + url + '" target="_blank" rel="noopener">Fiche PDF</a>' : '') + '</p>';
     if (F.pros !== null && en === 'e') h += '<p class="vn">Prosumer : ' + fr(F.pros, 2) + ' €/kVA/an.</p>';
     var txt = (en === 'e' ? 'Électricité' : 'Gaz') + ' – ' + cle + ' (signé en ' + moisLbl(m) + '), ' + G.nom + (TVA > 1 ? ', TVAC' : ', HTVA (TVA ' + (TV6 ? '6 %, attestation usage privé' : '21 %') + ' en plus)') + ' :\n' +
-      B.map(function(t, i){ return '- ' + BL[t] + ' : ' + fr(tot[i], 3) + ' c€/kWh (énergie ' + fr(en_[i], 3) + (vt ? ' + verte ' + fr(vt, 3) : '') + ' + distribution ' + fr(F.bandes ? F.bandes[F.bi].prop : dist(t), 3) + ' + transport ' + (F.transNote ? 'compris' : fr(trans, 3)) + ' + taxes ' + fr(sk, 3) + ')'; }).join('\n') +
+      B.map(function(t, i){ return '- ' + BL[t] + ' : ' + fr(tot[i], 3) + ' c€/kWh (énergie ' + fr(en_[i], 3) + (vt ? ' + verte ' + fr(vt, 3) : '') + ' + distribution ' + fr(F.bandes ? F.bandes[F.bi].prop : dist(t), 3) + ' + transport ' + (F.transNote ? 'compris' : fr(trans, 3)) + ' + taxes ' + fr(sk, 3) + ')'; }).join('\n') + '\n- Réseau et taxes : fiche de ' + moisLbl(iso(D.mois)) +
       '\n- Fixe : ' + fr(fixAll, 2) + ' €/an' + (cost !== null ? '\n- ≈ ' + fr(cost, 0) + ' €/an pour ' + costLbl : '') + (ecost !== null ? '\n- ≈ ' + fr(ecost, 0) + ' €/an au prix annuel estimé par ENGIE' : '');
     return {html: h, txt: txt};
   }
-  function vigP(en, G, cle, ref){
-    var o = comps(en, cle, G.region, G.code, 'P');
+  function vigP(en, G, cle, ref, rm){
+    // Vue regroupée : le réseau d'un autre mois n'existe que pour les mois encore en base.
+    if (rm !== iso(T.mois) && !TC[rm]) return {html: '<p class="hint">Pas de coûts de réseau de ' + moisLbl(rm) + ' pour ce contrat pro.</p>', txt: ''};
+    var o = comps(en, cle, G.region, G.code, 'P', TC[rm]);
     if (!o) return {html: '<p class="hint">Pas de prix pro pour ce contrat ce mois-ci.</p>', txt: ''};
     var B = bandsFor(en, G.region).filter(function(t){ return o.cols.indexOf(t) >= 0; }); if (!B.length) B = ['k'];
     var g = function(k){ return B.map(function(t){ return o[k][t]; }); };
@@ -614,10 +626,12 @@
     return {html: h, txt: txt};
   }
   function vignettes(){
-    var m = $('mois').value, seg = SEG(), out = [], txts = [];
+    var seg = SEG(), txts = [];
     ['e', 'g'].forEach(function(en){
       var box = $(en === 'e' ? 'secE' : 'secG'), G = grdOf($(en === 'e' ? 'grdE' : 'grdG').value), selId = en === 'e' ? 'ctE' : 'ctG';
-      var off = (EN === 'e' && en === 'g') || (EN === 'g' && en === 'e');
+      var off = (EN === 'e' && en === 'g') || (EN === 'g' && en === 'e'), m = MOIS(en), rm = RES(en);
+      use(m);
+      $(en === 'e' ? 'resELbl' : 'resGLbl').hidden = off;
       $(selId).closest('.row').hidden = off || !G;
       if (off || !G){ box.hidden = true; return; }
       var list = contractsR(en, m, G.region);
@@ -625,11 +639,14 @@
       if (en === 'g'){ var same = $('sameG').checked; var ok = same && $('ctE').value && list.indexOf($('ctE').value) >= 0; $('ctG').disabled = !!ok; if (ok) $('ctG').value = $('ctE').value; }
       var cle = $(selId).value, ref = +$(en === 'e' ? 'refE' : 'refG').value || 0, lbl = en === 'e' ? 'Électricité' : 'Gaz';
       if (!cle){ box.hidden = true; return; }
+      var titre = '<h2><span><span class="dot"></span>' + lbl + ' · ' + esc(cle) + '</span></h2>';
+      if (!rm){ box.innerHTML = titre + '<p class="note">Choisissez la fiche « Réseau et taxes » à utiliser (ou cochez « les derniers en date »).</p>'; box.hidden = false; return; }
       // Pros : détail des fiches quand la formule et la fiche réseau du mois sont encodées, sinon vue regroupée.
-      var r = seg === 'R' || (formOf(en, cle, m) && detOf(en, G.region, m)) ? vigR(en, G, m, cle, ref) : vigP(en, G, cle, ref);
-      box.innerHTML = '<h2><span><span class="dot"></span>' + lbl + ' · ' + esc(cle) + '</span></h2><p class="vn">' + esc(G.nom) + (G.region ? ' (' + esc(G.region) + ')' : '') + ' · ' + (en === 'e' && CPT() === 'bi' && REFJN[0] !== null && REFJN[0] !== undefined ? fr(REFJN[0], 0) + ' kWh jour + ' + fr(REFJN[1], 0) + ' kWh nuit' : fr(ref, 0) + ' kWh/an') + '</p>' + r.html;
+      var r = seg === 'R' || (formOf(en, cle, m) && detOf(en, G.region, rm)) ? vigR(en, G, m, rm, cle, ref) : vigP(en, G, cle, ref, rm);
+      box.innerHTML = titre + '<p class="vn">signé en ' + moisLbl(m) + ' · ' + esc(G.nom) + (G.region ? ' (' + esc(G.region) + ')' : '') + ' · ' + (en === 'e' && CPT() === 'bi' && REFJN[0] !== null && REFJN[0] !== undefined ? fr(REFJN[0], 0) + ' kWh jour + ' + fr(REFJN[1], 0) + ' kWh nuit' : fr(ref, 0) + ' kWh/an') + '</p>' + r.html;
       box.hidden = false; if (r.txt) txts.push(r.txt);
     });
+    T = TL;
     TXT.all = txts.join('\n\n');
     $('copyAll').hidden = !txts.length;
     $('vHint').hidden = !!txts.length;
@@ -694,20 +711,25 @@
   ['grdE', 'grdG', 'refE', 'refG'].forEach(function(id){ $(id).addEventListener('input', render); });
 
   function loadMonth(m){
-    return rpc('conso_prix_get', {p_mois: m}).then(function(d){ T = d; if (d.grd && d.grd.length) GRD = d.grd; });
+    return rpc('conso_prix_get', {p_mois: m}).then(function(d){ if (d.mois) TC[iso(d.mois)] = d; if (!m) T = TL = d; if (d.grd && d.grd.length) GRD = d.grd; });
   }
   function buildMonths(){
-    var sel = $('mois'), cur = sel.value, l = monthsR();
-    sel.innerHTML = l.map(function(x){ return '<option value="' + x + '">' + moisLbl(x) + '</option>'; }).join('');
-    sel.value = l.indexOf(cur) >= 0 ? cur : (l[0] || '');
+    var l = monthsR(), opts = l.map(function(x){ return '<option value="' + x + '">' + moisLbl(x) + '</option>'; }).join('');
+    ['moisE', 'moisG'].forEach(function(id){ var sel = $(id), cur = sel.value; sel.innerHTML = opts; sel.value = l.indexOf(cur) >= 0 ? cur : (l[0] || ''); });
+    ['resE', 'resG'].forEach(function(id){ var sel = $(id), cur = sel.value; sel.innerHTML = '<option value="">Choisir…</option>' + opts; sel.value = l.indexOf(cur) >= 0 ? cur : ''; });
   }
   function show(){
-    var m = $('mois').value, need = T && (T.mois_dispo || []).map(iso).indexOf(m) >= 0 && iso(T.mois) !== m;
-    (need ? loadMonth(m) : Promise.resolve()).then(render).catch(function(){ $('cpHint').textContent = 'Impossible de charger les prix pour le moment.'; });
+    var dispo = ((TL && TL.mois_dispo) || []).map(iso), todo = [MOIS('e'), MOIS('g'), RES('e'), RES('g')]
+      .filter(function(m, i, a){ return m && a.indexOf(m) === i && dispo.indexOf(m) >= 0 && !TC[m]; });
+    Promise.all(todo.map(loadMonth)).then(render).catch(function(){ $('cpHint').textContent = 'Impossible de charger les prix pour le moment.'; });
   }
-  $('mois').addEventListener('change', function(){ show(); upSet(); });
+  // Le gaz suit le mois de l'électricité tant qu'on ne l'a pas choisi soi-même.
+  $('moisE').addEventListener('change', function(){ if (!GTOUCH) $('moisG').value = this.value; show(); upSet(); });
+  $('moisG').addEventListener('change', function(){ GTOUCH = true; show(); upSet(); });
+  $('resLast').addEventListener('change', function(){ $('resSel').hidden = this.checked; show(); });
+  ['resE', 'resG'].forEach(function(id){ $(id).addEventListener('change', show); });
   // Choix faits ici → simulateur (coût et acompte, régularisation)
-  function upSet(){ up({set: {seg: SEG(), cpt: CPT(), ctE: $('ctE').value, ctG: $('ctG').value, same: $('sameG').checked, mois: $('mois').value}}); }
+  function upSet(){ up({set: {seg: SEG(), cpt: CPT(), ctE: $('ctE').value, ctG: $('ctG').value, same: $('sameG').checked, moisE: MOIS('e'), moisG: MOIS('g')}}); }
   document.querySelectorAll('input[name="cpt"]').forEach(function(r){ r.addEventListener('change', function(){ render(); upSet(); }); });
   $('capKw').addEventListener('input', render);
   ['excl', 'ctE', 'ctG', 'sameG'].forEach(function(id){ $(id).addEventListener('change', function(){ render(); upSet(); }); });

@@ -51,6 +51,8 @@ https://time2relax.app/conso-estimation-r8m3/ (page non référencée). Une seul
 6. Écrire avec `execute_sql` (récap à Michaël ; pour les pros il a donné son accord permanent).
 7. Indices : ENDEX101/ZTP101 du mois ; EPEXDAM/ZTPDAM connus en fin de mois (rappel le 1er).
 
+- Outil 2 (`prix/`) : mois de signature propre à chaque énergie (le gaz suit l'élec tant qu'on ne l'a pas choisi) ; « Réseau et taxes : les derniers en date » (coché) sinon fiche choisie par énergie ; énergie verte liée au mois de signature (16/12/2026).
+
 ## Pièges vécus
 - Les archives ENGIE (mois passés) refusent tout lien direct (401, anti-robot) : pas de liens d'archives
   dans l'outil, Michaël télécharge à la main sur engie.be. Ne jamais contourner.

@@ -32,6 +32,26 @@
   main > *, .steps > *, .cols > *{min-width:0}
   .steps{display:grid;gap:22px}
   .step{border-radius:14px;padding:14px;background:#edf5f9;border:1px solid #d3e5ee}
+  .apcsum{margin:12px 0 4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+  .apcsum .as-t{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .apcsum .apcdel{margin-left:auto;padding:2px 10px;font-size:12px}
+  .apcsum .as-r{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 12px}
+  .apcsum .as-r>div{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}
+  .apcsum .as-r b{font-size:20px;color:var(--ink)}
+  .apcsum .as-r i{font-style:normal;font-size:20px;font-weight:700;padding-bottom:2px}
+  .apcsum .as-r .tt b{color:var(--accent)}
+  .step.apc{margin-top:14px}
+  .step.apc .stephead .num{font-size:20px}
+  .apctw{overflow-x:auto;margin-top:10px}
+  table.apct{width:100%;border-collapse:collapse;font-size:14px}
+  table.apct th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.apct td{padding:5px 6px;border-bottom:1px solid var(--line)}
+  table.apct td.n,table.apct th:nth-child(n+2){text-align:right}
+  table.apct td input.px{width:72px}
+  table.apct td input.nm{width:100%;min-width:130px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px}
+  table.apct tfoot td{border-bottom:0;padding-top:8px}
+  table.apct button.del{padding:2px 8px;line-height:1.2}
+  @media (max-width:600px){table.apct td input.px{width:58px}}
   .step.prix{background:linear-gradient(135deg,#fef3ea 0%,#f6f5f4 50%,#e6f5fc 100%);border-color:#e3dfdb}
   .step.regul{background:#ecf6f3;border-color:#cfe6df}
   .step.regul .stephead .num{background:#23897d}
@@ -260,8 +280,8 @@
   .grdbtn{font:inherit;font-size:13px;font-weight:650;padding:5px 10px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;white-space:nowrap}
   .grdbtn:disabled{opacity:.4;cursor:default}
   .segpp{flex:0 0 auto}
-  .hubcp .calw{margin-left:auto;position:relative;flex:0 1 auto;min-width:0}
-  .hubcp .calw + .segpp{margin-left:0 !important}
+  header .calw{position:relative;flex:0 1 auto;min-width:0}
+  header .calbtn{max-width:min(440px,46vw)}
   .calbtn{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;white-space:nowrap;max-width:440px;overflow:hidden;text-overflow:ellipsis;color:#1d2733}
   .calbtn b{color:var(--accent)} .calbtn .cfin{color:#7a3e00;font-weight:700}
   .calbtn .chr{font-weight:800;font-variant-numeric:tabular-nums;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
@@ -281,7 +301,7 @@
   .calal{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:600;flex-wrap:wrap}
   .calal input[type=number]{width:52px !important;margin:0 !important;padding:3px 5px !important;text-align:center}
   .hub .hubcp .cpbox{flex:0 1 260px}
-  .hubcp:not(:has(.cpgrd:not(:empty))) .segpp{margin-left:auto}
+  .hubcp .segpp{margin-left:auto}
   .seg2.segpp button{font-size:13px;padding:5px 12px;font-weight:650}
   .tva6{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
   .tva6[hidden]{display:none}
@@ -459,6 +479,7 @@
   .topopan{padding-bottom:0;gap:6px;overflow:hidden;width:min(1280px,96vw)} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
   .toolsbtn{white-space:nowrap}
   @media (max-width:560px){ #topoBtn .lgx{display:none} }
+  @media (max-width:600px){ header{gap:8px} header .calw{position:static} header .calbtn{max-width:27vw} header .calpop{position:fixed;left:8px;right:8px;width:auto;top:calc(var(--hh,56px) + 4px)} }
   .drawer .hubcp{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .t2rlink{display:block;text-align:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--accent);font-weight:650;text-decoration:none}
   .t2rlink:hover{text-decoration:underline}
@@ -533,6 +554,7 @@
 <header>
   <button type="button" class="rstbtn" id="reset" title="Tout recommencer" aria-label="Tout recommencer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
+  <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button type="button" class="toolsbtn" id="topoBtn" aria-controls="topoPan" aria-expanded="false" title="Encoder la raison de l'appel (Topo)">＋ Log<span class="lgx"> raison d'appel</span></button>
   <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
 </header>
@@ -669,8 +691,7 @@
       <button type="button" class="grdbtn" id="grdBtn" title="Téléphones, heures d'ouverture, mois du décompte">GRD ›</button><button type="button" class="grdbtn" id="engieBtn" title="ENGIE : compte, adresse, téléphone, guichets bpost">ENGIE ›</button>
       <span class="cpcity" id="cpCity"></span>
       <span class="cpgrd" id="cpGrd"></span>
-      <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button>
-        <div class="calpop" id="calPop" hidden></div></span><span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
+      <span class="seg2 segpp" role="group" aria-label="Type de client"><button type="button" data-seg="R">Privé</button><button type="button" data-seg="P">Professionnel</button></span>
       <label class="tva6" id="tva6Row" hidden title="Client professionnel avec une attestation sur l'honneur d'usage non professionnel : TVA 6 % et accises d'un particulier."><input type="checkbox" id="tva6"> TVA 6 %</label><button type="button" class="tva6i" id="tva6Btn" hidden aria-expanded="false" aria-controls="tva6Info">attestation usage privé ⓘ</button>
       <div class="tva6pop" id="tva6Info" hidden>
         <b>Déclaration sur l'honneur : usage essentiellement non professionnel</b>
@@ -925,6 +946,7 @@
       <thead id="head"></thead>
       <tbody id="detail"></tbody>
     </table>
+    <div class="apcsum" id="apcSum" hidden></div>
 
     <details>
       <summary>Hypothèses et sources</summary>
@@ -943,6 +965,33 @@
       </ul>
     </details>
       </div>
+    </div>
+  </section>
+  <section class="step apc" data-zone="est" aria-label="Consommation des appareils">
+    <div class="stephead"><span class="num">+</span><div><h2>Consommation des appareils</h2><p>Puissance × heures par jour × jours par an ÷ 1 000 = kWh par an</p></div></div>
+    <div class="card">
+      <div class="row"><label for="apcPick" class="clbl">Ajouter</label>
+        <select id="apcPick"></select>
+        <button type="button" id="apcAdd">Ajouter l'appareil</button>
+        <button type="button" class="sec" id="apcClear" title="Retire tous les appareils et leur supplément du total">🗑 Supprimer les estimations appareils</button></div>
+      <div class="apctw"><table class="apct">
+        <thead><tr><th>Appareil</th><th>Puissance (W)</th><th>Heures / jour</th><th>Jours / an</th><th>kWh / an</th><th></th></tr></thead>
+        <tbody id="apcBody"></tbody>
+        <tfoot><tr><td colspan="4"><b>Total</b></td><td class="n"><b id="apcTot">–</b></td><td></td></tr></tfoot>
+      </table></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="sec" id="apcCopy">Copier</button>
+        <span class="hint" id="apcHint">Ajoute un appareil, ou « Autre appareil » pour saisir la puissance de sa plaque.</span></div>
+      <details>
+        <summary>Mode d'emploi et sources</summary>
+        <ul>
+          <li>Puissance : en watts, sur la plaque de l'appareil, l'étiquette énergie ou le mode d'emploi. Si elle est donnée en kW, multiplier par 1 000.</li>
+          <li>Appareils à fonctionnement intermittent (frigo, congélateur, chauffe-eau…) : compter les heures réelles de fonctionnement du compresseur ou de la résistance, pas 24 h. Un frigo-congélateur de 100 W compte en moyenne 8 h par jour.</li>
+          <li>Pompe à chaleur : utiliser la puissance électrique absorbée (puissance de chauffe ÷ COP), pas la puissance de chauffe.</li>
+          <li>Les valeurs préremplies sont indicatives (ordres de grandeur courants) : les remplacer par celles de l'appareil du client. Aperçu de la méthode : Energuide, « Comment calculer la consommation d'un appareil électrique ».</li>
+          <li>La veille n'est pas comptée : l'ajouter comme un appareil à part (puissance de veille en W, 24 h par jour).</li>
+        </ul>
+      </details>
     </div>
   </section>
 
@@ -1439,6 +1488,8 @@
       lines.push({label: 'Maison vide (visites)', e: vE - e, g: vG - g});
       e = vE; g = vG;
     }
+    var extra = input.extraE > 0 ? Math.round(input.extraE) : 0;   // supplément « appareils » : bloc séparé, hors tableau de détail
+    e += extra;
     if (input.pv && (input.kwc > 0 || input.prodKnown > 0)){
       // Production et injection connues (relevés) : elles remplacent l'estimation (kWc × 900, 30 % / 65 % autoconsommés).
       var prod = input.prodKnown > 0 ? Math.round(input.prodKnown) : r100(input.kwc * K.pvKwhKwc);
@@ -1455,7 +1506,7 @@
         solar = {mode: 'inj', prod: prod, auto: auto, reseau: e - auto, injecte: prod - auto};
       }
     }
-    return {e: e, g: g, lines: lines, solar: solar};
+    return {e: e, g: g, lines: lines, solar: solar, extra: extra};
   }
 
   function read(){
@@ -1865,6 +1916,8 @@
     applyPrices(en);
     render();
   }
+  document.addEventListener('apc', function(){ render(); });
+  $('apcSum').addEventListener('click', function(e){ if (e.target.closest('.apcdel')) $('apcClear').click(); });
   ['grdE', 'selE'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); }); });
   $('cE').addEventListener('change', function(e){ e.stopPropagation(); onPick('e'); });
   ['grdG', 'selG', 'cG'].forEach(function(id){ $(id).addEventListener('change', function(e){ e.stopPropagation(); onPick('g'); }); });
@@ -2171,6 +2224,8 @@
     $('knPRow').hidden = !(showE && inp.pv);
     inp.prodKnown = knP; inp.injKnown = knI;
     var P = prixUI(showE, showG);
+    var apcT = Math.max(0, Math.round(window.APC_TOT || 0));
+    inp.extraE = showE && knE === null ? apcT : 0;
     var r = compute(inp);
 
     // Consommation connue : elle seule compte. Elle est encadrée ; l'estimation reste visible en gris, à titre de comparaison
@@ -2178,7 +2233,7 @@
     document.getElementById('totE').textContent = fmt(knE !== null ? knE : r.e);
     document.getElementById('totG').textContent = fmt(knG !== null ? knG : r.g);
     $('boxE').classList.toggle('known', knE !== null); $('boxG').classList.toggle('known', knG !== null);
-    document.getElementById('totEsub').innerHTML = knE !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.e) + '</span>' : (r.solar ? 'kWh / an consommés au total' : 'kWh / an');
+    document.getElementById('totEsub').innerHTML = knE !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.e) + '</span>' : (r.solar ? 'kWh / an consommés au total' : 'kWh / an') + (r.extra ? '<span class="est">dont appareils : ' + fmt(r.extra) + '</span>' : '');
     $('totGsub').innerHTML = knG !== null ? 'kWh / an · <b>consommation connue</b><span class="est">estimation sans lien : ' + fmt(r.g) + '</span>' : 'kWh / an';
     hubSync(showE, showG, knE !== null ? knE : r.e, knG !== null ? knG : r.g, knE, knG, $('knEN').value.trim() !== '');
 
@@ -2190,7 +2245,7 @@
     var rows = '';
     if (anyKn){
       rows += '<tr class="known-row"><td>Consommation connue<br><small>prix et acompte</small></td>' +
-        (showE ? '<td class="n">' + (knE !== null ? fmt(knE) : fmt(r.e) + '<br><small>(estimée)</small>') + '</td>' : '') +
+        (showE ? '<td class="n">' + (knE !== null ? fmt(knE) : fmt(r.e - r.extra) + '<br><small>(estimée)</small>') + '</td>' : '') +
         (showG ? '<td class="n">' + (knG !== null ? fmt(knG) : fmt(r.g) + '<br><small>(estimée)</small>') + '</td>' : '') + '</tr>' +
         '<tr class="sep-row"><td colspan="' + (1 + (showE ? 1 : 0) + (showG ? 1 : 0)) + '">Détail inactif : consommation connue</td></tr>';
     }
@@ -2199,8 +2254,14 @@
       if (k === 0) return '<tr>' + lbl + (showE ? dim('<td class="n">' + fmt(l.e) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(l.g) + '</td>', dG) : '') + '</tr>';
       return '<tr>' + lbl + (showE ? dim(cell(l.e), dE) : '') + (showG ? dim(cell(l.g), dG) : '') + '</tr>';
     }).join('');
-    rows += '<tr class="tot-row"><td' + (anyKn && (!showE || dE) && (!showG || dG) ? ' class="dim"' : '') + '>' + (anyKn ? 'Total estimé' : 'Total consommé') + '</td>' + (showE ? dim('<td class="n">' + fmt(r.e) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(r.g) + '</td>', dG) : '') + '</tr>';
+    rows += '<tr class="tot-row"><td' + (anyKn && (!showE || dE) && (!showG || dG) ? ' class="dim"' : '') + '>' + (anyKn ? 'Total estimé' : 'Total consommé') + '</td>' + (showE ? dim('<td class="n">' + fmt(r.e - r.extra) + '</td>', dE) : '') + (showG ? dim('<td class="n">' + fmt(r.g) + '</td>', dG) : '') + '</tr>';
     document.getElementById('detail').innerHTML = rows;
+    var as = $('apcSum');   // bloc séparé : conso estimée + supplément appareils = total / an (électricité)
+    if (showE && apcT > 0 && knE === null){
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small> <button type="button" class="sec apcdel" title="Retire tous les appareils et leur supplément du total">🗑 Supprimer</button></div><div class="as-r"><div><span>Conso estimée</span><b>' + fmt(r.e - r.extra) + '</b></div><i>+</i><div><span>Supplément appareils</span><b>' + fmt(r.extra) + '</b></div><i>=</i><div class="tt"><span>Total / an</span><b>' + fmt(r.e) + '</b> <small>kWh</small></div></div>'; as.hidden = false;
+    } else if (showE && apcT > 0){
+      as.innerHTML = '<div class="as-t">Avec les appareils <small>(électricité)</small> <button type="button" class="sec apcdel" title="Retire tous les appareils">🗑 Supprimer</button></div><div class="hint">Consommation connue : les ' + fmt(apcT) + ' kWh d\'appareils ne sont pas ajoutés (ils sont déjà dans le compteur).</div>'; as.hidden = false;
+    } else { as.hidden = true; as.innerHTML = ''; }
 
     var s = document.getElementById('solar'), solarTxt = '';
     if (r.solar){
@@ -3319,7 +3380,7 @@
       var rc = document.querySelector('input[name="cpt"][value="' + S.cpt + '"]');
       if (rc && !rc.checked){ rc.checked = true; rc.dispatchEvent(new Event('change', {bubbles: true})); }
       if (S.same !== undefined && $('same').checked !== S.same){ $('same').checked = S.same; $('same').dispatchEvent(new Event('change', {bubbles: true})); }
-      [['e', S.ctE], ['g', S.ctG]].forEach(function(x){ if (x[1]) d.pick = null, pickCt(x[0], x[1], S.mois); });
+      [['e', S.ctE], ['g', S.ctG]].forEach(function(x){ if (x[1]) d.pick = null, pickCt(x[0], x[1], x[0] === 'e' ? S.moisE : S.moisG); });
       return;
     }
     if (d.pick){   // contrat choisi dans le tableau des prix → coût et acompte, et contrat de la régularisation
@@ -3334,10 +3395,12 @@
   });
   function pickCt(en, cle, mois){
     var sel = $(en === 'e' ? 'selE' : 'selG');
-    if (sel.value === cle || !Array.prototype.some.call(sel.options, function(o){ return o.value === cle; })) return;
+    if (!Array.prototype.some.call(sel.options, function(o){ return o.value === cle; })) return;
+    function sign(){ var sg = $(en === 'e' ? 'rgSigE' : 'rgSigG'); if (mois && sg.value !== mois && Array.prototype.some.call(sg.options, function(o){ return o.value === mois; })){ sg.value = mois; render(); } }
+    if (sel.value === cle){ sign(); return; }   // même contrat : seul le mois de signature a pu changer
     if (en === 'g' && $('same').checked && $('selE').value !== cle){ $('same').checked = false; $('same').dispatchEvent(new Event('change', {bubbles: true})); }
     sel.value = cle; sel.dispatchEvent(new Event('change', {bubbles: true}));
-    setTimeout(function(){ var sg = $(en === 'e' ? 'rgSigE' : 'rgSigG'); if (mois && Array.prototype.some.call(sg.options, function(o){ return o.value === mois; })){ sg.value = mois; render(); } }, 0);
+    setTimeout(sign, 0);
   }
   // Concurrence : même page qu'avant, affichée sous les boutons ; rechargée seulement si le contexte (client, région, réseau, kWh) change.
   var CONC_Q = 'seg=R', CONC_T = 0;   // rechargement différé pendant la frappe
@@ -4161,6 +4224,58 @@
   buildTable('e'); buildTable('g');
   render();
   loadMonth(null);
+})();
+</script>
+<script>
+(function(){
+  // Outil « Consommation des appareils » : kWh/an = W × h/jour × jours/an ÷ 1 000 (méthode Energuide). Valeurs indicatives, modifiables.
+  var PRE = [
+    ['Ampoule LED', 6, 3, 330], ['Aspirateur', 600, 2, 52], ['Réfrigérateur-congélateur', 100, 8, 365],
+    ['Congélateur', 80, 8, 365], ['Télévision', 100, 4, 365], ['Ordinateur portable', 50, 4, 300],
+    ['Lave-linge', 500, 1, 200], ['Lave-vaisselle', 1000, 1, 250], ['Sèche-linge à condensation', 2000, 1.5, 100],
+    ['Four électrique', 2000, 0.7, 200], ['Plaques de cuisson', 2000, 1, 300], ['Bouilloire', 2000, 0.25, 365],
+    ['Pompe à chaleur (puissance électrique)', 2300, 7.2, 210], ['Autre appareil', 0, 1, 365]
+  ];
+  var body = document.getElementById('apcBody'), pick = document.getElementById('apcPick'); if (!body || !pick) return;
+  var KEY = 'conso.apc.v1';
+  function num(v){ v = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? v : 0; }
+  function fmt(x){ return Math.round(x).toLocaleString('fr-BE'); }
+  PRE.forEach(function(p, i){ var o = document.createElement('option'); o.value = i; o.textContent = p[0]; pick.appendChild(o); });
+  function kwh(tr){ var q = tr.querySelectorAll('input'); return num(q[1].value) * num(q[2].value) * num(q[3].value) / 1000; }
+  function save(){ try { var rows = []; body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'); rows.push([q[0].value, q[1].value, q[2].value, q[3].value]); }); sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+  function calc(){
+    var tot = 0, n = 0;
+    body.querySelectorAll('tr').forEach(function(tr){ var k = kwh(tr); tr.querySelector('.k').textContent = fmt(k); tot += k; n++; });
+    document.getElementById('apcTot').textContent = n ? fmt(tot) : '–';
+    window.APC_TOT = tot; document.dispatchEvent(new Event('apc'));
+    save();
+  }
+  function addRow(r){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="text" class="nm" maxlength="40"></td>' +
+      '<td><input type="text" inputmode="decimal" class="px" maxlength="6"></td>' +
+      '<td><input type="text" inputmode="decimal" class="px" maxlength="5"></td>' +
+      '<td><input type="text" inputmode="numeric" class="px" maxlength="3"></td>' +
+      '<td class="n k">0</td><td><button type="button" class="sec del" title="Retirer" aria-label="Retirer">✕</button></td>';
+    var q = tr.querySelectorAll('input'); for (var i = 0; i < 4; i++) q[i].value = r[i];
+    body.appendChild(tr); calc(); return tr;
+  }
+  document.getElementById('apcAdd').addEventListener('click', function(){
+    var p = PRE[+pick.value]; var tr = addRow([p[0], p[1] || '', p[2], p[3]]);
+    if (!p[1]) tr.querySelectorAll('input')[1].focus();
+  });
+  document.getElementById('apcClear').addEventListener('click', function(){ body.innerHTML = ''; calc(); });
+  body.addEventListener('input', calc);
+  body.addEventListener('click', function(e){ var b = e.target.closest('.del'); if (b){ b.closest('tr').remove(); calc(); } });
+  document.getElementById('apcCopy').addEventListener('click', function(){
+    var b = this, lines = [], tot = 0;
+    body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'), k = kwh(tr); if (!k) return; tot += k;
+      lines.push((q[0].value || 'Appareil') + ' : ' + q[1].value + ' W × ' + q[2].value + ' h/jour × ' + q[3].value + ' jours/an = ' + fmt(k) + ' kWh/an'); });
+    var t = lines.length ? lines.join('\n') + '\nTotal : ' + fmt(tot) + ' kWh/an' : '';
+    function done(ok){ b.textContent = ok ? 'Copié ✓' : (t ? 'Copie impossible' : 'Rien à copier'); setTimeout(function(){ b.textContent = 'Copier'; }, 1500); }
+    if (t && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(false); }); else done(false);
+  });
+  try { var s = JSON.parse(sessionStorage.getItem(KEY) || '[]'); s.forEach(addRow); } catch (e) {}
 })();
 </script>
 <script src="../visit.js" data-page="prix-mobile"></script>
