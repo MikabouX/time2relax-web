@@ -690,6 +690,7 @@
       <button type="button" class="zbtn zcreg" data-zone="creg" role="tab">🏛️ CREG</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
+      <button type="button" class="newsbtn" id="newsBtn" hidden>🆕 Nouveautés</button>
     </div>
   </section>
   <section class="step" data-zone="est" aria-label="Estimation de la consommation">
@@ -4234,5 +4235,48 @@
 })();
 </script>
 <script src="../visit.js" data-page="conso"></script>
+<dialog id="newsDlg" aria-labelledby="newsH">
+  <div class="newstop"><h2 id="newsH">🆕 Nouveautés</h2><button type="button" id="newsX" aria-label="Fermer">✕</button></div>
+  <div class="newsgrid">
+    <div class="newsbox">
+      <h3>Coûts de réseau 2027 <small>(à titre informatif)</small></h3>
+      <ul>
+        <li><b>Wallonie, ORES</b> : élec +38 €/an (+11 %), gaz +38 €/an (+8 %), pour un ménage type. <a href="https://www.cwape.be/documents-recents/tarifs-de-distribution-de-ores-une-evolution-la-hausse" target="_blank" rel="noopener">CWaPE</a></li>
+        <li><b>Wallonie, RESA, AIEG, AIESH</b> : grilles électricité 2027 publiées, effet pas encore calculé.</li>
+        <li><b>Flandre</b> : tarifs approuvés, élec environ +35 €/an, gaz environ −9 €/an (ménage moyen). <a href="https://ecotips.org/nettarieven-2027-elektriciteit-aardgas/" target="_blank" rel="noopener">source</a></li>
+        <li><b>Bruxelles</b> et <b>transport en Wallonie</b> : pas encore vérifiés.</li>
+      </ul>
+      <p class="hint">Le simulateur calcule toujours avec les coûts de réseau des cartes actuelles. Ceux de 2027 viendront avec les cartes ENGIE de janvier.</p>
+    </div>
+    <div class="newsbox">
+      <h3>Tarif social T1 2027</h3>
+      <p>Les tarifs de la CREG pour le 1er trimestre 2027 sont disponibles, pour information.</p>
+      <button type="button" class="newsgo" id="newsCreg">🏛️ Voir l'onglet CREG</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  .newsbtn{font-weight:650;padding:8px 14px;border-radius:10px;border:1px solid #b45309;color:#b45309;background:#fff7ed;white-space:nowrap;cursor:pointer}
+  .newsbtn[hidden]{display:none}
+  #newsDlg{width:min(720px,94vw);max-height:88vh;overflow:auto;border:1px solid #d6d9de;border-radius:14px;padding:16px;background:#fff;color:#1f2933}
+  #newsDlg::backdrop{background:rgba(0,0,0,.45)}
+  .newstop{display:flex;justify-content:space-between;align-items:center;gap:10px} .newstop h2{margin:0;font-size:18px}
+  #newsX{border:0;background:none;font-size:18px;cursor:pointer;color:inherit}
+  .newsgrid{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:10px}
+  .newsbox{border:1px solid #d6d9de;border-radius:10px;padding:10px 12px;font-size:13.5px} .newsbox h3{margin:0 0 6px;font-size:14.5px} .newsbox ul{margin:0;padding-left:18px} .newsbox li{margin:4px 0}
+  .newsgo{padding:6px 10px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+  @media (max-width:600px){ .newsgrid{grid-template-columns:1fr} }
+</style>
+<script>
+(function(){ // Nouveautés : visibles jusqu'au 5 janvier 2027 inclus
+  var b = document.getElementById('newsBtn'), d = document.getElementById('newsDlg');
+  if (!b || !d || new Date() >= new Date(2027, 0, 6)) return;
+  b.hidden = false;
+  b.addEventListener('click', function(){ d.showModal(); });
+  document.getElementById('newsX').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('click', function(e){ if (e.target === d) d.close(); });
+  document.getElementById('newsCreg').addEventListener('click', function(){ d.close(); document.querySelector('.zbtn[data-zone="creg"]').click(); });
+})();
+</script>
 </body>
 </html>
