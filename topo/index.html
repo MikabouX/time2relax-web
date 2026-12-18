@@ -51,6 +51,7 @@
   .clirow input{flex:1 1 0;min-width:0;font:inherit;font-size:15px;letter-spacing:.5px;padding:6px 9px;border:1px solid #9aa3b1;border-radius:9px}
   .clirow .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
   .clirow .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
+  .clirow input.ko{border-color:#c0392b;background:#fdf2f1}
   .clirow .clin{flex:0 0 auto;font-size:11.5px;color:var(--muted);min-width:0}
   .cpacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
@@ -350,16 +351,14 @@
   <div class="viph"><b>FUNNEL</b><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
       <div id="xeE"></div><div class="idr"><button type="button" class="xeadd" data-g="e" title="Ajouter un EAN d'électricité">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
       </div>
       <div class="eg gaz"><div class="egt">🔥 Gaz</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN gaz : 5414…" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
       <div id="xeG"></div><div class="idr"><button type="button" class="xeadd" data-g="g" title="Ajouter un EAN de gaz">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
@@ -398,6 +397,7 @@
       </span>
       <label class="flag" id="leinv"><input type="checkbox" id="einv"> e-invoice</label>
     </div>
+    <div class="clirow" id="mailRow"><input id="apMail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Adresse e-mail du client" aria-label="Adresse e-mail du client" title="Gardée sur cet ordinateur seulement, jamais envoyée"><button type="button" class="idcp" id="apMailCp" title="Copier l'adresse e-mail" aria-label="Copier l'adresse e-mail">📋</button></div>
     <div class="hint" id="ventesTot" hidden></div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
     <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
@@ -758,6 +758,15 @@
     var sum = 0; for (var i = 0; i < 17; i++) sum += +t[16 - i] * (i % 2 === 0 ? 3 : 1);   // GS1 : poids 3 et 1 en partant de la droite
     return (10 - sum % 10) % 10 === +t[17] ? {ok: true, txt: '✓ 18 chiffres · EAN valide'} : {ok: false, txt: '18 chiffres · chiffre de contrôle faux'};
   }
+  // Migration : l'ancien format avait 4 EAN fixes ; il n'en reste qu'un par énergie, les 2es passent en « ＋ EAN ».
+  (function(){
+    if (lire('topo-ean1', false)) return; ecrire('topo-ean1', true);
+    var ids = lire('topo-ids', null); if (!ids || ids.length < 5) return;
+    var cp = lire('topo-cpt', []) || [], ix = lire('topo-idx', []) || [], nu = lire('topo-idn', []) || [], xe = lire('topo-xe', []) || [];
+    if ((ids[2] || cp[1] || ix[1] || nu[1])) xe.push({g: 'e', e: ids[2] || '', c: cp[1] || '', i: ix[1] || '', n: nu[1] || ''});
+    if ((ids[4] || cp[3] || ix[3])) xe.push({g: 'g', e: ids[4] || '', c: cp[3] || '', i: ix[3] || '', n: ''});
+    ecrire('topo-ids', [ids[0], ids[1], ids[3]]); ecrire('topo-cpt', [cp[0], cp[2]]); ecrire('topo-idx', [ix[0], ix[2]]); ecrire('topo-idn', [nu[0]]); ecrire('topo-xe', xe);
+  })();
   var idsIn = [$('iban')].concat(Array.prototype.slice.call(document.querySelectorAll('input.ean')));
   function idsMaj(sauve){
     idsIn.forEach(function(el, k){
@@ -852,7 +861,15 @@
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié'); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }); });
   function idtVider(){ ['idNat', 'idDoc', 'idVal'].forEach(function(i){ $(i).value = ''; }); idtMaj(); }
   document.addEventListener('topo-idclear', idtVider);
-  function funVider(){ XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
+  // E-mail du client (près de la case e-invoice) : gardé sur cet ordinateur seulement ; vidé au nouvel appel et avec « Effacer »
+  var apMail = $('apMail');
+  apMail.value = lire('topo-mail', '') || '';
+  function mailVal(){ var v = apMail.value.trim(); apMail.classList.toggle('ko', !!v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)); }
+  apMail.addEventListener('input', function(){ ecrire('topo-mail', apMail.value.trim()); mailVal(); }); mailVal();
+  $('apMailCp').addEventListener('click', function(){ var b = this, t = apMail.value.trim(); if (!t) return;
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
+  document.addEventListener('topo-idclear', function(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); });
+  function funVider(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
   window.__funTxt = {adr: adrTexte, xe: xeTexte}; window.__funVider = funVider;
   function dateFr(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function dosTexte(){
@@ -861,6 +878,7 @@
     if (cp) o.push('Code postal : ' + cp);
     if (ib) o.push('Compte : ' + ib);
     var ad = adrTexte(); if (ad) o.push('Adresse : ' + ad);
+    var ml = apMail.value.trim(); if (ml) o.push('E-mail : ' + ml);
     function bloc(titre, rangs, c, a, date, sc){
       var l = []; if (sc) l.push('Scénario : ' + sc);
       rangs.forEach(function(i){
@@ -877,8 +895,8 @@
       if (l.length){ if (o.length) o.push(''); o.push(titre); o = o.concat(l); }
     }
     var de = dateFr(d.ed), dg = gMeme.checked ? (de ? 'identique à l\'électricité (' + de + ')' : '') : dateFr(d.gd);
-    bloc('⚡ ÉLECTRICITÉ', [0, 1], d.ec, d.ea, de, d.es);
-    bloc('🔥 GAZ', [2, 3], d.gc, d.ga, dg, d.gs);
+    bloc('⚡ ÉLECTRICITÉ', [0], d.ec, d.ea, de, d.es);
+    bloc('🔥 GAZ', [1], d.gc, d.ga, dg, d.gs);
     if (o.length){ o.push(''); o.push('Facture e-invoice : ' + ($('einv').checked ? 'oui' : 'non')); }
     return o.join('\n');
   }
@@ -1707,8 +1725,9 @@
     var ids = [];
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i < 2 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i < 2 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i === 0 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i === 0 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
     (function(){ var f = window.__funTxt; if (f){ var a = f.adr(); if (a) ids.push('Adresse : ' + a); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
+    if (v('apMail')) ids.push('E-mail : ' + v('apMail'));
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
