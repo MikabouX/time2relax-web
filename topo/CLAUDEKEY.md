@@ -94,3 +94,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - maj.js (racine) : rechargement auto quand une nouvelle version est en ligne ; hooks MAJ.avant / MAJ.occupe / MAJ.chemins ; window.topoOccupe() = nom d’appelant tapé.
 
 - Volet VISION IP : tiroir escamotable à gauche (bouton « VISION IP » dans l'en-tête, état dans localStorage `topo-vip`) ; contient l'Échéancier (#payBox, sorti de #idsBox). Grand écran : 3e colonne à gauche (body.vip-on) ; petit écran : tiroir fixe.
+- Volet FUNNEL : même principe que VISION IP (#fun, bouton #funBtn, un seul volet ouvert à la fois, état dans `topo-vip` = vip|fun) ; contient les blocs EAN électricité et gaz, scénarios, copie structurée (sortis de #idsBox, qui garde code postal et compte).

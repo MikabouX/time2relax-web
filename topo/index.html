@@ -122,12 +122,12 @@
     #rtools{flex:1 0 70px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
     body:not(.cats-on) #zone,body:not(.cats-on) > .hint,body:not(.cats-on) > #sugg,body:not(.cats-on) > .add{display:none}
     body.cats-on #rcol{display:none}
-    body.vip-on{grid-template-columns:minmax(300px,400px) minmax(340px,420px) 1fr;max-width:1800px}
-    #vip{position:static;grid-column:1;grid-row:2/6;width:auto;transform:none;box-shadow:none;border-radius:12px;margin:0 4px 8px 0;display:none;visibility:visible}
-    body.vip-on #vip{display:block}
-    #vip #vipX{display:none}
-    body.vip-on .total{grid-column:2}
-    body.vip-on #zone,body.vip-on .hint,body.vip-on #sugg,body.vip-on .add,body.vip-on .export,body.vip-on #rcol{grid-column:3}
+    body.vip-on,body.fun-on{grid-template-columns:minmax(300px,400px) minmax(340px,420px) 1fr;max-width:1800px}
+    #vip,#fun{position:static;grid-column:1;grid-row:2/6;width:auto;transform:none;box-shadow:none;border-radius:12px;margin:0 4px 8px 0;display:none;visibility:visible}
+    body.vip-on #vip,body.fun-on #fun{display:block}
+    #vip #vipX,#fun #funX{display:none}
+    body.vip-on .total,body.fun-on .total{grid-column:2}
+    body.vip-on #zone,body.vip-on .hint,body.vip-on #sugg,body.vip-on .add,body.vip-on .export,body.vip-on #rcol,body.fun-on #zone,body.fun-on .hint,body.fun-on #sugg,body.fun-on .add,body.fun-on .export,body.fun-on #rcol{grid-column:3}
   }
   .clot{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;text-align:left}
   .clot[hidden]{display:none}
@@ -194,11 +194,12 @@
   .pay tr.fac td{background:#fff7e0} .pay tr.pdt td{font-weight:700;border-bottom:2px solid var(--line)}
   .pay .payd{font-size:12px}
   /* Volet escamotable VISION IP (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
-  #vipBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
-  body.vip-on #vipBtn{background:var(--pri);color:#fff}
-  #vip{position:fixed;top:0;bottom:0;left:0;width:min(92vw,420px);z-index:30;background:var(--card,#fff);box-shadow:4px 0 18px rgba(0,0,0,.25);padding:10px 12px 16px;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;visibility:hidden}
-  body.vip-on #vip{transform:none;visibility:visible}
-  #vip .viph{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:var(--pri);margin-bottom:6px}
+  #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
+  body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
+  #vip,#fun{position:fixed;top:0;bottom:0;left:0;width:min(92vw,420px);z-index:30;background:var(--card,#fff);box-shadow:4px 0 18px rgba(0,0,0,.25);padding:10px 12px 16px;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;visibility:hidden}
+  body.vip-on #vip,body.fun-on #fun{transform:none;visibility:visible}
+  #fun{margin:0;border-top:0}
+  #vip .viph,#fun .viph{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:var(--pri);margin-bottom:6px}
   #vip .pay{margin:0;padding:0;border:0}
   .calc.ids .dosa2{flex:0 1 auto}
   .calc.ids .dosm{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
@@ -308,6 +309,7 @@
   <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button class="ico" id="versOutils" title="Outils du simulateur" aria-label="Outils" hidden>🧰</button>
   <button class="ico" id="catBtn" title="Afficher ou masquer les raisons d'appel" aria-label="Gestion de l'appel" aria-pressed="false" hidden>☰ Gestion de l'appel</button>
+  <button class="ico" id="funBtn" title="Volet FUNNEL (EAN électricité et gaz)" aria-label="Volet FUNNEL" aria-pressed="false">FUNNEL</button>
   <button class="ico" id="vipBtn" title="Volet VISION IP (échéancier)" aria-label="Volet VISION IP" aria-pressed="false">VISION IP</button>
   <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
 </header>
@@ -322,6 +324,25 @@
         <div id="payOut"></div>
         <div class="idr"><button type="button" class="copier" id="payCopy" title="Copier l'échéancier" disabled>📋 Copier l'échéancier</button></div>
       </div>
+</aside>
+<aside id="fun" class="calc ids" aria-label="Volet FUNNEL">
+  <div class="viph"><b>FUNNEL</b><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
+      <div class="eg elec"><div class="egt">⚡ Électricité</div>
+      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
+      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
+      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
+      </div>
+      <div class="eg gaz"><div class="egt">🔥 Gaz</div>
+      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
+      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
+      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
+      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
+      </div>
+      <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés (l'option e-invoice suit la case de l'appel). « ❌ Effacer » (à côté de « Copier ») les retire.</div>
 </aside>
 <div class="total">
   <b id="total">0</b>
@@ -375,22 +396,6 @@
       <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="idv" id="cpCommune"></span></div>
       <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><span class="idv" id="ibanV"></span></div>
-      <div class="eg elec"><div class="egt">⚡ Électricité</div>
-      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
-      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
-      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
-      </div>
-      <div class="eg gaz"><div class="egt">🔥 Gaz</div>
-      <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
-      <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
-      <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
-      </div>
-      <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
-      <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés (l'option e-invoice suit la case de l'appel). « ❌ Effacer » (à côté de « Copier ») les retire.</div>
     </div>
     <div class="calc bce">
       <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:none">🏢 N° d'entreprise</span><input id="bceIn" type="text" inputmode="numeric" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise (contrôlé, ouvre la fiche BCE)" title="Numéro contrôlé (vert = valide, rouge = invalide). Rien n'est gardé ni envoyé."><button type="button" class="sm" id="bceGo">🔎 BCE</button></div>
@@ -893,9 +898,9 @@
   });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
-    document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
+    document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date], #fun input[type=text], #fun input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-pay'); } catch (e) {}
-    document.querySelectorAll('#idsBox select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
+    document.querySelectorAll('select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   // ---------- Échéancier : facture (échéance +4 j avec Dom, +18 j sans) puis mensualités (la première peut différer) ----------
   // Gardé sur cet ordinateur seulement (topo-pay), jamais envoyé.
@@ -1664,12 +1669,19 @@
 </script>
 <script>
 (function(){
-  var b = document.getElementById('vipBtn'), x = document.getElementById('vipX');
-  if (!b) return;
-  function set(on){ document.body.classList.toggle('vip-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); try { localStorage.setItem('topo-vip', on ? '1' : '0'); } catch (e) {} }
-  b.addEventListener('click', function(){ set(!document.body.classList.contains('vip-on')); });
-  if (x) x.addEventListener('click', function(){ set(false); });
-  try { if (localStorage.getItem('topo-vip') === '1') set(true); } catch (e) {}
+  // Volets de gauche (VISION IP, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
+  var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
+  function set(k, on){
+    V.forEach(function(v){ var o = v[0] === k ? on : false, b = document.getElementById(v[1]);
+      document.body.classList.toggle(v[0] + '-on', o); if (b) b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
+    try { localStorage.setItem('topo-vip', on ? k : ''); } catch (e) {}
+  }
+  V.forEach(function(v){
+    var b = document.getElementById(v[1]), x = document.getElementById(v[2]); if (!b) return;
+    b.addEventListener('click', function(){ set(v[0], !document.body.classList.contains(v[0] + '-on')); });
+    if (x) x.addEventListener('click', function(){ set(v[0], false); });
+  });
+  try { var k = localStorage.getItem('topo-vip'); if (k === '1') k = 'vip'; if (k === 'vip' || k === 'fun') set(k, true); } catch (e) {}
 })();
 </script>
 </body>
