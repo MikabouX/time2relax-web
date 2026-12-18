@@ -194,6 +194,14 @@
   .pay td,.pay th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left} .pay th{font-size:11px;color:var(--muted)} .pay td.n,.pay th.n{text-align:right;white-space:nowrap}
   .pay tr.fac td{background:#fff7e0} .pay tr.pdt td{font-weight:700;border-bottom:2px solid var(--line)}
   .pay .payd{font-size:12px}
+  /* FUNNEL : EAN visible en entier, lignes EAN supplémentaires, adresse, identité */
+  #fun input.ean,#fun input.ean2{flex:1 1 210px;min-width:200px}
+  #fun input.cpt2{flex:0 1 140px;text-transform:uppercase} #fun input.idx2,#fun input.idn2{flex:0 1 110px}
+  #fun .xeadd{font:inherit;font-size:12.5px;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px dashed var(--pri);background:#fff;color:var(--pri);cursor:pointer}
+  #fun .xedel{flex:0 0 auto;border:0;background:rgba(0,0,0,.08);color:inherit;width:24px;height:24px;border-radius:12px;font-size:12px;padding:0;cursor:pointer} #fun .xedel:hover{background:#c0392b;color:#fff}
+  #fun .idcp2{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px} #fun .idcp2.ok{border-color:#1f8a4c;background:#f1fbf5}
+  .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
+  .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
   /* Volet escamotable VISION IP (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
   #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
   body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
@@ -332,6 +340,7 @@
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 1 : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 2" aria-label="Code EAN 2"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 2"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 2"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 2"><span class="idv"></span></div>
+      <div id="xeE"></div><div class="idr"><button type="button" class="xeadd" data-g="e" title="Ajouter un EAN d'électricité">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
       </div>
@@ -339,8 +348,19 @@
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 3" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
       <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN 4" aria-label="Code EAN 4"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 4"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 4"><span class="idv"></span></div>
+      <div id="xeG"></div><div class="idr"><button type="button" class="xeadd" data-g="g" title="Ajouter un EAN de gaz">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
+      </div>
+      <div class="eg adr"><div class="egt">🏠 Adresse postale</div>
+      <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 160px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 62px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 70px"></div>
+      <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"><input id="adrPays" class="adr" data-k="p" type="text" autocomplete="off" placeholder="Pays (si pas Belgique)" aria-label="Pays" style="flex:1 1 100%"></div>
+      </div>
+      <div class="eg idt"><div class="egt">🪪 Identité</div>
+      <div class="idr"><input id="idNat" class="idt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° national : 00.00.00-000.00" aria-label="Numéro national"><button type="button" class="idcp2" data-for="idNat" title="Copier" aria-label="Copier le numéro national">📋</button><span class="idv" id="idNatV"></span></div>
+      <div class="idr"><input id="idDoc" class="idt" type="text" autocomplete="off" placeholder="N° carte d'identité ou passeport" aria-label="Numéro de carte d'identité ou de passeport"><button type="button" class="idcp2" data-for="idDoc" title="Copier" aria-label="Copier le numéro de document">📋</button></div>
+      <div class="idr"><label class="dosl">Date de validité <input id="idVal" class="idt" type="date" aria-label="Date de validité du document"></label></div>
+      <div class="hint" style="margin:2px 0 0;text-align:left">Ces trois champs ne sont jamais gardés : ils s'effacent au rafraîchissement, au nouvel appel et avec « ❌ Effacer ». Ils ne vont ni dans « Copier le dossier » ni dans « Copier l'appel ».</div>
       </div>
       <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés (l'option e-invoice suit la case de l'appel). « ❌ Effacer » (à côté de « Copier ») les retire.</div>
@@ -758,12 +778,77 @@
   gMeme.addEventListener('change', function(){ gdMaj(); dosSave(); }); gdMaj();
   dosEinv.addEventListener('change', function(){ var e = $('einv'); if (e.checked !== dosEinv.checked) e.click(); });
   setInterval(function(){ var e = $('einv'); if (e && dosEinv.checked !== e.checked) dosEinv.checked = e.checked; }, 500);
+  // ---------- FUNNEL : EAN supplémentaires (＋), adresse postale, identité (non gardée). Local seulement, jamais envoyé. ----------
+  var XE = lire('topo-xe', []) || [], ADR = lire('topo-adr', {}) || {};
+  function xeRow(x, k){
+    var el = x.g === 'e', n = k + 1;
+    return '<div class="idr xe" data-k="' + k + '"><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><button type="button" class="idcp2" data-xe="' + k + '" title="Copier" aria-label="Copier">📋</button><button type="button" class="xedel" data-del="' + k + '" title="Retirer cet EAN" aria-label="Retirer cet EAN">✕</button>'
+      + '<input class="cpt2" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur" value="' + esc(x.c || '') + '"><input class="idx2" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (el ? 'Index jour' : 'Index') + '" aria-label="Index" value="' + esc(x.i || '') + '">'
+      + (el ? '<input class="idn2" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit" value="' + esc(x.n || '') + '">' : '') + '<span class="idv"></span></div>';
+  }
+  function xeVal(row){ var r = eanCheck(row.querySelector('.ean2').value), v = row.querySelector('.idv'), i = row.querySelector('.ean2');
+    i.classList.toggle('ok', !!(r && r.ok)); i.classList.toggle('ko', !!(r && !r.ok)); v.className = 'idv' + (r ? (r.ok ? ' ok' : ' ko') : ''); v.textContent = r ? r.txt : ''; }
+  function xeDraw(){
+    ['e', 'g'].forEach(function(g){ var h = '';
+      XE.forEach(function(x, k){ if (x.g === g) h += xeRow(x, k); });
+      $(g === 'e' ? 'xeE' : 'xeG').innerHTML = h; });
+    document.querySelectorAll('#fun .xe').forEach(xeVal);
+  }
+  function xeSave(){ ecrire('topo-xe', XE); }
+  document.querySelectorAll('#fun .xeadd').forEach(function(b){ b.addEventListener('click', function(){ XE.push({g: b.dataset.g, e: '', c: '', i: '', n: ''}); xeSave(); xeDraw(); var r = document.querySelectorAll('#fun .xe'), l = r[r.length - 1]; for (var q = r.length - 1; q >= 0; q--) if (r[q].parentNode.id === (b.dataset.g === 'e' ? 'xeE' : 'xeG')){ l = r[q]; break; } if (l) l.querySelector('.ean2').focus(); }); });
+  ['xeE', 'xeG'].forEach(function(id){
+    var c = $(id);
+    c.addEventListener('input', function(e){
+      var row = e.target.closest('.xe'); if (!row) return; var x = XE[+row.dataset.k], t = e.target;
+      if (t.classList.contains('cpt2')){ t.value = t.value.replace(/[^0-9A-Za-z .\/-]/g, '').toUpperCase(); x.c = t.value; }
+      else if (t.classList.contains('idx2')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x.i = t.value; }
+      else if (t.classList.contains('idn2')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x.n = t.value; }
+      else { x.e = t.value; xeVal(row); }
+      xeSave();
+    });
+    c.addEventListener('click', function(e){
+      var d = e.target.closest('.xedel'), cp = e.target.closest('.idcp2');
+      if (d){ XE.splice(+d.dataset.del, 1); xeSave(); xeDraw(); }
+      else if (cp){ var t = XE[+cp.dataset.xe].e.replace(/\D/g, ''); if (!t) return; copierTexte(t).then(function(){ cp.classList.add('ok'); cp.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ cp.classList.remove('ok'); cp.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }
+    });
+  });
+  xeDraw();
+  var adrIn = Array.prototype.slice.call(document.querySelectorAll('#fun input.adr'));
+  adrIn.forEach(function(el){ if (ADR[el.dataset.k]) el.value = ADR[el.dataset.k];
+    el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); ADR[el.dataset.k] = el.value; ecrire('topo-adr', ADR); }); });
+  function adrTexte(){
+    var g = function(k){ return (ADR[k] || '').trim(); }, rue = [g('r'), g('n')].filter(Boolean).join(' ') + (g('b') ? ' bte ' + g('b') : ''), ville = [g('c'), g('l')].filter(Boolean).join(' ');
+    return [rue.trim(), ville, g('p')].filter(Boolean).join(', ');
+  }
+  function xeTexte(g){ // lignes des EAN supplémentaires d'un bloc
+    var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim())) return;
+      l.push(x.e.trim() ? 'EAN : ' + x.e.trim() : 'EAN'); if (x.c.trim()) l.push('Compteur : ' + x.c.trim());
+      if (g === 'e'){ if (x.i.trim()) l.push('Index jour : ' + x.i.trim()); if ((x.n || '').trim()) l.push('Index nuit : ' + x.n.trim()); } else if (x.i.trim()) l.push('Index : ' + x.i.trim()); });
+    return l;
+  }
+  // Identité : jamais gardée (ni stockage local, ni copies du dossier ou de l'appel)
+  function natCheck(v){
+    var t = v.replace(/\D/g, ''); if (!t) return null; if (t.length !== 11) return {ok: false, txt: t.length + ' chiffre' + (t.length > 1 ? 's' : '') + ' (11 attendus)'};
+    var b = +t.slice(0, 9), c = +t.slice(9), ok = 97 - b % 97 === c || 97 - (2000000000 + b) % 97 === c;
+    return ok ? {ok: true, txt: '✓ 11 chiffres · numéro national valide'} : {ok: false, txt: '11 chiffres · clé de contrôle fausse'};
+  }
+  function idtMaj(){ var r = natCheck($('idNat').value), n = $('idNat'), v = $('idNatV');
+    n.classList.toggle('ok', !!(r && r.ok)); n.classList.toggle('ko', !!(r && !r.ok)); v.className = 'idv' + (r ? (r.ok ? ' ok' : ' ko') : ''); v.textContent = r ? r.txt : ''; }
+  $('idNat').addEventListener('input', function(){ this.value = this.value.replace(/[^\d .\-]/g, ''); idtMaj(); });
+  document.querySelectorAll('#fun .idcp2[data-for]').forEach(function(b){ b.addEventListener('click', function(){
+    var el = $(b.dataset['for']), t = el.id === 'idNat' ? el.value.replace(/\D/g, '') : el.value.trim(); if (!t) return;
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié'); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }); });
+  function idtVider(){ ['idNat', 'idDoc', 'idVal'].forEach(function(i){ $(i).value = ''; }); idtMaj(); }
+  document.addEventListener('topo-idclear', idtVider);
+  function funVider(){ XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
+  window.__funTxt = {adr: adrTexte, xe: xeTexte}; window.__funVider = funVider;
   function dateFr(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function dosTexte(){
     var d = {}; dosIn.forEach(function(el){ d[el.dataset.k] = el.value.trim(); });
     var o = [], cp = cpIn.value.trim(), ib = $('iban').value.trim();
     if (cp) o.push('Code postal : ' + cp);
     if (ib) o.push('Compte : ' + ib);
+    var ad = adrTexte(); if (ad) o.push('Adresse : ' + ad);
     function bloc(titre, rangs, c, a, date, sc){
       var l = []; if (sc) l.push('Scénario : ' + sc);
       rangs.forEach(function(i){
@@ -773,6 +858,7 @@
         if (cm) l.push('Compteur : ' + cm);
         if (idnIn[i]){ if (ix) l.push('Index jour : ' + ix); if (nu) l.push('Index nuit : ' + nu); } else if (ix) l.push('Index : ' + ix);
       });
+      l = l.concat(xeTexte(titre.indexOf('GAZ') >= 0 ? 'g' : 'e'));
       if (c) l.push('Contrat souhaité : ' + c);
       if (a) l.push('Acompte souhaité : ' + a + (/^[\d\s.,]+$/.test(a) ? ' €' : ''));
       if (date) l.push('Début souhaité : ' + date);
@@ -901,6 +987,7 @@
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date], #fun input[type=text], #fun input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-pay'); } catch (e) {}
+    if (window.__funVider) window.__funVider(); try { localStorage.removeItem('topo-xe'); localStorage.removeItem('topo-adr'); } catch (e) {}
     document.querySelectorAll('select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   // ---------- Échéancier : facture (échéance +4 j avec Dom, +18 j sans) puis mensualités (la première peut différer) ----------
@@ -1498,6 +1585,7 @@
       var qp = questionsEnCours().map(function(e){ return e.r; }), tp = (S.appel.txt || '').trim();
       if (qp.length || tp) S.prec = {at: S.appel.at || Date.now(), q: qp, txt: tp};
     }
+    document.dispatchEvent(new Event('topo-idclear'));
     S.appel = null; NOM_APPELANT = ''; NOM_FICHIER = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
     if (!silence){ $('cliNum').value = ''; cliMaj(true); }
     $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';
@@ -1608,6 +1696,7 @@
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
     document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i < 2 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i < 2 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
+    (function(){ var f = window.__funTxt; if (f){ var a = f.adr(); if (a) ids.push('Adresse : ' + a); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
