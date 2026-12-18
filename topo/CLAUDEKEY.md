@@ -42,6 +42,7 @@ et des changements testés. Il travaille dans un centre de contact (sous-traitan
   gardé dans le navigateur (`cal-lien`, `cal-cache`), 3 activités suivantes + heure de fin, détail 3 avant / 3 après.
   Lecture directe, sinon Edge Function Supabase `cal-relais` (verify_jwt off, hôtes calabrio/teleopti seulement, ne garde rien).
 - Appel précédent (18/12/2026) : `Nouveau` garde dans `S.prec` {at, q: raisons, txt: note} (navigateur seulement, jamais envoyé, effacé au nouveau jour / remise à zéro) ; bloc `#prec` sous la Clôture : premier code décimal, raisons, note, bouton « 📋 Copier raison préc. » (texte : `Code : 5.1`, raisons, note).
+- Échéancier (18/12/2026, `#payBox`, à la fin du bloc EAN) : date de facture (+4 j si case Dom, +18 j sinon), montant facture, date + montant de la 1re mensualité, montant des mensualités, nombre affiché (3/6/12/24) ; jour du mois conservé (31 → fin de mois) ; stockage `topo-pay` (navigateur seulement), effacé par ❌ Effacer.
 - Boutons (colonne droite) : catégories numérotées du programme (classement admin), code sur le bouton, compteur du jour,
   ✕ = retirer N encodages, appui long / clic droit = menu (retirer 1 ; renommer/supprimer seulement pour les non classées).
 - Export « Ma journée » : `Topo des questions du jour (date)`, Top 3 ou Tout (par catégorie), `Échantillon sur N appels`,
