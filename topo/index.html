@@ -27,7 +27,13 @@
   header .jauge{flex:0 0 100%;position:relative;height:14px;border-radius:7px;background:var(--btn);overflow:hidden;cursor:pointer;margin:2px 0 0}
   header .jauge i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1e9e4a,var(--pri));border-radius:7px;transition:width 1s linear}
   header .jauge.fin5{--c:#e08a00} header .jauge.fin5 i{background:#e08a00} header .jauge.fin2 i{background:#c0392b}
-  header .jauge span{position:relative;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
+  /* journée finie : enseigne de barbier (rayures multicolores qui tournent, effet cylindre) jusqu'au lendemain */
+  header .jauge.fini i{width:100% !important;transition:none;background:repeating-linear-gradient(-45deg,#e53935 0 10px,#fff 10px 20px,#1e88e5 20px 30px,#fdd835 30px 40px,#43a047 40px 50px,#fff 50px 60px);background-size:84.85px 84.85px;animation:barbier 1.2s linear infinite}
+  header .jauge.fini::after{content:"";position:absolute;inset:0;border-radius:7px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
+  header .jauge.fini span{display:table;margin:0 auto;padding:0 8px;border-radius:7px;background:rgba(255,255,255,.88)}
+  @keyframes barbier{to{background-position:84.85px 0}}
+  @media (prefers-reduced-motion:reduce){header .jauge.fini i{animation-duration:6s}}
+  header .jauge span{position:relative;z-index:1;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
   header .jset{flex:0 0 100%;font-size:12.5px;text-align:left;padding:2px 4px}
   header .jset[hidden]{display:none}
   header .modes{display:flex;gap:6px;align-items:center}
@@ -1844,7 +1850,7 @@
       J.hidden = false;
       var p = Math.max(0, Math.min(100, (now - d) / (f - d) * 100)), reste = f - now;
       F.style.width = p + '%'; J.setAttribute('aria-valuenow', Math.round(p));
-      J.classList.toggle('fin5', reste <= 30 * 60000 && reste > 10 * 60000); J.classList.toggle('fin2', reste <= 10 * 60000);
+      J.classList.toggle('fini', reste <= 0); J.classList.toggle('fin5', reste <= 30 * 60000 && reste > 10 * 60000); J.classList.toggle('fin2', reste <= 10 * 60000);
       T.textContent = now < d ? 'début à ' + heure(d) : reste > 0 ? 'reste ' + lh(reste) + ' · fin ' + heure(f) + (pl ? '' : ' (horaires réglés)') : 'journée finie';
     }
     J.addEventListener('click', function(){ if (window.Planning && Planning.journee && Planning.journee()) { toast('Les horaires viennent de ton planning'); return; } set.hidden = !set.hidden; });
