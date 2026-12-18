@@ -122,7 +122,8 @@
     #rtools{flex:1 0 70px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
     body:not(.cats-on) #zone,body:not(.cats-on) > .hint,body:not(.cats-on) > #sugg,body:not(.cats-on) > .add{display:none}
     body.cats-on #rcol{display:none}
-    body.vip-on,body.fun-on{grid-template-columns:minmax(300px,400px) minmax(340px,420px) 1fr;max-width:1800px}
+    html.vopen{overflow-x:auto}
+    body.vip-on,body.fun-on{grid-template-columns:400px minmax(340px,420px) 1fr;max-width:none;width:calc(var(--w0,1300px) + 404px)}
     #vip,#fun{position:static;grid-column:1;grid-row:2/6;width:auto;transform:none;box-shadow:none;border-radius:12px;margin:0 4px 8px 0;display:none;visibility:visible}
     body.vip-on #vip,body.fun-on #fun{display:block}
     #vip #vipX,#fun #funX{display:none}
@@ -1684,6 +1685,11 @@
   // Volets de gauche (VISION IP, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
   var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
   function set(k, on){
+    var b0 = document.body, deja = b0.classList.contains('vip-on') || b0.classList.contains('fun-on');
+    // La page s'agrandit vers la gauche : la largeur d'avant est gardée, le volet s'y ajoute (défilement horizontal si l'écran est trop étroit).
+    if (on && !deja) document.documentElement.style.setProperty('--w0', b0.getBoundingClientRect().width + 'px');
+    document.documentElement.classList.toggle('vopen', on);
+    if (on) window.scrollTo(0, 0);
     V.forEach(function(v){ var o = v[0] === k ? on : false, b = document.getElementById(v[1]);
       document.body.classList.toggle(v[0] + '-on', o); if (b) b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
     try { localStorage.setItem('topo-vip', on ? k : ''); } catch (e) {}
