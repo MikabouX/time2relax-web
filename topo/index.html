@@ -210,7 +210,7 @@
   body.bnp #total, body.bnp #sous, body.bnp #last, body.bnp .aph small, body.bnp #selz, body.bnp #sugg2, body.bnp #freq, body.bnp #clot, body.bnp #prec,
   body.bnp .vend, body.bnp #ventesTot, body.bnp #zone, body.bnp > .hint, body.bnp #sugg, body.bnp .add, body.bnp .export, body.bnp #catBtn,
   body.bnp #copier, body.bnp #toutEff, body.bnp #nouvel{display:none !important}
-  @media (min-width:780px){ body.bnp #rcol{display:flex !important} }
+  @media (min-width:780px){ body.bnp #rcol{display:flex !important} body.bnp #rnote #cptxt{height:56vh;min-height:300px} }
   /* FUNNEL : EAN visible en entier, lignes EAN supplémentaires, adresse, identité */
   #fun input.ean,#fun input.ean2{flex:1 1 210px;min-width:200px}
   #fun input.cpt2{flex:0 1 140px;text-transform:uppercase} #fun input.idx2,#fun input.idn2{flex:0 1 110px}
@@ -448,7 +448,6 @@
 <div id="rcol" hidden>
   <div id="rnote"></div>
   <div id="rids"></div>
-  <div id="rtools" class="bloc" aria-label="Blocnote"><div class="blt">📒 BLOCNOTE <small>les raisons d'appel s'encodent toutes seules d'après tes mots, tes EAN et tes outils</small></div><textarea id="bloc" placeholder="Écris ici pendant l'appel…" aria-label="Blocnote de l'appel" spellcheck="false"></textarea></div>
 </div>
 <div id="zone"></div>
 <div class="hint">Appui long (ou clic droit) sur un bouton : retirer 1, catégorie, renommer, supprimer</div>
@@ -1697,7 +1696,7 @@
     return out;
   }
   function suggererNote(){
-    var z = $('sugg2'), txt = $('cptxt').value + ' ' + ($('bloc') ? $('bloc').value : ''), mots = avecSynonymes(motsDe(txt)), ean = contientEAN(txt);
+    var z = $('sugg2'), txt = $('cptxt').value + ' ' + '', mots = avecSynonymes(motsDe(txt)), ean = contientEAN(txt);
     if (!mots.length && !ean){ z.hidden = true; z.innerHTML = ''; return; }
     var deja = {}; questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
     var ex = {}; toutes().forEach(function(r){ ex[r.toLowerCase()] = r; });
@@ -1754,14 +1753,12 @@
   function autoTexte(){
     clearTimeout(autoT);
     autoT = setTimeout(function(){
-      var t = sansAccent($('cptxt').value + ' ' + $('bloc').value);
+      var t = sansAccent($('cptxt').value);
       AUTO_MOTS.forEach(function(m){ if (m.re.test(t)) autoAjout(m.k, m.r); });
     }, 900);
   }
   $('cptxt').addEventListener('input', autoTexte);
-  $('bloc').addEventListener('input', function(){ ecrire('topo-bloc', $('bloc').value); autoTexte(); suggererNote(); });
-  $('bloc').value = lire('topo-bloc', '') || '';
-  document.addEventListener('topo-idclear', function(){ $('bloc').value = ''; ecrire('topo-bloc', ''); });
+  try { localStorage.removeItem('topo-bloc'); } catch (e) {}
   document.addEventListener('input', function(e){
     var t = e.target; if (!t || !t.matches) return;
     if (t.matches('input.ean, input.ean2') && /^54\d{16}$/.test(t.value.replace(/\D/g, ''))) autoAjout('funnel', ['Funnel']);   // EAN saisi dans FUNNEL
