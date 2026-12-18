@@ -40,6 +40,8 @@
   table.apct th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
   table.apct td{padding:5px 6px;border-bottom:1px solid var(--line)}
   table.apct td.n,table.apct th:nth-child(n+2){text-align:right}
+  .apcdup{margin-top:10px;padding:10px 12px;border-radius:9px;background:#fdecec;border:1px solid #d33;color:#9b1c1c;font-size:13.5px;line-height:1.45}
+  table.apct tr.dup td{background:#fdecec}
   table.apct td input.px{width:72px}
   table.apct td input.nm{width:100%;min-width:130px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:14px}
   table.apct tfoot td{border-bottom:0;padding-top:8px}
@@ -954,6 +956,7 @@
         <select id="apcPick"></select>
         <button type="button" id="apcAdd">Ajouter l'appareil</button>
         <button type="button" class="sec" id="apcClear" title="Retire tous les appareils et leur supplément du total">🗑 Supprimer les estimations appareils</button></div>
+      <div class="apcdup" id="apcDup" role="alert" hidden></div>
       <div class="apctw"><table class="apct">
         <thead><tr><th>Appareil</th><th>Puissance (W)</th><th>Heures / jour</th><th>Jours / an</th><th>kWh / an</th><th></th></tr></thead>
         <tbody id="apcBody"></tbody>
@@ -968,6 +971,7 @@
           <li>Puissance : en watts, sur la plaque de l'appareil, l'étiquette énergie ou le mode d'emploi. Si elle est donnée en kW, multiplier par 1 000.</li>
           <li>Appareils à fonctionnement intermittent (frigo, congélateur, chauffe-eau…) : compter les heures réelles de fonctionnement du compresseur ou de la résistance, pas 24 h. Un frigo-congélateur de 100 W compte en moyenne 8 h par jour.</li>
           <li>Pompe à chaleur : utiliser la puissance électrique absorbée (puissance de chauffe ÷ COP), pas la puissance de chauffe.</li>
+          <li>Un bandeau rouge prévient quand un appareil est déjà compté par l'estimation du dessus (chauffage électrique ou pompe à chaleur, boiler, cuisson électrique, climatisation, voiture électrique) : ne le garder que dans un seul des deux outils.</li>
           <li>Les valeurs préremplies sont indicatives (ordres de grandeur courants) : les remplacer par celles de l'appareil du client. Aperçu de la méthode : Energuide, « Comment calculer la consommation d'un appareil électrique ».</li>
           <li>La veille n'est pas comptée : l'ajouter comme un appareil à part (puissance de veille en W, 24 h par jour).</li>
         </ul>
@@ -4209,24 +4213,54 @@
 <script>
 (function(){
   // Outil « Consommation des appareils » : kWh/an = W × h/jour × jours/an ÷ 1 000 (méthode Energuide). Valeurs indicatives, modifiables.
+  // [nom, W, heures/jour, jours/an, doublon avec l'outil du dessus (chauf | ecs | plaques | four | clim | ev), groupe]
   var PRE = [
-    ['Ampoule LED', 6, 3, 330], ['Aspirateur', 600, 2, 52], ['Réfrigérateur-congélateur', 100, 8, 365],
-    ['Congélateur', 80, 8, 365], ['Télévision', 100, 4, 365], ['Ordinateur portable', 50, 4, 300],
-    ['Lave-linge', 500, 1, 200], ['Lave-vaisselle', 1000, 1, 250], ['Sèche-linge à condensation', 2000, 1.5, 100],
-    ['Four électrique', 2000, 0.7, 200], ['Plaques de cuisson', 2000, 1, 300], ['Bouilloire', 2000, 0.25, 365],
-    ['Pompe à chaleur (puissance électrique)', 2300, 7.2, 210], ['Autre appareil', 0, 1, 365]
+    ['Réfrigérateur-congélateur', 100, 8, 365, '', 'Cuisine'], ['Congélateur', 80, 8, 365, '', 'Cuisine'], ['Lave-vaisselle', 1000, 1, 250, '', 'Cuisine'],
+    ['Four électrique', 2000, 0.7, 200, 'four', 'Cuisine'], ['Plaques de cuisson', 2000, 1, 300, 'plaques', 'Cuisine'], ['Micro-ondes', 800, 0.2, 365, '', 'Cuisine'],
+    ['Bouilloire', 2000, 0.25, 365, '', 'Cuisine'], ['Machine à café (dosettes)', 1200, 0.3, 365, '', 'Cuisine'], ['Hotte', 150, 1, 300, '', 'Cuisine'],
+    ['Lave-linge', 500, 1, 200, '', 'Linge'], ['Sèche-linge à condensation', 2000, 1.5, 100, '', 'Linge'], ['Sèche-linge à pompe à chaleur', 800, 2, 100, '', 'Linge'], ['Fer à repasser', 2000, 0.5, 100, '', 'Linge'],
+    ['Télévision', 100, 4, 365, '', 'Multimédia et bureau'], ['Décodeur TV', 20, 24, 365, '', 'Multimédia et bureau'], ['Box internet / modem', 10, 24, 365, '', 'Multimédia et bureau'],
+    ['Console de jeux', 150, 2, 365, '', 'Multimédia et bureau'], ['Ordinateur fixe + écran', 150, 4, 300, '', 'Multimédia et bureau'], ['Ordinateur portable', 50, 4, 300, '', 'Multimédia et bureau'],
+    ['Ampoule LED', 6, 3, 330, '', 'Maison'], ['Aspirateur', 600, 2, 52, '', 'Maison'], ['Sèche-cheveux', 1800, 0.15, 365, '', 'Maison'], ['Ventilateur', 50, 6, 90, '', 'Maison'],
+    ['Déshumidificateur', 300, 8, 150, '', 'Maison'], ['Aquarium (chauffage et pompe)', 150, 12, 365, '', 'Maison'],
+    ['Pompe à chaleur (puissance électrique)', 2300, 7.2, 210, 'chauf', 'Chauffage, eau chaude, froid'], ['Radiateur électrique / convecteur', 1500, 5, 150, 'chauf', 'Chauffage, eau chaude, froid'],
+    ['Radiateur d\'appoint (soufflant)', 2000, 2, 60, '', 'Chauffage, eau chaude, froid'], ['Chauffe-eau électrique (boiler)', 2000, 1.2, 365, 'ecs', 'Chauffage, eau chaude, froid'],
+    ['Pompe de circulation (chauffage central)', 60, 24, 200, '', 'Chauffage, eau chaude, froid'], ['Climatiseur', 1000, 3, 100, 'clim', 'Chauffage, eau chaude, froid'],
+    ['Recharge voiture électrique (borne 7,4 kW)', 7400, 1.5, 365, 'ev', 'Extérieur et loisirs'], ['Pompe de piscine', 1000, 6, 120, '', 'Extérieur et loisirs'], ['Spa / jacuzzi', 2500, 2, 365, '', 'Extérieur et loisirs'],
+    ['Sauna', 6000, 1, 50, '', 'Extérieur et loisirs'], ['Autre appareil', 0, 1, 365, '', 'Autre']
   ];
+  var DUPE = {
+    chauf: ['Chauffage électrique ou pompe à chaleur', function(){ return /^(elec|pac)$/.test(rad('h')); }],
+    ecs: ['Eau chaude : boiler électrique', function(){ return rad('w') === 'elec'; }],
+    plaques: ['Cuisson électrique (plaques)', function(){ return rad('ck') === 'elec'; }],
+    four: ['Cuisson : four électrique', function(){ return rad('ck') !== 'gaz'; }],
+    clim: ['Climatisation', function(){ return rad('clim') === '1'; }],
+    ev: ['Voiture électrique / hybride', function(){ return rad('ev') === '1'; }]
+  };
+  function rad(n){ var r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; }
   var body = document.getElementById('apcBody'), pick = document.getElementById('apcPick'); if (!body || !pick) return;
   var KEY = 'conso.apc.v1';
   function num(v){ v = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? v : 0; }
   function fmt(x){ return Math.round(x).toLocaleString('fr-BE'); }
-  PRE.forEach(function(p, i){ var o = document.createElement('option'); o.value = i; o.textContent = p[0]; pick.appendChild(o); });
+  var og = {}; PRE.forEach(function(p, i){ var g = og[p[5]]; if (!g){ g = og[p[5]] = document.createElement('optgroup'); g.label = p[5]; pick.appendChild(g); } var o = document.createElement('option'); o.value = i; o.textContent = p[0]; g.appendChild(o); });
+  function tagOf(nm){ for (var i = 0; i < PRE.length; i++) if (PRE[i][0] === nm) return PRE[i][4]; return ''; }
   function kwh(tr){ var q = tr.querySelectorAll('input'); return num(q[1].value) * num(q[2].value) * num(q[3].value) / 1000; }
-  function save(){ try { var rows = []; body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'); rows.push([q[0].value, q[1].value, q[2].value, q[3].value]); }); sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+  function save(){ try { var rows = []; body.querySelectorAll('tr').forEach(function(tr){ var q = tr.querySelectorAll('input'); rows.push([q[0].value, q[1].value, q[2].value, q[3].value, tr.dataset.tag || '']); }); sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
+  // Bandeau rouge : appareils déjà comptés par l'outil du dessus (chauffage, eau chaude, cuisson, clim, voiture).
+  function dupes(){
+    var box = document.getElementById('apcDup'); if (!box) return; var seen = {}, rows = body.querySelectorAll('tr');
+    rows.forEach(function(tr){ var t = tr.dataset.tag, d = t && DUPE[t], bad = !!(d && d[1]()); tr.classList.toggle('dup', bad); if (bad){ (seen[t] = seen[t] || []).push(tr.querySelector('.nm').value || 'Appareil'); } });
+    var keys = Object.keys(seen);
+    if (!keys.length){ box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = '<b>⚠️ Doublon possible.</b> Déjà compté dans l\'estimation du dessus : ' + keys.map(function(t){ return '<b>' + seen[t].map(function(x){ return x.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }).join(', ') + '</b> (' + DUPE[t][0] + ')'; }).join(' ; ') + '. Retire la ligne, ou change le choix en haut, sinon ces kWh sont comptés deux fois.';
+    box.hidden = false;
+  }
+  document.addEventListener('change', function(e){ var t = e.target; if (t && t.name && /^(h|w|ck|ev|clim)$/.test(t.name)) dupes(); });
   function calc(){
     var tot = 0, n = 0;
     body.querySelectorAll('tr').forEach(function(tr){ var k = kwh(tr); tr.querySelector('.k').textContent = fmt(k); tot += k; n++; });
     document.getElementById('apcTot').textContent = n ? fmt(tot) : '–';
+    dupes();
     window.APC_TOT = tot; document.dispatchEvent(new Event('apc'));
     save();
   }
@@ -4238,10 +4272,11 @@
       '<td><input type="text" inputmode="numeric" class="px" maxlength="3"></td>' +
       '<td class="n k">0</td><td><button type="button" class="sec del" title="Retirer" aria-label="Retirer">✕</button></td>';
     var q = tr.querySelectorAll('input'); for (var i = 0; i < 4; i++) q[i].value = r[i];
+    tr.dataset.tag = r[4] !== undefined ? r[4] : tagOf(r[0]);
     body.appendChild(tr); calc(); return tr;
   }
   document.getElementById('apcAdd').addEventListener('click', function(){
-    var p = PRE[+pick.value]; var tr = addRow([p[0], p[1] || '', p[2], p[3]]);
+    var p = PRE[+pick.value]; var tr = addRow([p[0], p[1] || '', p[2], p[3], p[4]]);
     if (!p[1]) tr.querySelectorAll('input')[1].focus();
   });
   document.getElementById('apcClear').addEventListener('click', function(){ body.innerHTML = ''; calc(); });
