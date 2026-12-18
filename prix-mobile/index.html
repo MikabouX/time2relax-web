@@ -170,6 +170,7 @@
   details{margin-top:14px;font-size:13px;color:var(--muted)}
   details summary{cursor:pointer;color:var(--ink);font-weight:600}
   details li{margin:3px 0}
+  .verse{font-style:italic}
   details.facult{margin:4px 0 14px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px}
   details.facult[open] > summary{margin-bottom:10px}
   details.facult > summary .hint{font-weight:400;margin-left:6px}
@@ -1785,7 +1786,7 @@
     var html = '<table class="comp"><tr><th></th>' + fs.map(function(f){ return '<th class="n">' + FIELD_LBL[f] + '</th>'; }).join('') + '</tr>';
     COMPS.forEach(function(c){
       if (c.k === 'vt' && en === 'g') return;
-      var lbl = c.lbl + (c.k === 'ri' ? ' <span class="hint">(déduite)</span>' : '') + (c.k === 'vt' ? LX('energie-verte') : c.k === 'tx' ? LX('redevances') : '') + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
+      var lbl = c.lbl + (c.k === 'ri' ? ' <span class="hint">(déduite)</span><br><span class="hint verse">Un rabais chez ENGIE ? Note-le ici,<br>le prix baisse aussitôt, sans souci.</span>' : '') + (c.k === 'vt' ? LX('energie-verte') : c.k === 'tx' ? LX('redevances') : '') + (c.k === 're' && SOCIAL[en] ? '<span class="tag">compris dans le tarif social</span>' : c.k === 're' && grd ? '<span class="tag">' + esc(grd.nom) + '</span>' : '') + (c.k === 'tx' && grd ? '<span class="tag">' + esc(grd.region) + (SOCIAL[en] ? ', tarif social' : '') + '</span>' : '');
       html += '<tr><td>' + lbl + '</td>' + fs.map(function(f){
         if (c.k === 'vt' && f === 'f') return '<td class="n hint">–</td>';
         var v = VAL[en][c.k][f];

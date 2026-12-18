@@ -23,6 +23,7 @@
   main{max-width:1240px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:18px;min-width:0}
   main > *{min-width:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .verse{font-style:italic}
   .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}
   .lbl{font-weight:600;min-width:140px}
   input[type=text],input[type=number],select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
@@ -128,6 +129,7 @@
       <span id="remG"><span class="dot dg"></span><input type="text" inputmode="decimal" id="rkG" placeholder="0" style="width:60px" aria-label="Remise gaz en c€ par kWh"> <span class="hint">c€/kWh</span> <input type="text" inputmode="decimal" id="raG" placeholder="0" style="width:60px" aria-label="Remise gaz annuelle en euros"> <span class="hint">€/an</span></span>
       <select id="remTva" aria-label="Les remises sont avec ou sans TVA"><option value="0">montants sans TVA</option><option value="1">montants avec TVA</option></select>
     </div>
+    <div class="row"><span class="lbl"></span><span class="hint verse">Un geste sur le kilowattheure ?<br>Note-le ici, le total sera meilleur.<br>Un cadeau qui revient chaque année ?<br>Note-le là : la facture est allégée.</span></div>
     <div class="row"><span class="lbl"></span><span class="hint" id="vHint">Choisissez le contrat pour voir le détail des prix. La consommation vient de la barre du haut.</span></div>
     <div class="row noemb"><span class="lbl">Consommation de référence</span>
       <input type="number" id="refE" value="3500" min="0" step="100" style="width:100px"> <span class="hint">kWh élec.</span>
