@@ -3757,6 +3757,21 @@
     $('dback').addEventListener('click', close);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('topoPan').hidden) close(); });
   })();
+  // Usage du simulateur → Topo (volet « Log raison d'appel ») : seule la zone utilisée est transmise ; Topo en déduit la raison.
+  (function(){
+    var dernier = {};
+    function dire(z){
+      var f = $('topoFrame'); if (!f || !f.contentWindow || !f.getAttribute('src')) return;
+      var n = Date.now(); if (dernier[z] && n - dernier[z] < 3000) return; dernier[z] = n;
+      try { f.contentWindow.postMessage({topoSig: 'simu', zone: z}, location.origin); } catch (e) {}
+    }
+    ['input', 'change', 'click'].forEach(function(t){
+      document.addEventListener(t, function(ev){
+        var el = ev.target; if (!el || !el.closest || el.closest('.drawer') || el.closest('.zbtn')) return;
+        var s = el.closest('section.step[data-zone]'); if (s) dire(s.dataset.zone);
+      }, true);
+    });
+  })();
   // Lexique : bouton ⓘ → zone Lexique, défilement vers le terme et surbrillance ; « Retour » ramène où on était.
   var ZONE = 'est', LEXFROM = null;
   function LX(k){ return '<button type="button" class="lexi" data-lex="' + k + '" title="Voir dans le lexique" aria-label="Voir dans le lexique">i</button>'; }
