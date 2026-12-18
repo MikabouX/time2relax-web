@@ -125,6 +125,12 @@
   }
   .clot{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;text-align:left}
   .clot[hidden]{display:none}
+  .prec{margin-top:8px;padding:7px 9px;border:1.5px dashed var(--pri);border-radius:10px;text-align:left;font-size:13px}
+  .prec[hidden]{display:none}
+  .prec .tt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .prec .pcode{display:inline-block;font-weight:800;font-size:15px;color:var(--pri);margin-right:6px}
+  .prec .pq{margin:2px 0;line-height:1.35} .prec .pn{color:var(--muted);font-size:12px;margin:2px 0;white-space:pre-wrap;max-height:3.6em;overflow:hidden}
+  .prec .copier{margin-top:5px;width:100%}
   .clot .tt{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
   .cl{display:flex;align-items:center;gap:8px;padding:3px 0}
   .cl+.cl{border-top:1px solid var(--line)}
@@ -315,6 +321,7 @@
       <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
+    <div class="prec" id="prec" hidden></div>
     <div class="freq" id="freq" hidden></div>
     <div class="calc" id="calc">
       <div class="ctt">🧮 Calculatrice et TVA</div>
@@ -883,6 +890,29 @@
     z.innerHTML = '<div class="tt">🧾 Clôture · Informative question</div>' + h;
     z.hidden = false;
   }
+  // ---------- Appel précédent : raisons + premier code décimal, à copier si on a clôturé sans y penser ----------
+  function precCodes(){ return ((S.prec && S.prec.q) || []).map(function(r){ return codeDe(r); }); }
+  function precTexte(){
+    var p = S.prec; if (!p) return '';
+    var cs = precCodes(), c1 = cs.filter(function(c){ return c; })[0] || '';
+    return (c1 ? 'Code : ' + c1 + '\n' : '') + p.q.map(ligneQ).join('\n') + (p.txt ? (p.q.length || c1 ? '\n\n' : '') + p.txt : '');
+  }
+  function precMaj(){
+    var z = $('prec'); if (!z) return;
+    var p = S.prec; if (!p){ z.hidden = true; z.innerHTML = ''; return; }
+    var cs = precCodes(), c1 = cs.filter(function(c){ return c; })[0] || '';
+    z.innerHTML = '<div class="tt">⏮ Appel précédent · ' + heure(new Date(p.at)) + '</div>' +
+      (c1 ? '<span class="pcode" title="Premier code de raison d\'appel">' + esc(c1) + '</span>' : '') +
+      p.q.map(function(r, i){ return '<div class="pq">- ' + esc(r) + (cs[i] ? ' <span class="hint">(' + esc(cs[i]) + ')</span>' : '') + '</div>'; }).join('') +
+      (p.txt ? '<div class="pn">' + esc(p.txt) + '</div>' : '') +
+      '<button type="button" class="copier" id="precCopy" title="Copier les raisons et le premier code de l\'appel précédent">📋 Copier raison préc.</button>';
+    z.hidden = false;
+  }
+  $('prec').addEventListener('click', function(e){
+    var b = e.target.closest('#precCopy'); if (!b) return;
+    copierTexte(precTexte()).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
+      .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Copier raison préc.'; }, 1800); });
+  });
   function classee(r){ return !!(REF && codeDe(r)); }
   function questionsEnCours(){ return S.appel ? S.journal.filter(function(e){ return e.ap === S.appel.id; }) : []; }
   function toutes(){ return S.categories.reduce(function(a, c){ return a.concat(c.raisons); }, []); }
@@ -894,7 +924,7 @@
   }
   function nouveauJour(){
     var j = cleJour(new Date());
-    if (S.jour !== j){ S.jour = j; S.journal = []; S.appels = {}; S.appel = null; NOM_APPELANT = ''; S.ventes = {dom: 0, ha: 0}; sauver(); dessiner(); if (typeof ventesMaj === 'function') ventesMaj(); }
+    if (S.jour !== j){ S.jour = j; S.journal = []; S.appels = {}; S.appel = null; S.prec = null; NOM_APPELANT = ''; S.ventes = {dom: 0, ha: 0}; sauver(); dessiner(); if (typeof ventesMaj === 'function') ventesMaj(); }
   }
 
   // ---------- Envois vers le serveur (file d'attente, rejouée si la connexion revient) ----------
@@ -1250,6 +1280,7 @@
     $('copier').disabled = !(S.appel && ((S.appel.txt || '').trim() || S.appel.autre));
     $('nouvel').disabled = !S.appel && !NOM_APPELANT && !$('cliNum').value;
     dessinerCloture(qs);
+    precMaj();
     dessinerFreq(qs);
     suggererNote();
     $('effNote').hidden = !$('cptxt').value.trim();
@@ -1351,6 +1382,12 @@
     telecharger('Appel ' + cleJour(d) + ' ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + '.txt', t);
   });
   function nouvelAppel(silence){
+    // L'appel qui se termine reste accessible (raisons, premier code, note) : bouton « Copier raison préc. » ; gardé dans ce navigateur seulement, jamais envoyé.
+    if (silence) S.prec = null;
+    else if (S.appel){
+      var qp = questionsEnCours().map(function(e){ return e.r; }), tp = (S.appel.txt || '').trim();
+      if (qp.length || tp) S.prec = {at: S.appel.at || Date.now(), q: qp, txt: tp};
+    }
     S.appel = null; NOM_APPELANT = ''; NOM_FICHIER = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
     if (!silence){ $('cliNum').value = ''; cliMaj(true); }
     $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';

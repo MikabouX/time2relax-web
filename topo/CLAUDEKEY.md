@@ -41,6 +41,7 @@ et des changements testés. Il travaille dans un centre de contact (sous-traitan
 - En-tête : 📅 planning Calabrio (`/planning.js`, même widget dans la barre du haut du simulateur) : lien de partage MyTime
   gardé dans le navigateur (`cal-lien`, `cal-cache`), 3 activités suivantes + heure de fin, détail 3 avant / 3 après.
   Lecture directe, sinon Edge Function Supabase `cal-relais` (verify_jwt off, hôtes calabrio/teleopti seulement, ne garde rien).
+- Appel précédent (18/12/2026) : `Nouveau` garde dans `S.prec` {at, q: raisons, txt: note} (navigateur seulement, jamais envoyé, effacé au nouveau jour / remise à zéro) ; bloc `#prec` sous la Clôture : premier code décimal, raisons, note, bouton « 📋 Copier raison préc. » (texte : `Code : 5.1`, raisons, note).
 - Boutons (colonne droite) : catégories numérotées du programme (classement admin), code sur le bouton, compteur du jour,
   ✕ = retirer N encodages, appui long / clic droit = menu (retirer 1 ; renommer/supprimer seulement pour les non classées).
 - Export « Ma journée » : `Topo des questions du jour (date)`, Top 3 ou Tout (par catégorie), `Échantillon sur N appels`,
