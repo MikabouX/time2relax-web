@@ -122,13 +122,6 @@
     #rtools{flex:1 0 70px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12.5px;font-style:italic}
     body:not(.cats-on) #zone,body:not(.cats-on) > .hint,body:not(.cats-on) > #sugg,body:not(.cats-on) > .add{display:none}
     body.cats-on #rcol{display:none}
-    html.vopen{overflow-x:auto}
-    body.vip-on,body.fun-on{grid-template-columns:400px minmax(340px,420px) 1fr;max-width:none;width:calc(var(--w0,1300px) + 404px)}
-    #vip,#fun{position:static;grid-column:1;grid-row:2/6;width:auto;transform:none;box-shadow:none;border-radius:12px;margin:0 4px 8px 0;display:none;visibility:visible}
-    body.vip-on #vip,body.fun-on #fun{display:block}
-    #vip #vipX,#fun #funX{display:none}
-    body.vip-on .total,body.fun-on .total{grid-column:2}
-    body.vip-on #zone,body.vip-on .hint,body.vip-on #sugg,body.vip-on .add,body.vip-on .export,body.vip-on #rcol,body.fun-on #zone,body.fun-on .hint,body.fun-on #sugg,body.fun-on .add,body.fun-on .export,body.fun-on #rcol{grid-column:3}
   }
   .clot{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;text-align:left}
   .clot[hidden]{display:none}
@@ -205,9 +198,11 @@
   /* Volet escamotable VISION IP (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
   #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
   body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
-  #vip,#fun{position:fixed;top:0;bottom:0;left:0;width:min(92vw,420px);z-index:30;background:var(--card,#fff);box-shadow:4px 0 18px rgba(0,0,0,.25);padding:10px 12px 16px;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;visibility:hidden}
+  #vip,#fun{position:fixed;top:0;bottom:0;left:0;width:100vw;box-sizing:border-box;z-index:30;background:var(--card,#fff);box-shadow:4px 0 18px rgba(0,0,0,.25);padding:10px 12px 16px;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;visibility:hidden}
   body.vip-on #vip,body.fun-on #fun{transform:none;visibility:visible}
   #fun{margin:0;border-top:0}
+  #vip>*,#fun>*{max-width:760px;margin-left:auto;margin-right:auto}
+  #vip .viph,#fun .viph{position:sticky;top:-10px;z-index:2;background:var(--card,#fff);padding:6px 0;font-size:20px !important}
   #vip .viph,#fun .viph{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:var(--pri);margin-bottom:6px}
   #vip .pay{margin:0;padding:0;border:0}
   .calc.ids .dosa2{flex:0 1 auto}
@@ -1774,11 +1769,8 @@
   // Volets de gauche (VISION IP, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
   var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
   function set(k, on){
-    var b0 = document.body, deja = b0.classList.contains('vip-on') || b0.classList.contains('fun-on');
-    // La page s'agrandit vers la gauche : la largeur d'avant est gardée, le volet s'y ajoute (défilement horizontal si l'écran est trop étroit).
-    if (on && !deja) document.documentElement.style.setProperty('--w0', b0.getBoundingClientRect().width + 'px');
     document.documentElement.classList.toggle('vopen', on);
-    if (on) window.scrollTo(0, 0);
+    document.documentElement.style.overflow = on ? 'hidden' : '';
     V.forEach(function(v){ var o = v[0] === k ? on : false, b = document.getElementById(v[1]);
       document.body.classList.toggle(v[0] + '-on', o); if (b) b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
     try { localStorage.setItem('topo-vip', on ? k : ''); } catch (e) {}
@@ -1788,6 +1780,7 @@
     b.addEventListener('click', function(){ set(v[0], !document.body.classList.contains(v[0] + '-on')); });
     if (x) x.addEventListener('click', function(){ set(v[0], false); });
   });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && (document.body.classList.contains('vip-on') || document.body.classList.contains('fun-on'))) set('vip', false); });
   try { var k = localStorage.getItem('topo-vip'); if (k === '1') k = 'vip'; if (k === 'vip' || k === 'fun') set(k, true); } catch (e) {}
 })();
 </script>
