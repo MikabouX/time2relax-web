@@ -161,6 +161,9 @@
   details{margin-top:14px;font-size:13px;color:var(--muted)}
   details summary{cursor:pointer;color:var(--ink);font-weight:600}
   details li{margin:3px 0}
+  details.facult{margin:4px 0 14px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px}
+  details.facult[open] > summary{margin-bottom:10px}
+  details.facult > summary .hint{font-weight:400;margin-left:6px}
   .actions{display:flex;gap:8px;margin-top:10px}
   button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
   button:hover{border-color:var(--accent)}
@@ -788,6 +791,8 @@
           <label><input type="radio" name="w" value="autre">Mazout / autre</label>
         </div>
       </fieldset>
+      <details class="facult" id="facult">
+        <summary>Facultatif <span class="hint" id="facultN">cuisson, voiture électrique, climatisation</span></summary>
       <fieldset>
         <legend title="Plaques gaz : environ 250 kWh de gaz par an au lieu de 210 kWh d'électricité. Cuisinière gaz complète (plaques + four) : environ 500 kWh de gaz au lieu de 350 kWh d'électricité (ADEME, via Selectra).">Cuisson</legend>
         <div class="opts">
@@ -843,6 +848,16 @@
           <div class="row"><select id="climN"><option value="1">1 appareil</option><option value="2">2 appareils</option><option value="3">3 appareils</option><option value="4">4 appareils</option></select> <input type="text" inputmode="numeric" class="px" id="climK" value="300" style="width:60px"> <span title="Split utilisé en été : environ 200 à 400 kWh/an par appareil.">kWh/an par appareil</span></div>
         </div>
       </fieldset>
+      </details>
+      <script>(function(){
+        var d = document.getElementById('facult'), n = document.getElementById('facultN'); if (!d) return;
+        function maj(){
+          var c = 0; ['ck', 'ev', 'clim'].forEach(function(k){ var r = d.querySelector('input[name="' + k + '"]:checked'); if (r && r.value !== (k === 'ck' ? 'elec' : '0')) c++; });
+          n.textContent = c ? c + ' choix actif' + (c > 1 ? 's' : '') : 'cuisson, voiture électrique, climatisation';
+          if (c && !d.open) d.open = true;
+        }
+        d.addEventListener('change', maj); maj();
+      })();</script>
 
 
 
