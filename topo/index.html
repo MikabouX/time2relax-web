@@ -185,7 +185,7 @@
   .pay .paychip.on{background:var(--pri);color:#fff}
   .pay table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   .pay td,.pay th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left} .pay th{font-size:11px;color:var(--muted)} .pay td.n,.pay th.n{text-align:right;white-space:nowrap}
-  .pay tr.fac td{background:#fff7e0}
+  .pay tr.fac td{background:#fff7e0} .pay tr.pdt td{font-weight:700;border-bottom:2px solid var(--line)}
   .pay .payd{font-size:12px}
   .calc.ids .dosa2{flex:0 1 auto}
   .calc.ids .dosm{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
@@ -370,7 +370,7 @@
         <div class="idr"><label class="dosl">Date de la facture <input id="payFd" type="date" aria-label="Date de la facture"></label><label class="dosl">Montant € <input id="payFa" type="text" inputmode="decimal" autocomplete="off" placeholder="facture" aria-label="Montant de la facture en euros"></label></div>
         <div class="idr"><button type="button" class="paychip" id="payDom" title="Suit la case Dom de l'appel : un clic la coche ou la décoche">Dom</button><span class="hint payd" id="payDh"></span></div>
         <div class="idr"><label class="dosl">1re mensualité le <input id="payMd" type="date" aria-label="Date d'échéance de la première mensualité"></label><label class="dosl">Montant € <input id="payM1" type="text" inputmode="decimal" autocomplete="off" placeholder="1re" aria-label="Montant de la première mensualité (si différent)"></label></div>
-        <div class="idr"><label class="dosl">Mensualités € <input id="payMa" type="text" inputmode="decimal" autocomplete="off" placeholder="chaque mois" aria-label="Montant des mensualités"></label><label class="dosl">Combien <select id="payN" aria-label="Nombre de mensualités à afficher"><option>3</option><option selected>6</option><option>12</option><option>24</option></select></label></div>
+        <div class="idr"><label class="dosl">Mensualités € <input id="payMa" type="text" inputmode="decimal" autocomplete="off" placeholder="chaque mois" aria-label="Montant des mensualités"></label><label class="dosl">Mois affichés <select id="payN" aria-label="Nombre de mois à afficher (factures et mensualités)"><option>3</option><option selected>6</option><option>12</option><option>24</option></select></label></div>
         <div id="payOut"></div>
         <div class="idr"><button type="button" class="copier" id="payCopy" title="Copier l'échéancier" disabled>📋 Copier l'échéancier</button></div>
       </div>
@@ -891,20 +891,35 @@
   function payCourt(d){ return deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear(); }
   function payMaj(){
     var out = $('payOut'); if (!out) return;
-    var dom = !!$('dom').checked, chip = $('payDom');
+    var dom = !!$('dom').checked, chip = $('payDom'), dj = dom ? 4 : 18;
     chip.classList.toggle('on', dom); chip.textContent = dom ? '✓ Dom' : 'Dom';
-    $('payDh').textContent = 'échéance de la facture : ' + (dom ? '+4 jours (domiciliation)' : '+18 jours');
+    $('payDh').textContent = 'échéance de chaque facture : ' + (dom ? '+4 jours (domiciliation)' : '+18 jours');
     var rows = [], fd = payD($('payFd').value), fa = payN('payFa'), md = payD($('payMd').value), m1 = payN('payM1'), ma = payN('payMa'), n = +$('payN').value || 6;
-    if (fd) rows.push({d: payJ(fd, dom ? 4 : 18), l: 'Facture du ' + payCourt(fd), a: fa, f: true});
-    if (md && (ma !== null || m1 !== null)) for (var k = 0; k < n; k++) rows.push({d: payM(md, k), l: 'Mensualité ' + (k + 1), a: k === 0 && m1 !== null ? m1 : ma});
-    rows.sort(function(x, y){ return x.d - y.d; });
+    // Une facture chaque mois (même jour du mois), chacune avec son échéance ; puis les mensualités.
+    if (fd) for (var i = 0; i < n; i++){
+      var em = payM(fd, i);
+      rows.push({d: payJ(em, dj), l: 'Facture ' + (i + 1), det: 'émise le ' + payCourt(em) + ' + ' + dj + ' jours' + (dom ? ' (Dom)' : ''), a: fa, f: true});
+    }
+    if (md && (ma !== null || m1 !== null)) for (var k = 0; k < n; k++){
+      var dm = payM(md, k), cut = dm.getDate() !== md.getDate();
+      rows.push({d: dm, l: 'Mensualité ' + (k + 1), det: k === 0 ? 'échéance choisie' + (m1 !== null && m1 !== ma ? ', montant différent' : '') : 'le ' + md.getDate() + ' de chaque mois' + (cut ? ' (ramené au ' + dm.getDate() + ', mois plus court)' : ''), a: k === 0 && m1 !== null ? m1 : ma});
+    }
+    rows.sort(function(x, y){ return x.d - y.d || (x.f ? -1 : 1) - (y.f ? -1 : 1); });
     if (!rows.length){ out.innerHTML = '<div class="hint">Date de la facture, et date + montant de la mensualité : les dates et montants se calculent ici.</div>'; PAYTXT = ''; $('payCopy').disabled = true; return; }
-    var cum = 0, any = false, h = '<table><thead><tr><th>Date</th><th></th><th class="n">Montant</th><th class="n">Cumul</th></tr></thead><tbody>', t = [];
-    rows.forEach(function(r){
-      if (r.a !== null){ cum += r.a; any = true; }
-      h += '<tr' + (r.f ? ' class="fac"' : '') + '><td>' + esc(dateLisible(r.d)) + '</td><td>' + esc(r.l) + (r.f ? ' <span class="hint">(échéance)</span>' : '') + '</td><td class="n">' + (r.a !== null ? payE(r.a) : '–') + '</td><td class="n">' + (any ? payE(cum) : '–') + '</td></tr>';
-      t.push(dateLisible(r.d) + ' : ' + r.l + (r.f ? ' (échéance)' : '') + (r.a !== null ? ' : ' + payE(r.a) : ''));
-    });
+    var cum = 0, any = false, t = [], h = '<table><thead><tr><th>Date</th><th>Détail</th><th class="n">Montant</th><th class="n">Cumul</th></tr></thead><tbody>';
+    for (var x = 0; x < rows.length; x++){
+      var grp = [rows[x]]; while (x + 1 < rows.length && rows[x + 1].d.getTime() === rows[x].d.getTime()) grp.push(rows[++x]);
+      var tot = 0, tk = false;
+      grp.forEach(function(r, gi){
+        if (r.a !== null){ cum += r.a; any = true; tot += r.a; tk = true; }
+        h += '<tr' + (r.f ? ' class="fac"' : '') + '><td>' + (gi === 0 ? esc(dateLisible(r.d)) : '') + '</td><td>' + esc(r.l) + '<br><span class="hint">' + esc(r.det) + '</span></td><td class="n">' + (r.a !== null ? payE(r.a) : '–') + '</td><td class="n">' + (grp.length === 1 && any ? payE(cum) : '') + '</td></tr>';
+        t.push((gi === 0 ? dateLisible(r.d) : '   ') + ' : ' + r.l + ' (' + r.det + ')' + (r.a !== null ? ' : ' + payE(r.a) : ''));
+      });
+      if (grp.length > 1){
+        h += '<tr class="pdt"><td></td><td>Total du ' + esc(payCourt(grp[0].d)) + '</td><td class="n">' + (tk ? payE(tot) : '–') + '</td><td class="n">' + (any ? payE(cum) : '–') + '</td></tr>';
+        if (tk) t.push('   Total du ' + payCourt(grp[0].d) + ' : ' + payE(tot));
+      }
+    }
     out.innerHTML = h + '</tbody></table>';
     PAYTXT = t.join('\n') + (any ? '\nTotal sur la période : ' + payE(cum) : '');
     $('payCopy').disabled = false;
