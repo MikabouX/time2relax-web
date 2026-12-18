@@ -407,7 +407,7 @@
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="sugg sugg2" id="sugg2" hidden></div>
-      <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
+      <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="raz" title="RàZ : efface l'ardoise (nouvel appel + tous les champs : note, client, e-mail, EAN, adresse, identité, échéancier). L'appel précédent reste dans « Copier raison préc. »">🧽 RàZ</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
     </div>
     <div class="clot" id="clot" hidden></div>
     <div class="prec" id="prec" hidden></div>
@@ -1622,6 +1622,8 @@
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
   $('nouvel').addEventListener('click', function(){ nouvelAppel(false); });
+  // RàZ : ardoise propre = nouvel appel (l'appel qui finit reste copiable) + tous les champs de saisie vidés
+  $('raz').addEventListener('click', function(){ nouvelAppel(false); $('toutEff').click(); toast('Ardoise effacée'); });
   // Client / autre appelant, Dom, HA : gardés pour l'appel en cours et envoyés (sans nom) s'il a déjà des questions.
   function majCases(){
     var ap = assurerAppel();

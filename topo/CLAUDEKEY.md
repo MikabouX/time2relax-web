@@ -103,3 +103,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Boutons de mode VISION IP / FUNNEL : dans l'en-tête, à gauche juste après « Topo » (donc au-dessus de la colonne de gauche) ; planning, 🧰, Gestion de l'appel et ⋮ restent à droite.
 - Jauge de journée (#jauge, dans l'en-tête, pleine largeur) : début/fin = Planning.journee() (planning.js, 1er début → dernier fin du jour) sinon horaires manuels `topo-jauge` (défaut 08:00-16:30, clic sur la jauge). Orange < 30 min, rouge < 10 min.
 - Un seul EAN par énergie au départ (indices : idsIn=[iban,elec,gaz], idnIn=[elec] ; les autres via ＋ EAN, topo-xe) ; migration de l'ancien format (flag topo-ean1). E-mail client #apMail sous les cases Dom/HA/e-invoice (topo-mail, copie 📋, vidé au nouvel appel / Effacer, inclus dans Copier le dossier et Copier l'appel).
+- Bouton 🧽 RàZ (#raz, à côté de Nouveau) : nouvelAppel(false) puis clic sur #toutEff ; l'appel précédent reste dans S.prec.
