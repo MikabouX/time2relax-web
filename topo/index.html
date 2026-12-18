@@ -31,6 +31,10 @@
   header .jauge.fini i{width:100% !important;transition:none;background:repeating-linear-gradient(-45deg,#e53935 0 10px,#fff 10px 20px,#1e88e5 20px 30px,#fdd835 30px 40px,#43a047 40px 50px,#fff 50px 60px);background-size:84.85px 84.85px;animation:barbier 1.2s linear infinite}
   header .jauge.fini::after{content:"";position:absolute;inset:0;border-radius:7px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
   header .jauge.fini span{display:table;margin:0 auto;padding:0 8px;border-radius:7px;background:rgba(255,255,255,.88)}
+  body.bnp .cpacts{justify-content:flex-end;flex-wrap:nowrap;gap:8px;align-items:center}
+  body.bnp #copier{font-size:17px;padding:10px 26px;border-radius:18px}
+  body.bnp #raz{font-size:14px;padding:9px 14px}
+  @media (min-width:780px){ body.bnp #rnote .cpacts{justify-content:flex-end} }
   @keyframes barbier{to{background-position:84.85px 0}}
   @media (prefers-reduced-motion:reduce){header .jauge.fini i{animation-duration:6s}}
   header .jauge span{position:relative;z-index:1;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
@@ -215,7 +219,7 @@
   /* BLOCNOTE+ : l'outil de gestion d'appel seul ; tout ce qui touche au comptage Topo est caché (le menu ⋮ permet de le réafficher). Les raisons s'encodent toutes seules. */
   body.bnp #total, body.bnp #sous, body.bnp #last, body.bnp .aph small, body.bnp #selz, body.bnp #sugg2, body.bnp #freq, body.bnp #clot, body.bnp #prec,
   body.bnp .vend, body.bnp #ventesTot, body.bnp #zone, body.bnp > .hint, body.bnp #sugg, body.bnp .add, body.bnp .export, body.bnp #catBtn,
-  body.bnp #copier, body.bnp #toutEff, body.bnp #nouvel{display:none !important}
+  body.bnp #toutEff, body.bnp #nouvel{display:none !important}
   @media (min-width:780px){ body.bnp #rcol{display:flex !important} body.bnp #rnote #cptxt{height:56vh;min-height:300px} }
   /* FUNNEL : EAN visible en entier, lignes EAN supplémentaires, adresse, identité */
   #fun input.ean,#fun input.ean2{flex:1 1 210px;min-width:200px}
