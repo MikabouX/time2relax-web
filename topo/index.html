@@ -21,7 +21,10 @@
     display:flex;flex-direction:column;max-width:900px;margin:0 auto;-webkit-tap-highlight-color:transparent}
   header{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
   header img{width:28px;height:28px;border-radius:7px}
-  header h1{margin:0;font-size:19px;flex:1}
+  header h1{margin:0;font-size:19px;flex:0 0 auto}
+  header .sp{flex:1}
+  header .modes{display:flex;gap:6px;align-items:center}
+  header{flex-wrap:wrap}
   .ico{border:0;background:none;font-size:20px;padding:6px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
   .ico:hover{background:var(--btn)}
   .total{margin:2px 10px 6px;background:var(--pri-soft);color:var(--pri-soft-ink);border-radius:14px;padding:6px 10px;text-align:center}
@@ -312,11 +315,14 @@
 <header>
   <img src="icon-180.png" alt="">
   <h1>Topo</h1>
+  <span class="modes" aria-label="Modes">
+    <button class="ico" id="vipBtn" title="Volet VISION IP (échéancier)" aria-label="Volet VISION IP" aria-pressed="false">VISION IP</button>
+    <button class="ico" id="funBtn" title="Volet FUNNEL (EAN électricité et gaz)" aria-label="Volet FUNNEL" aria-pressed="false">FUNNEL</button>
+  </span>
+  <span class="sp"></span>
   <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
   <button class="ico" id="versOutils" title="Outils du simulateur" aria-label="Outils" hidden>🧰</button>
   <button class="ico" id="catBtn" title="Afficher ou masquer les raisons d'appel" aria-label="Gestion de l'appel" aria-pressed="false" hidden>☰ Gestion de l'appel</button>
-  <button class="ico" id="funBtn" title="Volet FUNNEL (EAN électricité et gaz)" aria-label="Volet FUNNEL" aria-pressed="false">FUNNEL</button>
-  <button class="ico" id="vipBtn" title="Volet VISION IP (échéancier)" aria-label="Volet VISION IP" aria-pressed="false">VISION IP</button>
   <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
 </header>
 <aside id="vip" aria-label="Volet VISION IP">
