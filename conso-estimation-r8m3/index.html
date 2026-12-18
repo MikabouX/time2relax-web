@@ -248,6 +248,13 @@
   .hub{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:stretch;position:sticky;top:var(--hh,0px);z-index:15;background:var(--bg);padding:6px 0}
   .hubcp .cpbox{flex:1 1 220px}
   .hubcp .cpbox input{width:100%;font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px}
+  /* Code postal pas encore encodé : cadre doré lumineux qui pulse */
+  .hubcp.nocp{background:linear-gradient(90deg,#fff3bf,#ffd84d);border:2px solid #d99a00;color:#5a3d00;animation:cpglow 1.6s ease-in-out infinite}
+  .hubcp.nocp .cpbox input{border:2px solid #c98a00;background:#fffbe6;color:#3d2a00;font-weight:700;box-shadow:0 0 0 3px rgba(255,200,0,.55),0 0 14px 3px rgba(255,190,0,.8)}
+  .hubcp.nocp .cpbox input::placeholder{color:#8a6100;font-weight:700}
+  .hubcp.nocp > strong::before{content:"⚠️ "}
+  @keyframes cpglow{0%,100%{box-shadow:0 0 6px 1px rgba(255,200,0,.5)}50%{box-shadow:0 0 22px 7px rgba(255,200,0,.95)}}
+  @media (prefers-reduced-motion:reduce){.hubcp.nocp{animation:none;box-shadow:0 0 16px 4px rgba(255,200,0,.85)}}
   .hubcp #cpHint{flex:1 0 100%}
   .cptel{flex:1 0 100%;font-size:12.5px;line-height:1.5;color:var(--ink)}
   .cptel a{color:var(--accent);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1929,6 +1936,11 @@
   }
   var cpSeq = 0, sugSeq = 0, sugT = null, CP_HINT = 'remplit le gestionnaire de réseau';
   function rpcPub(fn, body){ return fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  (function(){   // cadre doré tant que le code postal n'est pas encodé
+    var box = document.querySelector('.hubcp'), cp = document.getElementById('cp');
+    function maj(){ if (box && cp) box.classList.toggle('nocp', !/^\s*\d{4}(?!\d)/.test(cp.value)); }
+    cp.addEventListener('input', maj); cp.addEventListener('change', maj); setInterval(maj, 500); maj();
+  })();
   function cpCode(){ var m = /^\s*(\d{4})(?!\d)/.exec($('cp').value); return m ? m[1] : ''; }
   function hideSug(){ $('cpSug').hidden = true; $('cpSug').innerHTML = ''; }
   function sugLbl(x){ return x.code + ' ' + x.nom + (x.commune ? ' (' + x.commune + ')' : ''); }
