@@ -132,6 +132,7 @@
     if (e.key === 'cal-alerte'){ try { AL = JSON.parse(e.newValue || '{}'); } catch (x) {} dessiner(); }
   });
   window.Planning = {
+    journee: function(){ var j = duJour(); return LIEN && j.length ? {d: j[0].d, f: j[j.length - 1].f} : null; },
     init: function(o){
       var v = {btn: o.btn, txt: o.txt, pop: o.pop}; VUES.push(v);
       URL_SB = o.url || URL_SB; KEY_SB = o.key || KEY_SB;

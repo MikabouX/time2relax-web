@@ -23,6 +23,13 @@
   header img{width:28px;height:28px;border-radius:7px}
   header h1{margin:0;font-size:19px;flex:0 0 auto}
   header .sp{flex:1}
+  /* Jauge de la journée de travail : sur toute la largeur, avance avec le temps */
+  header .jauge{flex:0 0 100%;position:relative;height:14px;border-radius:7px;background:var(--btn);overflow:hidden;cursor:pointer;margin:2px 0 0}
+  header .jauge i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1e9e4a,var(--pri));border-radius:7px;transition:width 1s linear}
+  header .jauge.fin5{--c:#e08a00} header .jauge.fin5 i{background:#e08a00} header .jauge.fin2 i{background:#c0392b}
+  header .jauge span{position:relative;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
+  header .jset{flex:0 0 100%;font-size:12.5px;text-align:left;padding:2px 4px}
+  header .jset[hidden]{display:none}
   header .modes{display:flex;gap:6px;align-items:center}
   header{flex-wrap:wrap}
   .ico{border:0;background:none;font-size:20px;padding:6px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
@@ -324,6 +331,8 @@
   <button class="ico" id="versOutils" title="Outils du simulateur" aria-label="Outils" hidden>🧰</button>
   <button class="ico" id="catBtn" title="Afficher ou masquer les raisons d'appel" aria-label="Gestion de l'appel" aria-pressed="false" hidden>☰ Gestion de l'appel</button>
   <button class="ico" id="menu" title="Menu" aria-label="Menu">⋮</button>
+  <div class="jauge" id="jauge" role="progressbar" aria-label="Temps écoulé de la journée de travail" aria-valuemin="0" aria-valuemax="100" tabindex="0" title="Journée de travail : clique pour régler les horaires"><i id="jaugeF"></i><span id="jaugeT"></span></div>
+  <div class="jset" id="jset" hidden>Horaires (si pas de planning) : de <input type="time" id="jDeb" value="08:00"> à <input type="time" id="jFin" value="16:30"> <button type="button" class="sec" id="jOk">OK</button></div>
 </header>
 <aside id="vip" aria-label="Volet VISION IP">
   <div class="viph"><b>VISION IP</b><button type="button" class="ico" id="vipX" aria-label="Fermer le volet VISION IP">✕</button></div>
@@ -1746,6 +1755,26 @@
   // Dans le volet du simulateur : 🧰 remplace ce volet par celui des Outils
   if (window.parent !== window){ $('versOutils').hidden = false; $('versOutils').addEventListener('click', function(){ window.parent.postMessage({topoOutils: 1}, location.origin); }); }
   if (window.Planning) Planning.init({btn: $('calBtn'), txt: $('calTxt'), pop: $('calPop'), url: URL, key: KEY});
+  // ---------- Jauge de la journée : début et fin du planning Calabrio (sinon horaires réglés à la main, gardés sur cet ordinateur) ----------
+  (function(){
+    var J = $('jauge'), F = $('jaugeF'), T = $('jaugeT'), set = $('jset'), mon = lire('topo-jauge', {d: '08:00', f: '16:30'}) || {d: '08:00', f: '16:30'};
+    function hm2(v){ var m = /^(\d\d):(\d\d)$/.exec(v || ''); if (!m) return null; var d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return d; }
+    function lh(ms){ var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return (h ? h + ' h ' + deux(m % 60) : m + ' min'); }
+    function maj(){
+      var pl = window.Planning && Planning.journee ? Planning.journee() : null, d = pl ? pl.d : hm2(mon.d), f = pl ? pl.f : hm2(mon.f), now = new Date();
+      if (!d || !f || f <= d){ J.hidden = true; return; }
+      J.hidden = false;
+      var p = Math.max(0, Math.min(100, (now - d) / (f - d) * 100)), reste = f - now;
+      F.style.width = p + '%'; J.setAttribute('aria-valuenow', Math.round(p));
+      J.classList.toggle('fin5', reste <= 30 * 60000 && reste > 10 * 60000); J.classList.toggle('fin2', reste <= 10 * 60000);
+      T.textContent = now < d ? 'début à ' + heure(d) : reste > 0 ? 'reste ' + lh(reste) + ' · fin ' + heure(f) + (pl ? '' : ' (horaires réglés)') : 'journée finie';
+    }
+    J.addEventListener('click', function(){ if (window.Planning && Planning.journee && Planning.journee()) { toast('Les horaires viennent de ton planning'); return; } set.hidden = !set.hidden; });
+    $('jDeb').value = mon.d; $('jFin').value = mon.f;
+    $('jOk').addEventListener('click', function(){ mon = {d: $('jDeb').value, f: $('jFin').value}; ecrire('topo-jauge', mon); set.hidden = true; maj(); });
+    maj(); setInterval(maj, 20000);
+  })();
+
   nouveauJour();
   appliquerRef();
   dessiner();
