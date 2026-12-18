@@ -92,3 +92,5 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Supprimer `topo_note` et la colonne `note` si plus jamais utilisés.
 
 - maj.js (racine) : rechargement auto quand une nouvelle version est en ligne ; hooks MAJ.avant / MAJ.occupe / MAJ.chemins ; window.topoOccupe() = nom d’appelant tapé.
+
+- Volet VISION IP : tiroir escamotable à gauche (bouton « VISION IP » dans l'en-tête, état dans localStorage `topo-vip`) ; contient l'Échéancier (#payBox, sorti de #idsBox). Grand écran : 3e colonne à gauche (body.vip-on) ; petit écran : tiroir fixe.
