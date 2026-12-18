@@ -206,6 +206,11 @@
   .pay td,.pay th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left} .pay th{font-size:11px;color:var(--muted)} .pay td.n,.pay th.n{text-align:right;white-space:nowrap}
   .pay tr.fac td{background:#fff7e0} .pay tr.pdt td{font-weight:700;border-bottom:2px solid var(--line)}
   .pay .payd{font-size:12px}
+  /* BLOCNOTE+ : l'outil de gestion d'appel seul ; tout ce qui touche au comptage Topo est caché (le menu ⋮ permet de le réafficher). Les raisons s'encodent toutes seules. */
+  body.bnp #total, body.bnp #sous, body.bnp #last, body.bnp .aph small, body.bnp #selz, body.bnp #sugg2, body.bnp #freq, body.bnp #clot, body.bnp #prec,
+  body.bnp .vend, body.bnp #ventesTot, body.bnp #zone, body.bnp > .hint, body.bnp #sugg, body.bnp .add, body.bnp .export, body.bnp #catBtn,
+  body.bnp #copier, body.bnp #toutEff, body.bnp #nouvel{display:none !important}
+  @media (min-width:780px){ body.bnp #rcol{display:flex !important} }
   /* FUNNEL : EAN visible en entier, lignes EAN supplémentaires, adresse, identité */
   #fun input.ean,#fun input.ean2{flex:1 1 210px;min-width:200px}
   #fun input.cpt2{flex:0 1 140px;text-transform:uppercase} #fun input.idx2,#fun input.idn2{flex:0 1 110px}
@@ -471,7 +476,10 @@
   ];
   function $(id){ return document.getElementById(id); }
   var EMBED = /[?&]embed=1/.test(location.search);
+  var BNP = localStorage.getItem('topo-bnp') !== '0';   // BLOCNOTE+ (sans l'affichage Topo) par défaut
+  function bnpMaj(){ document.body.classList.toggle('bnp', BNP); var h = document.querySelector('header h1'); if (h) h.textContent = BNP ? 'BLOCNOTE+' : 'Topo'; if (BNP) document.body.classList.remove('cats-on'); }
   if (EMBED) document.body.classList.add('embed');
+  bnpMaj();
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function deux(n){ return String(n).padStart(2, '0'); }
   function cleJour(d){ return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
@@ -1809,11 +1817,13 @@
   });
   $('menu').addEventListener('click', function(){
     choisir('Menu', (S.central ? [] : [{v: 'cat', l: '📁 Gérer les catégories'}]).concat([
+      {v: 'bnp', l: BNP ? '👁 Afficher Topo (compteur, raisons)' : '📒 Revenir au BLOCNOTE+'},
       {v: 'nom', l: '🙂 Mon prénom' + (S.nom ? ' (' + esc(S.nom) + ')' : '')},
       {v: 'zero', l: '↺ Remettre la journée à zéro'},
       {v: 'eff', l: '🗑️ Effacer mes données envoyées'}
     ])).then(function(v){
       if (v === 'cat') gererCategories();
+      if (v === 'bnp'){ BNP = !BNP; try { localStorage.setItem('topo-bnp', BNP ? '1' : '0'); } catch (e) {} bnpMaj(); }
       if (v === 'nom') demanderNom(false);
       if (v === 'zero') remettreAZero();
       if (v === 'eff') effacer();
