@@ -370,7 +370,7 @@
       <div class="eg idt"><div class="egt">🪪 Identité</div>
       <div class="idr"><input id="idNat" class="idt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° national : 00.00.00-000.00" aria-label="Numéro national"><button type="button" class="idcp2" data-for="idNat" title="Copier" aria-label="Copier le numéro national">📋</button><span class="idv" id="idNatV"></span></div>
       <div class="idr"><input id="idDoc" class="idt" type="text" autocomplete="off" placeholder="N° carte d'identité ou passeport" aria-label="Numéro de carte d'identité ou de passeport"><button type="button" class="idcp2" data-for="idDoc" title="Copier" aria-label="Copier le numéro de document">📋</button></div>
-      <div class="idr"><label class="dosl">Date de validité <input id="idVal" class="idt" type="date" aria-label="Date de validité du document"></label></div>
+      <div class="idr"><label class="dosl">Date de validité <input id="idVal" class="idt" type="date" aria-label="Date de validité du document"></label><button type="button" class="idcp2" data-for="idVal" title="Copier la date (jj/mm/aaaa)" aria-label="Copier la date de validité">📋</button></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Ces trois champs ne sont jamais gardés : ils s'effacent au rafraîchissement, au nouvel appel et avec « ❌ Effacer ». Ils ne vont ni dans « Copier le dossier » ni dans « Copier l'appel ».</div>
       </div>
       <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
@@ -857,7 +857,7 @@
     n.classList.toggle('ok', !!(r && r.ok)); n.classList.toggle('ko', !!(r && !r.ok)); v.className = 'idv' + (r ? (r.ok ? ' ok' : ' ko') : ''); v.textContent = r ? r.txt : ''; }
   $('idNat').addEventListener('input', function(){ this.value = this.value.replace(/[^\d .\-]/g, ''); idtMaj(); });
   document.querySelectorAll('#fun .idcp2[data-for]').forEach(function(b){ b.addEventListener('click', function(){
-    var el = $(b.dataset['for']), t = el.id === 'idNat' ? el.value.replace(/\D/g, '') : el.value.trim(); if (!t) return;
+    var el = $(b.dataset['for']), t = el.id === 'idNat' ? el.value.replace(/\D/g, '') : el.id === 'idVal' ? dateFr(el.value) : el.value.trim(); if (!t) return;
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié'); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }); });
   function idtVider(){ ['idNat', 'idDoc', 'idVal'].forEach(function(i){ $(i).value = ''; }); idtMaj(); }
   document.addEventListener('topo-idclear', idtVider);
