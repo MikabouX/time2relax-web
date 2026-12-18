@@ -908,6 +908,15 @@
   function payD(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   function payJ(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function payM(d, k){ var m = d.getMonth() + k, dernier = new Date(d.getFullYear(), m + 1, 0).getDate(); return new Date(d.getFullYear(), m, Math.min(d.getDate(), dernier)); }
+  // Jours fériés légaux belges ; un prélèvement tombant un week-end ou un jour férié part le jour ouvrable suivant.
+  function payPaques(y){ var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), j = (h + l - 7 * m + 114) % 31 + 1; return new Date(y, mo - 1, j); }
+  function payFerie(d){
+    var y = d.getFullYear(), k = (d.getMonth() + 1) * 100 + d.getDate();
+    if ([101, 501, 721, 815, 1101, 1111, 1225].indexOf(k) >= 0) return true;
+    var p = payPaques(y); return [1, 39, 50].some(function(n){ var x = payJ(p, n); return x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); });
+  }
+  function payOuvre(d){ return d.getDay() !== 0 && d.getDay() !== 6 && !payFerie(d); }
+  function payProch(d){ var x = d; while (!payOuvre(x)) x = payJ(x, 1); return x; }
   function payN(id){ var t = String($(id).value || '').replace(/\s/g, '').replace(',', '.'); var x = parseFloat(t); return t !== '' && isFinite(x) ? x : null; }
   function payE(x){ return x.toLocaleString('fr-BE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; }
   function payCourt(d){ return deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -920,15 +929,16 @@
     // Une facture chaque mois (même jour du mois), chacune avec son échéance ; puis les mensualités.
     if (fd) for (var i = 0; i < n; i++){
       var em = payM(fd, i);
-      rows.push({d: payJ(em, dj), l: 'Facture ' + (i + 1), det: 'émise le ' + payCourt(em) + ' + ' + dj + ' jours' + (dom ? ' (Dom)' : ''), a: fa, f: true});
+      rows.push({e: payJ(em, dj), l: 'Facture ' + (i + 1), det: 'émise le ' + payCourt(em) + ' + ' + dj + ' jours' + (dom ? ' (Dom)' : ''), a: fa, f: true});
     }
     if (md && (ma !== null || m1 !== null)) for (var k = 0; k < n; k++){
       var dm = payM(md, k), cut = dm.getDate() !== md.getDate();
-      rows.push({d: dm, l: 'Mensualité ' + (k + 1), det: k === 0 ? 'échéance choisie' + (m1 !== null && m1 !== ma ? ', montant différent' : '') : 'le ' + md.getDate() + ' de chaque mois' + (cut ? ' (ramené au ' + dm.getDate() + ', mois plus court)' : ''), a: k === 0 && m1 !== null ? m1 : ma});
+      rows.push({e: dm, l: 'Mensualité ' + (k + 1), det: k === 0 ? 'échéance choisie' + (m1 !== null && m1 !== ma ? ', montant différent' : '') : 'le ' + md.getDate() + ' de chaque mois' + (cut ? ' (ramené au ' + dm.getDate() + ', mois plus court)' : ''), a: k === 0 && m1 !== null ? m1 : ma});
     }
+    rows.forEach(function(r){ r.d = payProch(r.e); if (r.d.getTime() !== r.e.getTime()) r.det += ' · échéance ' + JOURS[r.e.getDay()] + ' ' + payCourt(r.e) + ', prélevé le jour ouvrable suivant'; });
     rows.sort(function(x, y){ return x.d - y.d || (x.f ? -1 : 1) - (y.f ? -1 : 1); });
     if (!rows.length){ out.innerHTML = '<div class="hint">Date de la facture, et date + montant de la mensualité : les dates et montants se calculent ici.</div>'; PAYTXT = ''; $('payCopy').disabled = true; return; }
-    var cum = 0, any = false, t = [], h = '<table><thead><tr><th>Date</th><th>Détail</th><th class="n">Montant</th><th class="n">Cumul</th></tr></thead><tbody>';
+    var cum = 0, any = false, t = [], h = '<table><thead><tr><th>Prélèvement</th><th>Détail</th><th class="n">Montant</th><th class="n">Cumul</th></tr></thead><tbody>';
     for (var x = 0; x < rows.length; x++){
       var grp = [rows[x]]; while (x + 1 < rows.length && rows[x + 1].d.getTime() === rows[x].d.getTime()) grp.push(rows[++x]);
       var tot = 0, tk = false;
