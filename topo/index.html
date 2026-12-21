@@ -2115,7 +2115,7 @@
     l.push('Appel du ' + d.toLocaleDateString('fr-BE') + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (S.nom ? ' — ' + S.nom : ''));
     l.push('');
     cliLire().forEach(function(r){ var n = r.n.trim(), c = r.c.filter(function(x){ return x.n.trim() || x.t.trim(); }).map(function(x){ return x.n.trim() + (x.t.trim() ? ' (' + x.t.trim() + ')' : ''); }); if (n || r.t.trim() || c.length) l.push((/^2/.test(cliD(n)) ? 'CA : ' : 'N° de client (BP) : ') + n + (r.t.trim() ? ' (' + r.t.trim() + ')' : '') + (c.length ? ' — CA : ' + c.join(', ') : '')); });
-    ligne('Appelant', ap.autre ? (NOM_FICHIER.trim() || NOM_APPELANT.trim() || '(autre appelant, nom non indiqué)') : 'le client');
+    ligne('Appelant', ap.autre && (NOM_FICHIER.trim() || NOM_APPELANT.trim()) ? (NOM_FICHIER.trim() || NOM_APPELANT.trim()) : 'le client');
     var fl = []; if (ap.dom) fl.push('Dom' + (ap.domV ? ' ×' + ap.domV : '')); if (ap.ha) fl.push('HA' + (ap.haV ? ' ×' + ap.haV : '')); if (ap.einv) fl.push('e-invoice' + (ap.einvV ? ' ×' + ap.einvV : '')); ligne('Options', fl.join(', '));
     var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
     if (qs.length){ l.push(''); l.push("Raisons d'appel :"); l = l.concat(qs); }
@@ -2136,7 +2136,7 @@
     // Dom / HA / e-invoice ne vont pas dans le texte copié (seulement dans l'export et Topo Admin)
     var ap = S.appel || {}, l = [];
     // Texte copié : autre appelant (s'il y en a un) puis la note libre
-    if (ap.autre) l.push('Appelant : ' + (NOM_APPELANT.trim() || '(nom ?)'));
+    if (ap.autre && NOM_APPELANT.trim()) l.push('Appelant : ' + NOM_APPELANT.trim());   // « Autre appelant » coché sans nom : comme s'il n'était pas coché
     // les raisons restent pour le Topo (export / admin) : pas dans le texte copié
     var t = $('cptxt').value.trim(); if (t) l.push(t);
     return l.join('\n');
@@ -2146,11 +2146,11 @@
     liberer();
     var b = this; if (b.disabled) return;
     var ap = S.appel || {};
-    if (ap.autre && !NOM_APPELANT.trim()){ toast("Indique le nom de l'appelant"); $('apnom').focus(); return; }
+    var nomA = ap.autre && NOM_APPELANT.trim();
     var t = texteAppel();
     // La note libre n'est jamais envoyée au serveur (gardée seulement dans ce navigateur jusqu'au nouvel appel)
     copierTexte(t).then(function(){
-      b.classList.add('ok'); b.textContent = ap.autre ? '✓ nom oublié' : '✓ Copié';
+      b.classList.add('ok'); b.textContent = nomA ? '✓ nom oublié' : '✓ Copié';
       NOM_APPELANT = ''; $('apnom').value = '';
     }, function(){ b.textContent = 'Copie impossible'; })
       .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Copier'; }, 1800); });
