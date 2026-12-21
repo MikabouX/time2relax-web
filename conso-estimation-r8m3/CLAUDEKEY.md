@@ -111,3 +111,4 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - 2026-12-21 : aide « ? » (#pgHelp, dialog #pgHelpDlg, texte par page) ; Outils groupés en rubriques (h3.tsec + style order) ; Appels : intitulés .sech (Dossier du client, Coordonnées), jauge sur la ligne du ⋮ en grand écran.
 - 2026-12-21 : onglet unique « Concurrence et marché » (section .mar en data-zone=conc, zone 'mar' redirigée) ; Nouveautés = petit lien #newsLnk dans l'iframe concurrence (postMessage t2rNews) ; coordonnées fournisseurs repliées (#flT.nocoord, #coordTg) ; comparaisons repliées sauf le moins cher + ENGIE (plier(e), bouton .cmpTg par énergie).
 - 2026-12-21 : Outils réorganisés en 3 rubriques (Montants, Dossier du client avec ENGIE, Pour moi avec fichier de simulation et liens) ; code postal centré en haut ; grille 3 colonnes ≥900px.
+- 2026-12-21 : Enregistrer/Ouvrir une simulation déplacés de Outils vers la barre d'onglets de la page Simulation (.simfile2, mêmes ids).

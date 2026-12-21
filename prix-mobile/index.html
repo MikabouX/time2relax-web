@@ -545,6 +545,7 @@
   #pgHelpDlg h2{margin:0 0 10px;font-size:19px} #pgHelpDlg ol{margin:0 0 14px;padding-left:22px} #pgHelpDlg li{margin:0 0 8px}
   #pgHelpDlg .hb{display:flex;justify-content:flex-end} #pgHelpDlg .hb button{border:0;border-radius:999px;background:#0b6fb3;color:#fff;font:700 14px system-ui,sans-serif;padding:8px 20px;cursor:pointer}
   #outils .tools .simfile{flex-direction:column;align-items:stretch;flex-wrap:nowrap;text-align:left} #outils .tools .simfile > strong{flex:none}
+  .simfile2{display:inline-flex;gap:6px;margin-left:auto;align-items:center} .simfile2 button{font-size:13px;padding:6px 12px;border-radius:999px}
   .tools .tsec{grid-column:1/-1;margin:10px 2px -2px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#17517f;display:flex;align-items:center;gap:8px}
   .tools .tsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(23,81,127,.3),transparent)}
   /* Pages : Simulation · Outils · Mails · Appels (les anciens volets sont des pages entières) */
@@ -742,13 +743,6 @@
       </div>
       <!-- Place réservée sous la case MDP pour un futur outil. -->
     </div>
-    <div style="order:11" class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
-    <strong>Simulation</strong>
-    <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
-    <button type="button" class="sec" id="simOpen">📂 Ouvrir un fichier</button>
-    <input type="file" id="simFile" accept=".json,application/json" hidden>
-    <span class="hint">Tous les paramètres (code postal, ménage, contrats, index, périodes, panneaux…) pour refaire la même simulation plus tard. Pas de nom ni de numéro de client dans le fichier.</span>
-  </div>
     <div style="order:12" class="t2rliens">
     <a class="t2rlink" href="../sandwichs-a1r7/" target="_blank" rel="noopener">🥪 Commander mon sandwich du jour →</a>
     <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : gérer son temps de travail et ses pauses →</a>
@@ -810,6 +804,7 @@
       <button type="button" class="zbtn zcreg" data-zone="creg" role="tab">🏛️ CREG</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
       <button type="button" class="newsbtn" id="newsBtn" hidden>🆕 Nouveautés</button>
+      <span class="simfile2" title="Tous les paramètres (code postal, ménage, contrats, index, périodes, panneaux…) pour refaire la même simulation plus tard. Pas de nom ni de numéro de client dans le fichier."><button type="button" class="sec" id="simSave">💾 Enregistrer</button><button type="button" class="sec" id="simOpen">📂 Ouvrir</button><input type="file" id="simFile" accept=".json,application/json" hidden></span>
     </div>
   </section>
   <section class="step" data-zone="est" aria-label="Estimation de la consommation">
@@ -4551,7 +4546,7 @@
 <dialog id="pgHelpDlg" aria-labelledby="pgHelpT"><h2 id="pgHelpT"></h2><ol id="pgHelpL"></ol><div class="hb"><button type="button" id="pgHelpOk">Compris</button></div></dialog>
 <script>
 (function(){ // Aide « ? » : quelques lignes pour comprendre la page affichée
-  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
+  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>💾 Enregistrer</b> / <b>📂 Ouvrir</b> (sous les onglets) : garde la simulation dans un fichier pour la reprendre plus tard.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
   b.addEventListener('click', function(){ var h = H[document.body.dataset.page || 'sim'] || H[Object.keys(H)[0]];
     document.getElementById('pgHelpT').textContent = h.t; document.getElementById('pgHelpL').innerHTML = h.l.map(function(x){ return '<li>' + x + '</li>'; }).join('');
     if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
