@@ -81,14 +81,15 @@
   .clis{display:flex;flex-direction:column;gap:6px}
   .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
   .bpl{display:flex;flex-direction:column;gap:4px}
-  .bpl .clh,.bpl .cax{display:flex;gap:3px;align-items:center}
+  .bpl .clh,.bpl .cax{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
   .bpl .cc2{display:flex;flex-direction:column;gap:4px;margin-left:12px;padding-left:8px;border-left:2px solid #c9d3e3}
   .bpl input{box-sizing:border-box;font:inherit;font-size:13px;padding:6px 6px;border:1px solid #9aa3b1;border-radius:9px;min-width:0}
-  .bpl input.cn,.bpl .cax input.ci{flex:none;width:98px}
+  .bpl input.cn,.bpl .cax input.ci{flex:none;width:106px}
   .bpl input.nt{flex:1 1 60px;font-size:12px;border-style:dashed;padding:5px 6px}
   .bpl input.ko{border-color:#c0392b;background:#fdf2f1}
   .bpl input.bp{border-color:var(--pri)} .bpl input.ca{border-color:#1f8a4c}
-  .bpl .clin{font-size:11px;font-weight:700;color:#c0392b;flex:none}
+  .bpl .clin{flex:1 0 100%;font-size:11px;font-weight:700;color:#c0392b}
+  .bpl .clin[hidden]{display:none}
   .bpl button{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:3px 4px;cursor:pointer;font-size:11.5px}
   .bpl .pl{font-weight:700;color:var(--pri)}
   .clirow .clin{flex:0 0 auto;font-size:11.5px;color:var(--muted);min-width:0}
@@ -1056,21 +1057,24 @@
   // Numéros de client : lignes BP (10 chiffres commençant par 1, avec ＋ pour ses CA) ou CA seul (commence par 2), chacun avec une petite note.
   // Gardés sur cet ordinateur seulement. Coller plusieurs numéros d'un coup les range tout seul (chaque BP prend les CA qui le suivent).
   var CLIR = $('cliRows');
-  function cliType(d){ return d.length === 10 ? (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : '?') : (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : ''); }
+  // Un « 00 » au début n'est pas compté. CA de plus de 10 chiffres = erreur ou client Business (autre CRM, non traité).
+  function cliD(v){ return v.replace(/\D/g, '').replace(/^00/, ''); }
+  function cliType(d){ var c = d[0]; if (!d) return ''; if (c === '1') return d.length > 10 ? '?' : 'BP'; if (c === '2') return d.length > 10 ? 'BIZ' : 'CA'; return d.length >= 10 ? '?' : ''; }
+  function cliMsg(t){ return t === 'BIZ' ? 'Erreur ou client Business (autre CRM : non traité)' : t === '?' ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : ''; }
   function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, t: r.querySelector('.clh .nt').value, c: Array.prototype.map.call(r.querySelectorAll('.cax'), function(w){ return {n: w.querySelector('.ci').value, t: w.querySelector('.nt').value}; })}; }); }
   function cliSave(){ ecrire('topo-cli2', cliLire()); }
   function cliAny(){ return cliLire().some(function(r){ return r.n || r.t || r.c.some(function(x){ return x.n || x.t; }); }); }
-  function cliCopie(inp){ var t = inp.value.trim(); if (!t) return; copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); }); }
+  function cliCopie(inp){ var t = cliD(inp.value); if (!t) return; copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); }); }
   function cliMarque(inp, tag, plus){
-    var d = inp.value.replace(/\D/g, ''), t = cliType(d), bad = d.length === 10 && t === '?';
-    inp.classList.toggle('bp', t === 'BP'); inp.classList.toggle('ca', t === 'CA'); inp.classList.toggle('ko', bad);
-    if (tag){ tag.textContent = bad ? '!' : ''; tag.title = !d ? '' : bad ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : t; }
+    var d = cliD(inp.value), t = cliType(d), bad = t === '?' || t === 'BIZ', m = cliMsg(t);
+    inp.classList.toggle('bp', t === 'BP' && d.length === 10); inp.classList.toggle('ca', t === 'CA' && d.length === 10); inp.classList.toggle('ko', bad);
+    if (tag){ tag.textContent = m; tag.hidden = !m; }
     if (plus) plus.hidden = t !== 'BP';
   }
   function cliMaj(){ cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; }
   function cliColler(inp, row, e){
-    var txt = (e.clipboardData || window.clipboardData).getData('text') || '', m = txt.replace(/[\s.\-]/g, ' ').match(/\b\d{10}\b/g);
-    if (!m || m.length < 2) return;
+    var txt = (e.clipboardData || window.clipboardData).getData('text') || '', m = (txt.replace(/[\s.\-]/g, ' ').match(/\b\d{10,13}\b/g) || []).map(function(x){ return x.replace(/^00/, ''); });
+    if (m.length < 2) return;
     e.preventDefault();
     var cur = null, vide = !cliLire().some(function(r){ return r.n || r.t || r.c.length; });
     if (vide) CLIR.innerHTML = '';
@@ -1084,9 +1088,9 @@
   }
   function cliCa(row, val, focus, note){
     var w = document.createElement('div'); w.className = 'cax';
-    w.innerHTML = '<input class="ci" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><input class="nt" type="text" autocomplete="off" placeholder="note" aria-label="Note sur ce CA (ex. boîte 6)" maxlength="60"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button>';
+    w.innerHTML = '<input class="ci" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><input class="nt" type="text" autocomplete="off" placeholder="note" aria-label="Note sur ce CA (ex. boîte 6)" maxlength="60"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button><div class="clin" hidden></div>';
     var inp = w.querySelector('.ci'); inp.value = val || ''; w.querySelector('.nt').value = note || '';
-    var mk = function(){ var d = inp.value.replace(/\D/g, ''); inp.classList.toggle('ko', d.length === 10 && d[0] !== '2'); inp.classList.toggle('ca', d.length === 10 && d[0] === '2'); };
+    var er = w.querySelector('.clin'), mk = function(){ var d = cliD(inp.value), t = d.length > 10 ? 'BIZ' : d.length === 10 && d[0] !== '2' ? '?' : '', m = cliMsg(t); inp.classList.toggle('ko', !!t); inp.classList.toggle('ca', d.length === 10 && d[0] === '2'); er.textContent = m; er.hidden = !m; };
     inp.addEventListener('input', function(){ mk(); cliMaj(); });
     inp.addEventListener('paste', function(e){ cliColler(inp, row, e); });
     w.querySelector('.nt').addEventListener('input', cliMaj);
@@ -1096,8 +1100,8 @@
   }
   function cliLigne(n, cas, focus, note){
     var r = document.createElement('div'); r.className = 'bpl';
-    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><span class="clin"></span><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></div><div class="cc2"></div>';
-    var inp = r.querySelector('.cn'), tag = r.querySelector('.clin'), plus = r.querySelector('.pl'); inp.value = n || ''; r.querySelector('.clh .nt').value = note || '';
+    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button><div class="clin" hidden></div></div><div class="cc2"></div>';
+    var inp = r.querySelector('.cn'), tag = r.querySelector('.clh .clin'), plus = r.querySelector('.pl'); inp.value = n || ''; r.querySelector('.clh .nt').value = note || '';
     inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliMaj(); });
     inp.addEventListener('paste', function(e){ cliColler(inp, r, e); });
     r.querySelector('.clh .nt').addEventListener('input', cliMaj);
@@ -2039,7 +2043,7 @@
     var ligne = function(lbl, val){ if (val) l.push(lbl + ' : ' + val); };
     l.push('Appel du ' + d.toLocaleDateString('fr-BE') + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (S.nom ? ' — ' + S.nom : ''));
     l.push('');
-    cliLire().forEach(function(r){ var n = r.n.trim(), c = r.c.filter(function(x){ return x.n.trim() || x.t.trim(); }).map(function(x){ return x.n.trim() + (x.t.trim() ? ' (' + x.t.trim() + ')' : ''); }); if (n || r.t.trim() || c.length) l.push((/^2/.test(n.replace(/\D/g, '')) ? 'CA : ' : 'N° de client (BP) : ') + n + (r.t.trim() ? ' (' + r.t.trim() + ')' : '') + (c.length ? ' — CA : ' + c.join(', ') : '')); });
+    cliLire().forEach(function(r){ var n = r.n.trim(), c = r.c.filter(function(x){ return x.n.trim() || x.t.trim(); }).map(function(x){ return x.n.trim() + (x.t.trim() ? ' (' + x.t.trim() + ')' : ''); }); if (n || r.t.trim() || c.length) l.push((/^2/.test(cliD(n)) ? 'CA : ' : 'N° de client (BP) : ') + n + (r.t.trim() ? ' (' + r.t.trim() + ')' : '') + (c.length ? ' — CA : ' + c.join(', ') : '')); });
     ligne('Appelant', ap.autre ? (NOM_FICHIER.trim() || NOM_APPELANT.trim() || '(autre appelant, nom non indiqué)') : 'le client');
     var fl = []; if (ap.dom) fl.push('Dom'); if (ap.ha) fl.push('HA'); if (ap.einv) fl.push('e-invoice'); ligne('Options', fl.join(', '));
     var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
