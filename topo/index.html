@@ -308,6 +308,17 @@
   .calc.ids .ok{color:#1f8a4c} .calc.ids .ko{color:#c0392b} .calc.ids input.ok{border-color:#1f8a4c;background:#f1fbf5} .calc.ids input.ko{border-color:#c0392b;background:#fdf2f1}
   .calc.bce{border-top:2px solid var(--line);margin-top:10px;padding-top:8px}
   .calc .res{min-width:80px;font-size:17px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
+  /* Calculatrice : volet toujours visible en bas de la page */
+  #calc{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:35;background:var(--card);border-top:2px solid var(--pri);padding:6px 12px 8px;box-shadow:0 -4px 14px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+  #calc .ctt{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px}
+  #calc .crow2{flex:1 1 280px;margin-top:0;max-width:520px}
+  #calc .kp{flex:0 1 270px;margin-top:0} #calc .tv{flex:1 1 300px;max-width:440px;margin-top:0}
+  #calc .tv label{flex-direction:row;align-items:center;gap:4px;white-space:nowrap} #calc .tv input{min-width:0}
+  #calc .hist{position:absolute;left:12px;right:12px;bottom:100%;margin:0 0 4px;box-shadow:0 -4px 14px rgba(0,0,0,.15);flex:none}
+  #calc #calcTg{padding:0 8px;line-height:22px;font-size:13px}
+  #calc.min .kp,#calc.min .tv,#calc.min .hist{display:none}
+  body{padding-bottom:var(--calch,70px)}
+  .toast{bottom:calc(var(--calch,70px) + 12px)}
   .calc .tv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
   .calc .tv label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--muted);gap:2px;min-width:0}
   .calc .tv input{width:100%}
@@ -504,7 +515,7 @@
     <div class="prec" id="prec" hidden></div>
     <div class="freq" id="freq" hidden></div>
     <div class="calc" id="calc">
-      <div class="ctt">🧮 Calculatrice et TVA</div>
+      <div class="ctt">🧮 Calculatrice et TVA <button type="button" id="calcTg" class="ico" title="Réduire / agrandir la calculatrice" aria-label="Réduire la calculatrice" aria-expanded="true">▾</button></div>
       <div class="crow2"><input id="calcIn" type="text" inputmode="decimal" autocomplete="off" placeholder="ex. 125,40 * 3 + 12 ou 200 - 15 %" aria-label="Calcul"><span class="res" id="calcRes">–</span></div>
       <div class="kp" id="calcKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button><button type="button" data-k="h" title="Historique des calculs">🕘</button></div>
       <div class="hist" id="calcHist" hidden></div>
@@ -784,6 +795,13 @@
     var l = e.target.closest('[data-h]'); if (!l) return;
     $('calcIn').value = HIST[+l.dataset.h].e; majCalc(); $('calcIn').focus();
   });
+  (function(){ var c = $('calc'), tg = $('calcTg'); if (!c || !tg) return;
+    function h(){ document.documentElement.style.setProperty('--calch', (c.offsetHeight + 8) + 'px'); }
+    function mn(m, sv){ c.classList.toggle('min', m); tg.textContent = m ? '▴' : '▾'; tg.setAttribute('aria-expanded', m ? 'false' : 'true'); tg.setAttribute('aria-label', m ? 'Agrandir la calculatrice' : 'Réduire la calculatrice'); if (sv) ecrire('topo-calcmin', m ? 1 : 0); h(); }
+    tg.addEventListener('click', function(){ mn(!c.classList.contains('min'), true); });
+    if (window.ResizeObserver) new ResizeObserver(h).observe(c); window.addEventListener('resize', h);
+    mn(!!lire('topo-calcmin', 0), false);
+  })();
   function majCalc(){ $('calcRes').textContent = affNb(calculer($('calcIn').value)); }
   $('calcIn').addEventListener('input', majCalc);
   $('calcIn').addEventListener('keydown', function(e){

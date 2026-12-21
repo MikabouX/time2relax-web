@@ -122,3 +122,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-21 : téléphones multiples (topo-tel = [{p,n}], préfixe au choix, copie sans le 0 de début, ✕ / ＋ n°) ; 📋 par champ d'adresse ; champ Pays retiré.
 - 2026-12-21 : le volet « VISION IP » s'appelle désormais « Facturation » (ids #vip/#vipBtn inchangés).
 - 2026-12-21 : bouton 🧽 Effacer (#payClr) dans Facturation (vide l'échéancier, mois remis à 6).
+- 2026-12-21 : calculatrice+TVA de Topo = volet fixe en bas (#calc position:fixed, --calch pour le padding, ▾/▴ #calcTg, état topo-calcmin). Celle de l'onglet Outils du simulateur reste inchangée.
