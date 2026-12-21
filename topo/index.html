@@ -426,7 +426,7 @@
         <div class="idr"><label class="dosl">1re mensualité le <input id="payMd" type="date" aria-label="Date d'échéance de la première mensualité"></label><label class="dosl">Montant € <input id="payM1" type="text" inputmode="decimal" autocomplete="off" placeholder="1re" aria-label="Montant de la première mensualité (si différent)"></label></div>
         <div class="idr"><label class="dosl">Mensualités € <input id="payMa" type="text" inputmode="decimal" autocomplete="off" placeholder="chaque mois" aria-label="Montant des mensualités"></label><label class="dosl">Mois affichés <select id="payN" aria-label="Nombre de mois à afficher (factures et mensualités)"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option></select></label></div>
         <div id="payOut"></div>
-        <div class="idr"><button type="button" class="copier" id="payCopy" title="Copier l'échéancier" disabled>📋 Copier l'échéancier</button></div>
+        <div class="idr"><button type="button" class="copier" id="payCopy" title="Copier l'échéancier" disabled>📋 Copier l'échéancier</button><button type="button" class="sec" id="payClr" title="Effacer tout l'échéancier">🧽 Effacer</button></div>
       </div>
 </aside>
 <aside id="fun" class="calc ids" aria-label="Volet FUNNEL">
@@ -1315,6 +1315,7 @@
       copierTexte(PAYTXT).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
         .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Copier l\'échéancier'; }, 1800); });
     });
+    $('payClr').addEventListener('click', function(){ PAYK.forEach(function(id){ var e = $(id); e.value = e.tagName === 'SELECT' ? '6' : ''; }); paySave(); payMaj(); toast('Échéancier effacé'); });
     payMaj();
   })();
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
