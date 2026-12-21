@@ -1181,7 +1181,25 @@
 
   // ---------- Envois vers le serveur (file d'attente, rejouée si la connexion revient) ----------
   var enCours = false;
-  function envoyer(op){ FILE.push(op); ecrire('topo-file', FILE); vider(); }
+  // BLOCNOTE+ : les raisons de l'appel en cours sont retenues (jamais envoyées seules) ; elles partent au clic sur Copier, ou sur RàZ si tu n'as pas copié.
+  var ATT = lire('topo-att', []) || [];
+  function retenir(op){
+    if (op.t === 'del'){
+      var ids = op.ids.filter(function(id){ return !ATT.some(function(o){ return o.t === 'add' && o.id === id; }); });
+      ATT = ATT.filter(function(o){ return !(o.t === 'add' && op.ids.indexOf(o.id) >= 0); });
+      if (ids.length) ATT.push({t: 'del', ids: ids});
+    } else ATT.push(op);
+    ecrire('topo-att', ATT);
+  }
+  function liberer(){
+    if (!ATT.length) return;
+    var a = ATT; ATT = []; ecrire('topo-att', ATT);
+    a.forEach(function(o){ FILE.push(o); }); ecrire('topo-file', FILE); vider();
+  }
+  function envoyer(op){
+    if (BNP && (op.t === 'add' || op.t === 'del' || op.t === 'appel' || op.t === 'vente')){ retenir(op); return; }
+    FILE.push(op); ecrire('topo-file', FILE); vider();
+  }
   function rpc(fn, args){
     return fetch(URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)})
       .then(function(r){ return r.text().then(function(t){ if (!r.ok){ var e = new Error(t || ('HTTP ' + r.status)); e.status = r.status; throw e; } return t ? JSON.parse(t) : null; }); });
@@ -1635,6 +1653,7 @@
     telecharger('Appel ' + cleJour(d) + ' ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + '.txt', t);
   });
   function nouvelAppel(silence){
+    liberer();
     // L'appel qui se termine reste accessible (raisons, premier code, note) : bouton « Copier raison préc. » ; gardé dans ce navigateur seulement, jamais envoyé.
     if (silence) S.prec = null;
     else if (S.appel){
@@ -1816,6 +1835,7 @@
     return l.join('\n');
   }
   $('copier').addEventListener('click', function(){
+    liberer();
     var b = this; if (b.disabled) return;
     var ap = S.appel || {};
     if (ap.autre && !NOM_APPELANT.trim()){ toast("Indique le nom de l'appelant"); $('apnom').focus(); return; }
@@ -1835,7 +1855,7 @@
       {v: 'eff', l: '🗑️ Effacer mes données envoyées'}
     ])).then(function(v){
       if (v === 'cat') gererCategories();
-      if (v === 'bnp'){ BNP = !BNP; try { localStorage.setItem('topo-bnp', BNP ? '1' : '0'); } catch (e) {} bnpMaj(); }
+      if (v === 'bnp'){ BNP = !BNP; try { localStorage.setItem('topo-bnp', BNP ? '1' : '0'); } catch (e) {} bnpMaj(); liberer(); }
       if (v === 'nom') demanderNom(false);
       if (v === 'zero') remettreAZero();
       if (v === 'eff') effacer();

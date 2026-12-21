@@ -108,3 +108,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Mode BLOCNOTE+ (body.bnp, défaut ; localStorage topo-bnp='0' = affichage Topo complet ; bascule dans le menu ⋮) : titre « BLOCNOTE+ », cache compteur, raisons, zone des boutons, ajout, export, Copier/Effacer/Nouveau ; reste RàZ + 💾 + note + gestion d'appel + BLOCNOTE ; les raisons s'encodent seules (autoAjout).
 - Jauge : une fois la journée finie (jusqu'au lendemain, où elle repart de 0), elle devient une enseigne de barbier multicolore animée (classe .fini).
 - BLOCNOTE+ : les raisons identifiées s'affichent en tout petit sous la note (#selz déplacé dans #cpbox), avec ✕ pour retirer.
+- BLOCNOTE+ : envoi différé (ATT, localStorage topo-att, raisons/appel seulement) : les ops add/del/appel/vente sont retenues et partent via liberer() au clic Copier, à RàZ/nouvel appel ; ✕ avant envoi annule la raison sans rien envoyer. Hors BLOCNOTE+ (affichage Topo) : envoi immédiat comme avant.
