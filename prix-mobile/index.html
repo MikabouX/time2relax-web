@@ -485,9 +485,11 @@
   .dsw{display:flex;gap:6px}
   #outils{width:min(1280px,96vw)}
   @media (min-width:900px){
-    #outils:not([hidden]){display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);grid-template-areas:"h h" "cp tl" "en tl" "en sf" "en lk";align-content:start;align-items:start;column-gap:14px}
-    #outils .dhead{grid-area:h} #outils #cpSlot{grid-area:cp} #outils #engieCol{grid-area:en;min-width:0} #outils .simfile{grid-area:sf}
-    #outils .tools{grid-area:tl;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #outils .t2rliens{grid-area:lk}
+    #outils:not([hidden]){display:block}
+    #outils #cpSlot{max-width:760px;margin:0 auto 4px}
+    #outils .tools{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+    #outils .tools .simfile,#outils .tools .t2rliens{margin:0}
+    #outils .tools .t2rliens{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap} #outils .tools .t2rliens a{flex:1 1 300px}
   }
   .topopan{padding:8px 10px 0;gap:6px;overflow:hidden;width:100vw} .topopan iframe{flex:1;width:100%;border:0;border-radius:12px 12px 0 0;background:#f5f7fb}
   .toolsbtn{white-space:nowrap}
@@ -542,6 +544,7 @@
   #pgHelpDlg::backdrop{background:rgba(10,30,50,.35)}
   #pgHelpDlg h2{margin:0 0 10px;font-size:19px} #pgHelpDlg ol{margin:0 0 14px;padding-left:22px} #pgHelpDlg li{margin:0 0 8px}
   #pgHelpDlg .hb{display:flex;justify-content:flex-end} #pgHelpDlg .hb button{border:0;border-radius:999px;background:#0b6fb3;color:#fff;font:700 14px system-ui,sans-serif;padding:8px 20px;cursor:pointer}
+  #outils .tools .simfile{flex-direction:column;align-items:stretch;flex-wrap:nowrap;text-align:left} #outils .tools .simfile > strong{flex:none}
   .tools .tsec{grid-column:1/-1;margin:10px 2px -2px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#17517f;display:flex;align-items:center;gap:8px}
   .tools .tsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(23,81,127,.3),transparent)}
   /* Pages : Simulation · Outils · Mails · Appels (les anciens volets sont des pages entières) */
@@ -650,7 +653,54 @@
   <div class="dslot" id="cpSlot"></div>
   <!-- Guichets ENGIE chez bpost : adresses de la page bpost « ENGIE et plus encore » (vérifiée le 8/12/2026) ; heures = celles du bureau de poste. -->
   <!-- Coordonnées ENGIE : conditions générales d'Electrabel sa et page contact engie.be (8/12/2026). -->
-  <div id="engieCol">
+
+
+  <div class="tools" hidden>
+    <h3 class="tsec" style="order:0">💶 Montants</h3>
+    <h3 class="tsec" style="order:4">📂 Dossier du client</h3>
+    <h3 class="tsec" style="order:8">🧑‍💼 Pour moi</h3>
+    <div style="order:1" class="tool tvacalc" aria-label="Calculateur de TVA">
+      <strong>TVA</strong>
+      <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
+      <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
+      <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
+      <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+    </div>
+    <div style="order:3" class="tool tvacalc tsoc" aria-label="Écart tarif social / contrats">
+      <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
+      <div class="p30w"><table class="p30t" id="p30T"></table></div>
+      <span class="hint" id="p30H"></span>
+      <div class="p30ac"><label>⚡ Acompte tarif social <input type="text" inputmode="decimal" id="p30Ae" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Ce" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Oe"></span></div>
+      <div class="p30ac"><label>🔥 Acompte tarif social <input type="text" inputmode="decimal" id="p30Ag" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Cg" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Og"></span></div>
+      <span class="hint">Tape un montant dans l'une des deux cases : l'autre se calcule (même consommation). Acompte Easy variable = acompte au tarif social × écart du contrat + redevance et frais fixes ÷ 12, arrondi à l'euro (minimum 5 €).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
+    </div>
+    <div style="order:5" class="tool echtool" aria-label="Calendrier des échéances">
+      <strong>Échéance et domiciliation</strong>
+      <label>Date de la facture <input type="date" id="ecD"></label>
+      <div class="eccal">
+        <div class="ecnav"><button type="button" id="ecP" aria-label="Mois précédent">‹</button><b id="ecM"></b><button type="button" id="ecN" aria-label="Mois suivant">›</button></div>
+        <div class="ecgrid" id="ecG"></div>
+      </div>
+      <div class="ecres" id="ecR" aria-live="polite"></div>
+      <span class="hint">Cliquez la date de la facture. Jours calendrier.</span>
+    </div>
+    <div style="order:2" class="tool calctool" aria-label="Calculatrice">
+      <strong>Calculatrice</strong>
+      <input type="text" inputmode="decimal" id="cxIn" autocomplete="off" placeholder="125,40 * 3 + 12 · 200 - 15 %" aria-label="Calcul">
+      <div class="hrout" id="cxRes">–</div>
+      <div class="cxkp" id="cxKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
+      <span class="hint">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15.</span>
+    </div>
+    <div style="order:6" class="tool bcetool" aria-label="Banque-Carrefour des Entreprises">
+      <strong>N° d'entreprise (BCE)</strong>
+      <input type="text" inputmode="numeric" id="bceIn" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise">
+      <button type="button" class="sec" id="bceGo" disabled>🔎 Fiche BCE</button>
+      <input type="text" id="socNom" autocomplete="off" placeholder="ou nom de la société" aria-label="Nom de la société" style="flex:2 1 140px;min-width:0">
+      <input type="text" inputmode="numeric" id="socCp" autocomplete="off" placeholder="CP" aria-label="Code postal (facultatif)" style="flex:0 1 64px;min-width:0">
+      <button type="button" class="sec" id="socGo" title="Recherche par nom (phonétique) dans la Banque-Carrefour des Entreprises, entreprises actives">🔎 Par nom</button>
+      <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
+    </div>
+    <div style="order:7" id="engieCol" class="engiecard">
   <details class="tool bpt" id="engieBox">
     <summary><strong>ENGIE</strong> <span class="hint">compte, adresse, téléphone, preuves, guichets bpost</span></summary>
     <h3>Paiement</h3>
@@ -678,59 +728,6 @@
     <p class="hint">Heures du bureau de poste (indicatives) : le guichet ENGIE peut avoir les siennes. Anvers et Gilly ne sont plus dans la liste de bpost. Sources : <a href="https://www.engie.be/fr/energie/electricite-gaz/prix-conditions/conditions-generales/" target="_blank" rel="noopener">conditions générales ENGIE</a>, <a href="https://www.bpost.be/site/fr/recevoir/partenaires-services/engie-electrabel" target="_blank" rel="noopener">bpost</a>, 8/12/2026.</p>
   </details>
   </div>
-  <div class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
-    <strong>Simulation</strong>
-    <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
-    <button type="button" class="sec" id="simOpen">📂 Ouvrir un fichier</button>
-    <input type="file" id="simFile" accept=".json,application/json" hidden>
-    <span class="hint">Tous les paramètres (code postal, ménage, contrats, index, périodes, panneaux…) pour refaire la même simulation plus tard. Pas de nom ni de numéro de client dans le fichier.</span>
-  </div>
-  <div class="tools" hidden>
-    <h3 class="tsec" style="order:0">💶 Montants</h3>
-    <h3 class="tsec" style="order:4">📅 Dates</h3>
-    <h3 class="tsec" style="order:6">🏢 Entreprise</h3>
-    <h3 class="tsec" style="order:8">🧑‍💼 Pour moi</h3>
-    <div style="order:1" class="tool tvacalc" aria-label="Calculateur de TVA">
-      <strong>TVA</strong>
-      <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
-      <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
-      <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
-      <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
-    </div>
-    <div style="order:2" class="tool tvacalc" aria-label="Écart tarif social / contrats">
-      <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
-      <div class="p30w"><table class="p30t" id="p30T"></table></div>
-      <span class="hint" id="p30H"></span>
-      <div class="p30ac"><label>⚡ Acompte tarif social <input type="text" inputmode="decimal" id="p30Ae" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Ce" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Oe"></span></div>
-      <div class="p30ac"><label>🔥 Acompte tarif social <input type="text" inputmode="decimal" id="p30Ag" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Cg" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Og"></span></div>
-      <span class="hint">Tape un montant dans l'une des deux cases : l'autre se calcule (même consommation). Acompte Easy variable = acompte au tarif social × écart du contrat + redevance et frais fixes ÷ 12, arrondi à l'euro (minimum 5 €).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
-    </div>
-    <div style="order:5" class="tool echtool" aria-label="Calendrier des échéances">
-      <strong>Échéance et domiciliation</strong>
-      <label>Date de la facture <input type="date" id="ecD"></label>
-      <div class="eccal">
-        <div class="ecnav"><button type="button" id="ecP" aria-label="Mois précédent">‹</button><b id="ecM"></b><button type="button" id="ecN" aria-label="Mois suivant">›</button></div>
-        <div class="ecgrid" id="ecG"></div>
-      </div>
-      <div class="ecres" id="ecR" aria-live="polite"></div>
-      <span class="hint">Cliquez la date de la facture. Jours calendrier.</span>
-    </div>
-    <div style="order:3" class="tool calctool" aria-label="Calculatrice">
-      <strong>Calculatrice</strong>
-      <input type="text" inputmode="decimal" id="cxIn" autocomplete="off" placeholder="125,40 * 3 + 12 · 200 - 15 %" aria-label="Calcul">
-      <div class="hrout" id="cxRes">–</div>
-      <div class="cxkp" id="cxKp"><button type="button">+</button><button type="button">−</button><button type="button">×</button><button type="button">÷</button><button type="button">%</button><button type="button">( )</button><button type="button" data-k="c">C</button><button type="button" data-k="cp" title="Copier le résultat">📋</button></div>
-      <span class="hint">Entrée = garder le résultat. « 200 - 15 % » = 170 · « 15 % » seul = 0,15.</span>
-    </div>
-    <div style="order:7" class="tool bcetool" aria-label="Banque-Carrefour des Entreprises">
-      <strong>N° d'entreprise (BCE)</strong>
-      <input type="text" inputmode="numeric" id="bceIn" autocomplete="off" placeholder="0123.456.789" aria-label="Numéro d'entreprise">
-      <button type="button" class="sec" id="bceGo" disabled>🔎 Fiche BCE</button>
-      <input type="text" id="socNom" autocomplete="off" placeholder="ou nom de la société" aria-label="Nom de la société" style="flex:2 1 140px;min-width:0">
-      <input type="text" inputmode="numeric" id="socCp" autocomplete="off" placeholder="CP" aria-label="Code postal (facultatif)" style="flex:0 1 64px;min-width:0">
-      <button type="button" class="sec" id="socGo" title="Recherche par nom (phonétique) dans la Banque-Carrefour des Entreprises, entreprises actives">🔎 Par nom</button>
-      <span class="hint" id="bceMsg">Contrôle du numéro, puis ouverture de la fiche officielle (kbopub.economie.fgov.be). Rien n'est enregistré.</span>
-    </div>
     <div style="order:9" class="tool hrtool" aria-label="HR helper : pulse et heures de récupération">
       <strong>HR helper</strong>
       <a class="pulseLnk" href="https://teams.microsoft.com/l/entity/81fef3a6-72aa-4648-a763-de824aeafb7d/_djb2_msteams_prefix_880444826?context=%7B%22channelId%22%3A%2219%3An7J4hPV3bBRqNQevk_csg7-llPb7CBBQTvoMxAyvs181%40thread.tacv2%22%7D&amp;tenantId=24139d14-c62c-4c47-8bdd-ce71ea1d50cf" target="_blank" rel="noopener">📝 Remplir le pulse</a>
@@ -745,11 +742,19 @@
       </div>
       <!-- Place réservée sous la case MDP pour un futur outil. -->
     </div>
+    <div style="order:11" class="tool simfile" aria-label="Enregistrer ou ouvrir une simulation">
+    <strong>Simulation</strong>
+    <button type="button" class="sec" id="simSave">💾 Enregistrer dans un fichier</button>
+    <button type="button" class="sec" id="simOpen">📂 Ouvrir un fichier</button>
+    <input type="file" id="simFile" accept=".json,application/json" hidden>
+    <span class="hint">Tous les paramètres (code postal, ménage, contrats, index, périodes, panneaux…) pour refaire la même simulation plus tard. Pas de nom ni de numéro de client dans le fichier.</span>
   </div>
-  <div class="t2rliens">
+    <div style="order:12" class="t2rliens">
     <a class="t2rlink" href="../sandwichs-a1r7/" target="_blank" rel="noopener">🥪 Commander mon sandwich du jour →</a>
     <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : gérer son temps de travail et ses pauses →</a>
   </div>
+  </div>
+
 </aside>
 
 <main>
