@@ -329,6 +329,9 @@
   #vip,#fun{border-radius:18px;box-shadow:0 1px 2px rgba(20,60,100,.06),0 10px 26px rgba(20,60,100,.08)}
   .calc input:focus,input:focus,select:focus,textarea:focus{outline:2px solid #6db3e3;outline-offset:1px}
   .eg{border-radius:14px}
+  /* Jauge fine (la même que sur les autres pages) ; en mode intégré, celle du simulateur suffit */
+  header .jauge{height:7px!important;border-radius:4px!important} header .jauge i{border-radius:4px!important} header .jauge span{display:none!important}
+  body.embed header .jauge{display:none!important}
   /* Calculatrice : volet toujours visible en bas de la page */
   #calc{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:35;background:var(--card);border-top:2px solid var(--pri);padding:6px 12px 8px;box-shadow:0 -4px 14px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
   #calc .ctt{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:12px}
@@ -2282,6 +2285,7 @@
       var p = Math.max(0, Math.min(100, (now - d) / (f - d) * 100)), reste = f - now;
       F.style.width = p + '%'; J.setAttribute('aria-valuenow', Math.round(p));
       J.classList.toggle('fini', reste <= 0); J.classList.toggle('fin5', reste <= 30 * 60000 && reste > 10 * 60000); J.classList.toggle('fin2', reste <= 10 * 60000);
+      setTimeout(function(){ J.title = T.textContent + (pl ? '' : ' · clic pour régler les horaires'); }, 0);
       T.textContent = now < d ? 'début à ' + heure(d) : reste > 0 ? 'reste ' + lh(reste) + ' · fin ' + heure(f) + (pl ? '' : ' (horaires réglés)') : 'journée finie';
     }
     J.addEventListener('click', function(){ if (window.Planning && Planning.journee && Planning.journee()) { toast('Les horaires viennent de ton planning'); return; } set.hidden = !set.hidden; });
