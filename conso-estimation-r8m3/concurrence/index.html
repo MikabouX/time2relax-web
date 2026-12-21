@@ -64,6 +64,11 @@
   #mOut{margin-top:6px;font-size:14px;color:var(--ink)} #mOut ol{margin:4px 0 0;padding-left:20px} #mOut .sv{color:#1f7a3a;font-weight:650} #mOut .ok{color:#1f7a3a}
   ul.todo{margin:6px 0 0;padding-left:20px}
   @media (max-width:760px){.cols{grid-template-columns:1fr}}
+  #flT.nocoord th:nth-child(n+3),#flT.nocoord td:nth-child(n+3){display:none}
+  button.fold{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:999px;padding:4px 14px;margin:6px 0;cursor:pointer}
+  button.fold:hover{background:var(--accent-soft)}
+  table.cmp tr.fz{display:none}
+  .tabs button.newslnk{font-size:11px;padding:3px 9px;margin-left:auto;align-self:center;border-style:dashed;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -79,8 +84,10 @@
       <button type="button" data-en="" aria-selected="true">Électricité et gaz</button>
       <button type="button" data-en="e">Électricité</button>
       <button type="button" data-en="g">Gaz</button>
+      <button type="button" id="newsLnk" class="newslnk" hidden title="Nouveautés du simulateur">🆕 nouveautés</button>
     </div>
-    <div class="tblwrap"><table><thead><tr><th>Fournisseur</th><th>Énergie</th><th>Téléphone</th><th>Site</th><th>Remarque</th></tr></thead><tbody id="fl"></tbody></table></div>
+    <button type="button" class="fold" id="coordTg" aria-expanded="false">📇 Afficher téléphones, sites et remarques</button>
+    <div class="tblwrap"><table id="flT" class="nocoord"><thead><tr><th>Fournisseur</th><th>Énergie</th><th>Téléphone</th><th>Site</th><th>Remarque</th></tr></thead><tbody id="fl"></tbody></table></div>
     <p class="hint src" id="src"></p>
     <p class="hint">Avoir une licence ne veut pas dire accepter de nouveaux clients : pour un code postal précis, le comparateur officiel de la région fait foi.</p>
   </section>
@@ -121,8 +128,8 @@
       <p class="hint" style="margin:4px 0 0">Les prix saisis (fournisseur, contrat, prix, date) sont enregistrés anonymement pour comparer les contrats en cours. N'indiquez aucune donnée de client.</p>
     </div>
     <p class="hint" id="cmpHint"></p>
-    <div class="ce"><h3>Électricité</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>#</th><th>Fournisseur · contrat</th><th>Type</th><th class="num">Redevance<br>€/an</th><th class="num">Prix c€/kWh<br><span class="hint">(tout compris)</span></th><th class="num">Coût annuel €<br><span class="hint">(tout compris)</span></th><th>Promo · remarque</th></tr></thead><tbody id="cmpE"></tbody></table></div></div>
-    <div class="cg" style="margin-top:14px"><h3>Gaz</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>#</th><th>Fournisseur · contrat</th><th>Type</th><th class="num">Redevance<br>€/an</th><th class="num">Prix c€/kWh<br><span class="hint">(tout compris)</span></th><th class="num">Coût annuel €<br><span class="hint">(tout compris)</span></th><th>Promo · remarque</th></tr></thead><tbody id="cmpG"></tbody></table></div></div>
+    <div class="ce"><h3>Électricité</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>#</th><th>Fournisseur · contrat</th><th>Type</th><th class="num">Redevance<br>€/an</th><th class="num">Prix c€/kWh<br><span class="hint">(tout compris)</span></th><th class="num">Coût annuel €<br><span class="hint">(tout compris)</span></th><th>Promo · remarque</th></tr></thead><tbody id="cmpE"></tbody></table></div><button type="button" class="fold cmpTg" data-e="e" hidden></button></div>
+    <div class="cg" style="margin-top:14px"><h3>Gaz</h3><div class="tblwrap"><table class="cmp"><thead><tr><th>#</th><th>Fournisseur · contrat</th><th>Type</th><th class="num">Redevance<br>€/an</th><th class="num">Prix c€/kWh<br><span class="hint">(tout compris)</span></th><th class="num">Coût annuel €<br><span class="hint">(tout compris)</span></th><th>Promo · remarque</th></tr></thead><tbody id="cmpG"></tbody></table></div><button type="button" class="fold cmpTg" data-e="g" hidden></button></div>
     <details class="hint" style="margin-top:10px"><summary>Comment lire ce tableau</summary>
       <ul class="todo">
         <li><b>Prix</b> : énergie du fournisseur + énergie verte, TVAC 6 % pour les particuliers, <b>HTVA pour les professionnels</b>. Entre parenthèses : le prix « tout compris » avec le réseau et les taxes du gestionnaire choisi (les mêmes chez tous les fournisseurs).</li>
@@ -188,6 +195,15 @@
     $('src').textContent = L.length + ' fournisseur' + (L.length > 1 ? 's' : '') + ' affiché' + (L.length > 1 ? 's' : '') + '. ' + R.src;
     drawCmp();
   }
+  $('coordTg').addEventListener('click', function(){ var t = $('flT'), on = t.classList.toggle('nocoord'); this.setAttribute('aria-expanded', on ? 'false' : 'true'); this.textContent = on ? '📇 Afficher téléphones, sites et remarques' : '📇 Masquer les coordonnées'; });
+  if (document.documentElement.className === 'embed' && window.parent !== window && new Date() < new Date(2027, 0, 6)){ $('newsLnk').hidden = false; $('newsLnk').addEventListener('click', function(){ try { window.parent.postMessage({t2rNews: 1}, '*'); } catch (e){} }); }
+  var OPEN = {e: false, g: false};
+  function plier(e){
+    var tb = $(e === 'e' ? 'cmpE' : 'cmpG'), b = document.querySelector('.cmpTg[data-e="' + e + '"]'), rs = tb.querySelectorAll('tr'), cach = 0;
+    rs.forEach(function(r, i){ var garde = i === 0 || r.classList.contains('engie') || !r.querySelector('td.num'); r.classList.toggle('fz', !OPEN[e] && !garde); if (!garde) cach++; });
+    b.hidden = !cach; b.textContent = OPEN[e] ? '▴ Replier (le moins cher et ENGIE)' : '▾ Voir les ' + rs.length + ' contrats (' + cach + ' de plus)';
+  }
+  document.querySelectorAll('.cmpTg').forEach(function(b){ b.addEventListener('click', function(){ OPEN[b.dataset.e] = !OPEN[b.dataset.e]; plier(b.dataset.e); }); });
   function n(x){ return x === null || x === undefined ? null : +x; }
   function fr(x, d){ return x === null ? '–' : x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
   var CJ = null, q2 = new URLSearchParams(location.search), SEG = q2.get('seg') === 'P' ? 'P' : 'R', TV6 = q2.get('tva6') === '1';   // TV6 : pro avec attestation d'usage privé (TVA 6 %, accises d'un particulier)
@@ -261,6 +277,7 @@
           '<td class="hint">' + (pr ? '<span class="pr">' + esc(pr.t) + '</span>' + (x[12] ? ' · ' : '') : '') + esc(x[12]) + '</td></tr>';
       }).join('') || '<tr><td colspan="7" class="hint">Aucun contrat pour ce filtre.</td></tr>';
       if (e === 'e') hint.innerHTML = rows.length ? 'Moins cher en électricité : <b>' + esc(best.x[0] + ' ' + best.x[1]) + '</b>' + (eng.length && eng[0] === best ? ' (ENGIE est le moins cher)' : eng.length ? ' · meilleur ENGIE : ' + esc(eng[0].x[1]) + ' (+' + fr(Math.round((srt === 'tot' && eng[0].tot !== null ? eng[0].tot - best.tot : eng[0].cost - best.cost)), 0) + ' €/an)' : '') + (netK === null ? ' · <span class="pr">réseau non disponible pour ce gestionnaire</span>' : '') : ''
+      plier(e);
       if (e === 'e' && SEG === 'P' && CJ.pro_note) hint.innerHTML += '<br><span class="hint"><b>' + esc(CJ.pro_note) + '</b></span>';
       if (e === 'e' && SEG === 'R' && CJ.partiel) hint.innerHTML += '<br><span class="hint"><b>' + esc(CJ.partiel) + '</b></span>';
       if (e === 'e' && CJ.note_regions && CJ.note_regions[cur]) hint.innerHTML += '<br><span class="hint">' + esc(CJ.note_regions[cur]) + '</span>';

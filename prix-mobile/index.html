@@ -800,11 +800,10 @@
       <button type="button" class="zbtn" data-zone="prix" role="tab">Prix</button>
       <button type="button" class="zbtn" data-zone="reg" role="tab">Régul</button>
       <button type="button" class="zbtn" data-zone="akw" role="tab">Acompte ⇄ kWh</button>
-      <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">Concurrence</button>
+      <button type="button" class="zbtn" data-zone="conc" role="tab" id="lnkConc">⚖️ Concurrence et marché</button>
       <button type="button" class="zbtn zpdm" data-zone="pdm" role="tab">👀 Coup d'œil rapide</button>
       <button type="button" class="zbtn zcreg" data-zone="creg" role="tab">🏛️ CREG</button>
       <button type="button" class="zbtn zlex" data-zone="lex" role="tab">📖 Lexique</button>
-      <button type="button" class="zbtn zmar" data-zone="mar" role="tab">📈 Marché</button>
       <button type="button" class="newsbtn" id="newsBtn" hidden>🆕 Nouveautés</button>
     </div>
   </section>
@@ -1081,7 +1080,7 @@
   </section>
 
   <section class="step conc" data-zone="conc" aria-label="Concurrence" hidden>
-    <div class="stephead"><span class="num">⚖</span><div><h2>Concurrence</h2><p>Fournisseurs actifs et comparaison des contrats connus · <a href="concurrence/" target="_blank" rel="noopener">ouvrir dans un onglet</a></p></div></div>
+    <div class="stephead"><span class="num">⚖</span><div><h2>Concurrence et marché</h2><p>Fournisseurs actifs, comparaison des contrats et marché de l'énergie (plus bas) · <a href="concurrence/" target="_blank" rel="noopener">ouvrir dans un onglet</a></p></div></div>
     <iframe id="concFrame" title="Concurrence" loading="lazy"></iframe>
   </section>
   <section class="step prixdet" data-zone="prix" aria-label="Détail des prix">
@@ -1351,7 +1350,7 @@
     <div class="pdmwrap"><table class="pdmt cregt" id="cregH"></table></div>
     <p class="hint" id="cregL"></p>
   </section>
-  <section class="step mar" data-zone="mar" aria-label="Marché de l'énergie" hidden>
+  <section class="step mar" data-zone="conc" aria-label="Marché de l'énergie" hidden>
     <div class="stephead"><span class="num">📈</span><div><h2>Marché de l'énergie</h2><p>Cours, indices ENGIE et actualité, pour expliquer pourquoi les prix bougent</p></div></div>
     <div class="marcard engie"><h3>ENGIE · Easy variable et Easy fixe <span class="hint">(particuliers, prix de l'énergie en c€/kWh TVAC 6 %, 12 derniers mois)</span></h3>
       <div class="margrid">
@@ -3499,15 +3498,15 @@
   function showZone(z){
     if (['est', 'prix', 'reg', 'akw', 'conc', 'pdm', 'creg', 'lex', 'mar'].indexOf(z) < 0) z = 'est';
     if (z === 'creg') cregDraw();
-    if (z === 'conc') concLoad();
-    if (z === 'mar') marLoad();
+    if (z === 'mar') z = 'conc';
+    if (z === 'conc'){ concLoad(); marLoad(); }
     if (z === 'pdm') pdmDraw();
     document.body.classList.toggle('zlarge', z === 'mar' || z === 'lex' || z === 'pdm' || z === 'creg');
     if (z !== 'lex') document.querySelectorAll('.lexflash').forEach(function(x){ x.classList.remove('lexflash'); });
     if (z !== 'lex') $('lexBack').hidden = true;
     document.querySelectorAll('.step[data-zone]').forEach(function(el){ el.hidden = el.dataset.zone !== z; });
     document.querySelectorAll('.zbtn').forEach(function(b){ var on = b.dataset.zone === z; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    if (z !== 'lex' && z !== 'mar') try { localStorage.setItem('t2rZone', z); } catch (e){}
+    if (z !== 'lex') try { localStorage.setItem('t2rZone', z); } catch (e){}
     if (z === 'prix') framePost();
     ZONE = z;
   }
@@ -4460,7 +4459,7 @@
 (function(){ // Nouveautés : visibles jusqu'au 5 janvier 2027 inclus
   var b = document.getElementById('newsBtn'), d = document.getElementById('newsDlg');
   if (!b || !d || new Date() >= new Date(2027, 0, 6)) return;
-  b.hidden = false;
+  window.addEventListener('message', function(e){ if (e.data && e.data.t2rNews && e.source === (document.getElementById('concFrame') || {}).contentWindow) d.showModal(); });
   b.addEventListener('click', function(){ d.showModal(); });
   document.getElementById('newsX').addEventListener('click', function(){ d.close(); });
   d.addEventListener('click', function(e){ if (e.target === d) d.close(); });
