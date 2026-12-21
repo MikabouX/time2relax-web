@@ -104,3 +104,4 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - **Tarif social** plus sur les cartes : `socFromCreg()` crée les lignes énergie « Tarif social » (R, 3 régions) depuis
   `conso_tarif_social` (trimestre du mois) quand le mois n'en a pas. Continuer à encoder chaque mois la ligne **taxes « Tarif social »**.
 - Onglet **🏛️ CREG** (`cregDraw()`) : trimestre en cours HTVA / TVAC, évolution, trimestre suivant, historique, liens CREG.
+- Tarif social écart (21/12) : deux cases par énergie, acompte tarif social (p30A*) et acompte Easy variable du mois (p30C*) ; on tape dans l'une, l'autre se calcule (Easy = soc × écart + fixe/12, min 5 € ; inverse = (Easy − fixe/12) ÷ écart). Flow affiché à côté. Mobile reconstruit, sw CACHE v13.

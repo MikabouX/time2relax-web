@@ -515,6 +515,7 @@
   .pdmt th.pdI,.pdmt td.pdI{background:#fffbe0} .pdmt thead th.pdI{background:#fff0a8}
   .cregInfo{margin:12px 0 4px;padding-left:20px} .cregInfo li{margin:3px 0} .cregH{font-size:15px;margin:14px 0 6px} .cregH small{font-weight:500;color:var(--muted,#6b7480)}
   .cregt td{text-align:right} .cregt td.pdN{text-align:left}
+  .p30auto{background:#eef6ff;border-style:dashed}
   .p30m{margin-left:8px} .p30w{width:100%;overflow-x:auto} .p30t{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:4px 0} .p30t{width:100%} .p30t th,.p30t td{padding:3px 5px;border-bottom:1px solid var(--line,#e3e8ee);text-align:right;white-space:nowrap} .p30t th[rowspan],.p30t td:nth-last-child(4){text-align:left} .p30t tr.p30a td{font-weight:700;background:#f4f7fa} .p30t td.p30d{color:#14653a} .p30t td.p30d2{color:#6b7480} .p30ac{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0} .p30o{font-size:13px}
   .pdmt td.pdMin{background:#d9f2e2 !important;font-weight:700;color:#14653a}
   .pdmt tr.pdX td{color:#7b8590}
@@ -653,9 +654,9 @@
       <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
       <div class="p30w"><table class="p30t" id="p30T"></table></div>
       <span class="hint" id="p30H"></span>
-      <div class="p30ac"><label>⚡ Acompte au tarif social <input type="text" inputmode="decimal" id="p30Ae" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Oe"></span></div>
-      <div class="p30ac"><label>🔥 Acompte au tarif social <input type="text" inputmode="decimal" id="p30Ag" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Og"></span></div>
-      <span class="hint">Acompte idéal au tarif normal = acompte au tarif social × écart du contrat (même consommation) + redevance et frais fixes du contrat ÷ 12, arrondi à l'euro (minimum 5 €).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
+      <div class="p30ac"><label>⚡ Acompte tarif social <input type="text" inputmode="decimal" id="p30Ae" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Ce" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Oe"></span></div>
+      <div class="p30ac"><label>🔥 Acompte tarif social <input type="text" inputmode="decimal" id="p30Ag" autocomplete="off" placeholder="€/mois"></label><label>Acompte Easy variable, ce mois <input type="text" inputmode="decimal" id="p30Cg" autocomplete="off" placeholder="€/mois"></label><span class="p30o" id="p30Og"></span></div>
+      <span class="hint">Tape un montant dans l'une des deux cases : l'autre se calcule (même consommation). Acompte Easy variable = acompte au tarif social × écart du contrat + redevance et frais fixes ÷ 12, arrondi à l'euro (minimum 5 €).</span> <button type="button" class="zcopy sec" data-z="p30">Copier</button>
     </div>
     <div class="tool echtool" aria-label="Calendrier des échéances">
       <strong>Échéance et domiciliation</strong>
@@ -3517,14 +3518,22 @@
     P30_TXT = 'Tarif social vs contrats (' + moisLbl(m) + (gn ? ', ' + gn : '') + ', TVAC, tout compris)\n' + txt.join('\n');
   }
   var P30R = {};
+  // Deux cases par énergie : acompte au tarif social (A) et acompte Easy variable du mois (C). On tape dans l'une, l'autre se calcule.
+  var P30SRC = {e: 'A', g: 'A'};
   function p30Acpt(){
     ['e', 'g'].forEach(function(en){
-      var a = pnum($('p30A' + en).value), L = P30R[en] || [];
-      $('p30O' + en).innerHTML = a === null || !L.length ? (a !== null ? '<span class="hint">entre un code postal</span>' : '') : L.map(function(x){ var v = Math.max(5, Math.round(a * x.r + x.fx / 12)); return x.n + ' <b>' + v + ' €</b>'; }).join(' · ');
-      $('p30O' + en).dataset.t = '';
+      var A = $('p30A' + en), C = $('p30C' + en), o = $('p30O' + en), L = P30R[en] || [], ez = L.filter(function(x){ return x.n === 'Easy'; })[0],
+          src = P30SRC[en] === 'C' ? C : A, aut = src === A ? C : A, a = pnum(src.value);
+      o.dataset.t = '';
+      A.classList.toggle('p30auto', src === C); C.classList.toggle('p30auto', src === A);
+      if (a === null){ aut.value = ''; o.innerHTML = ''; return; }
+      if (!ez){ aut.value = ''; o.innerHTML = '<span class="hint">entre un code postal</span>'; return; }
+      if (src === A) aut.value = Math.max(5, Math.round(a * ez.r + ez.fx / 12)); else aut.value = Math.max(0, Math.round((a - ez.fx / 12) / ez.r));
+      var soc = pnum(A.value);
+      o.innerHTML = soc === null ? '' : L.filter(function(x){ return x.n !== 'Easy'; }).map(function(x){ return x.n + ' <b>' + Math.max(5, Math.round(soc * x.r + x.fx / 12)) + ' €</b>'; }).join(' · ');
     });
   }
-  ['p30Ae', 'p30Ag'].forEach(function(id){ $(id).addEventListener('input', function(e){ e.stopPropagation(); p30Acpt(); }); });
+  [['e', 'A'], ['e', 'C'], ['g', 'A'], ['g', 'C']].forEach(function(x){ $('p30' + x[1] + x[0]).addEventListener('input', function(e){ e.stopPropagation(); P30SRC[x[0]] = x[1]; p30Acpt(); }); });
   $('p30M').addEventListener('change', function(e){ e.stopPropagation(); p30Draw(); });
   // ---------- Prix du mois : tous les contrats ENGIE en un tableau (énergie seule, verte comprise) ----------
   var PDM_REG = null;
@@ -3666,7 +3675,7 @@
   (function(){ var hd = document.querySelector('header'); function hh(){ document.documentElement.style.setProperty('--hh', hd.offsetHeight + 'px'); } hh(); addEventListener('resize', hh); if (window.ResizeObserver) new ResizeObserver(hh).observe(hd); })();
   // ---------- Enregistrer / ouvrir une simulation (fichier .json avec tous les paramètres) ----------
   (function(){
-    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, p30Ae: 1, p30Ag: 1, p30M: 1, cxIn: 1, bceIn: 1, socNom: 1, socCp: 1, rcxIn: 1};
+    var SKIP = {cp: 1, rgCp: 1, simFile: 1, tv0: 1, tv6: 1, tv21: 1, p30Ae: 1, p30Ag: 1, p30Ce: 1, p30Cg: 1, p30M: 1, cxIn: 1, bceIn: 1, socNom: 1, socCp: 1, rcxIn: 1};
     function champs(){ return Array.prototype.filter.call(document.querySelectorAll('input, select, textarea'), function(el){ return !el.closest('#outils, #topoPan, .drawer') && el.type !== 'file' && el.type !== 'button' && el.type !== 'hidden' && el.type !== 'password' && !el.closest('.ctrRows') && (el.id ? !SKIP[el.id] : el.type === 'radio' && el.name); }); }
     function lire(){
       var v = {}, r = {}, ctr = {};
@@ -4216,7 +4225,7 @@
     var out = [];
     if (z === 'akw') return AKTXT;
     if (z === 'tva'){ var a = $('tv0').value, b = $('tv6').value, c = $('tv21').value; if (!a && !b && !c) return ''; out.push('HTVA ' + a + ' € · TVAC 6 % ' + b + ' € · TVAC 21 % ' + c + ' €'); }
-    if (z === 'p30'){ if (P30_TXT) out.push(P30_TXT); ['e', 'g'].forEach(function(en){ var t = $('p30O' + en).textContent; if ($('p30A' + en).value && t) out.push((en === 'e' ? 'Électricité' : 'Gaz') + ' : acompte tarif social ' + $('p30A' + en).value + ' €/mois → ' + t); }); if (!out.length) return ''; }
+    if (z === 'p30'){ if (P30_TXT) out.push(P30_TXT); ['e', 'g'].forEach(function(en){ var t = $('p30O' + en).textContent; if ($('p30A' + en).value && $('p30C' + en).value) out.push((en === 'e' ? 'Électricité' : 'Gaz') + ' : acompte tarif social ' + $('p30A' + en).value + ' €/mois ↔ Easy variable ' + $('p30C' + en).value + ' €/mois' + (t ? ' · ' + t : '')); }); if (!out.length) return ''; }
     if (z === 'conso'){
       out.push('Consommation estimée');
       if (!$('boxE').hidden) out.push('Électricité : ' + clean($('totE').textContent) + ' ' + clean($('totEsub').textContent));
