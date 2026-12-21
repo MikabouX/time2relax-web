@@ -282,8 +282,8 @@
   .adrsug button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
   .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
   .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
-  /* Volet escamotable VISION IP (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
-  /* Grand écran (≥ 1400 px) : VISION IP et FUNNEL sont des sections de la page, toujours visibles côte à côte */
+  /* Volet escamotable Facturation (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
+  /* Grand écran (≥ 1400 px) : Facturation et FUNNEL sont des sections de la page, toujours visibles côte à côte */
   @media (min-width:1400px){
     body.pgwide{grid-template-columns:minmax(300px,20vw) minmax(300px,20vw) minmax(340px,400px) 1fr;max-width:none;width:100%}
     body.pgwide #vip{grid-column:1} body.pgwide #fun{grid-column:2}
@@ -293,7 +293,7 @@
   }
   #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
   body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
-  /* Volet de gauche (VISION IP ou FUNNEL, un seul à la fois) : la page prend tout l'écran, l'appel et les raisons ne sont jamais masqués */
+  /* Volet de gauche (Facturation ou FUNNEL, un seul à la fois) : la page prend tout l'écran, l'appel et les raisons ne sont jamais masqués */
   #vip,#fun{display:none;position:static;box-sizing:border-box;margin:8px;background:var(--card,#fff);border-radius:12px;padding:10px 12px 14px;border:1px solid var(--line)}
   body.vip-on #vip,body.fun-on #fun{display:block}
   #vip .viph,#fun .viph{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:var(--pri);margin-bottom:6px}
@@ -406,7 +406,7 @@
   <img src="icon-180.png" alt="">
   <h1>Topo</h1>
   <span class="modes" aria-label="Modes">
-    <button class="ico" id="vipBtn" title="Volet VISION IP (échéancier)" aria-label="Volet VISION IP" aria-pressed="false">VISION IP</button>
+    <button class="ico" id="vipBtn" title="Volet Facturation (échéancier)" aria-label="Volet Facturation" aria-pressed="false">Facturation</button>
     <button class="ico" id="funBtn" title="Volet FUNNEL (EAN électricité et gaz)" aria-label="Volet FUNNEL" aria-pressed="false">FUNNEL</button>
   </span>
   <span class="sp"></span>
@@ -417,8 +417,8 @@
   <div class="jauge" id="jauge" role="progressbar" aria-label="Temps écoulé de la journée de travail" aria-valuemin="0" aria-valuemax="100" tabindex="0" title="Journée de travail : clique pour régler les horaires"><i id="jaugeF"></i><span id="jaugeT"></span></div>
   <div class="jset" id="jset" hidden>Horaires (si pas de planning) : de <input type="time" id="jDeb" value="08:00"> à <input type="time" id="jFin" value="16:30"> <button type="button" class="sec" id="jOk">OK</button></div>
 </header>
-<aside id="vip" aria-label="Volet VISION IP">
-  <div class="viph"><b>VISION IP</b><button type="button" class="ico" id="vipX" aria-label="Fermer le volet VISION IP">✕</button></div>
+<aside id="vip" aria-label="Volet Facturation">
+  <div class="viph"><b>Facturation</b><button type="button" class="ico" id="vipX" aria-label="Fermer le volet Facturation">✕</button></div>
   <div class="pay calc ids" id="payBox">
         <div class="payt">💶 Échéancier : ce que le client va payer</div>
         <div class="idr"><label class="dosl">Date de la facture <input id="payFd" type="date" aria-label="Date de la facture"></label><label class="dosl">Montant € <input id="payFa" type="text" inputmode="decimal" autocomplete="off" placeholder="facture" aria-label="Montant de la facture en euros"></label></div>
@@ -2274,7 +2274,7 @@
 </script>
 <script>
 (function(){
-  // Volets de gauche (VISION IP, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
+  // Volets de gauche (Facturation, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
   var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
   function set(k, on){
     if (document.body.classList.contains('pgwide')) return;

@@ -120,3 +120,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 
 - 2026-12-21 : 4 pages (Simulation, Outils, Mails, Appels) : nav #pgnav à côté du ↺ ; les anciens volets (#outils, #mailPan, #topoPan) sont des pages entières via CSS ; body[data-page] ; #hash ; ↺ remet la page courante à zéro. Topo (hors embed) : mêmes onglets en liens + ↺ #hdrRaz ; ≥1400px VISION IP et FUNNEL toujours visibles (body.pgwide).
 - 2026-12-21 : téléphones multiples (topo-tel = [{p,n}], préfixe au choix, copie sans le 0 de début, ✕ / ＋ n°) ; 📋 par champ d'adresse ; champ Pays retiré.
+- 2026-12-21 : le volet « VISION IP » s'appelle désormais « Facturation » (ids #vip/#vipBtn inchangés).
