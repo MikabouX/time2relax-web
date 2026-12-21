@@ -60,6 +60,9 @@
     });
     return out.filter(function(e){ return e.d; }).sort(function(a, b){ return a.d - b.d; });
   }
+  // Congés et absences dans le planning (Calabrio) : ne comptent pas comme journée de travail
+  var CONGE = /cong[ée]|vacance|absen|holiday|leave|time ?off|r[ée]cup|jour f[ée]ri[ée]|maladie|sick|day ?off|repos|verlof/i;
+  function travail(e){ return !CONGE.test(e.s || ''); }
   function duJour(){ var a = new Date(); a.setHours(0, 0, 0, 0); var b = new Date(a.getTime() + 86400000); return EVTS.filter(function(e){ return e.f > a && e.d < b; }); }
   function resume(){
     var j = duJour(), now = new Date();
@@ -132,7 +135,11 @@
     if (e.key === 'cal-alerte'){ try { AL = JSON.parse(e.newValue || '{}'); } catch (x) {} dessiner(); }
   });
   window.Planning = {
-    journee: function(){ var j = duJour(); return LIEN && j.length ? {d: j[0].d, f: j[j.length - 1].f} : null; },
+    journee: function(){ var j = duJour().filter(travail); return LIEN && j.length ? {d: j[0].d, f: j[j.length - 1].f} : null; },
+    // prochaine activité du planning après aujourd'hui (null sans planning ; false si rien de connu)
+    // congé (ou absence) prévu demain, d'après le planning : son intitulé, sinon ''
+    congeDemain: function(){ if (!LIEN) return ''; var a = new Date(); a.setHours(24, 0, 0, 0); var b = new Date(a.getTime() + 86400000), c = EVTS.filter(function(e){ return e.f > a && e.d < b && !travail(e); })[0]; return c ? c.s : ''; },
+    prochain: function(){ if (!LIEN || !EVTS.length) return null; var b = new Date(); b.setHours(24, 0, 0, 0); var n = EVTS.filter(function(e){ return e.d >= b && travail(e); }).sort(function(x, y){ return x.d - y.d; })[0]; return n ? n.d : false; },
     init: function(o){
       var v = {btn: o.btn, txt: o.txt, pop: o.pop}; VUES.push(v);
       URL_SB = o.url || URL_SB; KEY_SB = o.key || KEY_SB;
