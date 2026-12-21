@@ -517,16 +517,37 @@
   .pdB.fx{background:#e2f0ff;color:#0b5aa6} .pdB.vr{background:#fff0dc;color:#9a5b00} .pdB.ot{background:#eee;color:#555} .pdB:empty{display:none}
   .pdmt .tvacg{display:block;font-size:11px;color:#8a939d;font-weight:400}
   .pdmt td.pdMin .tvacg{color:#3c8a5c}
+  /* Pages : Simulation · Outils · Mails · Appels (les anciens volets sont des pages entières) */
+  header .toolsbtn[hidden],#topoBtn[hidden],#mailBtn[hidden],#toolsBtn[hidden]{display:none!important}
+  .pgnav{display:flex;gap:4px;flex:0 1 auto;min-width:0}
+  .pgnav button{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:9px;padding:5px 12px;font:inherit;font-weight:650;cursor:pointer}
+  .pgnav button:hover{background:rgba(255,255,255,.28)}
+  .pgnav button.on{background:#fff;color:#00609e;border-color:#fff}
+  .dback{display:none!important}
+  .drawer{position:static;width:auto;max-width:1500px;margin:0 auto;box-shadow:none;overflow:visible;z-index:auto;box-sizing:border-box;padding:14px 18px 40px}
+  #outils{width:auto;max-width:1500px}
+  .drawer .dhead .dsw,#toolsClose,#mailClose,#topoClose{display:none}
+  body[data-page=outils] main,body[data-page=mails] main,body[data-page=appels] main{display:none}
+  .topopan,#topoPan{padding:0;gap:0;max-width:none;width:100%;overflow:hidden}
+  #topoPan:not([hidden]){display:flex;height:calc(100vh - var(--hh,56px))}
+  #topoPan .dhead{display:none} #topoPan iframe{border-radius:0;flex:1}
+  @media (max-width:700px){ .pgnav button span{display:none} .pgnav button.on span{display:inline} .pgnav button{padding:5px 9px} header h1{display:none} }
 </style>
 </head>
 <body>
 <header>
   <button type="button" class="rstbtn" id="reset" title="Tout recommencer" aria-label="Tout recommencer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  <nav class="pgnav" id="pgnav" aria-label="Pages de l'application">
+    <button type="button" data-pg="sim" class="on" aria-current="page">🧮<span> Simulation</span></button>
+    <button type="button" data-pg="outils">🧰<span> Outils</span></button>
+    <button type="button" data-pg="mails">✉️<span> Mails</span></button>
+    <button type="button" data-pg="appels">📞<span> Appels</span></button>
+  </nav>
   <h1>Simulateur énergie <span class="maj" id="maj"></span> <span class="dispo" id="dispo" hidden></span></h1>
   <span class="calw" id="calW"><button type="button" class="calbtn" id="calBtn" title="Mon planning Calabrio (lien gardé sur cet ordinateur seulement)">📅 <span id="calTxt">Planning</span></button><div class="calpop" id="calPop" hidden></div></span>
-  <button type="button" class="toolsbtn" id="topoBtn" aria-controls="topoPan" aria-expanded="false" title="Encoder la raison de l'appel (Topo)">＋ Log<span class="lgx"> raison d'appel</span></button>
-  <button type="button" class="toolsbtn" id="mailBtn" aria-controls="mailPan" aria-expanded="false" title="Traitement de mails et liens ENGIE à copier">✉️<span class="lgx"> Mail</span></button>
-  <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false">🧰 Outils</button>
+  <button type="button" class="toolsbtn" id="topoBtn" aria-controls="topoPan" aria-expanded="false" hidden>Appels</button>
+  <button type="button" class="toolsbtn" id="mailBtn" aria-controls="mailPan" aria-expanded="false" hidden>Mails</button>
+  <button type="button" class="toolsbtn" id="toolsBtn" aria-controls="outils" aria-expanded="false" hidden>Outils</button>
 </header>
 <div class="dback" id="dback" hidden></div>
 <aside class="drawer topopan" id="topoPan" aria-label="Raisons d'appel" hidden>
@@ -534,7 +555,7 @@
   <iframe id="topoFrame" title="Topo : raisons d'appel" allow="clipboard-write"></iframe>
 </aside>
 <aside class="drawer" id="mailPan" aria-label="Mail" hidden>
-  <div class="dhead"><h2>✉️ Mail</h2><button type="button" class="sec" id="mailClose" aria-label="Fermer">✕</button></div>
+  <div class="dhead"><h2>✉️ Mails</h2><button type="button" class="sec" id="mailClose" aria-label="Fermer">✕</button></div>
   <details class="tool bpt" id="mailBox" open>
     <summary><strong>✉️ Traitement de mails</strong> <span class="hint">relevé d'index</span></summary>
     <div class="idx" id="idx">
@@ -4419,6 +4440,36 @@
   $('dback').addEventListener('click', close);
   ['toolsBtn', 'topoBtn', 'grdBtn', 'engieBtn'].forEach(function(i){ var el = $(i); if (el) el.addEventListener('click', close, true); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+})();
+</script>
+<script>
+(function(){ // Navigation : 4 pages entières (Simulation, Outils, Mails, Appels), la même partout ; ↺ remet la page courante à zéro
+  var $ = function(i){ return document.getElementById(i); };
+  var D = {outils: ['outils', 'toolsBtn'], mails: ['mailPan', 'mailBtn'], appels: ['topoPan', 'topoBtn']}, last = '';
+  function cur(){ for (var k in D) if (!$(D[k][0]).hidden) return k; return 'sim'; }
+  function show(){
+    var p = cur(); document.body.dataset.page = p;
+    document.querySelectorAll('#pgnav button').forEach(function(b){ var on = b.dataset.pg === p; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (p !== last){ last = p; window.scrollTo(0, 0); try { history.replaceState(null, '', p === 'sim' ? location.pathname + location.search : '#' + p); } catch (e) {} }
+  }
+  function go(p){
+    Object.keys(D).forEach(function(k){ if (k !== p && !$(D[k][0]).hidden) $(D[k][1]).click(); });
+    if (D[p] && $(D[p][0]).hidden) $(D[p][1]).click();
+    show();
+  }
+  Object.keys(D).forEach(function(k){ new MutationObserver(show).observe($(D[k][0]), {attributes: true, attributeFilter: ['hidden']}); });
+  document.querySelectorAll('#pgnav button').forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.pg); }); });
+  // ↺ sur Outils / Mails / Appels : remet cette page à zéro (sur Simulation, le comportement habituel)
+  document.addEventListener('click', function(e){
+    var r = e.target.closest && e.target.closest('#reset'); var p = document.body.dataset.page; if (!r || !p || p === 'sim') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    r.classList.remove('spin'); void r.offsetWidth; r.classList.add('spin'); setTimeout(function(){ r.classList.remove('spin'); }, 600);
+    if (p === 'appels'){ try { $('topoFrame').contentDocument.getElementById('raz').click(); } catch (x) {} return; }
+    var box = $(D[p][0]);
+    box.querySelectorAll('input[type=text],input[type=search],input[type=number],textarea').forEach(function(i){ if (i.id === 'cp' || i.closest('.hubcp')) return; i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); });
+    box.querySelectorAll('input[type=checkbox]:checked').forEach(function(c){ c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); });
+  }, true);
+  var h = location.hash.slice(1); if (D[h]) go(h); else show();
 })();
 </script>
 </body>

@@ -20,6 +20,13 @@
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;
     display:flex;flex-direction:column;max-width:900px;margin:0 auto;-webkit-tap-highlight-color:transparent}
   header{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+  .rstbtn{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;background:var(--card);color:var(--pri);border:1.5px solid var(--pri);border-radius:50%;cursor:pointer}
+  .rstbtn.spin svg{transition:transform .5s;transform:rotate(360deg)}
+  .pgnav{display:flex;gap:4px;flex:0 1 auto;min-width:0}
+  .pgnav a{display:inline-flex;align-items:center;white-space:nowrap;border:1.5px solid var(--pri);color:var(--pri);background:var(--card);border-radius:9px;padding:5px 11px;font-size:13px;font-weight:700;text-decoration:none}
+  .pgnav a.on{background:var(--pri);color:#fff}
+  body.embed .pgnav,body.embed .rstbtn{display:none}
+  @media (max-width:700px){ .pgnav a span{display:none} .pgnav a.on span{display:inline} }
   header img{width:28px;height:28px;border-radius:7px}
   header h1{margin:0;font-size:19px;flex:0 0 auto}
   header .sp{flex:1}
@@ -273,6 +280,14 @@
   .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
   .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
   /* Volet escamotable VISION IP (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
+  /* Grand écran (≥ 1400 px) : VISION IP et FUNNEL sont des sections de la page, toujours visibles côte à côte */
+  @media (min-width:1400px){
+    body.pgwide{grid-template-columns:minmax(300px,20vw) minmax(300px,20vw) minmax(340px,400px) 1fr;max-width:none;width:100%}
+    body.pgwide #vip{grid-column:1} body.pgwide #fun{grid-column:2}
+    body.pgwide .total{grid-column:3}
+    body.pgwide #zone,body.pgwide .hint,body.pgwide #sugg,body.pgwide .add,body.pgwide .export,body.pgwide #rcol{grid-column:4}
+    body.pgwide .modes,body.pgwide #vipX,body.pgwide #funX{display:none}
+  }
   #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
   body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
   /* Volet de gauche (VISION IP ou FUNNEL, un seul à la fois) : la page prend tout l'écran, l'appel et les raisons ne sont jamais masqués */
@@ -383,6 +398,8 @@
 </head>
 <body>
 <header>
+  <button type="button" class="rstbtn" id="hdrRaz" title="Remettre cette page à zéro" aria-label="Remettre cette page à zéro"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  <nav class="pgnav" id="pgnav" aria-label="Pages de l'application"><a href="../conso-estimation-r8m3/">🧮<span> Simulation</span></a><a href="../conso-estimation-r8m3/#outils">🧰<span> Outils</span></a><a href="../conso-estimation-r8m3/#mails">✉️<span> Mails</span></a><a href="./" class="on" aria-current="page">📞<span> Appels</span></a></nav>
   <img src="icon-180.png" alt="">
   <h1>Topo</h1>
   <span class="modes" aria-label="Modes">
@@ -540,6 +557,7 @@
   var BNP = localStorage.getItem('topo-bnp') !== '0';   // BLOCNOTE+ (sans l'affichage Topo) par défaut
   function bnpMaj(){ document.body.classList.toggle('bnp', BNP); var h = document.querySelector('header h1'); if (h) h.textContent = BNP ? 'BLOCNOTE+' : 'Topo'; if (BNP) document.body.classList.remove('cats-on'); }
   if (EMBED) document.body.classList.add('embed');
+  $('hdrRaz').addEventListener('click', function(){ var r = this; r.classList.remove('spin'); void r.offsetWidth; r.classList.add('spin'); setTimeout(function(){ r.classList.remove('spin'); }, 600); $('raz').click(); });
   bnpMaj();
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function deux(n){ return String(n).padStart(2, '0'); }
@@ -2229,6 +2247,7 @@
   // Volets de gauche (VISION IP, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
   var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
   function set(k, on){
+    if (document.body.classList.contains('pgwide')) return;
     V.forEach(function(v){ var o = v[0] === k ? on : false, b = document.getElementById(v[1]);
       document.body.classList.toggle(v[0] + '-on', o); if (b) b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
     try { localStorage.setItem('topo-vip', on ? k : ''); } catch (e) {}
@@ -2239,7 +2258,14 @@
     if (x) x.addEventListener('click', function(){ set(v[0], false); });
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && (document.body.classList.contains('vip-on') || document.body.classList.contains('fun-on'))) set('vip', false); });
-  try { var k = localStorage.getItem('topo-vip'); if (k === '1') k = 'vip'; if (k === 'vip' || k === 'fun') set(k, true); } catch (e) {}
+  var mq = window.matchMedia ? matchMedia('(min-width:1400px)') : {matches: false};
+  function reste(){ try { var k = localStorage.getItem('topo-vip'); if (k === '1') k = 'vip'; if (k === 'vip' || k === 'fun') set(k, true); } catch (e) {} }
+  function large(){
+    if (mq.matches){ document.body.classList.add('pgwide', 'vip-on', 'fun-on'); V.forEach(function(v){ var b = document.getElementById(v[1]); if (b) b.setAttribute('aria-pressed', 'true'); }); }
+    else if (document.body.classList.contains('pgwide')){ document.body.classList.remove('pgwide', 'vip-on', 'fun-on'); reste(); }
+  }
+  if (mq.addEventListener) mq.addEventListener('change', large);
+  if (mq.matches) large(); else reste();
 })();
 </script>
 </body>

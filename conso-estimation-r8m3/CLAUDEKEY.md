@@ -105,3 +105,5 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
   `conso_tarif_social` (trimestre du mois) quand le mois n'en a pas. Continuer à encoder chaque mois la ligne **taxes « Tarif social »**.
 - Onglet **🏛️ CREG** (`cregDraw()`) : trimestre en cours HTVA / TVAC, évolution, trimestre suivant, historique, liens CREG.
 - Tarif social écart (21/12) : deux cases par énergie, acompte tarif social (p30A*) et acompte Easy variable du mois (p30C*) ; on tape dans l'une, l'autre se calcule (Easy = soc × écart + fixe/12, min 5 € ; inverse = (Easy − fixe/12) ÷ écart). Flow affiché à côté. Mobile reconstruit, sw CACHE v13.
+
+- 2026-12-21 : 4 pages (Simulation, Outils, Mails, Appels) : nav #pgnav à côté du ↺ ; les anciens volets (#outils, #mailPan, #topoPan) sont des pages entières via CSS ; body[data-page] ; #hash ; ↺ remet la page courante à zéro. Topo (hors embed) : mêmes onglets en liens + ↺ #hdrRaz ; ≥1400px VISION IP et FUNNEL toujours visibles (body.pgwide).
