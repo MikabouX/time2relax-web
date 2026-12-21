@@ -119,3 +119,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Suppression (21/12) : petite croix ✕ À GAUCHE de chaque BP (supprime le BP et tous ses CA), de chaque CA, des EAN supplémentaires et des EAN principaux (.mainx : efface code, compteur, index).
 
 - 2026-12-21 : 4 pages (Simulation, Outils, Mails, Appels) : nav #pgnav à côté du ↺ ; les anciens volets (#outils, #mailPan, #topoPan) sont des pages entières via CSS ; body[data-page] ; #hash ; ↺ remet la page courante à zéro. Topo (hors embed) : mêmes onglets en liens + ↺ #hdrRaz ; ≥1400px VISION IP et FUNNEL toujours visibles (body.pgwide).
+- 2026-12-21 : téléphones multiples (topo-tel = [{p,n}], préfixe au choix, copie sans le 0 de début, ✕ / ＋ n°) ; 📋 par champ d'adresse ; champ Pays retiré.

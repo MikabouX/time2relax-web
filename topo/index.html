@@ -274,6 +274,9 @@
   #coordBox .idr{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:5px}
   #coordBox .idr input{flex:1 1 0;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:9px}
   #coordBox .clirow input{flex:1 1 0}
+  #coordBox .clirow{display:flex;gap:4px;align-items:center;margin-top:4px} #coordBox .clirow select{flex:0 0 auto;font:inherit;font-size:13px;padding:6px 4px;border:1px solid #9aa3b1;border-radius:9px;background:var(--card);color:inherit;max-width:112px}
+  #coordBox .xedel{flex:0 0 auto;border:0;background:rgba(0,0,0,.08);color:inherit;width:24px;height:24px;border-radius:12px;font-size:12px;padding:0;cursor:pointer} #coordBox .xedel:hover{background:#c0392b;color:#fff}
+  #coordBox .idr{flex-wrap:nowrap} #coordBox .idr .idcp{padding:2px 4px;font-size:11px;flex:0 0 auto}
   .adrsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
   .adrsug[hidden]{display:none}
   .adrsug button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
@@ -479,10 +482,10 @@
     <div class="clirow" id="mailRow"><input id="apMail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Adresse e-mail du client" aria-label="Adresse e-mail du client" title="Gardée sur cet ordinateur seulement, jamais envoyée"><button type="button" class="idcp" id="apMailCp" title="Copier l'adresse e-mail" aria-label="Copier l'adresse e-mail">📋</button></div>
     <button type="button" class="idcp coordbtn" id="coordBtn" aria-expanded="false" title="Téléphone et adresse du client (au besoin)">📞 Tél. / 🏠 adresse</button>
     <div id="coordBox" hidden>
-      <div class="clirow"><input id="apTel" type="tel" inputmode="tel" autocomplete="off" spellcheck="false" placeholder="Téléphone du client" aria-label="Téléphone du client" title="Gardé sur cet ordinateur seulement, jamais envoyé"><button type="button" class="idcp" id="apTelCp" title="Copier le téléphone" aria-label="Copier le téléphone">📋</button></div>
+      <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
       <div class="eg adr"><button type="button" class="adrx" id="adrX" title="Effacer l'adresse" aria-label="Effacer l'adresse">✕</button><div class="egt">🏠 Adresse postale</div>
-      <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 160px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 62px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 70px"></div>
-      <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"><input id="adrPays" class="adr" data-k="p" type="text" autocomplete="off" placeholder="Pays (si pas Belgique)" aria-label="Pays" style="flex:1 1 100%"></div>
+      <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
+      <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"></div>
       </div>
       <div class="adrsug" id="adrSug" hidden></div>
     </div>
@@ -934,13 +937,40 @@
   adrIn.forEach(function(el){ if (ADR[el.dataset.k]) el.value = ADR[el.dataset.k];
     el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); ADR[el.dataset.k] = el.value; ecrire('topo-adr', ADR); }); });
   // ---- Téléphone + adresse (panneau « au besoin » sous les cases) ; gardés ici seulement ----
-  var apTel = $('apTel'); apTel.value = lire('topo-tel', '') || '';
-  apTel.addEventListener('input', function(){ ecrire('topo-tel', apTel.value.trim()); });
-  $('apTelCp').addEventListener('click', function(){ var b = this, t = apTel.value.trim(); if (!t) return; copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
+  var PREF = [['+32', '🇧🇪 +32'], ['+33', '🇫🇷 +33'], ['+31', '🇳🇱 +31'], ['+49', '🇩🇪 +49'], ['+352', '🇱🇺 +352'], ['+44', '🇬🇧 +44'], ['+221', '🇸🇳 +221'], ['', 'sans préfixe']];
+  var TEL = lire('topo-tel', []);
+  if (typeof TEL === 'string') TEL = TEL ? [{p: '+32', n: TEL}] : [];
+  if (!Array.isArray(TEL) || !TEL.length) TEL = [{p: '+32', n: ''}];
+  function telSave(){ ecrire('topo-tel', TEL.some(function(t){ return t.n.trim(); }) ? TEL : []); }
+  function telCopie(t){ var d = t.n.replace(/[^\d+]/g, ''); if (d.indexOf('+') === 0) return d; if (d.indexOf('00') === 0) d = d.slice(2); else d = d.replace(/^0/, ''); return d ? (t.p || '') + d : ''; }
+  window.__telTxt = function(){ return TEL.map(telCopie).filter(Boolean); };
+  var telBox = $('telList');
+  function telDraw(){
+    telBox.innerHTML = '';
+    TEL.forEach(function(t, i){
+      var r = document.createElement('div'); r.className = 'clirow';
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'xedel'; x.textContent = '✕'; x.title = 'Supprimer ce numéro'; x.setAttribute('aria-label', 'Supprimer ce numéro');
+      x.addEventListener('click', function(){ TEL.splice(i, 1); if (!TEL.length) TEL.push({p: '+32', n: ''}); telSave(); telDraw(); });
+      var sel = document.createElement('select'); sel.title = 'Préfixe (le 0 de début est retiré à la copie)'; sel.setAttribute('aria-label', 'Préfixe');
+      PREF.forEach(function(q){ var o = document.createElement('option'); o.value = q[0]; o.textContent = q[1]; if (q[0] === t.p) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function(){ t.p = sel.value; telSave(); });
+      var inp = document.createElement('input'); inp.type = 'tel'; inp.inputMode = 'tel'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'Téléphone du client'; inp.setAttribute('aria-label', 'Téléphone du client'); inp.value = t.n;
+      inp.addEventListener('input', function(){ t.n = inp.value; telSave(); });
+      var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'idcp'; cp.textContent = '📋'; cp.title = 'Copier (sans le 0 de début)'; cp.setAttribute('aria-label', 'Copier le téléphone');
+      cp.addEventListener('click', function(){ var v = telCopie(t); if (!v) return; copierTexte(v).then(function(){ cp.classList.add('ok'); cp.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ cp.classList.remove('ok'); cp.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
+      r.appendChild(x); r.appendChild(sel); r.appendChild(inp); r.appendChild(cp); telBox.appendChild(r);
+    });
+  }
+  telDraw();
+  $('telAdd').addEventListener('click', function(){ TEL.push({p: (TEL[TEL.length - 1] || {}).p || '+32', n: ''}); telDraw(); var l = telBox.querySelectorAll('input'); if (l.length) l[l.length - 1].focus(); });
+  function telVider(){ TEL = [{p: '+32', n: ''}]; ecrire('topo-tel', []); telDraw(); }
+  adrIn.forEach(function(el){ var b = document.createElement('button'); b.type = 'button'; b.className = 'idcp'; b.textContent = '📋'; b.title = 'Copier ce champ'; b.setAttribute('aria-label', 'Copier ' + (el.getAttribute('aria-label') || 'ce champ'));
+    b.addEventListener('click', function(){ var v = el.value.trim(); if (!v) return; copierTexte(v).then(function(){ b.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ b.textContent = '📋'; }, 1000); }, function(){ toast('Copie impossible'); }); });
+    el.insertAdjacentElement('afterend', b); });
   function coordOuvrir(o){ $('coordBox').hidden = !o; $('coordBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); $('coordBtn').classList.toggle('on', o); }
   $('coordBtn').addEventListener('click', function(){ coordOuvrir($('coordBox').hidden); });
-  if (apTel.value || Object.keys(ADR).some(function(k){ return ADR[k]; })) coordOuvrir(true);
-  document.addEventListener('topo-idclear', function(){ apTel.value = ''; ecrire('topo-tel', ''); ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); $('adrSug').hidden = true; });
+  if (TEL.some(function(t){ return t.n.trim(); }) || Object.keys(ADR).some(function(k){ return ADR[k]; })) coordOuvrir(true);
+  document.addEventListener('topo-idclear', function(){ telVider(); ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); $('adrSug').hidden = true; });
   // Code postal → localité (une seule : remplie ; plusieurs : à choisir). Début de nom de localité → propositions avec leur code postal.
   var adrSug = $('adrSug'), adrSeq = 0;
   function adrPose(code, nom){ ADR.c = String(code); ADR.l = nom; $('adrCp').value = ADR.c; $('adrLoc').value = nom; ecrire('topo-adr', ADR); adrSug.hidden = true; }
@@ -969,7 +999,7 @@
   $('adrX').addEventListener('click', function(){ ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); adrSug.hidden = true; toast('Adresse effacée'); });
   function adrTexte(){
     var g = function(k){ return (ADR[k] || '').trim(); }, rue = [g('r'), g('n')].filter(Boolean).join(' ') + (g('b') ? ' bte ' + g('b') : ''), ville = [g('c'), g('l')].filter(Boolean).join(' ');
-    return [rue.trim(), ville, g('p')].filter(Boolean).join(', ');
+    return [rue.trim(), ville].filter(Boolean).join(', ');
   }
   function xeTexte(g){ // lignes des EAN supplémentaires d'un bloc
     var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim())) return;
@@ -999,7 +1029,7 @@
   $('apMailCp').addEventListener('click', function(){ var b = this, t = apMail.value.trim(); if (!t) return;
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
   document.addEventListener('topo-idclear', function(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); });
-  function funVider(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); if ($('apTel')){ $('apTel').value = ''; ecrire('topo-tel', ''); } XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
+  function funVider(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); telVider(); XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
   window.__funTxt = {adr: adrTexte, xe: xeTexte}; window.__funVider = funVider;
   function dateFr(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function dosTexte(){
@@ -1009,7 +1039,7 @@
     if (ib) o.push('Compte : ' + ib);
     var ad = adrTexte(); if (ad) o.push('Adresse : ' + ad);
     var ml = apMail.value.trim(); if (ml) o.push('E-mail : ' + ml);
-    var tl = ($('apTel') || {}).value; if (tl && tl.trim()) o.push('Téléphone : ' + tl.trim());
+    (window.__telTxt ? window.__telTxt() : []).forEach(function(t){ o.push('Téléphone : ' + t); });
     function bloc(titre, rangs, c, a, date, sc){
       var l = []; if (sc) l.push('Scénario : ' + sc);
       rangs.forEach(function(i){
@@ -2143,7 +2173,7 @@
     document.querySelectorAll('input.ean').forEach(function(e, i){ if (e.value.trim()) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push('EAN : ' + e.value.trim() + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i === 0 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i === 0 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
     (function(){ var f = window.__funTxt; if (f){ var a = f.adr(); if (a) ids.push('Adresse : ' + a); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
     if (v('apMail')) ids.push('E-mail : ' + v('apMail'));
-    if (v('apTel')) ids.push('Téléphone : ' + v('apTel'));
+    (window.__telTxt ? window.__telTxt() : []).forEach(function(t){ ids.push('Téléphone : ' + t); });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
     if (v('socNom')) ids.push('Société : ' + v('socNom') + (v('socCp') ? ' (' + v('socCp') + ')' : ''));
     if (ids.length){ l.push(''); l = l.concat(ids); }
