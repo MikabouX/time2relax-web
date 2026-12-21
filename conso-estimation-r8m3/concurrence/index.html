@@ -64,7 +64,6 @@
   #mOut{margin-top:6px;font-size:14px;color:var(--ink)} #mOut ol{margin:4px 0 0;padding-left:20px} #mOut .sv{color:#1f7a3a;font-weight:650} #mOut .ok{color:#1f7a3a}
   ul.todo{margin:6px 0 0;padding-left:20px}
   @media (max-width:760px){.cols{grid-template-columns:1fr}}
-  #flT.nocoord th:nth-child(n+3),#flT.nocoord td:nth-child(n+3){display:none}
   button.fold{font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:999px;padding:4px 14px;margin:6px 0;cursor:pointer}
   button.fold:hover{background:var(--accent-soft)}
   table.cmp tr.fz{display:none}
@@ -87,9 +86,9 @@
       <button type="button" id="newsLnk" class="newslnk" hidden title="Nouveautés du simulateur">🆕 nouveautés</button>
     </div>
     <button type="button" class="fold" id="coordTg" aria-expanded="false">📇 Afficher téléphones, sites et remarques</button>
-    <div class="tblwrap"><table id="flT" class="nocoord"><thead><tr><th>Fournisseur</th><th>Énergie</th><th>Téléphone</th><th>Site</th><th>Remarque</th></tr></thead><tbody id="fl"></tbody></table></div>
+    <div id="flBox" hidden><div class="tblwrap"><table id="flT"><thead><tr><th>Fournisseur</th><th>Énergie</th><th>Téléphone</th><th>Site</th><th>Remarque</th></tr></thead><tbody id="fl"></tbody></table></div>
     <p class="hint src" id="src"></p>
-    <p class="hint">Avoir une licence ne veut pas dire accepter de nouveaux clients : pour un code postal précis, le comparateur officiel de la région fait foi.</p>
+    <p class="hint">Avoir une licence ne veut pas dire accepter de nouveaux clients : pour un code postal précis, le comparateur officiel de la région fait foi.</p></div>
   </section>
 
   <section class="card">
@@ -195,7 +194,9 @@
     $('src').textContent = L.length + ' fournisseur' + (L.length > 1 ? 's' : '') + ' affiché' + (L.length > 1 ? 's' : '') + '. ' + R.src;
     drawCmp();
   }
-  $('coordTg').addEventListener('click', function(){ var t = $('flT'), on = t.classList.toggle('nocoord'); this.setAttribute('aria-expanded', on ? 'false' : 'true'); this.textContent = on ? '📇 Afficher téléphones, sites et remarques' : '📇 Masquer les coordonnées'; });
+  function flLib(){ var b = $('coordTg'), o = !$('flBox').hidden, n = $('fl').querySelectorAll('tr').length; b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.textContent = o ? '▴ Masquer la liste des fournisseurs' : '▾ Voir les ' + (n || '') + ' fournisseurs (noms, téléphones, sites)'; }
+  $('coordTg').addEventListener('click', function(){ $('flBox').hidden = !$('flBox').hidden; flLib(); });
+  new MutationObserver(flLib).observe($('fl'), {childList: true}); flLib();
   if (document.documentElement.className === 'embed' && window.parent !== window && new Date() < new Date(2027, 0, 6)){ $('newsLnk').hidden = false; $('newsLnk').addEventListener('click', function(){ try { window.parent.postMessage({t2rNews: 1}, '*'); } catch (e){} }); }
   var OPEN = {e: false, g: false};
   function plier(e){
