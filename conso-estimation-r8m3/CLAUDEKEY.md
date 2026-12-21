@@ -107,3 +107,4 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Tarif social écart (21/12) : deux cases par énergie, acompte tarif social (p30A*) et acompte Easy variable du mois (p30C*) ; on tape dans l'une, l'autre se calcule (Easy = soc × écart + fixe/12, min 5 € ; inverse = (Easy − fixe/12) ÷ écart). Flow affiché à côté. Mobile reconstruit, sw CACHE v13.
 
 - 2026-12-21 : 4 pages (Simulation, Outils, Mails, Appels) : nav #pgnav à côté du ↺ ; les anciens volets (#outils, #mailPan, #topoPan) sont des pages entières via CSS ; body[data-page] ; #hash ; ↺ remet la page courante à zéro. Topo (hors embed) : mêmes onglets en liens + ↺ #hdrRaz ; ≥1400px VISION IP et FUNNEL toujours visibles (body.pgwide).
+- 2026-12-21 : look plus convivial (CSS) des pages Outils/Mails/Appels (scopé body[data-page]) et de Topo ; la page Simulation et l'appli Time2Relax racine ne sont PAS touchées (demande de Michaël).

@@ -123,3 +123,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-21 : le volet « VISION IP » s'appelle désormais « Facturation » (ids #vip/#vipBtn inchangés).
 - 2026-12-21 : bouton 🧽 Effacer (#payClr) dans Facturation (vide l'échéancier, mois remis à 6).
 - 2026-12-21 : calculatrice+TVA de Topo = volet fixe en bas (#calc position:fixed, --calch pour le padding, ▾/▴ #calcTg, état topo-calcmin). Celle de l'onglet Outils du simulateur reste inchangée.
+- 2026-12-21 : look plus convivial (CSS) des pages Outils/Mails/Appels (scopé body[data-page]) et de Topo ; la page Simulation et l'appli Time2Relax racine ne sont PAS touchées (demande de Michaël).
