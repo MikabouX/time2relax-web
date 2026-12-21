@@ -413,14 +413,14 @@
   <div class="viph"><b>FUNNEL</b><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
+      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><span class="idv"></span></div>
       <div id="xeE"></div><div class="idr"><button type="button" class="xeadd" data-g="e" title="Ajouter un EAN d'électricité">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
       </div>
       <div class="eg gaz"><div class="egt">🔥 Gaz</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN gaz : 5414…" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
+      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN gaz : 5414…" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><span class="idv"></span></div>
       <div id="xeG"></div><div class="idr"><button type="button" class="xeadd" data-g="g" title="Ajouter un EAN de gaz">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
@@ -876,7 +876,7 @@
   var XE = lire('topo-xe', []) || [], ADR = lire('topo-adr', {}) || {};
   function xeRow(x, k){
     var el = x.g === 'e', n = k + 1;
-    return '<div class="idr xe" data-k="' + k + '"><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><button type="button" class="idcp2" data-xe="' + k + '" title="Copier" aria-label="Copier">📋</button><button type="button" class="xedel" data-del="' + k + '" title="Retirer cet EAN" aria-label="Retirer cet EAN">✕</button>'
+    return '<div class="idr xe" data-k="' + k + '"><button type="button" class="xedel" data-del="' + k + '" title="Supprimer cet EAN" aria-label="Supprimer cet EAN">✕</button><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><button type="button" class="idcp2" data-xe="' + k + '" title="Copier" aria-label="Copier">📋</button>'
       + '<input class="cpt2" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur" value="' + esc(x.c || '') + '"><input class="idx2" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (el ? 'Index jour' : 'Index') + '" aria-label="Index" value="' + esc(x.i || '') + '">'
       + (el ? '<input class="idn2" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit" value="' + esc(x.n || '') + '">' : '') + '<span class="idv"></span></div>';
   }
@@ -905,6 +905,11 @@
       if (d){ XE.splice(+d.dataset.del, 1); xeSave(); xeDraw(); }
       else if (cp){ var t = XE[+cp.dataset.xe].e.replace(/\D/g, ''); if (!t) return; copierTexte(t).then(function(){ cp.classList.add('ok'); cp.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ cp.classList.remove('ok'); cp.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }
     });
+  });
+  $('fun').addEventListener('click', function(e){
+    var b = e.target.closest('.mainx'); if (!b) return;
+    var any = false; b.parentNode.querySelectorAll('input').forEach(function(i){ if (i.value){ any = true; i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})); } });
+    toast(any ? 'EAN effacé' : 'EAN déjà vide');
   });
   xeDraw();
   var adrIn = Array.prototype.slice.call(document.querySelectorAll('input.adr'));
@@ -1154,7 +1159,7 @@
   }
   function cliCa(row, val, focus, note){
     var w = document.createElement('div'); w.className = 'cax';
-    w.innerHTML = '<input class="ci" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><input class="nt" type="text" autocomplete="off" placeholder="note" aria-label="Note sur ce CA (ex. boîte 6)" maxlength="60"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button><div class="clin" hidden></div>';
+    w.innerHTML = '<button type="button" class="cx" title="Supprimer ce CA" aria-label="Supprimer ce CA">✕</button><input class="ci" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><input class="nt" type="text" autocomplete="off" placeholder="note" aria-label="Note sur ce CA (ex. boîte 6)" maxlength="60"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><div class="clin" hidden></div>';
     var inp = w.querySelector('.ci'); inp.value = val || ''; w.querySelector('.nt').value = note || '';
     var er = w.querySelector('.clin'), mk = function(){ var d = cliD(inp.value), t = d.length > 10 ? 'BIZ' : d.length === 10 && d[0] !== '2' ? '?' : '', m = cliMsg(t); inp.classList.toggle('ko', !!t); inp.classList.toggle('ca', d.length === 10 && d[0] === '2'); er.textContent = m; er.hidden = !m; };
     inp.addEventListener('input', function(){ mk(); cliMaj(); });
@@ -1166,14 +1171,14 @@
   }
   function cliLigne(n, cas, focus, note){
     var r = document.createElement('div'); r.className = 'bpl';
-    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button><div class="clin" hidden></div></div><div class="cc2"></div>';
+    r.innerHTML = '<div class="clh"><button type="button" class="rx" title="Supprimer ce numéro et tous ses CA" aria-label="Supprimer ce numéro et tous ses CA">✕</button><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><div class="clin" hidden></div></div><div class="cc2"></div>';
     var inp = r.querySelector('.cn'), tag = r.querySelector('.clh .clin'), plus = r.querySelector('.pl'); inp.value = n || ''; r.querySelector('.clh .nt').value = note || '';
     inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliMaj(); });
     inp.addEventListener('paste', function(e){ cliColler(inp, r, e); });
     r.querySelector('.clh .nt').addEventListener('input', cliMaj);
     r.querySelector('.cp').addEventListener('click', function(){ cliCopie(inp); });
     plus.addEventListener('click', function(){ cliCa(r, '', true); });
-    r.querySelector('.rx').addEventListener('click', function(){ r.remove(); if (!CLIR.children.length) cliLigne('', [], false); cliMaj(); });
+    r.querySelector('.rx').addEventListener('click', function(){ var nb = r.querySelectorAll('.cax').length; r.remove(); if (nb) toast('Numéro et ' + nb + ' CA supprimés'); if (!CLIR.children.length) cliLigne('', [], false); cliMaj(); });
     CLIR.appendChild(r); cliMarque(inp, tag, plus);
     (cas || []).forEach(function(v){ if (typeof v === 'string') cliCa(r, v, false); else cliCa(r, v.n, false, v.t); });
     if (focus) inp.focus();
