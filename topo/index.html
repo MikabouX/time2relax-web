@@ -1789,6 +1789,13 @@
     autoT = setTimeout(function(){
       var t = sansAccent($('cptxt').value.replace(/\S*@\S*/g, ' '));
       AUTO_MOTS.forEach(function(m){ if (m.re.test(t)) autoAjout(m.k, m.r); });
+      // Nom d'une raison de la liste tapé en entier dans la note (ex. « espace client ») : la raison s'active
+      var cle = {}; AUTO_MOTS.forEach(function(m){ m.r.forEach(function(r){ cle[r.toLowerCase()] = m.k; }); });
+      var tt = ' ' + t.replace(/[^a-z0-9]+/g, ' ') + ' ';
+      toutes().forEach(function(r){
+        var n = sansAccent(r).replace(/[^a-z0-9]+/g, ' ').trim();
+        if (n.length >= 6 && tt.indexOf(' ' + n + ' ') >= 0) autoAjout(cle[r.toLowerCase()] || ('nom-' + n), [r]);
+      });
     }, 900);
   }
   $('cptxt').addEventListener('input', autoTexte);

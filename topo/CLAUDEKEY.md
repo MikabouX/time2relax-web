@@ -109,3 +109,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Jauge : une fois la journée finie (jusqu'au lendemain, où elle repart de 0), elle devient une enseigne de barbier multicolore animée (classe .fini).
 - BLOCNOTE+ : les raisons identifiées s'affichent en tout petit sous la note (#selz déplacé dans #cpbox), avec ✕ pour retirer.
 - BLOCNOTE+ : envoi différé (ATT, localStorage topo-att, raisons/appel seulement) : les ops add/del/appel/vente sont retenues et partent via liberer() au clic Copier, à RàZ/nouvel appel ; ✕ avant envoi annule la raison sans rien envoyer. Hors BLOCNOTE+ (affichage Topo) : envoi immédiat comme avant.
+- Encodage auto : en plus des mots-clés (AUTO_MOTS), le nom complet d'une raison de la liste (≥6 lettres, mots entiers, sans accents) tapé dans la note l'active (ex. « espace client »). Les adresses e-mail (mots avec @) sont ignorées.
