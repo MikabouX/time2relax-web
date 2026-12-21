@@ -40,6 +40,17 @@
   body.bnp .selz .ch{font-size:10px;padding:0 2px 0 6px;gap:3px;border-width:1px;font-weight:600}
   body.bnp .selz .ch button{width:14px;height:14px;line-height:14px;font-size:8px}
   body.bnp .selz .ch i.auto{font-size:10px}
+  .iasug{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:3px 0 0;font-size:10px}
+  .iasug button{font:inherit;font-size:10px;font-weight:600;padding:0 7px;line-height:16px;border-radius:9px;border:1px dashed var(--bd,#8a8);background:transparent;color:inherit;cursor:pointer}
+  .iasug .etat{margin-left:auto;opacity:.55}
+  #iaDlg{max-width:560px;width:92vw;border:1px solid #8884;border-radius:12px;padding:14px;background:var(--bg,#fff);color:inherit}
+  #iaDlg h3{margin:0 0 8px;font-size:15px} #iaDlg .ln{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+  #iaDlg input{font:inherit;padding:5px 8px;border:1px solid #8886;border-radius:6px;background:transparent;color:inherit;flex:1;min-width:120px}
+  #iaDlg button{font:inherit;padding:5px 12px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
+  #iaDlg .liste{max-height:36vh;overflow:auto;font-size:12px;border-top:1px solid #8883;margin-top:8px}
+  #iaDlg .liste div{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid #8882}
+  #iaDlg .liste span{flex:1;min-width:0} #iaDlg .liste b{opacity:.7;white-space:nowrap}
+  #iaDlg .liste button{flex:none;width:auto;height:auto;min-width:0;padding:0 8px;line-height:20px}
   @keyframes barbier{to{background-position:84.85px 0}}
   @media (prefers-reduced-motion:reduce){header .jauge.fini i{animation-duration:6s}}
   header .jauge span{position:relative;z-index:1;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
@@ -430,6 +441,7 @@
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
       <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
+      <div class="iasug" id="iaSug" hidden></div>
       <div class="sugg sugg2" id="sugg2" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="raz" title="RàZ : efface l'ardoise (nouvel appel + tous les champs : note, client, e-mail, EAN, adresse, identité, échéancier). L'appel précédent reste dans « Copier raison préc. »">🧽 RàZ</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
     </div>
@@ -1653,6 +1665,7 @@
     telecharger('Appel ' + cleJour(d) + ' ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + '.txt', t);
   });
   function nouvelAppel(silence){
+    try { apprendre(); } catch (e) {}
     liberer();
     // L'appel qui se termine reste accessible (raisons, premier code, note) : bouton « Copier raison préc. » ; gardé dans ce navigateur seulement, jamais envoyé.
     if (silence) S.prec = null;
@@ -1799,6 +1812,149 @@
     }, 900);
   }
   $('cptxt').addEventListener('input', autoTexte);
+
+  // ===== IA des suggestions de raisons (modèle e5 multilingue hébergé sur le site, calcul dans le navigateur ; la note ne quitte pas le poste) =====
+  var IA = window.__IA = {on: !!lire('topo-ia', 0), etat: 'off', pct: 0, ex: [], exV: [], lab: {}, desc: {}, refus: {}, deja: {}, p: null, ext: null};
+  function iaCode(){ return lire('topo-ia-code', ''); }
+  function iaNettoyer(t){   // enlève ce qui ressemble à une donnée client : adresses e-mail, nombres, liens
+    return String(t || '').split(/\s+/).filter(function(w){ return w && !/[@\d]|https?:|www\./i.test(w); }).join(' ').trim().slice(0, 300);
+  }
+  function iaStatut(){
+    var z = $('iaSug'); if (!z) return;
+    var e = z.querySelector('.etat'); if (!e){ e = document.createElement('span'); e.className = 'etat'; z.appendChild(e); }
+    e.textContent = !IA.on ? '' : IA.etat === 'chargement' ? 'IA : chargement ' + IA.pct + ' %' : IA.etat === 'prete' ? 'IA prête' : IA.etat === 'erreur' ? 'IA indisponible' : '';
+    z.hidden = !(BNP && (IA.on || z.querySelectorAll('button').length));
+  }
+  function iaVec(t){ return IA.ext(t, {pooling: 'mean', normalize: true}).then(function(o){ return o.tolist(); }); }
+  function iaCos(a, b){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  function iaModele(orig){
+    var base = new window.URL('ia/modele/', document.baseURI).href, parts = 4, cache = null;
+    return function(u, o){
+      var adr = typeof u === 'string' ? u : (u && u.url) || String(u);
+      if (adr.indexOf('/onnx/model_quantized.onnx') < 0) return orig(u, o);
+      return (window.caches ? caches.open('topo-ia-v1') : Promise.resolve(null)).then(function(c){
+        cache = c; return c ? c.match('modele') : null;
+      }).then(function(hit){
+        if (hit) return hit;
+        var bl = [], i = 0;
+        function suite(){
+          if (i >= parts) { var r = new Response(new Blob(bl), {headers: {'content-type': 'application/octet-stream'}}); return cache ? cache.put('modele', r.clone()).catch(function(){}).then(function(){ return r; }) : r; }
+          return orig(base + 'model.part' + i).then(function(r){ if (!r.ok) throw new Error('part ' + i); return r.blob(); }).then(function(b){ bl.push(b); i++; IA.pct = Math.round(100 * i / parts); iaStatut(); return suite(); });
+        }
+        return suite();
+      });
+    };
+  }
+  function iaCharger(){
+    if (IA.p) return IA.p;
+    IA.etat = 'chargement'; IA.pct = 0; iaStatut();
+    IA.p = import('./ia/transformers.min.js').then(function(m){
+      m.env.allowRemoteModels = false; m.env.allowLocalModels = true; m.env.useBrowserCache = false;
+      m.env.localModelPath = new window.URL('ia/', document.baseURI).pathname;
+      m.env.backends.onnx.wasm.wasmPaths = new window.URL('ia/', document.baseURI).href;
+      m.env.backends.onnx.wasm.numThreads = 1;
+      m.env.fetch = iaModele(m.env.fetch || window.fetch.bind(window));
+      return m.pipeline('feature-extraction', 'modele', {device: 'wasm', dtype: 'q8'});
+    }).then(function(ext){
+      IA.ext = ext;
+      return fetch(new window.URL('ia/descriptions.json', document.baseURI).href).then(function(r){ return r.json(); }).catch(function(){ return {}; });
+    }).then(function(d){ IA.desc = d || {}; return iaExemples(); }).then(function(){ IA.etat = 'prete'; iaStatut(); iaPlan(); })
+    .catch(function(e){ IA.etat = 'erreur'; IA.p = null; iaStatut(); try { console.warn('IA', e); } catch (x) {} });
+    return IA.p;
+  }
+  function iaExemples(){
+    return rpc('topo_ia_list', {}).then(function(l){
+      IA.ex = Array.isArray(l) ? l : []; IA.exV = [];
+      IA.ex.forEach(function(x){ IA.deja[(x.phrase + '|' + x.raison).toLowerCase()] = 1; });
+      if (!IA.ext || !IA.ex.length) return;
+      var i = 0;
+      function lot(){
+        if (i >= IA.ex.length) return;
+        var b = IA.ex.slice(i, i + 24);
+        return iaVec(b.map(function(x){ return 'query: ' + x.phrase; })).then(function(v){ v.forEach(function(w, k){ IA.exV[i + k] = w; }); i += 24; return lot(); });
+      }
+      return lot();
+    }).catch(function(){});
+  }
+  function iaEtiquettes(){
+    var m = toutes().filter(function(r){ return !IA.lab[r]; });
+    if (!m.length) return Promise.resolve();
+    return iaVec(m.map(function(r){ return 'passage: ' + r + (IA.desc[r] ? ' : ' + IA.desc[r] : ''); })).then(function(v){ m.forEach(function(r, k){ IA.lab[r] = v[k]; }); });
+  }
+  var iaT;
+  function iaPlan(){
+    clearTimeout(iaT);
+    iaT = setTimeout(iaCalcul, 1100);
+  }
+  function iaCalcul(){
+    var z = $('iaSug'); if (!z) return;
+    var t = iaNettoyer($('cptxt').value);
+    if (!IA.on || IA.etat !== 'prete' || t.length < 8){ z.querySelectorAll('button').forEach(function(b){ b.remove(); }); iaStatut(); return; }
+    iaEtiquettes().then(function(){ return iaVec('query: ' + t); }).then(function(q){
+      q = q[0]; var sc = {};
+      Object.keys(IA.lab).forEach(function(r){ sc[r] = iaCos(q, IA.lab[r]); });
+      IA.ex.forEach(function(x, k){ if (IA.exV[k]){ var c = iaCos(q, IA.exV[k]); if (c > (sc[x.raison] || 0)) sc[x.raison] = c; } });
+      var deja = questionsEnCours().map(function(e){ return e.r; }), ok = toutes();
+      var haut = Math.max.apply(null, Object.keys(sc).map(function(r){ return sc[r]; }).concat([0]));
+      var liste = Object.keys(sc).filter(function(r){ return sc[r] >= 0.88 && sc[r] >= haut - 0.025 && ok.indexOf(r) >= 0 && deja.indexOf(r) < 0 && !IA.refus[r]; })
+        .sort(function(a, b){ return sc[b] - sc[a]; }).slice(0, 3);
+      z.querySelectorAll('button').forEach(function(b){ b.remove(); });
+      liste.forEach(function(r){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = '＋ ' + r; b.title = 'Suggestion de l\u2019IA : clique pour ajouter';
+        b.addEventListener('click', function(){ ajouterAppel(r); b.remove(); iaStatut(); });
+        z.insertBefore(b, z.querySelector('.etat'));
+      });
+      iaStatut();
+    }).catch(function(){});
+  }
+  function apprendre(){   // appelée à Copier / RàZ : mémorise (note nettoyée, raisons retenues) si tu es le contributeur
+    var code = iaCode(); if (!code) return;
+    var t = iaNettoyer($('cptxt').value); if (t.length < 6) return;
+    questionsEnCours().forEach(function(e){
+      var k = (t + '|' + e.r).toLowerCase(); if (IA.deja[k]) return; IA.deja[k] = 1;
+      rpc('topo_ia_add', {p_code: code, p_phrase: t, p_raison: e.r}).then(function(id){
+        var x = {id: id, phrase: t, raison: e.r}; IA.ex.push(x);
+        if (IA.ext) iaVec('query: ' + t).then(function(v){ IA.exV[IA.ex.indexOf(x)] = v[0]; });
+      }).catch(function(){ delete IA.deja[k]; });
+    });
+  }
+  $('cptxt').addEventListener('input', iaPlan);
+  document.addEventListener('topo-idclear', function(){ IA.refus = {}; $('iaSug').querySelectorAll('button').forEach(function(b){ b.remove(); }); iaStatut(); });
+  function iaDialogue(){
+    var d = $('iaDlg');
+    if (!d){ d = document.createElement('dialog'); d.id = 'iaDlg'; document.body.appendChild(d); }
+    var code = iaCode();
+    d.innerHTML = '<h3>🧠 IA des suggestions</h3>' +
+      '<div class="ln"><span>' + (IA.on ? 'Activée sur ce poste (' + (IA.etat === 'prete' ? 'prête' : IA.etat === 'chargement' ? 'chargement ' + IA.pct + ' %' : IA.etat === 'erreur' ? 'indisponible' : 'inactive') + ')' : 'Désactivée sur ce poste') + '</span><button id="iaTog">' + (IA.on ? 'Désactiver' : 'Activer (télécharge ~160 Mo une fois)') + '</button></div>' +
+      '<div class="ln"><span>Contributeur :</span><input id="iaCode" type="password" placeholder="code contributeur" value="' + (code ? '••••••••' : '') + '"><button id="iaSav">' + (code ? 'Retirer' : 'Enregistrer') + '</button></div>' +
+      (code ? '<div class="ln"><input id="iaPh" placeholder="phrase type (sans donnée client)"><input id="iaRs" list="iaRl" placeholder="raison"><datalist id="iaRl">' + toutes().map(function(r){ return '<option value="' + r.replace(/"/g, '&quot;') + '">'; }).join('') + '</datalist><button id="iaAdd">Ajouter</button></div>' : '') +
+      '<div class="ln"><span style="opacity:.7">' + IA.ex.length + ' exemple(s) en mémoire.</span></div>' +
+      (code ? '<div class="liste">' + IA.ex.map(function(x, k){ return '<div><span>' + x.phrase.replace(/</g, '&lt;') + '</span><b>' + x.raison.replace(/</g, '&lt;') + '</b><button data-k="' + k + '" title="Supprimer">✕</button></div>'; }).join('') + '</div>' : '') +
+      '<div class="ln" style="justify-content:flex-end"><button id="iaFermer">Fermer</button></div>';
+    d.querySelector('#iaFermer').onclick = function(){ d.close(); };
+    d.querySelector('#iaTog').onclick = function(){ IA.on = !IA.on; ecrire('topo-ia', IA.on ? 1 : 0); if (IA.on){ iaCharger(); if (!IA.ex.length && IA.etat !== 'prete') iaExemples(); } iaStatut(); iaDialogue(); };
+    d.querySelector('#iaSav').onclick = function(){
+      if (code){ ecrire('topo-ia-code', ''); iaDialogue(); return; }
+      var v = d.querySelector('#iaCode').value.trim(); if (!v) return;
+      rpc('topo_ia_ok', {p_code: v}).then(function(ok){ if (ok){ ecrire('topo-ia-code', v); iaExemples().then(iaDialogue); } else toast('Code incorrect'); }).catch(function(){ toast('Vérification impossible'); });
+    };
+    var ad = d.querySelector('#iaAdd');
+    if (ad) ad.onclick = function(){
+      var ph = iaNettoyer(d.querySelector('#iaPh').value), rs = d.querySelector('#iaRs').value.trim(); if (ph.length < 3 || !rs) return;
+      var k = (ph + '|' + rs).toLowerCase(); if (IA.deja[k]) return; IA.deja[k] = 1;
+      rpc('topo_ia_add', {p_code: iaCode(), p_phrase: ph, p_raison: rs}).then(function(id){
+        var x = {id: id, phrase: ph, raison: rs}; IA.ex.unshift(x); IA.exV.unshift(undefined);
+        if (IA.ext) iaVec('query: ' + ph).then(function(v){ IA.exV[IA.ex.indexOf(x)] = v[0]; });
+        iaDialogue();
+      }).catch(function(){ delete IA.deja[k]; toast('Ajout impossible'); });
+    };
+    d.querySelectorAll('.liste button').forEach(function(b){ b.onclick = function(){
+      var x = IA.ex[+b.dataset.k]; if (!x) return;
+      rpc('topo_ia_del', {p_code: iaCode(), p_ids: [x.id]}).then(function(){ delete IA.deja[(x.phrase + '|' + x.raison).toLowerCase()]; IA.exV.splice(+b.dataset.k, 1); IA.ex.splice(+b.dataset.k, 1); iaDialogue(); }).catch(function(){ toast('Suppression impossible'); });
+    }; });
+    if (!d.open) d.showModal();
+  }
+  if (IA.on) setTimeout(iaCharger, 1500); else if (iaCode()) setTimeout(function(){ iaExemples(); }, 1500);
   try { localStorage.removeItem('topo-bloc'); } catch (e) {}
   document.addEventListener('input', function(e){
     var t = e.target; if (!t || !t.matches) return;
@@ -1842,6 +1998,7 @@
     return l.join('\n');
   }
   $('copier').addEventListener('click', function(){
+    try { apprendre(); } catch (e) {}
     liberer();
     var b = this; if (b.disabled) return;
     var ap = S.appel || {};
@@ -1856,6 +2013,7 @@
   });
   $('menu').addEventListener('click', function(){
     choisir('Menu', (S.central ? [] : [{v: 'cat', l: '📁 Gérer les catégories'}]).concat([
+      {v: 'ia', l: '🧠 IA des suggestions…'},
       {v: 'bnp', l: BNP ? '👁 Afficher Topo (compteur, raisons)' : '📒 Revenir au BLOCNOTE+'},
       {v: 'nom', l: '🙂 Mon prénom' + (S.nom ? ' (' + esc(S.nom) + ')' : '')},
       {v: 'zero', l: '↺ Remettre la journée à zéro'},
@@ -1863,6 +2021,7 @@
     ])).then(function(v){
       if (v === 'cat') gererCategories();
       if (v === 'bnp'){ BNP = !BNP; try { localStorage.setItem('topo-bnp', BNP ? '1' : '0'); } catch (e) {} bnpMaj(); liberer(); }
+      if (v === 'ia') iaDialogue();
       if (v === 'nom') demanderNom(false);
       if (v === 'zero') remettreAZero();
       if (v === 'eff') effacer();
