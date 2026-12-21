@@ -78,19 +78,18 @@
   .clirow .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
   .clirow .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .clirow input.ko{border-color:#c0392b;background:#fdf2f1}
-  .cli10{flex-wrap:wrap;margin:0 0 8px}
-  .cli10{gap:4px}
-  .cli10 > input{flex:0 1 112px;width:112px;font-size:14px;letter-spacing:0;padding:6px 7px}
-  .cli10 .idcp{padding:4px 6px;font-size:13px}
-  .cli10 .cliplus{font-weight:700;font-size:16px;line-height:1;padding:4px 9px}
-  .clicas{display:contents}
-  .clicas .cax{display:inline-flex;gap:4px;align-items:center}
-  .clicas .cax input{flex:0 1 112px;width:112px;font:inherit;font-size:14px;letter-spacing:0;padding:6px 7px;border:1px solid #9aa3b1;border-radius:9px}
-  .clicas .cax input.ko{border-color:#c0392b;background:#fdf2f1}
-  .clicas .cax .cat{font-size:11.5px;font-weight:700;color:var(--muted)}
-  .clicas .cax button{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 6px;cursor:pointer;font-size:12px}
-  .clin.bp,.clin.ca{font-weight:700;color:var(--pri)}
-  .clin.ko{color:#c0392b}
+  .clis{display:flex;flex-direction:column;gap:6px}
+  .bpl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 4px}
+  .bpl .clh,.bpl .cax{display:inline-flex;gap:3px;align-items:center}
+  .bpl .cc2{display:flex;flex-direction:column;gap:4px}
+  .bpl input{flex:none;width:98px;box-sizing:border-box;font:inherit;font-size:13px;letter-spacing:0;padding:6px 6px;border:1px solid #9aa3b1;border-radius:9px}
+  .bpl input.ko{border-color:#c0392b;background:#fdf2f1}
+  .bpl input.bp{border-color:var(--pri)} .bpl input.ca{border-color:#1f8a4c}
+  .bpl .clin{font-size:11px;font-weight:700;color:var(--muted);flex:none}
+  .bpl .clin.ko{color:#c0392b}
+  .bpl button{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:3px 4px;cursor:pointer;font-size:11.5px}
+  .bpl .pl{font-weight:700;color:var(--pri)}
+  .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
   .clirow .clin{flex:0 0 auto;font-size:11.5px;color:var(--muted);min-width:0}
   .cpacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
@@ -429,7 +428,7 @@
   <small id="sous"></small>
   <div class="last" id="last">Dernier appel : —</div>
   <div class="appel" id="appelBox">
-    <div class="clirow cli10" id="cliRow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="N° de client (BP)" aria-label="Numéro de client (BP : 10 chiffres commençant par 1)" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé. « RàZ » et « Effacer » le retirent."><span class="clin" id="cliN"></span><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><button type="button" class="idcp cliplus" id="cliPlus" title="Ajouter un contrat (CA)" aria-label="Ajouter un contrat (CA)">＋</button><span class="clicas" id="cliCas"></span></div>
+    <div class="clis" id="cliRows"></div><button type="button" class="idcp cliadd" id="cliAddRow" title="Ajouter un BP ou un CA">＋ BP / CA</button>
     <div class="aph"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.17em;fill:#1e9e4a"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.100.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.3 0 .7-.2 1z"/></svg> Appel en cours <small id="apinfo">clique sur les questions du client</small></div>
     <div class="opts">
       <label id="lqc"><input type="radio" name="qui" value="client" checked> ① Client/e</label>
@@ -1053,45 +1052,55 @@
   cpIn.addEventListener('input', grdChercher);
   grdChercher();
   // ---------- Numéro de client (BP ou CA) : gardé sur cet ordinateur, copiable ----------
-  // BP (dossier client) = 10 chiffres commençant par 1 ; CA (contrat) = 10 chiffres commençant par 2. Gardés ici seulement.
-  function cliType(d){ return d.length === 10 ? (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : '?') : ''; }
-  function cliMaj(sauve){
-    var v = $('cliNum').value, d = v.replace(/\D/g, ''), t = cliType(d), e = $('cliN');
-    e.textContent = !d ? '' : t === '?' ? 'n° invalide' : t || d.length + '/10';
-    e.className = 'clin' + (t === 'BP' ? ' bp' : t === 'CA' ? ' ca' : t === '?' ? ' ko' : '');
-    $('cliNum').classList.toggle('ko', t === '?');
-    if (sauve) ecrire('topo-cli', v);
+  // Numéros de client : lignes BP (10 chiffres commençant par 1, avec ＋ pour ses CA) ou CA seul (commence par 2). Gardés ici seulement.
+  var CLIR = $('cliRows');
+  function cliType(d){ return d.length === 10 ? (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : '?') : (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : ''); }
+  function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, c: Array.prototype.map.call(r.querySelectorAll('.cc2 input'), function(x){ return x.value; })}; }); }
+  function cliSave(){ ecrire('topo-cli2', cliLire()); }
+  function cliAny(){ return cliLire().some(function(r){ return r.n || r.c.some(Boolean); }); }
+  function cliCopie(inp){ var t = inp.value.trim(); if (!t) return; copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); }); }
+  function cliMarque(inp, tag, plus){
+    var d = inp.value.replace(/\D/g, ''), t = cliType(d), bad = d.length === 10 && t === '?';
+    inp.classList.toggle('bp', t === 'BP'); inp.classList.toggle('ca', t === 'CA'); inp.classList.toggle('ko', bad);
+    if (tag){ tag.textContent = bad ? '!' : ''; tag.title = !d ? '' : bad ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : t; tag.classList.toggle('ko', bad); }
+    if (plus) plus.hidden = t !== 'BP';
   }
-  function casLire(){ return Array.prototype.map.call(document.querySelectorAll('#cliCas input'), function(x){ return x.value; }); }
-  function casSauve(){ ecrire('topo-ca', casLire()); }
-  function casAjout(val, focus){
+  function cliCa(row, val, focus){
     var w = document.createElement('span'); w.className = 'cax';
-    w.innerHTML = '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Numéro de contrat (CA : 10 chiffres commençant par 2)"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button>';
+    w.innerHTML = '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button>';
     var inp = w.querySelector('input'); inp.value = val || '';
-    var maj = function(){ var d = inp.value.replace(/\D/g, ''); inp.classList.toggle('ko', d.length === 10 && d[0] !== '2'); };
-    inp.addEventListener('input', function(){ maj(); casSauve(); });
-    w.querySelector('.cc').addEventListener('click', function(){
-      var t = inp.value.trim(); if (!t) return;
-      copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); });
-    });
-    w.querySelector('.cx').addEventListener('click', function(){ w.remove(); casSauve(); });
-    $('cliCas').appendChild(w); maj(); if (focus) inp.focus();
+    var mk = function(){ var d = inp.value.replace(/\D/g, ''); inp.classList.toggle('ko', d.length === 10 && d[0] !== '2'); inp.classList.toggle('ca', d.length === 10 && d[0] === '2'); };
+    inp.addEventListener('input', function(){ mk(); cliSave(); });
+    w.querySelector('.cc').addEventListener('click', function(){ cliCopie(inp); });
+    w.querySelector('.cx').addEventListener('click', function(){ w.remove(); cliSave(); });
+    row.querySelector('.cc2').appendChild(w); mk(); if (focus) inp.focus();
   }
-  function casVider(){ $('cliCas').innerHTML = ''; try { localStorage.removeItem('topo-ca'); } catch (e) {} }
-  window.__casVider = casVider;
-  $('cliNum').value = lire('topo-cli', '') || ''; cliMaj(false);
-  (lire('topo-ca', []) || []).forEach(function(v){ casAjout(v, false); });
-  $('cliPlus').addEventListener('click', function(){ casAjout('', true); });
-  $('cliNum').addEventListener('input', function(){ cliMaj(true); $('nouvel').disabled = !this.value && !S.appel && !NOM_APPELANT; });
-  $('cliCp').addEventListener('click', function(){
-    var b = this, t = $('cliNum').value.trim(); if (!t) return;
-    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); });
-  });
+  function cliLigne(n, cas, focus){
+    var r = document.createElement('div'); r.className = 'bpl';
+    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><span class="clin"></span><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></div><div class="cc2"></div>';
+    var inp = r.querySelector('.cn'), tag = r.querySelector('.clin'), plus = r.querySelector('.pl'); inp.value = n || '';
+    inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; });
+    r.querySelector('.cp').addEventListener('click', function(){ cliCopie(inp); });
+    plus.addEventListener('click', function(){ cliCa(r, '', true); });
+    r.querySelector('.rx').addEventListener('click', function(){ r.remove(); if (!CLIR.children.length) cliLigne('', [], false); cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; });
+    CLIR.appendChild(r); cliMarque(inp, tag, plus);
+    (cas || []).forEach(function(v){ cliCa(r, v, false); });
+    if (focus) inp.focus();
+  }
+  function cliVider(){ CLIR.innerHTML = ''; try { localStorage.removeItem('topo-cli2'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-ca'); } catch (e) {} cliLigne('', [], false); }
+  window.__cliVider = cliVider;
+  (function(){
+    var sv = lire('topo-cli2', null);
+    if (!sv){ var n0 = lire('topo-cli', '') || '', c0 = lire('topo-ca', []) || []; sv = (n0 || c0.length) ? [{n: n0, c: c0}] : []; }
+    sv.forEach(function(r){ cliLigne(r.n, r.c, false); });
+    if (!CLIR.children.length) cliLigne('', [], false);
+  })();
+  $('cliAddRow').addEventListener('click', function(){ cliLigne('', [], true); });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date], #fun input[type=text], #fun input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-pay'); } catch (e) {}
-    casVider();
+    cliVider();
     if (window.__funVider) window.__funVider(); try { localStorage.removeItem('topo-xe'); localStorage.removeItem('topo-adr'); } catch (e) {}
     document.querySelectorAll('select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
@@ -1597,7 +1606,7 @@
     if (document.activeElement !== $('cptxt')) $('cptxt').value = S.appel ? (S.appel.txt || '') : '';
     $('apinfo').textContent = qs.length ? qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' · depuis ' + heure(new Date(ap.at)) : 'clique sur les questions du client';
     $('copier').disabled = !(S.appel && ((S.appel.txt || '').trim() || S.appel.autre));
-    $('nouvel').disabled = !S.appel && !NOM_APPELANT && !$('cliNum').value;
+    $('nouvel').disabled = !S.appel && !NOM_APPELANT && !cliAny();
     dessinerCloture(qs);
     precMaj();
     payMaj();
@@ -1712,7 +1721,7 @@
     }
     document.dispatchEvent(new Event('topo-idclear'));
     S.appel = null; NOM_APPELANT = ''; NOM_FICHIER = ''; $('apnom').value = ''; $('cptxt').value = ''; $('sugg2').hidden = true;
-    if (!silence){ $('cliNum').value = ''; cliMaj(true); if (window.__casVider) window.__casVider(); }
+    if (!silence){ window.__cliVider(); }
     $('copier').classList.remove('ok'); $('copier').textContent = '📋 Copier';
     if (!silence){ sauver(); dessiner(); toast('Nouvel appel : clique sur ses questions'); }
   }
@@ -2008,8 +2017,7 @@
     var ligne = function(lbl, val){ if (val) l.push(lbl + ' : ' + val); };
     l.push('Appel du ' + d.toLocaleDateString('fr-BE') + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (S.nom ? ' — ' + S.nom : ''));
     l.push('');
-    ligne('N° de client', v('cliNum'));
-    ligne('Contrat(s) CA', casLire().map(function(x){ return x.trim(); }).filter(Boolean).join(', '));
+    cliLire().forEach(function(r){ var c = r.c.map(function(x){ return x.trim(); }).filter(Boolean), n = r.n.trim(); if (n || c.length) l.push((/^2/.test(n.replace(/\D/g, '')) ? 'CA : ' : 'N° de client (BP) : ') + n + (c.length ? ' — CA : ' + c.join(', ') : '')); });
     ligne('Appelant', ap.autre ? (NOM_FICHIER.trim() || NOM_APPELANT.trim() || '(autre appelant, nom non indiqué)') : 'le client');
     var fl = []; if (ap.dom) fl.push('Dom'); if (ap.ha) fl.push('HA'); if (ap.einv) fl.push('e-invoice'); ligne('Options', fl.join(', '));
     var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
