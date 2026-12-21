@@ -35,6 +35,11 @@
   body.bnp #copier{font-size:17px;padding:10px 26px;border-radius:18px}
   body.bnp #raz{font-size:14px;padding:9px 14px}
   @media (min-width:780px){ body.bnp #rnote .cpacts{justify-content:flex-end} }
+  body.bnp .selz{margin:3px 0 0;min-height:0;gap:3px;justify-content:flex-start}
+  body.bnp .selz .vide2{display:none}
+  body.bnp .selz .ch{font-size:10px;padding:0 2px 0 6px;gap:3px;border-width:1px;font-weight:600}
+  body.bnp .selz .ch button{width:14px;height:14px;line-height:14px;font-size:8px}
+  body.bnp .selz .ch i.auto{font-size:10px}
   @keyframes barbier{to{background-position:84.85px 0}}
   @media (prefers-reduced-motion:reduce){header .jauge.fini i{animation-duration:6s}}
   header .jauge span{position:relative;z-index:1;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--card)}
@@ -217,7 +222,7 @@
   .pay tr.fac td{background:#fff7e0} .pay tr.pdt td{font-weight:700;border-bottom:2px solid var(--line)}
   .pay .payd{font-size:12px}
   /* BLOCNOTE+ : l'outil de gestion d'appel seul ; tout ce qui touche au comptage Topo est caché (le menu ⋮ permet de le réafficher). Les raisons s'encodent toutes seules. */
-  body.bnp #total, body.bnp #sous, body.bnp #last, body.bnp .aph small, body.bnp #selz, body.bnp #sugg2, body.bnp #freq, body.bnp #clot, body.bnp #prec,
+  body.bnp #total, body.bnp #sous, body.bnp #last, body.bnp .aph small, body.bnp #sugg2, body.bnp #freq, body.bnp #clot, body.bnp #prec,
   body.bnp .vend, body.bnp #ventesTot, body.bnp #zone, body.bnp > .hint, body.bnp #sugg, body.bnp .add, body.bnp .export, body.bnp #catBtn,
   body.bnp #toutEff, body.bnp #nouvel{display:none !important}
   @media (min-width:780px){ body.bnp #rcol{display:flex !important} body.bnp #rnote #cptxt{height:56vh;min-height:300px} }
@@ -419,12 +424,12 @@
     <div class="clirow" id="mailRow"><input id="apMail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Adresse e-mail du client" aria-label="Adresse e-mail du client" title="Gardée sur cet ordinateur seulement, jamais envoyée"><button type="button" class="idcp" id="apMailCp" title="Copier l'adresse e-mail" aria-label="Copier l'adresse e-mail">📋</button></div>
     <div class="hint" id="ventesTot" hidden></div>
     <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
-    <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
     <div class="clirow"><input id="cliNum" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client (BP ou CA)" title="Gardé sur cet ordinateur seulement, jamais envoyé. « Nouveau » et « Effacer » le retirent."><button type="button" class="idcp" id="cliCp" title="Copier le numéro" aria-label="Copier le numéro">📋</button><span class="clin" id="cliN"></span></div>
     <span id="cpHome" hidden></span>
     <div class="cpbox" id="cpbox">
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
       <textarea id="cptxt" rows="2" aria-label="Note libre (gardée sur cet ordinateur seulement)" placeholder="📝 Note libre : copiée sous les raisons, gardée sur cet ordinateur jusqu'au nouvel appel, jamais envoyée" title="Gardée seulement dans ce navigateur (même après rafraîchissement), effacée à « Nouvel appel ». Jamais envoyée au serveur."></textarea>
+      <div class="selz" id="selz" aria-label="Raisons d'appel sélectionnées"></div>
       <div class="sugg sugg2" id="sugg2" hidden></div>
       <div class="cpacts"><button type="button" class="copier" id="copier" title="Copier l'appel" disabled>📋 Copier</button><button type="button" class="copier nouv" id="toutEff" title="Effacer tous les champs de cette page (note, calculs, TVA, n° d'entreprise, compte, EAN)">❌ Effacer</button><button type="button" class="copier nouv" id="nouvel" title="Nouvel appel">🆕 Nouveau</button><button type="button" class="copier nouv" id="raz" title="RàZ : efface l'ardoise (nouvel appel + tous les champs : note, client, e-mail, EAN, adresse, identité, échéancier). L'appel précédent reste dans « Copier raison préc. »">🧽 RàZ</button><button type="button" class="copier nouv" id="fichierAppel" title="Enregistrer l'appel dans un fichier texte (.txt) sur cet ordinateur">💾</button></div>
     </div>
