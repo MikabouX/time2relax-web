@@ -1730,7 +1730,7 @@
     return out;
   }
   function suggererNote(){
-    var z = $('sugg2'), txt = $('cptxt').value + ' ' + '', mots = avecSynonymes(motsDe(txt)), ean = contientEAN(txt);
+    var z = $('sugg2'), txt = $('cptxt').value.replace(/\S*@\S*/g, ' ') + ' ', mots = avecSynonymes(motsDe(txt)), ean = contientEAN(txt);
     if (!mots.length && !ean){ z.hidden = true; z.innerHTML = ''; return; }
     var deja = {}; questionsEnCours().forEach(function(e){ deja[e.r] = 1; });
     var ex = {}; toutes().forEach(function(r){ ex[r.toLowerCase()] = r; });
@@ -1787,7 +1787,7 @@
   function autoTexte(){
     clearTimeout(autoT);
     autoT = setTimeout(function(){
-      var t = sansAccent($('cptxt').value);
+      var t = sansAccent($('cptxt').value.replace(/\S*@\S*/g, ' '));
       AUTO_MOTS.forEach(function(m){ if (m.re.test(t)) autoAjout(m.k, m.r); });
     }, 900);
   }
