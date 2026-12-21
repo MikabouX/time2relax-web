@@ -79,17 +79,18 @@
   .clirow .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .clirow input.ko{border-color:#c0392b;background:#fdf2f1}
   .clis{display:flex;flex-direction:column;gap:6px}
-  .bpl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 4px}
-  .bpl .clh,.bpl .cax{display:inline-flex;gap:3px;align-items:center}
-  .bpl .cc2{display:flex;flex-direction:column;gap:4px}
-  .bpl input{flex:none;width:98px;box-sizing:border-box;font:inherit;font-size:13px;letter-spacing:0;padding:6px 6px;border:1px solid #9aa3b1;border-radius:9px}
+  .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+  .bpl{display:flex;flex-direction:column;gap:4px}
+  .bpl .clh,.bpl .cax{display:flex;gap:3px;align-items:center}
+  .bpl .cc2{display:flex;flex-direction:column;gap:4px;margin-left:12px;padding-left:8px;border-left:2px solid #c9d3e3}
+  .bpl input{box-sizing:border-box;font:inherit;font-size:13px;padding:6px 6px;border:1px solid #9aa3b1;border-radius:9px;min-width:0}
+  .bpl input.cn,.bpl .cax input.ci{flex:none;width:98px}
+  .bpl input.nt{flex:1 1 60px;font-size:12px;border-style:dashed;padding:5px 6px}
   .bpl input.ko{border-color:#c0392b;background:#fdf2f1}
   .bpl input.bp{border-color:var(--pri)} .bpl input.ca{border-color:#1f8a4c}
-  .bpl .clin{font-size:11px;font-weight:700;color:var(--muted);flex:none}
-  .bpl .clin.ko{color:#c0392b}
+  .bpl .clin{font-size:11px;font-weight:700;color:#c0392b;flex:none}
   .bpl button{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:3px 4px;cursor:pointer;font-size:11.5px}
   .bpl .pl{font-weight:700;color:var(--pri)}
-  .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
   .clirow .clin{flex:0 0 auto;font-size:11.5px;color:var(--muted);min-width:0}
   .cpacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .copier.nouv{background:#fff;color:var(--pri);border:1.5px solid var(--pri)} .copier.nouv:disabled{opacity:.45}
@@ -1052,47 +1053,68 @@
   cpIn.addEventListener('input', grdChercher);
   grdChercher();
   // ---------- Numéro de client (BP ou CA) : gardé sur cet ordinateur, copiable ----------
-  // Numéros de client : lignes BP (10 chiffres commençant par 1, avec ＋ pour ses CA) ou CA seul (commence par 2). Gardés ici seulement.
+  // Numéros de client : lignes BP (10 chiffres commençant par 1, avec ＋ pour ses CA) ou CA seul (commence par 2), chacun avec une petite note.
+  // Gardés sur cet ordinateur seulement. Coller plusieurs numéros d'un coup les range tout seul (chaque BP prend les CA qui le suivent).
   var CLIR = $('cliRows');
   function cliType(d){ return d.length === 10 ? (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : '?') : (d[0] === '1' ? 'BP' : d[0] === '2' ? 'CA' : ''); }
-  function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, c: Array.prototype.map.call(r.querySelectorAll('.cc2 input'), function(x){ return x.value; })}; }); }
+  function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, t: r.querySelector('.clh .nt').value, c: Array.prototype.map.call(r.querySelectorAll('.cax'), function(w){ return {n: w.querySelector('.ci').value, t: w.querySelector('.nt').value}; })}; }); }
   function cliSave(){ ecrire('topo-cli2', cliLire()); }
-  function cliAny(){ return cliLire().some(function(r){ return r.n || r.c.some(Boolean); }); }
+  function cliAny(){ return cliLire().some(function(r){ return r.n || r.t || r.c.some(function(x){ return x.n || x.t; }); }); }
   function cliCopie(inp){ var t = inp.value.trim(); if (!t) return; copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); }); }
   function cliMarque(inp, tag, plus){
     var d = inp.value.replace(/\D/g, ''), t = cliType(d), bad = d.length === 10 && t === '?';
     inp.classList.toggle('bp', t === 'BP'); inp.classList.toggle('ca', t === 'CA'); inp.classList.toggle('ko', bad);
-    if (tag){ tag.textContent = bad ? '!' : ''; tag.title = !d ? '' : bad ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : t; tag.classList.toggle('ko', bad); }
+    if (tag){ tag.textContent = bad ? '!' : ''; tag.title = !d ? '' : bad ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : t; }
     if (plus) plus.hidden = t !== 'BP';
   }
-  function cliCa(row, val, focus){
-    var w = document.createElement('span'); w.className = 'cax';
-    w.innerHTML = '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button>';
-    var inp = w.querySelector('input'); inp.value = val || '';
+  function cliMaj(){ cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; }
+  function cliColler(inp, row, e){
+    var txt = (e.clipboardData || window.clipboardData).getData('text') || '', m = txt.replace(/[\s.\-]/g, ' ').match(/\b\d{10}\b/g);
+    if (!m || m.length < 2) return;
+    e.preventDefault();
+    var cur = null, vide = !cliLire().some(function(r){ return r.n || r.t || r.c.length; });
+    if (vide) CLIR.innerHTML = '';
+    m.forEach(function(x){
+      if (x[0] === '2' && cur) cliCa(cur, x, false);
+      else if (x[0] === '2') cliLigne(x, [], false);
+      else { cur = cliLigne(x, [], false); }
+    });
+    if (!vide && !row.querySelector('.cn').value && !row.querySelector('.cax') && !row.querySelector('.clh .nt').value) row.remove();
+    cliMaj(); toast(m.length + ' numéros rangés');
+  }
+  function cliCa(row, val, focus, note){
+    var w = document.createElement('div'); w.className = 'cax';
+    w.innerHTML = '<input class="ci" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="CA" aria-label="Contrat (CA : 10 chiffres commençant par 2)"><input class="nt" type="text" autocomplete="off" placeholder="note" aria-label="Note sur ce CA (ex. boîte 6)" maxlength="60"><button type="button" class="cc" title="Copier" aria-label="Copier le CA">📋</button><button type="button" class="cx" title="Retirer ce CA" aria-label="Retirer ce CA">✕</button>';
+    var inp = w.querySelector('.ci'); inp.value = val || ''; w.querySelector('.nt').value = note || '';
     var mk = function(){ var d = inp.value.replace(/\D/g, ''); inp.classList.toggle('ko', d.length === 10 && d[0] !== '2'); inp.classList.toggle('ca', d.length === 10 && d[0] === '2'); };
-    inp.addEventListener('input', function(){ mk(); cliSave(); });
+    inp.addEventListener('input', function(){ mk(); cliMaj(); });
+    inp.addEventListener('paste', function(e){ cliColler(inp, row, e); });
+    w.querySelector('.nt').addEventListener('input', cliMaj);
     w.querySelector('.cc').addEventListener('click', function(){ cliCopie(inp); });
-    w.querySelector('.cx').addEventListener('click', function(){ w.remove(); cliSave(); });
+    w.querySelector('.cx').addEventListener('click', function(){ w.remove(); cliMaj(); });
     row.querySelector('.cc2').appendChild(w); mk(); if (focus) inp.focus();
   }
-  function cliLigne(n, cas, focus){
+  function cliLigne(n, cas, focus, note){
     var r = document.createElement('div'); r.className = 'bpl';
-    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><span class="clin"></span><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></div><div class="cc2"></div>';
-    var inp = r.querySelector('.cn'), tag = r.querySelector('.clin'), plus = r.querySelector('.pl'); inp.value = n || '';
-    inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; });
+    r.innerHTML = '<div class="clh"><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><span class="clin"></span><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><button type="button" class="rx" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></div><div class="cc2"></div>';
+    var inp = r.querySelector('.cn'), tag = r.querySelector('.clin'), plus = r.querySelector('.pl'); inp.value = n || ''; r.querySelector('.clh .nt').value = note || '';
+    inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliMaj(); });
+    inp.addEventListener('paste', function(e){ cliColler(inp, r, e); });
+    r.querySelector('.clh .nt').addEventListener('input', cliMaj);
     r.querySelector('.cp').addEventListener('click', function(){ cliCopie(inp); });
     plus.addEventListener('click', function(){ cliCa(r, '', true); });
-    r.querySelector('.rx').addEventListener('click', function(){ r.remove(); if (!CLIR.children.length) cliLigne('', [], false); cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; });
+    r.querySelector('.rx').addEventListener('click', function(){ r.remove(); if (!CLIR.children.length) cliLigne('', [], false); cliMaj(); });
     CLIR.appendChild(r); cliMarque(inp, tag, plus);
-    (cas || []).forEach(function(v){ cliCa(r, v, false); });
+    (cas || []).forEach(function(v){ if (typeof v === 'string') cliCa(r, v, false); else cliCa(r, v.n, false, v.t); });
     if (focus) inp.focus();
+    return r;
   }
   function cliVider(){ CLIR.innerHTML = ''; try { localStorage.removeItem('topo-cli2'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-ca'); } catch (e) {} cliLigne('', [], false); }
   window.__cliVider = cliVider;
   (function(){
     var sv = lire('topo-cli2', null);
     if (!sv){ var n0 = lire('topo-cli', '') || '', c0 = lire('topo-ca', []) || []; sv = (n0 || c0.length) ? [{n: n0, c: c0}] : []; }
-    sv.forEach(function(r){ cliLigne(r.n, r.c, false); });
+    sv.forEach(function(r){ cliLigne(r.n, r.c, false, r.t); });
     if (!CLIR.children.length) cliLigne('', [], false);
   })();
   $('cliAddRow').addEventListener('click', function(){ cliLigne('', [], true); });
@@ -2017,7 +2039,7 @@
     var ligne = function(lbl, val){ if (val) l.push(lbl + ' : ' + val); };
     l.push('Appel du ' + d.toLocaleDateString('fr-BE') + ' à ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + (S.nom ? ' — ' + S.nom : ''));
     l.push('');
-    cliLire().forEach(function(r){ var c = r.c.map(function(x){ return x.trim(); }).filter(Boolean), n = r.n.trim(); if (n || c.length) l.push((/^2/.test(n.replace(/\D/g, '')) ? 'CA : ' : 'N° de client (BP) : ') + n + (c.length ? ' — CA : ' + c.join(', ') : '')); });
+    cliLire().forEach(function(r){ var n = r.n.trim(), c = r.c.filter(function(x){ return x.n.trim() || x.t.trim(); }).map(function(x){ return x.n.trim() + (x.t.trim() ? ' (' + x.t.trim() + ')' : ''); }); if (n || r.t.trim() || c.length) l.push((/^2/.test(n.replace(/\D/g, '')) ? 'CA : ' : 'N° de client (BP) : ') + n + (r.t.trim() ? ' (' + r.t.trim() + ')' : '') + (c.length ? ' — CA : ' + c.join(', ') : '')); });
     ligne('Appelant', ap.autre ? (NOM_FICHIER.trim() || NOM_APPELANT.trim() || '(autre appelant, nom non indiqué)') : 'le client');
     var fl = []; if (ap.dom) fl.push('Dom'); if (ap.ha) fl.push('HA'); if (ap.einv) fl.push('e-invoice'); ligne('Options', fl.join(', '));
     var qs = questionsEnCours().map(function(e){ return '- ' + e.r + (e.c ? ' (' + e.c + ')' : ''); });
