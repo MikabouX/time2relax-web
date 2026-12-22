@@ -545,6 +545,11 @@
   #pgHelpDlg h2{margin:0 0 10px;font-size:19px} #pgHelpDlg ol{margin:0 0 14px;padding-left:22px} #pgHelpDlg li{margin:0 0 8px}
   #pgHelpDlg .hb{display:flex;justify-content:flex-end} #pgHelpDlg .hb button{border:0;border-radius:999px;background:#0b6fb3;color:#fff;font:700 14px system-ui,sans-serif;padding:8px 20px;cursor:pointer}
   #outils .tools .simfile{flex-direction:column;align-items:stretch;flex-wrap:nowrap;text-align:left} #outils .tools .simfile > strong{flex:none}
+  .tcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .tool.acpt{background:linear-gradient(135deg,#eef7ff,#e2f0fc);border-color:#b9d8f0}
+  .acpt .acr{display:inline-flex;gap:10px;font-size:14px} .acpt .acr label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+  .acpt .acv{font-size:13.5px;color:#17517f;font-weight:600}
+  .acpt .acres{flex:1 1 100%;font-size:14px;line-height:1.5} .acpt .acres b.big{font-size:19px;color:#0b5d2a} .acpt .acres .neg{color:#c0392b;font-weight:700}
   .simfile2{display:inline-flex;gap:6px;margin-left:auto;align-items:center} .simfile2 button{font-size:13px;padding:6px 12px;border-radius:999px}
   .tools .tsec{grid-column:1/-1;margin:10px 2px -2px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#17517f;display:flex;align-items:center;gap:8px}
   .tools .tsec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(23,81,127,.3),transparent)}
@@ -660,12 +665,23 @@
     <h3 class="tsec" style="order:0">💶 Montants</h3>
     <h3 class="tsec" style="order:4">📂 Dossier du client</h3>
     <h3 class="tsec" style="order:8">🧑‍💼 Pour moi</h3>
-    <div style="order:1" class="tool tvacalc" aria-label="Calculateur de TVA">
+    <div style="order:1" class="tcol">
+    <div class="tool tvacalc" aria-label="Calculateur de TVA">
       <strong>TVA</strong>
       <label>Hors TVA <input type="text" inputmode="decimal" id="tv0" autocomplete="off"></label>
       <label>TVAC 6 % <input type="text" inputmode="decimal" id="tv6" autocomplete="off"></label>
       <label>TVAC 21 % <input type="text" inputmode="decimal" id="tv21" autocomplete="off"></label>
       <span class="hint">Tapez un montant : les deux autres se calculent.</span> <button type="button" class="zcopy sec" data-z="tva">Copier</button>
+    </div>
+    <div class="tool acpt" aria-label="Prix de l'énergie pour un acompte souhaité">
+      <strong>Acompte → prix de l'énergie</strong>
+      <label>Service hors TVA <input type="text" inputmode="decimal" id="ac0" autocomplete="off" placeholder="€"></label>
+      <span class="acr" role="radiogroup" aria-label="TVA du service"><label><input type="radio" name="acT" value="6" checked> 6 %</label><label><input type="radio" name="acT" value="21"> 21 %</label></span>
+      <span class="acv" id="acTv" aria-live="polite"></span>
+      <label>Acompte souhaité <input type="text" inputmode="decimal" id="acA" autocomplete="off" placeholder="€ TVAC"></label>
+      <div class="acres" id="acR" aria-live="polite"></div>
+      <span class="hint">Service + sa TVA + énergie TVAC = l'acompte souhaité.</span> <button type="button" class="sec" id="acCp">Copier</button>
+    </div>
     </div>
     <div style="order:3" class="tool tvacalc tsoc" aria-label="Écart tarif social / contrats">
       <strong>Tarif social : écart</strong> <label class="p30m">Mois <select id="p30M"></select></label>
@@ -4548,12 +4564,36 @@
 <dialog id="pgHelpDlg" aria-labelledby="pgHelpT"><h2 id="pgHelpT"></h2><ol id="pgHelpL"></ol><div class="hb"><button type="button" id="pgHelpOk">Compris</button></div></dialog>
 <script>
 (function(){ // Aide « ? » : quelques lignes pour comprendre la page affichée
-  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>💾 Enregistrer</b> / <b>📂 Ouvrir</b> (sous les onglets) : garde la simulation dans un fichier pour la reprendre plus tard.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
+  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>💾 Enregistrer</b> / <b>📂 Ouvrir</b> (sous les onglets) : garde la simulation dans un fichier pour la reprendre plus tard.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Acompte → prix de l'énergie</b> (sous la TVA) : prix du service hors TVA + acompte souhaité → montant d'énergie TVAC à appliquer.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
   b.addEventListener('click', function(){ var h = H[document.body.dataset.page || 'sim'] || H[Object.keys(H)[0]];
     document.getElementById('pgHelpT').textContent = h.t; document.getElementById('pgHelpL').innerHTML = h.l.map(function(x){ return '<li>' + x + '</li>'; }).join('');
     if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
   document.getElementById('pgHelpOk').addEventListener('click', function(){ d.close ? d.close() : d.removeAttribute('open'); });
   d.addEventListener('click', function(e){ if (e.target === d) d.close(); });
+})();
+</script>
+<script>
+(function(){ // Acompte souhaité → prix de l'énergie TVAC à appliquer (service hors TVA + TVA du service + énergie TVAC = acompte)
+  var $ = function(i){ return document.getElementById(i); }; if (!$('ac0')) return;
+  function num(v){ v = String(v || '').replace(/\s|€/g, '').replace(',', '.'); var x = parseFloat(v); return isFinite(x) ? x : null; }
+  function e(x){ return x.toLocaleString('fr-BE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; }
+  var TXT = '';
+  function maj(){
+    var s = num($('ac0').value), a = num($('acA').value), t = +(document.querySelector('input[name=acT]:checked') || {}).value || 6;
+    TXT = ''; $('acTv').textContent = ''; $('acR').innerHTML = '';
+    if (s === null) return;
+    var tv = s * t / 100, sT = s + tv;
+    $('acTv').textContent = 'TVA ' + t + ' % : ' + e(tv) + ' → service TVAC ' + e(sT);
+    if (a === null) return;
+    var en = a - sT;
+    if (en < 0){ $('acR').innerHTML = '<span class="neg">L\'acompte est plus petit que le service TVAC (' + e(sT) + ').</span>'; return; }
+    var h6 = en / 1.06, h21 = en / 1.21;
+    $('acR').innerHTML = 'Énergie à appliquer : <b class="big">' + e(en) + '</b> TVAC<br><span class="hint">soit ' + e(h6) + ' hors TVA à 6 % · ' + e(h21) + ' hors TVA à 21 %</span>';
+    TXT = 'Service : ' + e(s) + ' HTVA + TVA ' + t + ' % (' + e(tv) + ') = ' + e(sT) + '\nÉnergie : ' + e(en) + ' TVAC\nAcompte : ' + e(a);
+  }
+  ['ac0', 'acA'].forEach(function(id){ $(id).addEventListener('input', maj); });
+  document.querySelectorAll('input[name=acT]').forEach(function(r){ r.addEventListener('change', maj); });
+  $('acCp').addEventListener('click', function(){ if (!TXT) return; var b = this; navigator.clipboard.writeText(TXT).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
 })();
 </script>
 <script>(function(){ var o = document.getElementById("offl"); function st(){ var t = ""; try { t = localStorage.getItem("pmSync") || ""; } catch (e){} o.textContent = "Hors ligne : prix en mémoire" + (t ? " (mis à jour le " + t + ")" : "") + "."; o.classList.toggle("on", !navigator.onLine); } addEventListener("online", st); addEventListener("offline", st); st(); if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function(e){ if (e.data && e.data.sync){ try { localStorage.setItem("pmSync", e.data.sync); } catch (er){} st(); } }); })();</script>
