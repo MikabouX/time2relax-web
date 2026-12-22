@@ -129,3 +129,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-21 : /jauge.js : jauge fine (7px) en bas de l'en-tête du simulateur sur toutes les pages, barbier après la fin, clic = régler les horaires (topo-jauge partagé). Topo : jauge affinée, masquée en mode intégré.
 - 2026-12-21 : message de fin de journée adapté (finjour.js message()) : fêtes du jour (Noël, Nouvel An, Saint-Nicolas, Pâques…), veille de férié, vendredi/week-end, et avec planning : congés reconnus (planning.js CONGE, travail(), congeDemain(), prochain()) ; journee() ignore les congés. Test : finJourneeMessage('2026-12-24T17:00').
 - 2026-12-22 : nom de l'autre appelant gardé (localStorage topo-apnom) jusqu'à la RàZ : plus effacé à la copie, à l'effacement de la note, ni en décochant « autre » ; survit au rafraîchissement.
+- 2026-12-22 : Tél./adresse toujours déployés (#coordBtn caché, coordOuvrir forcé) ; #apnom déplacé juste sous Client/Autre appelant.

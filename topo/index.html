@@ -502,6 +502,8 @@
       <label id="lqc"><input type="radio" name="qui" value="client" checked> ① Client/e</label>
       <label id="lqa"><input type="radio" name="qui" value="autre"> ② Autre appelant</label>
     </div>
+    <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
+    <script>try { document.getElementById('apnom').value = JSON.parse(localStorage.getItem('topo-apnom')) || ''; } catch (e) {}</script>
     <div class="opts opts2">
       <span class="fg">
       <label class="flag" id="ldom"><input type="checkbox" id="dom"> Dom</label>
@@ -518,8 +520,8 @@
     </div>
     <div class="sech">✉️ Coordonnées</div>
     <div class="clirow" id="mailRow"><input id="apMail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Adresse e-mail du client" aria-label="Adresse e-mail du client" title="Gardée sur cet ordinateur seulement, jamais envoyée"><button type="button" class="idcp" id="apMailCp" title="Copier l'adresse e-mail" aria-label="Copier l'adresse e-mail">📋</button></div>
-    <button type="button" class="idcp coordbtn" id="coordBtn" aria-expanded="false" title="Téléphone et adresse du client (au besoin)">📞 Tél. / 🏠 adresse</button>
-    <div id="coordBox" hidden>
+    <button type="button" class="idcp coordbtn" id="coordBtn" hidden aria-expanded="true" title="Téléphone et adresse du client (au besoin)">📞 Tél. / 🏠 adresse</button>
+    <div id="coordBox">
       <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
       <div class="eg adr"><button type="button" class="adrx" id="adrX" title="Effacer l'adresse" aria-label="Effacer l'adresse">✕</button><div class="egt">🏠 Adresse postale</div>
       <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
@@ -528,8 +530,6 @@
       <div class="adrsug" id="adrSug" hidden></div>
     </div>
     <div class="hint" id="ventesTot" hidden></div>
-    <input id="apnom" type="text" autocomplete="off" placeholder="Nom de l'appelant (jamais envoyé - copié et 💾 fichier)" hidden>
-    <script>try { document.getElementById('apnom').value = JSON.parse(localStorage.getItem('topo-apnom')) || ''; } catch (e) {}</script>
     <span id="cpHome" hidden></span>
     <div class="cpbox" id="cpbox">
       <button type="button" class="clr" id="effNote" title="Effacer la note (sans enregistrer ni commencer un nouvel appel)" aria-label="Effacer la note" hidden>✕</button>
@@ -1014,9 +1014,9 @@
   adrIn.forEach(function(el){ var b = document.createElement('button'); b.type = 'button'; b.className = 'idcp'; b.textContent = '📋'; b.title = 'Copier ce champ'; b.setAttribute('aria-label', 'Copier ' + (el.getAttribute('aria-label') || 'ce champ'));
     b.addEventListener('click', function(){ var v = el.value.trim(); if (!v) return; copierTexte(v).then(function(){ b.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ b.textContent = '📋'; }, 1000); }, function(){ toast('Copie impossible'); }); });
     el.insertAdjacentElement('afterend', b); });
-  function coordOuvrir(o){ $('coordBox').hidden = !o; $('coordBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); $('coordBtn').classList.toggle('on', o); }
-  $('coordBtn').addEventListener('click', function(){ coordOuvrir($('coordBox').hidden); });
-  if (TEL.some(function(t){ return t.n.trim(); }) || Object.keys(ADR).some(function(k){ return ADR[k]; })) coordOuvrir(true);
+  function coordOuvrir(o){ o = true; $('coordBox').hidden = !o; $('coordBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); $('coordBtn').classList.toggle('on', o); }
+  // Tél. / adresse : toujours déployés
+  coordOuvrir(true);
   document.addEventListener('topo-idclear', function(){ telVider(); ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); $('adrSug').hidden = true; });
   // Code postal → localité (une seule : remplie ; plusieurs : à choisir). Début de nom de localité → propositions avec leur code postal.
   var adrSug = $('adrSug'), adrSeq = 0;
