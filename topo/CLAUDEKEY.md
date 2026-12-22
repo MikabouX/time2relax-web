@@ -133,3 +133,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-22 : planning (.calw) garde au moins 300 px dans l'en-tête de Topo (passe à la ligne si besoin) au lieu d'être tronqué.
 - 2026-12-22 : EAN (input.ean/.ean2) : suffixe « _ID1 » (ou ID2…) retiré à la saisie/au collage (écouteur input en capture).
 - 2026-12-22 : échéancier Facturation simplifié : Date | Quoi (Échéance facture N / Tranche N) | Montant ; total seulement si même jour ; plus de cumul ni de détails.
+- 2026-12-22 : IA autonome : nettoyage renforcé (adresses, noms propres en 2+ mots, nombres, e-mails), apprentissage par phrase rattachée à la raison la plus proche (iaMorceaux, iaRang ≤ 8), doublons évités (cos > 0,97 + serveur), votes bons/mauvais à Copier/RàZ (topo_ia_vote, exemple masqué si mauvais ≥ bons + 3), tri quotidien sur le poste contributeur (iaTrier : suppression si donnée client ou 4+ raisons, incohérents ignorés). Migration supabase/topo_ia_auto.sql appliquée.

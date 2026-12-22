@@ -2059,10 +2059,29 @@
   $('cptxt').addEventListener('input', autoTexte);
 
   // ===== IA des suggestions de raisons (modèle e5 multilingue hébergé sur le site, calcul dans le navigateur ; la note ne quitte pas le poste) =====
-  var IA = window.__IA = {on: !!lire('topo-ia', 0), etat: 'off', pct: 0, ex: [], exV: [], lab: {}, desc: {}, refus: {}, deja: {}, p: null, ext: null};
+  var IA = window.__IA = {on: !!lire('topo-ia', 0), etat: 'off', pct: 0, ex: [], exV: [], lab: {}, desc: {}, refus: {}, deja: {}, vu: {}, p: null, ext: null};
   function iaCode(){ return lire('topo-ia-code', ''); }
-  function iaNettoyer(t){   // enlève ce qui ressemble à une donnée client : adresses e-mail, nombres, liens
-    return String(t || '').split(/\s+/).filter(function(w){ return w && !/[@\d]|https?:|www\./i.test(w); }).join(' ').trim().slice(0, 300);
+  // Nettoyage automatique avant d'apprendre : pas de donnée client (e-mails, nombres, liens, adresses, noms propres)
+  var IA_RUE = /\b(rue|r\.|avenue|av\.?|chauss[ée]e|ch[ée]e|place|pl\.|boulevard|bd|chemin|all[ée]e|square|clos|impasse|quai|route|dr[èe]ve|sentier|venelle|rempart|r[ée]sidence|cit[ée])\b[^.,;:!?\n]{0,40}/gi;
+  var IA_GARDE = /^(ENGIE|Engie|Mega|Luminus|TotalEnergies|Total|Eneco|Octa|Bolt|Elegant|Ecopower|Fluvius|Ores|ORES|Sibelga|Resa|RESA|AIEG|AIESH|REW|Senec|Home|Service|Easy|Flow|Direct|Funnel|Take|Mystery|Switch|BBP|EAN|GRD|HM|HA|CBIC|SDWorks|Calabrio|MyTime|Peppol)$/;
+  function iaNettoyer(t){
+    t = String(t || '').replace(IA_RUE, ' ');
+    var mots = t.split(/\s+/).filter(Boolean).filter(function(w){ return !/[@\d]|https?:|www\./i.test(w); });
+    // noms propres : deux mots ou plus à majuscule à la suite (ex. « Belle Africa », « Jean Dupont »), sauf mots connus
+    var cap = mots.map(function(w){ var nu = w.replace(/^[«"'(\[]+|[»"'):,;.!?\]]+$/g, ''); return /^[A-ZÀ-Ý][a-zà-ÿ]+$/.test(nu) && !IA_GARDE.test(nu); });
+    var out = mots.filter(function(w, i){ return !(cap[i] && (cap[i - 1] || cap[i + 1]) && !(i > 0 && /[.!?]$/.test(mots[i - 1]) && !cap[i + 1])); });
+    return out.join(' ').replace(/\s+([,.;:!?])/g, '$1').trim().slice(0, 300);
+  }
+  // morceaux de note (phrases) assez parlants pour apprendre
+  function iaMorceaux(t){
+    return String(t || '').split(/[\n.;!?]+|\s[-–]\s/).map(iaNettoyer).filter(function(m){
+      return m.split(/\s+/).filter(function(w){ return w.replace(/[^a-zà-ÿ]/gi, '').length >= 3; }).length >= 2 || toutes().some(function(r){ return m.toLowerCase().indexOf(r.toLowerCase()) >= 0; });
+    });
+  }
+  function iaRang(v, r){   // rang de la raison r parmi toutes les étiquettes pour ce vecteur (1 = la plus proche)
+    var mine = IA.lab[r] ? iaCos(v, IA.lab[r]) : -1, n = 1;
+    Object.keys(IA.lab).forEach(function(k){ if (k !== r && iaCos(v, IA.lab[k]) > mine) n++; });
+    return n;
   }
   function iaStatut(){
     var z = $('iaSug'); if (!z) return;
@@ -2103,7 +2122,7 @@
     }).then(function(ext){
       IA.ext = ext;
       return fetch(new window.URL('ia/descriptions.json', document.baseURI).href).then(function(r){ return r.json(); }).catch(function(){ return {}; });
-    }).then(function(d){ IA.desc = d || {}; return iaExemples(); }).then(function(){ IA.etat = 'prete'; iaStatut(); iaPlan(); })
+    }).then(function(d){ IA.desc = d || {}; return iaExemples(); }).then(function(){ return iaEtiquettes(); }).then(function(){ try { iaTrier(); } catch (e) {} IA.etat = 'prete'; iaStatut(); iaPlan(); })
     .catch(function(e){ IA.etat = 'erreur'; IA.p = null; iaStatut(); try { console.warn('IA', e); } catch (x) {} });
     return IA.p;
   }
@@ -2138,7 +2157,8 @@
     iaEtiquettes().then(function(){ return iaVec('query: ' + t); }).then(function(q){
       q = q[0]; var sc = {};
       Object.keys(IA.lab).forEach(function(r){ sc[r] = iaCos(q, IA.lab[r]); });
-      IA.ex.forEach(function(x, k){ if (IA.exV[k]){ var c = iaCos(q, IA.exV[k]); if (c > (sc[x.raison] || 0)) sc[x.raison] = c; } });
+      var src = {};
+      IA.ex.forEach(function(x, k){ if (IA.exV[k] && !x.off){ var c = iaCos(q, IA.exV[k]); if (c > (sc[x.raison] || 0)){ sc[x.raison] = c; src[x.raison] = x.id; } } });
       var deja = questionsEnCours().map(function(e){ return e.r; }), ok = toutes();
       var haut = Math.max.apply(null, Object.keys(sc).map(function(r){ return sc[r]; }).concat([0]));
       var liste = Object.keys(sc).filter(function(r){ return sc[r] >= 0.88 && sc[r] >= haut - 0.025 && ok.indexOf(r) >= 0 && deja.indexOf(r) < 0 && !IA.refus[r]; })
@@ -2146,25 +2166,64 @@
       z.querySelectorAll('button').forEach(function(b){ b.remove(); });
       liste.forEach(function(r){
         var b = document.createElement('button'); b.type = 'button'; b.textContent = '＋ ' + r; b.title = 'Suggestion de l\u2019IA : clique pour ajouter';
+        if (src[r] && sc[r] > (IA.lab[r] ? iaCos(q, IA.lab[r]) : 0)) IA.vu[r] = src[r];   // suggestion venant d'un exemple : il sera noté
         b.addEventListener('click', function(){ ajouterAppel(r); b.remove(); iaStatut(); });
         z.insertBefore(b, z.querySelector('.etat'));
       });
       iaStatut();
     }).catch(function(){});
   }
-  function apprendre(){   // appelée à Copier / RàZ : mémorise (note nettoyée, raisons retenues) si tu es le contributeur
+  function iaVoter(){   // les suggestions venant d'exemples : gardées = bon point, ignorées = mauvais point (compteurs seulement)
+    var fin = questionsEnCours().map(function(e){ return e.r; }), bon = [], mal = [];
+    Object.keys(IA.vu).forEach(function(r){ (fin.indexOf(r) >= 0 ? bon : mal).push(IA.vu[r]); });
+    IA.vu = {};
+    if (bon.length) rpc('topo_ia_vote', {p_ids: bon.slice(0, 5), p_bon: true}).catch(function(){});
+    if (mal.length) rpc('topo_ia_vote', {p_ids: mal.slice(0, 5), p_bon: false}).catch(function(){});
+  }
+  function iaAjouter(code, t, r, v){
+    var k = (t + '|' + r).toLowerCase(); if (IA.deja[k]) return; IA.deja[k] = 1;
+    if (v && IA.ex.some(function(x, n){ return x.raison === r && IA.exV[n] && iaCos(v, IA.exV[n]) > 0.97; })) return;   // presque pareil : inutile
+    rpc('topo_ia_add', {p_code: code, p_phrase: t, p_raison: r}).then(function(id){
+      if (IA.ex.some(function(x){ return x.id === id; })) return;
+      IA.ex.push({id: id, phrase: t, raison: r}); IA.exV.push(v);
+    }).catch(function(){ delete IA.deja[k]; });
+  }
+  function apprendre(){   // appelée à Copier / RàZ : chaque phrase utile de la note est rattachée à la raison de l'appel qui lui ressemble le plus
+    try { iaVoter(); } catch (e) {}
     var code = iaCode(); if (!code) return;
-    var t = iaNettoyer($('cptxt').value); if (t.length < 6) return;
-    questionsEnCours().forEach(function(e){
-      var k = (t + '|' + e.r).toLowerCase(); if (IA.deja[k]) return; IA.deja[k] = 1;
-      rpc('topo_ia_add', {p_code: code, p_phrase: t, p_raison: e.r}).then(function(id){
-        var x = {id: id, phrase: t, raison: e.r}; IA.ex.push(x);
-        if (IA.ext) iaVec('query: ' + t).then(function(v){ IA.exV[IA.ex.indexOf(x)] = v[0]; });
-      }).catch(function(){ delete IA.deja[k]; });
+    var rs = questionsEnCours().map(function(e){ return e.r; }).filter(function(r, i, a){ return a.indexOf(r) === i; }); if (!rs.length) return;
+    var ms = iaMorceaux($('cptxt').value); if (!ms.length) return;
+    if (!IA.ext || IA.etat !== 'prete'){   // sans le modèle : seulement le cas simple (une raison, note courte)
+      if (rs.length === 1 && ms.length === 1) iaAjouter(code, ms[0], rs[0], undefined);
+      return;
+    }
+    iaEtiquettes().then(function(){ return iaVec(ms.map(function(m){ return 'query: ' + m; })); }).then(function(vs){
+      ms.forEach(function(m, i){
+        var v = vs[i], best = null, bs = -2;
+        rs.forEach(function(r){ var c = IA.lab[r] ? iaCos(v, IA.lab[r]) : -1; if (c > bs){ bs = c; best = r; } });
+        if (best && (rs.length === 1 || iaRang(v, best) <= 8)) iaAjouter(code, m, best, v);
+      });
+    }).catch(function(){});
+  }
+  // Tri automatique de la mémoire (sur le poste du contributeur, une fois par jour) : exemples avec donnée client,
+  // trop pauvres, ou phrase collée à 4 raisons ou plus = retirés ; exemples incohérents = ignorés (x.off)
+  function iaTrier(){
+    var code = iaCode(), parPhrase = {};
+    IA.ex.forEach(function(x){ var k = x.phrase.toLowerCase(); (parPhrase[k] = parPhrase[k] || []).push(x); });
+    var suppr = [];
+    IA.ex.forEach(function(x, n){
+      var net = iaNettoyer(x.phrase);   // retiré seulement si le nettoyage enlève beaucoup (donnée client) ou phrase à 4 raisons ou plus
+      if (!net || net.length < x.phrase.length * 0.7 || parPhrase[x.phrase.toLowerCase()].length >= 4) suppr.push(x.id);
+      else if (IA.exV[n] && IA.lab[x.raison] && iaRang(IA.exV[n], x.raison) > 12 && !(x.bons > x.mauvais)) x.off = true;
     });
+    if (code && suppr.length && lire('topo-ia-tri', '') !== cleJour(new Date())){
+      ecrire('topo-ia-tri', cleJour(new Date()));
+      for (var i = 0; i < suppr.length; i += 50) rpc('topo_ia_del', {p_code: code, p_ids: suppr.slice(i, i + 50)}).catch(function(){});
+    }
+    IA.ex.forEach(function(x){ if (suppr.indexOf(x.id) >= 0) x.off = true; });
   }
   $('cptxt').addEventListener('input', iaPlan);
-  document.addEventListener('topo-idclear', function(){ IA.refus = {}; $('iaSug').querySelectorAll('button').forEach(function(b){ b.remove(); }); iaStatut(); });
+  document.addEventListener('topo-idclear', function(){ IA.refus = {}; IA.vu = {}; $('iaSug').querySelectorAll('button').forEach(function(b){ b.remove(); }); iaStatut(); });
   function iaDialogue(){
     var d = $('iaDlg');
     if (!d){ d = document.createElement('dialog'); d.id = 'iaDlg'; document.body.appendChild(d); }
