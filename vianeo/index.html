@@ -38,6 +38,12 @@
   .paste{border:2px dashed #9fd4bb;background:#f5fbf8;border-radius:12px;padding:8px;font-size:13px;min-height:44px;resize:vertical}
   .hint{font-size:12px;color:var(--muted)}
   .ok{color:var(--pri);font-weight:600}
+  .mq{display:flex;flex-wrap:wrap;gap:6px} .mq button{border:1px solid #bfe0cf;background:#f0faf5;border-radius:999px;padding:5px 12px;font-size:13px} .mq button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .bph{margin:8px 0 0;max-width:460px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafdfb} .bph[hidden]{display:none}
+  .bph button{display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in} .bph button[hidden],.bph .vide[hidden]{display:none}
+  .bph img{display:block;width:100%;height:240px;object-fit:contain} .bph .vide{height:110px;display:grid;place-items:center;font-size:14px}
+  .bph figcaption{padding:7px 10px;font-size:13px;border-top:1px solid var(--line);white-space:pre-line}
+  #bphDlg img{display:block;max-width:86vw;max-height:80vh}
   .rech{grid-column:1/-1} .rech[hidden]{display:none}
   .rbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px} .rbar .sech{margin:0} .rbar .hint{flex:1 1 200px}
   #rFr{width:100%;height:min(560px,65vh);border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
@@ -105,6 +111,9 @@
     <div class="qt" id="qt"></div>
     <div class="row" style="justify-content:space-between"><span class="hint">Clique une phrase pour l'ajouter à la note.</span><button type="button" class="ic" id="qtEdit">✏️ Modifier les phrases</button></div>
     <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la fiche</button></div>
+    <div class="sech">📷 Modèle de borne</div>
+    <div class="mq" id="mq" role="group" aria-label="Marque et modèle de la borne"></div>
+    <figure class="bph" id="bph" hidden><button type="button" id="bphBt" title="Agrandir la photo"><img id="bphI" alt=""></button><div class="hint vide" id="bphV">📷 Photo à venir</div><figcaption id="bphC"></figcaption></figure>
   </section>
   <section class="card rech" id="rech" aria-label="Recherche de borne" hidden>
     <div class="rbar"><span class="sech">🗺️ Bornes du coin</span><span class="hint" id="rAide"></span>
@@ -114,6 +123,7 @@
 </main>
 </div></div>
 <div id="toast" role="status"></div>
+<dialog id="bphDlg" aria-label="Photo de la borne"><img id="bphG" alt=""></dialog>
 <dialog id="qtDlg"><b>Phrases toutes faites</b><p class="hint">Une phrase par ligne. Elles restent sur cet ordinateur.</p><textarea id="qtTxt"></textarea><div class="acts"><button type="button" class="ic" id="qtAnn">Annuler</button><button type="button" class="big" id="qtOk" style="font-size:14px;padding:8px 18px">Enregistrer</button></div></dialog>
 <script>
 (function(){
@@ -245,6 +255,26 @@
   };
   $('gfSet').onclick = function(){ var v = prompt('Adresse de Greenflux (celle que tu utilises au travail) :', GF); if (v && /^https?:\/\//.test(v.trim())){ GF = v.trim(); ecrire('vianeo-gf', GF); gf(); toast('Lien enregistré'); } };
 
+  // Photo de la borne selon la marque : liste dans bornes/bornes.json {marque, modele, photo (fichier du dossier bornes), aide}
+  var BORNES = [];
+  function nomB(b){ return b.marque + (b.modele ? ' ' + b.modele : ''); }
+  function dessinerB(){
+    var z = $('mq'), sel = null; z.innerHTML = '';
+    if (!BORNES.length) z.innerHTML = '<span class="hint">Liste des modèles indisponible</span>';
+    BORNES.forEach(function(b){
+      var n = nomB(b), x = document.createElement('button'), on = F.modele === n; if (on) sel = b;
+      x.type = 'button'; x.textContent = n; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      x.onclick = function(){ F.modele = on ? '' : n; save(); dessinerB(); }; z.appendChild(x);
+    });
+    $('bph').hidden = !sel; if (!sel) return;
+    var img = $('bphI'), ph = !!sel.photo;
+    $('bphBt').hidden = !ph; $('bphV').hidden = ph; $('bphC').textContent = nomB(sel) + (sel.aide ? '\n' + sel.aide : '');
+    if (ph){ img.alt = 'Borne ' + nomB(sel); img.onerror = function(){ $('bphBt').hidden = true; $('bphV').hidden = false; }; img.src = 'bornes/' + sel.photo; } else img.removeAttribute('src');
+  }
+  $('bphBt').onclick = function(){ $('bphG').src = $('bphI').src; $('bphG').alt = $('bphI').alt; $('bphDlg').showModal(); };
+  $('bphDlg').onclick = function(){ this.close(); };
+  fetch('bornes/bornes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(l){ BORNES = Array.isArray(l) ? l : []; }).catch(function(){}).then(dessinerB);
+
   // Ticket (Microsoft Forms) : l'adresse n'est pas dans le code (site public), chacun la colle une fois sur son poste
   var TK = lire('vianeo-ticket', '');
   function tkRegler(){
@@ -275,12 +305,13 @@
     if ($('tel').value.trim()) l.push('Téléphone : ' + $('tel').value.trim());
     if (c.length) l.push((c.length > 1 ? 'Chargeurs : ' : 'Chargeur : ') + c.join(', '));
     if ($('lieu').value.trim()) l.push('Lieu : ' + $('lieu').value.trim());
+    if (F.modele) l.push('Modèle : ' + F.modele);
     if (F.info) l.push('Borne : ' + F.info);
     if ($('note').value.trim()) l.push((l.length ? '\n' : '') + $('note').value.trim());
     return l.join('\n');
   }
   $('copier').onclick = function(){ var t = texte(); if (!t) { toast('Fiche vide'); return; } var b = this; copier(t).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = '📋 Copier la fiche'; }, 1500); }); };
-  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); infos(); carte(); fermerR(); toast('Fiche remise à zéro'); }
+  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); dessinerB(); infos(); carte(); fermerR(); toast('Fiche remise à zéro'); }
   $('raz').onclick = raz; window.vianeoRaz = raz;
   $('hdrRaz').onclick = raz;
   document.querySelectorAll('.cp').forEach(function(b){ b.onclick = function(){ var v = $(b.dataset.for).value.trim(); if (v) copier(v); }; });

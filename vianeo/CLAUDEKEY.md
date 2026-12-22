@@ -16,3 +16,4 @@
 - 2026-12-22 : lien Greenflux = copie le code du 1er chargeur + ouvre/retrouve l'onglet « greenflux » sans le recharger (pas de code de borne dans l'adresse Greenflux, donc pas de lien direct).
 - 2026-12-22 : adresse Greenflux par défaut = https://evportal.greenflux.com/ (⚙️ pour changer).
 - 2026-12-22 : 🎫 ticket (Microsoft Forms) : copie la fiche + ouvre le formulaire ; adresse réglée par poste (vianeo-ticket, ⚙️), volontairement absente du code.
+- 2026-12-22 : 📷 Modèle de borne (sous la note) : liste vianeo/bornes/bornes.json {marque, modele, photo, aide}, photos dans vianeo/bornes/ ; sans photo ou fichier absent = « Photo à venir » ; choix ajouté à la fiche (Modèle :). À compléter avec Michaël (marques, photos dont on a le droit).
