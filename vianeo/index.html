@@ -96,6 +96,7 @@
 
     <div class="sech">🛠️ Outils</div>
     <div class="row"><a class="lnk" id="gfLnk" href="#">🌐 Copier le code et ouvrir Greenflux</a><button type="button" class="ic" id="gfSet" title="Régler le lien de Greenflux">⚙️</button></div>
+    <div class="row"><a class="lnk" id="tkLnk" href="#">🎫 Copier la fiche et ouvrir un ticket</a><button type="button" class="ic" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
   </section>
 
   <section class="card" aria-label="Note de l'appel">
@@ -243,6 +244,20 @@
     if (c) copier(c).then(ouvrir); else ouvrir();
   };
   $('gfSet').onclick = function(){ var v = prompt('Adresse de Greenflux (celle que tu utilises au travail) :', GF); if (v && /^https?:\/\//.test(v.trim())){ GF = v.trim(); ecrire('vianeo-gf', GF); gf(); toast('Lien enregistré'); } };
+
+  // Ticket (Microsoft Forms) : l'adresse n'est pas dans le code (site public), chacun la colle une fois sur son poste
+  var TK = lire('vianeo-ticket', '');
+  function tkRegler(){
+    var v = prompt('Colle l\'adresse du formulaire de ticket (copiée depuis la barre d\'adresse du navigateur) :', TK); if (v === null) return false; v = v.trim();
+    if (!/^https:\/\/[^\s]+$/.test(v) || /[^\x21-\x7e]/.test(v)){ toast('Adresse incorrecte : recopie-la avec Ctrl+C'); return false; }
+    TK = v; ecrire('vianeo-ticket', TK); toast('Lien enregistré'); return true;
+  }
+  $('tkSet').onclick = tkRegler;
+  $('tkLnk').onclick = function(e){
+    e.preventDefault(); if (!TK){ tkRegler(); return; }
+    function ouvrir(){ if (!window.open(TK, '_blank')) toast('Fenêtre bloquée : autorise les fenêtres pour ce site'); }
+    var t = texte(); if (t) copier(t).then(ouvrir); else ouvrir();
+  };
 
   // Phrases toutes faites
   function dessinerQt(){
