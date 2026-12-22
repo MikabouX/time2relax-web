@@ -1340,22 +1340,24 @@
     rows.forEach(function(r){ r.fer = payFerie(r.e); r.d = payProch(r.e); if (r.d.getTime() !== r.e.getTime()) r.det += ' · échéance ' + JOURS[r.e.getDay()] + ' ' + payCourt(r.e) + ', prélevé le jour ouvrable suivant'; });
     rows.sort(function(x, y){ return x.d - y.d || (x.f ? -1 : 1) - (y.f ? -1 : 1); });
     if (!rows.length){ out.innerHTML = '<div class="hint">Date de la facture, et date + montant de la mensualité : les dates et montants se calculent ici.</div>'; PAYTXT = ''; $('payCopy').disabled = true; return; }
-    var cum = 0, any = false, t = [], h = '<table><thead><tr><th>Prélèvement</th><th>Détail</th><th class="n">Montant</th><th class="n">Cumul</th></tr></thead><tbody>';
+    // Version courte : date + montant ; addition seulement quand plusieurs prélèvements tombent le même jour (pas de cumul)
+    var t = [], h = '<table><thead><tr><th>Date</th><th>Quoi</th><th class="n">Montant</th></tr></thead><tbody>';
     for (var x = 0; x < rows.length; x++){
       var grp = [rows[x]]; while (x + 1 < rows.length && rows[x + 1].d.getTime() === rows[x].d.getTime()) grp.push(rows[++x]);
-      var tot = 0, tk = false;
+      var tot = 0, tk = false, dc = payCourt(grp[0].d);
       grp.forEach(function(r, gi){
-        if (r.a !== null){ cum += r.a; any = true; tot += r.a; tk = true; }
-        h += '<tr' + (r.f ? ' class="fac"' : '') + '><td>' + (gi === 0 ? esc(dateLisible(r.d)) : '') + '</td><td>' + esc(r.l) + '<br><span class="hint">' + esc(r.det) + (r.fer ? ' <b style="color:#c0392b;font-weight:700">(férié : ' + esc(r.fer) + ')</b>' : '') + '</span></td><td class="n">' + (r.a !== null ? payE(r.a) : '–') + '</td><td class="n">' + (grp.length === 1 && any ? payE(cum) : '') + '</td></tr>';
-        t.push((gi === 0 ? dateLisible(r.d) : '   ') + ' : ' + r.l + ' (' + r.det + (r.fer ? ', férié : ' + r.fer : '') + ')' + (r.a !== null ? ' : ' + payE(r.a) : ''));
+        var lib = r.f ? 'Échéance ' + r.l.toLowerCase() : r.l.replace('Mensualité', 'Tranche');
+        if (r.a !== null){ tot += r.a; tk = true; }
+        h += '<tr' + (r.f ? ' class="fac"' : '') + '><td>' + (gi === 0 ? esc(dc) : '') + '</td><td>' + esc(lib) + '</td><td class="n">' + (r.a !== null ? payE(r.a) : '–') + '</td></tr>';
+        t.push(dc + ' : ' + lib + (r.a !== null ? ' : ' + payE(r.a) : ''));
       });
-      if (grp.length > 1){
-        h += '<tr class="pdt"><td></td><td>Total du ' + esc(payCourt(grp[0].d)) + '</td><td class="n">' + (tk ? payE(tot) : '–') + '</td><td class="n">' + (any ? payE(cum) : '–') + '</td></tr>';
-        if (tk) t.push('   Total du ' + payCourt(grp[0].d) + ' : ' + payE(tot));
+      if (grp.length > 1 && tk){
+        h += '<tr class="pdt"><td></td><td>Total ce jour-là</td><td class="n">' + payE(tot) + '</td></tr>';
+        t.push(dc + ' : total ' + payE(tot));
       }
     }
     out.innerHTML = h + '</tbody></table>';
-    PAYTXT = t.join('\n') + (any ? '\nTotal sur la période : ' + payE(cum) : '');
+    PAYTXT = t.join('\n');
     $('payCopy').disabled = false;
   }
   function paySave(){ var o = {}; PAYK.forEach(function(id){ o[id] = $(id).value; }); ecrire('topo-pay', o); }

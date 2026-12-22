@@ -132,3 +132,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-22 : Tél./adresse toujours déployés (#coordBtn caché, coordOuvrir forcé) ; #apnom déplacé juste sous Client/Autre appelant.
 - 2026-12-22 : planning (.calw) garde au moins 300 px dans l'en-tête de Topo (passe à la ligne si besoin) au lieu d'être tronqué.
 - 2026-12-22 : EAN (input.ean/.ean2) : suffixe « _ID1 » (ou ID2…) retiré à la saisie/au collage (écouteur input en capture).
+- 2026-12-22 : échéancier Facturation simplifié : Date | Quoi (Échéance facture N / Tranche N) | Montant ; total seulement si même jour ; plus de cumul ni de détails.
