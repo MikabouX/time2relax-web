@@ -9,3 +9,5 @@
 - 2026-12-22 : code chargeur = 6 chiffres-2 chiffres(-1 chiffre) : validation (input.bad), mise en forme auto (12345601 → 123456-01), extraction des codes dans tout texte collé (codesDans, aussi depuis la case Amazon Connect).
 - 2026-12-22 : codes chargeur mis en forme pendant la frappe (tirets après 6 et 8 chiffres, pas pendant l'effacement).
 - 2026-12-22 : lireConnect : ordre d'extraction = Interaction ID (UUID, retiré du texte), codes chargeur avec tirets, téléphone (fixe 9 chiffres compris), puis codes sans tirets. 9 chiffres collés commençant par 0 = téléphone.
+- 2026-12-22 : 🔎 par chargeur : copie le code et ouvre https://charge.engie-vianeo.com/ (saisie manuelle : l'adresse de la fiche est /charge-info, sans code dans l'URL). Page de la borne collée dans #acIn → lireBorne : nom + adresse → #lieu, état/prise/tarif → F.info (#bInfo, ligne « Borne : » dans la copie).
+- Pistes pour une recherche par adresse : fichiers IRVE « ENGIE Vianeo All » de data.gouv.fr (Licence Ouverte ; Belgique non vérifiée) ; Eco-Movement / transportdata.be (jeton nécessaire) ; export Greenflux par le chef.

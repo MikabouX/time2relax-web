@@ -74,18 +74,19 @@
 <div class="bandeau"><span class="cone" aria-hidden="true">🚧</span> EN TEST · déploiement en cours <small>la page peut encore changer, n'hésite pas à signaler ce qui manque</small> <span class="cone" aria-hidden="true">🚧</span></div>
 <main>
   <section class="card" aria-label="Infos de l'appel">
-    <div class="sech">📥 Amazon Connect</div>
-    <textarea class="paste" id="acIn" rows="2" placeholder="Colle ici ce que tu copies d'Amazon Connect : l'Interaction ID et le téléphone sont trouvés tout seuls"></textarea>
+    <div class="sech">📥 Coller ici</div>
+    <textarea class="paste" id="acIn" rows="2" placeholder="Texte d'Amazon Connect (ID, téléphone, codes) ou page de la borne ENGIE Vianeo (adresse, état, tarif) : tout est trié tout seul"></textarea>
     <div class="row"><label style="flex:none;width:100px">Interaction ID</label><input type="text" id="iid" autocomplete="off" spellcheck="false"><button type="button" class="ic cp" data-for="iid" title="Copier">📋</button></div>
     <div class="row"><label style="flex:none;width:100px">Téléphone</label><input type="tel" id="tel" autocomplete="off"><button type="button" class="ic cp" data-for="tel" title="Copier">📋</button></div>
 
     <div class="sech">🔌 Chargeur(s)</div>
     <div id="chg"></div>
     <button type="button" class="add" id="chgAdd">＋ chargeur</button>
-    <span class="hint">· format 123456-01 ou 123456-01-1 · plusieurs codes collés d'un coup sont séparés tout seuls</span>
+    <span class="hint">· format 123456-01 ou 123456-01-1 · 🔎 trouve la borne sur le site ENGIE Vianeo</span>
 
     <div class="sech">📍 Localisation</div>
     <div class="row"><input type="text" id="lieu" autocomplete="off" placeholder="Adresse, parking, ville… où se trouve la borne"><button type="button" class="ic cp" data-for="lieu" title="Copier">📋</button></div>
+    <div class="hint ok" id="bInfo"></div>
     <div class="row"><a class="lnk" id="mapLnk" href="#" target="_blank" rel="noopener">🗺️ Voir sur la carte</a> <span class="hint" id="mapH"></span></div>
 
     <div class="sech">🛠️ Outils</div>
@@ -134,7 +135,24 @@
     var tr = []; if (u) tr.push('Interaction ID'); if (p) tr.push('téléphone'); if (cs.length) tr.push(cs.length > 1 ? cs.length + ' chargeurs' : 'chargeur');
     save(); toast(tr.length ? 'Trouvé : ' + tr.join(', ') : 'Rien trouvé dans le texte collé');
   }
-  $('acIn').addEventListener('input', function(){ var t = this.value; if (!t.trim()) return; lireConnect(t); this.value = ''; });
+  // Page d'une borne (charge.engie-vianeo.com) copiée en entier : nom, adresse, état, prise, tarif
+  function lireBorne(t){
+    if (!/k\s?Wh?\b/i.test(t)) return false;
+    var l = t.split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean), a = -1;
+    l.some(function(x, i){ if (/^.{3,90},\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+[^,\d]+(?:,\s*[^,\d]+)?$/.test(x)){ a = i; return true; } return false; });
+    if (a < 0) return false;
+    var nom = a > 0 && l[a - 1].length <= 60 ? l[a - 1] : '', etat = '', prise = '', tarif = '';
+    for (var i = a + 1; i < Math.min(l.length, a + 14); i++){
+      if (!etat && /^\D{3,20}\s\d{2}(?:-\d)?$/.test(l[i]) && l[i + 1] && l[i + 1].length < 30) etat = l[i + 1];
+      if (!prise && /\d\s?kW\b(?!h)/i.test(l[i])) prise = l[i];
+      if (!tarif && /[\d,.]+.*\/\s?kWh/i.test(l[i])) tarif = l[i];
+    }
+    $('lieu').value = (nom ? nom + ' · ' : '') + l[a];
+    F.info = [etat, prise, tarif].filter(Boolean).join(' · '); save(); infos();
+    toast('Borne trouvée : ' + (nom || l[a])); return true;
+  }
+  function infos(){ $('bInfo').textContent = F.info ? '🔌 ' + F.info : ''; }
+  $('acIn').addEventListener('input', function(){ var t = this.value; if (!t.trim()) return; if (!lireBorne(t)) lireConnect(t); this.value = ''; });
 
   // Chargeurs : code = 6 chiffres - 2 chiffres (- 1 chiffre en option), ex. 123456-01 ou 123456-01-1
   var RX_CHG = /\b\d{6}[-\s.]?\d{2}(?:[-\s.]?\d)?\b/g;
@@ -167,7 +185,9 @@
       };
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'ic'; cp.textContent = '📋'; cp.title = 'Copier';
       cp.onclick = function(){ if (inp.value.trim()) copier(inp.value.trim()); };
-      r.appendChild(x); r.appendChild(inp); r.appendChild(cp); box.appendChild(r);
+      var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié et le site ENGIE Vianeo s\'ouvre'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
+      se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ window.open('https://charge.engie-vianeo.com/', 'vianeoBorne'); }); };
+      r.appendChild(x); r.appendChild(inp); r.appendChild(cp); r.appendChild(se); box.appendChild(r);
     });
   }
   $('chgAdd').onclick = function(){ F.chg.push(''); save(); dessinerChg(); var l = $('chg').querySelectorAll('input'); l[l.length - 1].focus(); };
@@ -195,16 +215,17 @@
     if ($('tel').value.trim()) l.push('Téléphone : ' + $('tel').value.trim());
     if (c.length) l.push((c.length > 1 ? 'Chargeurs : ' : 'Chargeur : ') + c.join(', '));
     if ($('lieu').value.trim()) l.push('Lieu : ' + $('lieu').value.trim());
+    if (F.info) l.push('Borne : ' + F.info);
     if ($('note').value.trim()) l.push((l.length ? '\n' : '') + $('note').value.trim());
     return l.join('\n');
   }
   $('copier').onclick = function(){ var t = texte(); if (!t) { toast('Fiche vide'); return; } var b = this; copier(t).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = '📋 Copier la fiche'; }, 1500); }); };
-  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); carte(); toast('Fiche remise à zéro'); }
+  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); infos(); carte(); toast('Fiche remise à zéro'); }
   $('raz').onclick = raz; window.vianeoRaz = raz;
   $('hdrRaz').onclick = raz;
   document.querySelectorAll('.cp').forEach(function(b){ b.onclick = function(){ var v = $(b.dataset.for).value.trim(); if (v) copier(v); }; });
   ['iid', 'tel', 'lieu', 'note'].forEach(function(i){ $(i).value = F[i] || ''; $(i).addEventListener('input', save); });
-  dessinerChg(); dessinerQt(); carte(); gf();
+  dessinerChg(); dessinerQt(); infos(); carte(); gf();
 })();
 </script>
 </body>
