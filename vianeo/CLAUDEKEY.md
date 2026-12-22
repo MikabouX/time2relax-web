@@ -20,3 +20,4 @@
 - 2026-12-22 : ligne « 🏠 Site ENGIE Vianeo » (lien + 📋) dans Outils.
 - 2026-12-22 : ligne « 🏢 Intranet » dans Outils : adresse collée une fois par poste (localStorage vianeo-intranet), jamais dans le code car site public ; ⚙️ pour changer.
 - 2026-12-22 : Outils = grille .bts de 6 boutons 3x2 (.act) : Greenflux, Vianeo, Intranet, Ticket + 2 places « à venir » (.act.vide, à remplacer) ; ⚙️ dans le coin ; 📋 du site retiré. Ne pas nommer la grille .acts (déjà pris par RàZ/Copier).
+- 2026-12-22 : 📮 Boîte de dépôt cachée : 3 clics sur le titre « Outils » ; code contributeur (localStorage topo-ia-code, partagé avec l'IA de Topo) ; table depot + depot_add/list/del (supabase/depot.sql, appliqué), purge à 30 jours ; avertit si e-mail/EAN/IBAN/téléphone. Claude peut lire : select texte, cree from depot order by cree desc.

@@ -43,6 +43,8 @@
   .act a{border:1px solid #bfe0cf;background:#f0faf5;color:var(--pri);text-decoration:none;transition:background .15s,transform .15s} .act a:hover{background:#dff3e9;transform:translateY(-1px)} .act a:focus-visible{outline:3px solid #7cc9a6;outline-offset:1px}
   .act .ai{font-size:22px;line-height:1.1} .act b{font-size:14px} .act small{font-size:11.5px;color:#5b6b64} .act.vide{border:1px dashed #cfdcd5} .act.vide .ai{opacity:.45;font-size:16px}
   .act .reg{position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border:0;background:none;font-size:12px;opacity:.55;cursor:pointer;border-radius:8px} .act .reg:hover,.act .reg:focus-visible{opacity:1;background:#fff}
+  .dpi{display:flex;gap:6px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0} .dpi div{flex:1;min-width:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto} .dpi small{display:block;color:#5b6b64}
+  #dpL{max-height:38vh;overflow:auto;margin-top:8px} #dpTxt{width:100%;min-height:110px;box-sizing:border-box} #outT{user-select:none} #dpF[hidden]{display:none}
   .mq{display:flex;flex-wrap:wrap;gap:6px} .mq button{border:1px solid #bfe0cf;background:#f0faf5;border-radius:999px;padding:5px 12px;font-size:13px} .mq button.on{background:var(--pri);border-color:var(--pri);color:#fff}
   .bph{margin:8px 0 0;max-width:460px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafdfb} .bph[hidden]{display:none}
   .bph button{display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in} .bph button[hidden],.bph .vide[hidden]{display:none}
@@ -105,7 +107,7 @@
     <div class="hint ok" id="bInfo"></div>
     <div class="row"><a class="lnk" id="mapLnk" href="#" target="_blank" rel="noopener">🗺️ Bornes du coin</a> <a class="lnk" id="gmLnk" href="#" target="_blank" rel="noopener" hidden>📍 Google Maps</a> <a class="lnk" id="fiLnk" href="https://charge.engie-vianeo.com/" target="vianeoBorne" title="Colle le code du chargeur : adresse, état, tarif">⚡ Fiche d'une borne</a></div>
 
-    <div class="sech">🛠️ Outils</div>
+    <div class="sech" id="outT">🛠️ Outils</div>
     <div class="bts">
       <div class="act"><a id="gfLnk" href="#" title="Copier le code du chargeur et ouvrir Greenflux"><span class="ai">🌐</span><b>Greenflux</b><small>copie le code</small></a><button type="button" class="reg" id="gfSet" title="Régler le lien de Greenflux" aria-label="Régler le lien de Greenflux">⚙️</button></div>
       <div class="act"><a id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener" title="Ouvrir la page d'accueil www.engie-vianeo.com"><span class="ai">🏠</span><b>Vianeo</b><small>site web</small></a></div>
@@ -135,6 +137,11 @@
 </div></div>
 <div id="toast" role="status"></div>
 <dialog id="bphDlg" aria-label="Photo de la borne"><img id="bphG" alt=""></dialog>
+<dialog id="dpDlg" aria-label="Boîte de dépôt"><b>📮 Boîte de dépôt</b><p class="hint">Jamais de donnée client ici. Les textes partent sur Supabase, lisibles avec ton code, et s'effacent après 30 jours.</p>
+  <form id="dpF" class="row"><input id="dpCode" type="password" autocomplete="off" placeholder="Ton code contributeur" aria-label="Code contributeur"><button class="ic">OK</button></form>
+  <div id="dpZ" hidden><textarea id="dpTxt" maxlength="5000" placeholder="Texte à envoyer" aria-label="Texte à envoyer"></textarea>
+  <div class="acts"><button type="button" class="ic" id="dpOut">Oublier le code</button><button type="button" class="big" id="dpOk" style="font-size:14px;padding:8px 18px">📤 Envoyer</button></div><div id="dpL"></div></div>
+  <div class="acts"><button type="button" class="ic" id="dpX">Fermer</button></div></dialog>
 <dialog id="qtDlg"><b>Phrases toutes faites</b><p class="hint">Une phrase par ligne. Elles restent sur cet ordinateur.</p><textarea id="qtTxt"></textarea><div class="acts"><button type="button" class="ic" id="qtAnn">Annuler</button><button type="button" class="big" id="qtOk" style="font-size:14px;padding:8px 18px">Enregistrer</button></div></dialog>
 <script>
 (function(){
@@ -285,6 +292,51 @@
   $('bphBt').onclick = function(){ $('bphG').src = $('bphI').src; $('bphG').alt = $('bphI').alt; $('bphDlg').showModal(); };
   $('bphDlg').onclick = function(){ this.close(); };
   fetch('bornes/bornes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(l){ BORNES = Array.isArray(l) ? l : []; }).catch(function(){}).then(dessinerB);
+
+  // Boîte de dépôt privée (cachée) : 3 clics sur le titre « Outils », code contributeur (le même que l'IA de Topo)
+  var DP = lire('topo-ia-code', '');
+  function dpRpc(fn, a){
+    return fetch('https://gxftbzbvbveocwpdavtt.supabase.co/rest/v1/rpc/' + fn, {method: 'POST', headers: {'apikey': 'sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR', 'Content-Type': 'application/json'}, body: JSON.stringify(a)})
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(d){ if (!r.ok) throw new Error(d && d.message || 'Erreur ' + r.status); return d; }); });
+  }
+  function dpErr(e){ if (/code incorrect/.test(e.message)){ DP = ''; ecrire('topo-ia-code', ''); dpVoir(); } alert(/fetch|network/i.test(e.message) ? 'Connexion impossible : rien n\'a été envoyé.' : e.message); }
+  function dpVoir(){
+    $('dpF').hidden = !!DP; $('dpZ').hidden = !DP; if (!DP){ $('dpL').innerHTML = ''; return Promise.resolve(); }
+    return dpRpc('depot_list', {p_code: DP}).then(function(l){
+      var z = $('dpL'); z.innerHTML = ''; if (!l.length) z.innerHTML = '<p class="hint">Rien pour l\'instant.</p>';
+      l.forEach(function(x){
+        var d = document.createElement('div'), t = document.createElement('div'), q = document.createElement('small'); d.className = 'dpi';
+        q.textContent = new Date(x.cree).toLocaleString('fr-BE', {dateStyle: 'short', timeStyle: 'short'}); t.textContent = x.texte; t.prepend(q); d.appendChild(t);
+        [['📋', 'Copier', function(){ copier(x.texte); }], ['🗑️', 'Supprimer', function(){ if (confirm('Supprimer ce texte ?')) dpRpc('depot_del', {p_code: DP, p_id: x.id}).then(dpVoir).catch(dpErr); }]].forEach(function(b){
+          var k = document.createElement('button'); k.type = 'button'; k.className = 'ic'; k.textContent = b[0]; k.title = b[1]; k.setAttribute('aria-label', b[1]); k.onclick = b[2]; d.appendChild(k);
+        });
+        z.appendChild(d);
+      });
+    });
+  }
+  // ce qui ressemble à une donnée client (les adresses web sont ignorées)
+  function dpClient(t){
+    t = t.replace(/https?:\/\/\S+/g, ' '); var r = [];
+    if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(t)) r.push('une adresse e-mail');
+    if (/\b54\d{16}\b/.test(t.replace(/(\d)[ .](?=\d)/g, '$1'))) r.push('un code EAN');
+    if (/\bBE\d{2}(?: ?\d{4}){3}\b/i.test(t)) r.push('un compte bancaire');
+    if (/(?:\+|\b00)\d[\d\s.\/]{7,16}\d|\b0\d[\d\s.\/]{6,12}\d\b/.test(t)) r.push('un numéro de téléphone');
+    return r;
+  }
+  var dpC = [];
+  $('outT').onclick = function(){ var n = Date.now(); dpC = dpC.filter(function(x){ return n - x < 1200; }); dpC.push(n); if (dpC.length >= 3){ dpC = []; $('dpDlg').showModal(); dpVoir().catch(dpErr); } };
+  $('dpX').onclick = function(){ $('dpDlg').close(); };
+  $('dpOut').onclick = function(){ DP = ''; ecrire('topo-ia-code', ''); dpVoir(); };
+  $('dpF').onsubmit = function(e){
+    e.preventDefault(); var v = $('dpCode').value.trim(); if (!v) return;
+    dpRpc('topo_ia_ok', {p_code: v}).then(function(ok){ if (!ok){ alert('Code incorrect'); return; } DP = v; ecrire('topo-ia-code', v); $('dpCode').value = ''; return dpVoir(); }).catch(dpErr);
+  };
+  $('dpOk').onclick = function(){
+    var t = $('dpTxt').value.trim(), c = dpClient(t), b = this; if (!t) return;
+    if (c.length && !confirm('Ce texte semble contenir ' + c.join(' et ') + '.\nSi c\'est une donnée client, annule et retire-la.\n\nEnvoyer quand même ?')) return;
+    b.disabled = true;
+    dpRpc('depot_add', {p_code: DP, p_texte: t}).then(function(){ $('dpTxt').value = ''; b.textContent = '✓ Envoyé'; setTimeout(function(){ b.textContent = '📤 Envoyer'; }, 1500); return dpVoir(); }).catch(dpErr).then(function(){ b.disabled = false; });
+  };
 
   // Intranet : adresse interne, jamais dans le code (site public), gardée sur le poste
   var IN = lire('vianeo-intranet', '');
