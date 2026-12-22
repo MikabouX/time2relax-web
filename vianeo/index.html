@@ -144,7 +144,15 @@
       x.onclick = function(){ F.chg.splice(i, 1); if (!F.chg.length) F.chg = ['']; save(); dessinerChg(); };
       var inp = document.createElement('input'); inp.type = 'text'; inp.value = c; inp.placeholder = '123456-01 ou 123456-01-1'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Code du chargeur');
       function etat(){ var v = inp.value.trim(); inp.classList.toggle('bad', !!v && !okChg(v)); inp.title = v && !okChg(v) ? 'Format attendu : 6 chiffres - 2 chiffres (- 1 chiffre), ex. 123456-01-1' : ''; }
-      inp.oninput = function(){ F.chg[i] = inp.value.trim(); save(); etat(); };
+      inp.oninput = function(e){
+        // mise en forme pendant la frappe : 123456-01-1 (pas pendant un effacement, pour pouvoir retirer un tiret)
+        if (!(e && /^delete/.test(e.inputType || '')) && /^[\d\s.-]*$/.test(inp.value)){
+          var d = inp.value.replace(/\D/g, '').slice(0, 9), f = d.slice(0, 6) + (d.length > 6 ? '-' + d.slice(6, 8) : '') + (d.length > 8 ? '-' + d.slice(8) : '');
+          if (d.length === 6 && /[-\s.]$/.test(inp.value)) f += '-'; else if (d.length === 8 && /[-\s.]$/.test(inp.value)) f += '-';
+          if (f !== inp.value){ var fin = inp.selectionStart === inp.value.length; inp.value = f; if (fin) inp.setSelectionRange(f.length, f.length); }
+        }
+        F.chg[i] = inp.value.trim(); save(); etat();
+      };
       inp.onblur = function(){ var f = fmtChg(inp.value); if (f !== inp.value){ inp.value = f; F.chg[i] = f; save(); } etat(); };
       etat();
       inp.onpaste = function(e){

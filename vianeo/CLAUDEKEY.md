@@ -7,3 +7,4 @@
 - 2026-12-22 : création.
 - 2026-12-22 : bandeau « EN TEST · déploiement en cours » et cordon de chantier jaune/noir (.travaux) autour de la zone ; à retirer au lancement.
 - 2026-12-22 : code chargeur = 6 chiffres-2 chiffres(-1 chiffre) : validation (input.bad), mise en forme auto (12345601 → 123456-01), extraction des codes dans tout texte collé (codesDans, aussi depuis la case Amazon Connect).
+- 2026-12-22 : codes chargeur mis en forme pendant la frappe (tirets après 6 et 8 chiffres, pas pendant l'effacement).
