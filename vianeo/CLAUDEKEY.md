@@ -13,3 +13,4 @@
 - Pistes pour une recherche par adresse : fichiers IRVE « ENGIE Vianeo All » de data.gouv.fr (Licence Ouverte ; Belgique non vérifiée) ; Eco-Movement / transportdata.be (jeton nécessaire) ; export Greenflux par le chef.
 - 2026-12-22 : 🔎 : code copié + carte officielle des bornes du coin (…/carte-borne-recharge-voiture-electrique/s?q=adresse) si un lieu est rempli, sinon charge.engie-vianeo.com ; liens 🗺️ Bornes du coin, 📍 Google Maps, ⚡ Fiche d'une borne.
 - 2026-12-22 : engie-vianeo.com et charge.engie-vianeo.com refusent l'iframe (ERR_BLOCKED_BY_RESPONSE) → fenêtre à côté (fenetre()) ; dans la page : #rech = carte Google « ENGIE Vianeo <lieu> » (maps?q=…&output=embed, sans clé).
+- 2026-12-22 : lien Greenflux = copie le code du 1er chargeur + ouvre/retrouve l'onglet « greenflux » sans le recharger (pas de code de borne dans l'adresse Greenflux, donc pas de lien direct).
