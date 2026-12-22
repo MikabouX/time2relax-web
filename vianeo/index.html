@@ -121,11 +121,16 @@
   // Amazon Connect : on colle tout, on garde l'Interaction ID (UUID) et le téléphone
   function lireConnect(t){
     var u = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.exec(t);
-    var p = /(\+|00)\d[\d\s./-]{7,16}\d|\b0\d[\d\s./-]{7,12}\d\b/.exec(t);
+    t = t.replace(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, ' ');   // les chiffres de l'ID ne doivent pas passer pour un téléphone ou un chargeur
+    // d'abord les codes chargeur écrits avec leurs tirets, puis le téléphone, puis les codes sans tirets dans ce qui reste
+    var RXT = /(^|[^\d-])(\d{6}-\d{2}(?:-\d)?)(?![\d-])/g, avec = [];
+    t = t.replace(RXT, function(m, a, c){ avec.push(c); return a + ' ; '; });
+    var p = /(\+|00)\d[\d\s./-]{7,16}\d|\b0\d[\d\s./-]{6,12}\d\b/.exec(t);
     var n = 0;
     if (u){ $('iid').value = u[0]; n++; }
     if (p){ $('tel').value = p[0].replace(/[\s./-]/g, '').replace(/^00/, '+'); n++; }
-    var cs = codesDans(t).filter(function(c){ return F.chg.indexOf(c) < 0; }); if (cs.length){ F.chg = F.chg.filter(Boolean).concat(cs); dessinerChg(); n++; }
+    if (p) t = t.replace(p[0], ' ; ');
+    var cs = avec.concat(codesDans(t)).filter(function(c, i, a){ return a.indexOf(c) === i && F.chg.indexOf(c) < 0; }); if (cs.length){ F.chg = F.chg.filter(Boolean).concat(cs); dessinerChg(); n++; }
     var tr = []; if (u) tr.push('Interaction ID'); if (p) tr.push('téléphone'); if (cs.length) tr.push(cs.length > 1 ? cs.length + ' chargeurs' : 'chargeur');
     save(); toast(tr.length ? 'Trouvé : ' + tr.join(', ') : 'Rien trouvé dans le texte collé');
   }
