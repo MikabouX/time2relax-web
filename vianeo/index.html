@@ -102,6 +102,7 @@
 
     <div class="sech">🛠️ Outils</div>
     <div class="row"><a class="lnk" id="gfLnk" href="#">🌐 Copier le code et ouvrir Greenflux</a><button type="button" class="ic" id="gfSet" title="Régler le lien de Greenflux">⚙️</button></div>
+    <div class="row"><a class="lnk" id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener">🏠 Site ENGIE Vianeo (page d'accueil)</a><button type="button" class="ic" id="siteCp" title="Copier le lien (www.engie-vianeo.com)" aria-label="Copier le lien du site">📋</button></div>
     <div class="row"><a class="lnk" id="tkLnk" href="#">🎫 Copier la fiche et ouvrir un ticket</a><button type="button" class="ic" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
   </section>
 
@@ -274,6 +275,8 @@
   $('bphBt').onclick = function(){ $('bphG').src = $('bphI').src; $('bphG').alt = $('bphI').alt; $('bphDlg').showModal(); };
   $('bphDlg').onclick = function(){ this.close(); };
   fetch('bornes/bornes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(l){ BORNES = Array.isArray(l) ? l : []; }).catch(function(){}).then(dessinerB);
+
+  $('siteCp').onclick = function(){ copier('www.engie-vianeo.com'); };
 
   // Ticket (Microsoft Forms) : l'adresse n'est pas dans le code (site public), chacun la colle une fois sur son poste
   var TK = lire('vianeo-ticket', '');
