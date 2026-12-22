@@ -45,6 +45,18 @@
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
   .big{border:0;border-radius:999px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;padding:10px 26px;box-shadow:0 4px 14px rgba(15,138,95,.25)}
   .big:hover{filter:brightness(1.06)} .big.raz{background:#fff;color:var(--pri);border:1.5px solid var(--pri);box-shadow:none;font-size:14px;padding:8px 18px}
+  /* Zone en travaux : cordon jaune et noir tout autour, bandeau « en test » */
+  .travaux{position:relative;max-width:1500px;margin:6px 16px 24px;padding:12px;border-radius:20px;
+    background:repeating-linear-gradient(-45deg,#ffc400 0 16px,#1b1b1b 16px 32px);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  @media (min-width:1532px){.travaux{margin:6px auto 24px}}
+  .travaux > .inner{background:var(--bg);border-radius:12px}
+  .travaux main{padding:12px;margin:0;max-width:none}
+  .bandeau{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#ffc400;color:#1b1b1b;font-weight:800;
+    border-radius:12px 12px 0 0;padding:8px 14px;border-bottom:3px solid #1b1b1b;text-align:center}
+  .bandeau small{font-weight:600}
+  .bandeau .cone{font-size:20px;animation:cone 2.4s ease-in-out infinite}
+  @keyframes cone{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  @media (prefers-reduced-motion:reduce){.bandeau .cone{animation:none}}
   #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#18202c;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
   #toast.on{opacity:1}
   dialog{border:0;border-radius:16px;padding:16px;max-width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,30,20,.3)}
@@ -57,6 +69,8 @@
   <nav class="pgnav std" aria-label="Pages de l'application"><a href="../conso-estimation-r8m3/">🧮 Simulation</a><a href="../conso-estimation-r8m3/#outils">🧰 Outils</a><a href="../conso-estimation-r8m3/#mails">✉️ Mails</a><a href="./" class="on" aria-current="page">🔌 Vianeo</a><a href="../topo/">📞 Appels</a></nav>
   <h1>🔌 Vianeo <small>recharge de véhicules électriques · rien n'est envoyé, tout reste sur cet ordinateur</small></h1>
 </header>
+<div class="travaux" role="region" aria-label="Zone en test"><div class="inner">
+<div class="bandeau"><span class="cone" aria-hidden="true">🚧</span> EN TEST · déploiement en cours <small>la page peut encore changer, n'hésite pas à signaler ce qui manque</small> <span class="cone" aria-hidden="true">🚧</span></div>
 <main>
   <section class="card" aria-label="Infos de l'appel">
     <div class="sech">📥 Amazon Connect</div>
@@ -85,6 +99,7 @@
     <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la fiche</button></div>
   </section>
 </main>
+</div></div>
 <div id="toast" role="status"></div>
 <dialog id="qtDlg"><b>Phrases toutes faites</b><p class="hint">Une phrase par ligne. Elles restent sur cet ordinateur.</p><textarea id="qtTxt"></textarea><div class="acts"><button type="button" class="ic" id="qtAnn">Annuler</button><button type="button" class="big" id="qtOk" style="font-size:14px;padding:8px 18px">Enregistrer</button></div></dialog>
 <script>

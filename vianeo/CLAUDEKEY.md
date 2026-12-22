@@ -5,3 +5,4 @@
 - Chargeurs multiples (F.chg, ✕ / ＋, collage multiple séparé), localisation + lien Google Maps, lien Greenflux réglable (⚙️, à mettre à la bonne adresse).
 - Phrases toutes faites (QT0, modifiables ✏️) ajoutées à la note ; 📋 Copier la fiche ; RàZ (window.vianeoRaz, aussi ↺ du simulateur).
 - 2026-12-22 : création.
+- 2026-12-22 : bandeau « EN TEST · déploiement en cours » et cordon de chantier jaune/noir (.travaux) autour de la zone ; à retirer au lancement.
