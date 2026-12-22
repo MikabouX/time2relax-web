@@ -38,6 +38,10 @@
   .paste{border:2px dashed #9fd4bb;background:#f5fbf8;border-radius:12px;padding:8px;font-size:13px;min-height:44px;resize:vertical}
   .hint{font-size:12px;color:var(--muted)}
   .ok{color:var(--pri);font-weight:600}
+  .rech{grid-column:1/-1} .rech[hidden]{display:none}
+  .rbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px} .rbar .sech{margin:0} .rbar .hint{flex:1 1 200px}
+  .rt.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+  #rFr{width:100%;height:min(760px,80vh);border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
   .lnk[hidden]{display:none}
   .lnk + .lnk{margin-left:10px}
   .lnk{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--pri);font-weight:600;font-size:13px}
@@ -70,7 +74,7 @@
 <header>
   <button type="button" class="rstbtn std" id="hdrRaz" title="Remettre la fiche à zéro" aria-label="Remettre la fiche à zéro"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <nav class="pgnav std" aria-label="Pages de l'application"><a href="../conso-estimation-r8m3/">🧮 Simulation</a><a href="../conso-estimation-r8m3/#outils">🧰 Outils</a><a href="../conso-estimation-r8m3/#mails">✉️ Mails</a><a href="./" class="on" aria-current="page">🔌 Vianeo</a><a href="../topo/">📞 Appels</a></nav>
-  <h1>🔌 Vianeo <small>recharge de véhicules électriques · rien n'est envoyé, tout reste sur cet ordinateur</small></h1>
+  <h1>🔌 Vianeo <small>recharge de véhicules électriques · la fiche reste sur cet ordinateur ; seul le lieu cherché va sur la carte ENGIE Vianeo</small></h1>
 </header>
 <div class="travaux" role="region" aria-label="Zone en test"><div class="inner">
 <div class="bandeau"><span class="cone" aria-hidden="true">🚧</span> EN TEST · déploiement en cours <small>la page peut encore changer, n'hésite pas à signaler ce qui manque</small> <span class="cone" aria-hidden="true">🚧</span></div>
@@ -101,6 +105,12 @@
     <div class="qt" id="qt"></div>
     <div class="row" style="justify-content:space-between"><span class="hint">Clique une phrase pour l'ajouter à la note.</span><button type="button" class="ic" id="qtEdit">✏️ Modifier les phrases</button></div>
     <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la fiche</button></div>
+  </section>
+  <section class="card rech" id="rech" aria-label="Recherche de borne" hidden>
+    <div class="rbar"><span class="sech">🔎 Recherche de borne</span>
+      <button type="button" class="ic rt" data-r="carte">🗺️ Bornes du coin</button><button type="button" class="ic rt" data-r="fiche">⚡ Fiche d'une borne</button>
+      <span class="hint" id="rAide"></span><a class="lnk" id="rOut" href="#" target="_blank" rel="noopener">↗ Ouvrir dans un onglet</a><button type="button" class="x" id="rX" title="Fermer la recherche" aria-label="Fermer la recherche">✕</button></div>
+    <iframe id="rFr" title="Site ENGIE Vianeo" allow="clipboard-read; clipboard-write; geolocation"></iframe>
   </section>
 </main>
 </div></div>
@@ -188,7 +198,7 @@
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'ic'; cp.textContent = '📋'; cp.title = 'Copier';
       cp.onclick = function(){ if (inp.value.trim()) copier(inp.value.trim()); };
       var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié, et la carte des bornes du coin s\'ouvre (sans lieu : la fiche de la borne, où coller le code)'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
-      se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ window.open(lieuNet() ? urlCarte() : FICHE, 'vianeoBorne'); if (!lieuNet()) toast('Code copié : colle-le sur le site ENGIE Vianeo'); }); };
+      se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ chercher(lieuNet() ? 'carte' : 'fiche'); }); };
       r.appendChild(x); r.appendChild(inp); r.appendChild(cp); r.appendChild(se); box.appendChild(r);
     });
   }
@@ -199,6 +209,19 @@
   function lieuNet(){ return $('lieu').value.split(' · ').pop().trim(); }   // « nom · adresse » → adresse seule
   function urlCarte(){ return 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/s?q=' + encodeURIComponent(lieuNet()); }
   function carte(){ var v = lieuNet(); $('mapLnk').href = v ? urlCarte() : 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/'; $('gmLnk').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v); $('gmLnk').hidden = !v; }
+
+  // Recherche affichée dans la page (site ENGIE Vianeo dans un cadre)
+  function chercher(q){
+    var u = q === 'carte' ? (lieuNet() ? urlCarte() : 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/') : FICHE;
+    $('rech').hidden = false; if ($('rFr').getAttribute('src') !== u || q === 'fiche') $('rFr').src = u; $('rOut').href = u;
+    document.querySelectorAll('.rt').forEach(function(b){ b.classList.toggle('on', b.dataset.r === q); });
+    $('rAide').textContent = q === 'carte' ? 'Bornes autour du lieu indiqué.' : 'Colle le code (déjà copié avec 🔎). Puis Ctrl+A, Ctrl+C dans la fiche et colle en haut.';
+    $('rech').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }
+  document.querySelectorAll('.rt').forEach(function(b){ b.onclick = function(){ chercher(b.dataset.r); }; });
+  $('mapLnk').onclick = function(e){ e.preventDefault(); chercher('carte'); };
+  $('fiLnk').onclick = function(e){ e.preventDefault(); chercher('fiche'); };
+  $('rX').onclick = function(){ $('rech').hidden = true; $('rFr').removeAttribute('src'); };
 
   // Greenflux
   function gf(){ $('gfLnk').href = GF; }
