@@ -38,6 +38,8 @@
   .paste{border:2px dashed #9fd4bb;background:#f5fbf8;border-radius:12px;padding:8px;font-size:13px;min-height:44px;resize:vertical}
   .hint{font-size:12px;color:var(--muted)}
   .ok{color:var(--pri);font-weight:600}
+  .lnk[hidden]{display:none}
+  .lnk + .lnk{margin-left:10px}
   .lnk{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--pri);font-weight:600;font-size:13px}
   .note{min-height:220px;font-size:15.5px;line-height:1.5;border-radius:16px;resize:vertical}
   .qt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -82,12 +84,12 @@
     <div class="sech">🔌 Chargeur(s)</div>
     <div id="chg"></div>
     <button type="button" class="add" id="chgAdd">＋ chargeur</button>
-    <span class="hint">· format 123456-01 ou 123456-01-1 · 🔎 trouve la borne sur le site ENGIE Vianeo</span>
+    <span class="hint">· format 123456-01 ou 123456-01-1 · 🔎 copie le code et ouvre la carte des bornes du coin</span>
 
     <div class="sech">📍 Localisation</div>
     <div class="row"><input type="text" id="lieu" autocomplete="off" placeholder="Adresse, parking, ville… où se trouve la borne"><button type="button" class="ic cp" data-for="lieu" title="Copier">📋</button></div>
     <div class="hint ok" id="bInfo"></div>
-    <div class="row"><a class="lnk" id="mapLnk" href="#" target="_blank" rel="noopener">🗺️ Voir sur la carte</a> <span class="hint" id="mapH"></span></div>
+    <div class="row"><a class="lnk" id="mapLnk" href="#" target="_blank" rel="noopener">🗺️ Bornes du coin</a> <a class="lnk" id="gmLnk" href="#" target="_blank" rel="noopener" hidden>📍 Google Maps</a> <a class="lnk" id="fiLnk" href="https://charge.engie-vianeo.com/" target="vianeoBorne" title="Colle le code du chargeur : adresse, état, tarif">⚡ Fiche d'une borne</a></div>
 
     <div class="sech">🛠️ Outils</div>
     <div class="row"><a class="lnk" id="gfLnk" href="#" target="_blank" rel="noopener">🌐 Ouvrir Greenflux</a><button type="button" class="ic" id="gfSet" title="Régler le lien de Greenflux">⚙️</button></div>
@@ -185,15 +187,18 @@
       };
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'ic'; cp.textContent = '📋'; cp.title = 'Copier';
       cp.onclick = function(){ if (inp.value.trim()) copier(inp.value.trim()); };
-      var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié et le site ENGIE Vianeo s\'ouvre'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
-      se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ window.open('https://charge.engie-vianeo.com/', 'vianeoBorne'); }); };
+      var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié, et la carte des bornes du coin s\'ouvre (sans lieu : la fiche de la borne, où coller le code)'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
+      se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ window.open(lieuNet() ? urlCarte() : FICHE, 'vianeoBorne'); if (!lieuNet()) toast('Code copié : colle-le sur le site ENGIE Vianeo'); }); };
       r.appendChild(x); r.appendChild(inp); r.appendChild(cp); r.appendChild(se); box.appendChild(r);
     });
   }
   $('chgAdd').onclick = function(){ F.chg.push(''); save(); dessinerChg(); var l = $('chg').querySelectorAll('input'); l[l.length - 1].focus(); };
 
   // Carte
-  function carte(){ var v = $('lieu').value.trim(); $('mapLnk').href = v ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v) : '#'; $('mapLnk').style.opacity = v ? 1 : .45; $('mapH').textContent = v ? '' : '(entre un lieu)'; }
+  var FICHE = 'https://charge.engie-vianeo.com/';
+  function lieuNet(){ return $('lieu').value.split(' · ').pop().trim(); }   // « nom · adresse » → adresse seule
+  function urlCarte(){ return 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/s?q=' + encodeURIComponent(lieuNet()); }
+  function carte(){ var v = lieuNet(); $('mapLnk').href = v ? urlCarte() : 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/'; $('gmLnk').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v); $('gmLnk').hidden = !v; }
 
   // Greenflux
   function gf(){ $('gfLnk').href = GF; }
