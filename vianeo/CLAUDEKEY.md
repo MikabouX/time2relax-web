@@ -18,3 +18,4 @@
 - 2026-12-22 : 🎫 ticket (Microsoft Forms) : copie la fiche + ouvre le formulaire ; adresse réglée par poste (vianeo-ticket, ⚙️), volontairement absente du code.
 - 2026-12-22 : 📷 Modèle de borne (sous la note) : liste vianeo/bornes/bornes.json {marque, modele, photo, aide}, photos dans vianeo/bornes/ ; sans photo ou fichier absent = « Photo à venir » ; choix ajouté à la fiche (Modèle :). À compléter avec Michaël (marques, photos dont on a le droit).
 - 2026-12-22 : ligne « 🏠 Site ENGIE Vianeo » (lien + 📋) dans Outils.
+- 2026-12-22 : ligne « 🏢 Intranet » dans Outils : adresse collée une fois par poste (localStorage vianeo-intranet), jamais dans le code car site public ; ⚙️ pour changer.

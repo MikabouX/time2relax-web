@@ -103,6 +103,7 @@
     <div class="sech">🛠️ Outils</div>
     <div class="row"><a class="lnk" id="gfLnk" href="#">🌐 Copier le code et ouvrir Greenflux</a><button type="button" class="ic" id="gfSet" title="Régler le lien de Greenflux">⚙️</button></div>
     <div class="row"><a class="lnk" id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener">🏠 Site ENGIE Vianeo (page d'accueil)</a><button type="button" class="ic" id="siteCp" title="Copier le lien (www.engie-vianeo.com)" aria-label="Copier le lien du site">📋</button></div>
+    <div class="row"><a class="lnk" id="inLnk" href="#">🏢 Intranet (page d'accueil)</a><button type="button" class="ic" id="inSet" title="Régler le lien de l'intranet" aria-label="Régler le lien de l'intranet">⚙️</button></div>
     <div class="row"><a class="lnk" id="tkLnk" href="#">🎫 Copier la fiche et ouvrir un ticket</a><button type="button" class="ic" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
   </section>
 
@@ -277,6 +278,16 @@
   fetch('bornes/bornes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(l){ BORNES = Array.isArray(l) ? l : []; }).catch(function(){}).then(dessinerB);
 
   $('siteCp').onclick = function(){ copier('www.engie-vianeo.com'); };
+
+  // Intranet : adresse interne, jamais dans le code (site public), gardée sur le poste
+  var IN = lire('vianeo-intranet', '');
+  function inRegler(){
+    var v = prompt('Colle l\'adresse de la page d\'accueil de l\'intranet (copiée depuis la barre d\'adresse du navigateur) :', IN); if (v === null) return; v = v.trim();
+    if (!/^https?:\/\/[\x21-\x7e]+$/.test(v)){ toast('Adresse incorrecte : recopie-la avec Ctrl+C'); return; }
+    IN = v; ecrire('vianeo-intranet', IN); toast('Lien enregistré');
+  }
+  $('inSet').onclick = inRegler;
+  $('inLnk').onclick = function(e){ e.preventDefault(); if (!IN){ inRegler(); return; } window.open(IN, '_blank', 'noopener'); };
 
   // Ticket (Microsoft Forms) : l'adresse n'est pas dans le code (site public), chacun la colle une fois sur son poste
   var TK = lire('vianeo-ticket', '');
