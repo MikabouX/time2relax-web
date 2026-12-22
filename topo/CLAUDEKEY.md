@@ -131,3 +131,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-22 : nom de l'autre appelant gardé (localStorage topo-apnom) jusqu'à la RàZ : plus effacé à la copie, à l'effacement de la note, ni en décochant « autre » ; survit au rafraîchissement.
 - 2026-12-22 : Tél./adresse toujours déployés (#coordBtn caché, coordOuvrir forcé) ; #apnom déplacé juste sous Client/Autre appelant.
 - 2026-12-22 : planning (.calw) garde au moins 300 px dans l'en-tête de Topo (passe à la ligne si besoin) au lieu d'être tronqué.
+- 2026-12-22 : EAN (input.ean/.ean2) : suffixe « _ID1 » (ou ID2…) retiré à la saisie/au collage (écouteur input en capture).

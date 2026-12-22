@@ -1068,6 +1068,12 @@
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié'); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); }); });
   function idtVider(){ ['idNat', 'idDoc', 'idVal'].forEach(function(i){ $(i).value = ''; }); idtMaj(); }
   document.addEventListener('topo-idclear', idtVider);
+  // EAN copié d'une autre application avec un suffixe « _ID1 » (ou « ID2 »…) : le suffixe est retiré à l'entrée
+  document.addEventListener('input', function(e){
+    var t = e.target; if (!t.matches || !t.matches('input.ean, input.ean2')) return;
+    var v = t.value.replace(/\s*[_-]?\s*ID\s*\d*\s*$/i, '');
+    if (v !== t.value){ t.value = v; toast('Suffixe « ID » retiré de l\'EAN'); }
+  }, true);
   // E-mail du client (près de la case e-invoice) : gardé sur cet ordinateur seulement ; vidé au nouvel appel et avec « Effacer »
   var apMail = $('apMail');
   apMail.value = lire('topo-mail', '') || '';
