@@ -38,6 +38,11 @@
   .paste{border:2px dashed #9fd4bb;background:#f5fbf8;border-radius:12px;padding:8px;font-size:13px;min-height:44px;resize:vertical}
   .hint{font-size:12px;color:var(--muted)}
   .ok{color:var(--pri);font-weight:600}
+  .bts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .act{position:relative;min-height:84px}
+  .act a,.act.vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;min-height:84px;box-sizing:border-box;padding:8px 4px;border-radius:12px;text-align:center}
+  .act a{border:1px solid #bfe0cf;background:#f0faf5;color:var(--pri);text-decoration:none;transition:background .15s,transform .15s} .act a:hover{background:#dff3e9;transform:translateY(-1px)} .act a:focus-visible{outline:3px solid #7cc9a6;outline-offset:1px}
+  .act .ai{font-size:22px;line-height:1.1} .act b{font-size:14px} .act small{font-size:11.5px;color:#5b6b64} .act.vide{border:1px dashed #cfdcd5} .act.vide .ai{opacity:.45;font-size:16px}
+  .act .reg{position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border:0;background:none;font-size:12px;opacity:.55;cursor:pointer;border-radius:8px} .act .reg:hover,.act .reg:focus-visible{opacity:1;background:#fff}
   .mq{display:flex;flex-wrap:wrap;gap:6px} .mq button{border:1px solid #bfe0cf;background:#f0faf5;border-radius:999px;padding:5px 12px;font-size:13px} .mq button.on{background:var(--pri);border-color:var(--pri);color:#fff}
   .bph{margin:8px 0 0;max-width:460px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafdfb} .bph[hidden]{display:none}
   .bph button{display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in} .bph button[hidden],.bph .vide[hidden]{display:none}
@@ -101,10 +106,14 @@
     <div class="row"><a class="lnk" id="mapLnk" href="#" target="_blank" rel="noopener">🗺️ Bornes du coin</a> <a class="lnk" id="gmLnk" href="#" target="_blank" rel="noopener" hidden>📍 Google Maps</a> <a class="lnk" id="fiLnk" href="https://charge.engie-vianeo.com/" target="vianeoBorne" title="Colle le code du chargeur : adresse, état, tarif">⚡ Fiche d'une borne</a></div>
 
     <div class="sech">🛠️ Outils</div>
-    <div class="row"><a class="lnk" id="gfLnk" href="#">🌐 Copier le code et ouvrir Greenflux</a><button type="button" class="ic" id="gfSet" title="Régler le lien de Greenflux">⚙️</button></div>
-    <div class="row"><a class="lnk" id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener">🏠 Site ENGIE Vianeo (page d'accueil)</a><button type="button" class="ic" id="siteCp" title="Copier le lien (www.engie-vianeo.com)" aria-label="Copier le lien du site">📋</button></div>
-    <div class="row"><a class="lnk" id="inLnk" href="#">🏢 Intranet (page d'accueil)</a><button type="button" class="ic" id="inSet" title="Régler le lien de l'intranet" aria-label="Régler le lien de l'intranet">⚙️</button></div>
-    <div class="row"><a class="lnk" id="tkLnk" href="#">🎫 Copier la fiche et ouvrir un ticket</a><button type="button" class="ic" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
+    <div class="bts">
+      <div class="act"><a id="gfLnk" href="#" title="Copier le code du chargeur et ouvrir Greenflux"><span class="ai">🌐</span><b>Greenflux</b><small>copie le code</small></a><button type="button" class="reg" id="gfSet" title="Régler le lien de Greenflux" aria-label="Régler le lien de Greenflux">⚙️</button></div>
+      <div class="act"><a id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener" title="Ouvrir la page d'accueil www.engie-vianeo.com"><span class="ai">🏠</span><b>Vianeo</b><small>site web</small></a></div>
+      <div class="act"><a id="inLnk" href="#" title="Ouvrir la page d'accueil de l'intranet"><span class="ai">🏢</span><b>Intranet</b><small>accueil</small></a><button type="button" class="reg" id="inSet" title="Régler le lien de l'intranet" aria-label="Régler le lien de l'intranet">⚙️</button></div>
+      <div class="act"><a id="tkLnk" href="#" title="Copier la fiche et ouvrir un ticket"><span class="ai">🎫</span><b>Ticket</b><small>copie la fiche</small></a><button type="button" class="reg" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
+      <div class="act vide"><span class="ai">➕</span><small>à venir</small></div>
+      <div class="act vide"><span class="ai">➕</span><small>à venir</small></div>
+    </div>
   </section>
 
   <section class="card" aria-label="Note de l'appel">
@@ -276,8 +285,6 @@
   $('bphBt').onclick = function(){ $('bphG').src = $('bphI').src; $('bphG').alt = $('bphI').alt; $('bphDlg').showModal(); };
   $('bphDlg').onclick = function(){ this.close(); };
   fetch('bornes/bornes.json', {cache: 'no-cache'}).then(function(r){ return r.json(); }).then(function(l){ BORNES = Array.isArray(l) ? l : []; }).catch(function(){}).then(dessinerB);
-
-  $('siteCp').onclick = function(){ copier('www.engie-vianeo.com'); };
 
   // Intranet : adresse interne, jamais dans le code (site public), gardée sur le poste
   var IN = lire('vianeo-intranet', '');

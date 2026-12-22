@@ -19,3 +19,4 @@
 - 2026-12-22 : 📷 Modèle de borne (sous la note) : liste vianeo/bornes/bornes.json {marque, modele, photo, aide}, photos dans vianeo/bornes/ ; sans photo ou fichier absent = « Photo à venir » ; choix ajouté à la fiche (Modèle :). À compléter avec Michaël (marques, photos dont on a le droit).
 - 2026-12-22 : ligne « 🏠 Site ENGIE Vianeo » (lien + 📋) dans Outils.
 - 2026-12-22 : ligne « 🏢 Intranet » dans Outils : adresse collée une fois par poste (localStorage vianeo-intranet), jamais dans le code car site public ; ⚙️ pour changer.
+- 2026-12-22 : Outils = grille .bts de 6 boutons 3x2 (.act) : Greenflux, Vianeo, Intranet, Ticket + 2 places « à venir » (.act.vide, à remplacer) ; ⚙️ dans le coin ; 📋 du site retiré. Ne pas nommer la grille .acts (déjà pris par RàZ/Copier).
