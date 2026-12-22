@@ -117,3 +117,4 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - 2026-12-21 : message de fin de journée adapté (finjour.js message()) : fêtes du jour (Noël, Nouvel An, Saint-Nicolas, Pâques…), veille de férié, vendredi/week-end, et avec planning : congés reconnus (planning.js CONGE, travail(), congeDemain(), prochain()) ; journee() ignore les congés. Test : finJourneeMessage('2026-12-24T17:00').
 - 2026-12-21 : concurrence : toute la liste des fournisseurs (noms compris) repliée dans #flBox, bouton #coordTg « Voir les N fournisseurs ».
 - 2026-12-22 : outil « Acompte → prix de l'énergie » (.tool.acpt, ids ac0/acT/acA/acR/acCp) sous la TVA dans une colonne .tcol : énergie TVAC = acompte − service × (1 + TVA 6/21 %).
+- 2026-12-22 : 5e page « 🔌 Vianeo » (#vianeoPan/#vianeoBtn/#vianeoFrame, D.vianeo dans la nav, aide « ? »), voir vianeo/CLAUDEKEY.md.

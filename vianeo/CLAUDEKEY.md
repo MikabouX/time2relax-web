@@ -1,0 +1,7 @@
+# Vianeo (recharge de véhicules électriques ENGIE) — fiche d'appel
+- Page : /vianeo/ (onglet « 🔌 Vianeo » du simulateur, à gauche d'Appels ; iframe #vianeoFrame → /vianeo/?embed=1).
+- Tout est local (localStorage vianeo, vianeo-qt, vianeo-gf) ; rien n'est envoyé.
+- Amazon Connect : on colle le texte copié dans #acIn → Interaction ID (UUID) et téléphone extraits (lireConnect). Lecture directe d'Amazon Connect impossible depuis le site (autre domaine) : collage.
+- Chargeurs multiples (F.chg, ✕ / ＋, collage multiple séparé), localisation + lien Google Maps, lien Greenflux réglable (⚙️, à mettre à la bonne adresse).
+- Phrases toutes faites (QT0, modifiables ✏️) ajoutées à la note ; 📋 Copier la fiche ; RàZ (window.vianeoRaz, aussi ↺ du simulateur).
+- 2026-12-22 : création.
