@@ -40,8 +40,7 @@
   .ok{color:var(--pri);font-weight:600}
   .rech{grid-column:1/-1} .rech[hidden]{display:none}
   .rbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px} .rbar .sech{margin:0} .rbar .hint{flex:1 1 200px}
-  .rt.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-  #rFr{width:100%;height:min(760px,80vh);border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+  #rFr{width:100%;height:min(560px,65vh);border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
   .lnk[hidden]{display:none}
   .lnk + .lnk{margin-left:10px}
   .lnk{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--pri);font-weight:600;font-size:13px}
@@ -74,7 +73,7 @@
 <header>
   <button type="button" class="rstbtn std" id="hdrRaz" title="Remettre la fiche à zéro" aria-label="Remettre la fiche à zéro"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <nav class="pgnav std" aria-label="Pages de l'application"><a href="../conso-estimation-r8m3/">🧮 Simulation</a><a href="../conso-estimation-r8m3/#outils">🧰 Outils</a><a href="../conso-estimation-r8m3/#mails">✉️ Mails</a><a href="./" class="on" aria-current="page">🔌 Vianeo</a><a href="../topo/">📞 Appels</a></nav>
-  <h1>🔌 Vianeo <small>recharge de véhicules électriques · la fiche reste sur cet ordinateur ; seul le lieu cherché va sur la carte ENGIE Vianeo</small></h1>
+  <h1>🔌 Vianeo <small>recharge de véhicules électriques · la fiche reste sur cet ordinateur ; seul le lieu cherché part vers la carte (Google, ENGIE Vianeo)</small></h1>
 </header>
 <div class="travaux" role="region" aria-label="Zone en test"><div class="inner">
 <div class="bandeau"><span class="cone" aria-hidden="true">🚧</span> EN TEST · déploiement en cours <small>la page peut encore changer, n'hésite pas à signaler ce qui manque</small> <span class="cone" aria-hidden="true">🚧</span></div>
@@ -107,10 +106,9 @@
     <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la fiche</button></div>
   </section>
   <section class="card rech" id="rech" aria-label="Recherche de borne" hidden>
-    <div class="rbar"><span class="sech">🔎 Recherche de borne</span>
-      <button type="button" class="ic rt" data-r="carte">🗺️ Bornes du coin</button><button type="button" class="ic rt" data-r="fiche">⚡ Fiche d'une borne</button>
-      <span class="hint" id="rAide"></span><a class="lnk" id="rOut" href="#" target="_blank" rel="noopener">↗ Ouvrir dans un onglet</a><button type="button" class="x" id="rX" title="Fermer la recherche" aria-label="Fermer la recherche">✕</button></div>
-    <iframe id="rFr" title="Site ENGIE Vianeo" allow="clipboard-read; clipboard-write; geolocation"></iframe>
+    <div class="rbar"><span class="sech">🗺️ Bornes du coin</span><span class="hint" id="rAide"></span>
+      <button type="button" class="ic" id="rEng">↗ Carte ENGIE Vianeo</button><button type="button" class="ic" id="rFi">⚡ Fiche d'une borne</button><button type="button" class="x" id="rX" title="Fermer la carte" aria-label="Fermer la carte">✕</button></div>
+    <iframe id="rFr" title="Carte Google des bornes ENGIE Vianeo autour du lieu" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </section>
 </main>
 </div></div>
@@ -197,7 +195,7 @@
       };
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'ic'; cp.textContent = '📋'; cp.title = 'Copier';
       cp.onclick = function(){ if (inp.value.trim()) copier(inp.value.trim()); };
-      var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié, et la carte des bornes du coin s\'ouvre (sans lieu : la fiche de la borne, où coller le code)'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
+      var se = document.createElement('button'); se.type = 'button'; se.className = 'ic'; se.textContent = '🔎'; se.title = 'Trouver cette borne : le code est copié, et la carte des bornes du coin s\'ouvre (sans lieu : la fiche de la borne s\'ouvre à côté, colles-y le code)'; se.setAttribute('aria-label', 'Trouver cette borne sur le site ENGIE Vianeo');
       se.onclick = function(){ var v = fmtChg(inp.value); if (!v){ toast('Entre d\'abord le code'); inp.focus(); return; } copier(v).then(function(){ chercher(lieuNet() ? 'carte' : 'fiche'); }); };
       r.appendChild(x); r.appendChild(inp); r.appendChild(cp); r.appendChild(se); box.appendChild(r);
     });
@@ -210,18 +208,26 @@
   function urlCarte(){ return 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/s?q=' + encodeURIComponent(lieuNet()); }
   function carte(){ var v = lieuNet(); $('mapLnk').href = v ? urlCarte() : 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/'; $('gmLnk').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v); $('gmLnk').hidden = !v; }
 
-  // Recherche affichée dans la page (site ENGIE Vianeo dans un cadre)
+  // Le site ENGIE Vianeo refuse d'être affiché dans une autre page : il s'ouvre dans une petite fenêtre à côté.
+  // Dans la page : carte Google des bornes ENGIE Vianeo autour du lieu.
+  function fenetre(u){
+    var w = Math.min(560, Math.round(screen.availWidth * .42)), h = Math.min(900, screen.availHeight - 40);
+    var f = window.open(u, 'vianeoBorne', 'popup=yes,width=' + w + ',height=' + h + ',left=' + ((screen.availLeft || 0) + screen.availWidth - w) + ',top=20');
+    if (f) try { f.focus(); } catch (e) {} else toast('Fenêtre bloquée : autorise les fenêtres pour ce site');
+  }
   function chercher(q){
-    var u = q === 'carte' ? (lieuNet() ? urlCarte() : 'https://www.engie-vianeo.com/carte-borne-recharge-voiture-electrique/') : FICHE;
-    $('rech').hidden = false; if ($('rFr').getAttribute('src') !== u || q === 'fiche') $('rFr').src = u; $('rOut').href = u;
-    document.querySelectorAll('.rt').forEach(function(b){ b.classList.toggle('on', b.dataset.r === q); });
-    $('rAide').textContent = q === 'carte' ? 'Bornes autour du lieu indiqué.' : 'Colle le code (déjà copié avec 🔎). Puis Ctrl+A, Ctrl+C dans la fiche et colle en haut.';
+    if (q === 'fiche'){ fenetre(FICHE); return; }
+    if (!lieuNet()){ toast('Entre d\'abord un lieu'); $('lieu').focus(); return; }
+    var u = 'https://www.google.com/maps?q=' + encodeURIComponent('ENGIE Vianeo ' + lieuNet()) + '&hl=fr&output=embed';
+    $('rech').hidden = false; if ($('rFr').getAttribute('src') !== u) $('rFr').src = u;
+    $('rAide').textContent = 'autour de : ' + lieuNet();
     $('rech').scrollIntoView({behavior: 'smooth', block: 'nearest'});
   }
-  document.querySelectorAll('.rt').forEach(function(b){ b.onclick = function(){ chercher(b.dataset.r); }; });
   $('mapLnk').onclick = function(e){ e.preventDefault(); chercher('carte'); };
   $('fiLnk').onclick = function(e){ e.preventDefault(); chercher('fiche'); };
-  $('rX').onclick = function(){ $('rech').hidden = true; $('rFr').removeAttribute('src'); };
+  $('rEng').onclick = function(){ fenetre(urlCarte()); }; $('rFi').onclick = function(){ fenetre(FICHE); };
+  $('rX').onclick = fermerR;
+  function fermerR(){ $('rech').hidden = true; $('rFr').removeAttribute('src'); }
 
   // Greenflux
   function gf(){ $('gfLnk').href = GF; }
@@ -248,7 +254,7 @@
     return l.join('\n');
   }
   $('copier').onclick = function(){ var t = texte(); if (!t) { toast('Fiche vide'); return; } var b = this; copier(t).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = '📋 Copier la fiche'; }, 1500); }); };
-  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); infos(); carte(); toast('Fiche remise à zéro'); }
+  function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); infos(); carte(); fermerR(); toast('Fiche remise à zéro'); }
   $('raz').onclick = raz; window.vianeoRaz = raz;
   $('hdrRaz').onclick = raz;
   document.querySelectorAll('.cp').forEach(function(b){ b.onclick = function(){ var v = $(b.dataset.for).value.trim(); if (v) copier(v); }; });
