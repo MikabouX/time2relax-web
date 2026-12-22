@@ -125,7 +125,7 @@
   function copier(v){ return navigator.clipboard.writeText(v).then(function(){ toast('Copié : ' + (v.length > 40 ? v.slice(0, 40) + '…' : v)); }, function(){ toast('Copie impossible'); }); }
 
   var QT0 = ['Borne vérifiée à distance sur Greenflux.', 'Borne redémarrée à distance.', 'Câble déverrouillé à distance.', 'Session de charge démarrée à distance.', 'Session de charge arrêtée à distance.', 'Badge non reconnu : vérifié dans le système.', 'Client guidé dans l\'application.', 'Borne hors service : ticket créé pour intervention.', 'Client renseigné sur les tarifs de recharge.', 'Client rappellera après un nouvel essai.'];
-  var F = lire('vianeo', {}), QT = lire('vianeo-qt', QT0), GF = lire('vianeo-gf', 'https://www.greenflux.com/');
+  var F = lire('vianeo', {}), QT = lire('vianeo-qt', QT0), GF = lire('vianeo-gf', 'https://evportal.greenflux.com/');
   F.chg = Array.isArray(F.chg) && F.chg.length ? F.chg : [''];
   function save(){ F.iid = $('iid').value; F.tel = $('tel').value; F.lieu = $('lieu').value; F.note = $('note').value; ecrire('vianeo', F); carte(); }
 
