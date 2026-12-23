@@ -93,7 +93,7 @@
 <main>
   <section class="card" aria-label="Infos de l'appel">
     <div class="sech">📥 Coller ici</div>
-    <textarea class="paste" id="acIn" rows="2" placeholder="Texte d'Amazon Connect (ID, téléphone, codes) ou page de la borne ENGIE Vianeo (adresse, état, tarif) : tout est trié tout seul"></textarea>
+    <textarea class="paste" id="acIn" rows="2" placeholder="Texte d'Amazon Connect (ID, téléphone) ou page de la borne ENGIE Vianeo (adresse, état, tarif). Le code du chargeur se note à la main"></textarea>
     <div class="row"><label style="flex:none;width:100px">Interaction ID</label><input type="text" id="iid" autocomplete="off" spellcheck="false"><button type="button" class="ic cp" data-for="iid" title="Copier">📋</button></div>
     <div class="row"><label style="flex:none;width:100px">Téléphone</label><input type="tel" id="tel" autocomplete="off"><button type="button" class="ic cp" data-for="tel" title="Copier">📋</button></div>
 
@@ -162,16 +162,14 @@
   function lireConnect(t){
     var u = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i.exec(t);
     t = t.replace(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, ' ');   // les chiffres de l'ID ne doivent pas passer pour un téléphone ou un chargeur
-    // d'abord les codes chargeur écrits avec leurs tirets, puis le téléphone, puis les codes sans tirets dans ce qui reste
-    var RXT = /(^|[^\d-])(\d{6}-\d{2}(?:-\d)?)(?![\d-])/g, avec = [];
-    t = t.replace(RXT, function(m, a, c){ avec.push(c); return a + ' ; '; });
+    // Amazon Connect ne connaît pas la borne : on ne déduit JAMAIS de code chargeur ici. Ce qui y ressemble est seulement écarté, pour ne pas passer pour un téléphone.
+    var RXT = /(^|[^\d-])(\d{6}-\d{2}(?:-\d)?)(?![\d-])/g;
+    t = t.replace(RXT, function(m, a){ return a + ' ; '; });
     var p = /(\+|00)\d[\d\s./-]{7,16}\d|\b0\d[\d\s./-]{6,12}\d\b/.exec(t);
     var n = 0;
     if (u){ $('iid').value = u[0]; n++; }
     if (p){ $('tel').value = p[0].replace(/[\s./-]/g, '').replace(/^00/, '+'); n++; }
-    if (p) t = t.replace(p[0], ' ; ');
-    var cs = avec.concat(codesDans(t)).filter(function(c, i, a){ return a.indexOf(c) === i && F.chg.indexOf(c) < 0; }); if (cs.length){ F.chg = F.chg.filter(Boolean).concat(cs); dessinerChg(); n++; }
-    var tr = []; if (u) tr.push('Interaction ID'); if (p) tr.push('téléphone'); if (cs.length) tr.push(cs.length > 1 ? cs.length + ' chargeurs' : 'chargeur');
+    var tr = []; if (u) tr.push('Interaction ID'); if (p) tr.push('téléphone');
     save(); toast(tr.length ? 'Trouvé : ' + tr.join(', ') : 'Rien trouvé dans le texte collé');
   }
   // Page d'une borne (charge.engie-vianeo.com) copiée en entier : nom, adresse, état, prise, tarif
@@ -219,7 +217,9 @@
       etat();
       inp.onpaste = function(e){
         var t = (e.clipboardData || window.clipboardData).getData('text'), l = codesDans(t);
-        if (!l.length) l = t.split(/[\s,;]+/).filter(Boolean);
+        // seulement si on colle un ou des codes, rien d'autre : jamais de code deviné au milieu d'un texte
+        if (/[^\d\s.,;-]/.test(t)){ e.preventDefault(); toast('Colle seulement le code du chargeur'); return; }
+        if (!l.length) return;
         if (l.length > 1 || (l.length === 1 && l[0] !== t.trim())){ e.preventDefault(); F.chg.splice.apply(F.chg, [i, 1].concat(l)); save(); dessinerChg(); toast(l.length > 1 ? l.length + ' chargeurs ajoutés' : 'Chargeur : ' + l[0]); }
       };
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'ic'; cp.textContent = '📋'; cp.title = 'Copier';
