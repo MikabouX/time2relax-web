@@ -462,7 +462,7 @@
   <div class="pay calc ids" id="payBox">
         <div class="payt">💶 Échéancier : ce que le client va payer</div>
         <div class="idr"><label class="dosl">Date de la facture <input id="payFd" type="date" aria-label="Date de la facture"></label><label class="dosl">Montant € <input id="payFa" type="text" inputmode="decimal" autocomplete="off" placeholder="facture" aria-label="Montant de la facture en euros"></label></div>
-        <div class="idr"><button type="button" class="paychip" id="payDom" title="Suit la case Dom de l'appel : un clic la coche ou la décoche">Dom</button><span class="hint payd" id="payDh"></span></div>
+        <div class="idr"><button type="button" class="paychip" id="payDom" aria-pressed="false" title="Le client est déjà en domiciliation (info du dossier) : échéance +4 jours au lieu de +18. Ne compte pas comme une vente.">Dom</button><span class="hint payd" id="payDh"></span></div>
         <div class="idr"><label class="dosl">1re mensualité le <input id="payMd" type="date" aria-label="Date d'échéance de la première mensualité"></label><label class="dosl">Montant € <input id="payM1" type="text" inputmode="decimal" autocomplete="off" placeholder="1re" aria-label="Montant de la première mensualité (si différent)"></label></div>
         <div class="idr"><label class="dosl">Mensualités € <input id="payMa" type="text" inputmode="decimal" autocomplete="off" placeholder="chaque mois" aria-label="Montant des mensualités"></label><label class="dosl">Mois affichés <select id="payN" aria-label="Nombre de mois à afficher (factures et mensualités)"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option></select></label></div>
         <div id="payOut"></div>
@@ -1307,13 +1307,14 @@
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date], #fun input[type=text], #fun input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-pay'); } catch (e) {}
+    PAYDOM = false; payMaj();
     cliVider();
     if (window.__funVider) window.__funVider(); try { localStorage.removeItem('topo-xe'); localStorage.removeItem('topo-adr'); } catch (e) {}
     document.querySelectorAll('select.dos').forEach(function(x){ x.value = ''; }); dosSave(); gMeme.checked = true; gdMaj(); idsMaj(false); if (typeof toast === 'function') toast('Champs effacés');
   });
   // ---------- Échéancier : facture (échéance +4 j avec Dom, +18 j sans) puis mensualités (la première peut différer) ----------
   // Gardé sur cet ordinateur seulement (topo-pay), jamais envoyé.
-  var PAYK = ['payFd', 'payFa', 'payMd', 'payM1', 'payMa', 'payN'], PAYTXT = '';
+  var PAYK = ['payFd', 'payFa', 'payMd', 'payM1', 'payMa', 'payN'], PAYTXT = '', PAYDOM = false;   // PAYDOM : le dossier est déjà en domiciliation ; sans aucun lien avec la case Dom de l'appel (= vente)
   function payD(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
   function payJ(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function payM(d, k){ var m = d.getMonth() + k, dernier = new Date(d.getFullYear(), m + 1, 0).getDate(); return new Date(d.getFullYear(), m, Math.min(d.getDate(), dernier)); }
@@ -1333,8 +1334,8 @@
   function payCourt(d){ return deux(d.getDate()) + '/' + deux(d.getMonth() + 1) + '/' + d.getFullYear(); }
   function payMaj(){
     var out = $('payOut'); if (!out) return;
-    var dom = !!$('dom').checked, chip = $('payDom'), dj = dom ? 4 : 18;
-    chip.classList.toggle('on', dom); chip.textContent = dom ? '✓ Dom' : 'Dom';
+    var dom = PAYDOM, chip = $('payDom'), dj = dom ? 4 : 18;
+    chip.classList.toggle('on', dom); chip.setAttribute('aria-pressed', dom ? 'true' : 'false'); chip.textContent = dom ? '✓ Dom' : 'Dom';
     $('payDh').textContent = 'échéance de chaque facture : ' + (dom ? '+4 jours (domiciliation)' : '+18 jours');
     var rows = [], fd = payD($('payFd').value), fa = payN('payFa'), md = payD($('payMd').value), m1 = payN('payM1'), ma = payN('payMa'), n = +$('payN').value || 6;
     // Une facture chaque mois (même jour du mois), chacune avec son échéance ; puis les mensualités.
@@ -1369,17 +1370,17 @@
     PAYTXT = t.join('\n');
     $('payCopy').disabled = false;
   }
-  function paySave(){ var o = {}; PAYK.forEach(function(id){ o[id] = $(id).value; }); ecrire('topo-pay', o); }
+  function paySave(){ var o = {}; PAYK.forEach(function(id){ o[id] = $(id).value; }); o.dom = PAYDOM; ecrire('topo-pay', o); }
   (function(){
-    var o = lire('topo-pay', {}); PAYK.forEach(function(id){ if (o[id] !== undefined && o[id] !== '') $(id).value = o[id]; });
+    var o = lire('topo-pay', {}); PAYDOM = !!o.dom; PAYK.forEach(function(id){ if (o[id] !== undefined && o[id] !== '') $(id).value = o[id]; });
     PAYK.forEach(function(id){ $(id).addEventListener('input', function(){ paySave(); payMaj(); }); $(id).addEventListener('change', function(){ paySave(); payMaj(); }); });
-    $('payDom').addEventListener('click', function(){ $('dom').click(); payMaj(); });
+    $('payDom').addEventListener('click', function(){ PAYDOM = !PAYDOM; paySave(); payMaj(); });
     $('payCopy').addEventListener('click', function(){
       var b = this; if (!PAYTXT) return;
       copierTexte(PAYTXT).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; }, function(){ b.textContent = 'Copie impossible'; })
         .then(function(){ setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Copier l\'échéancier'; }, 1800); });
     });
-    $('payClr').addEventListener('click', function(){ PAYK.forEach(function(id){ var e = $(id); e.value = e.tagName === 'SELECT' ? '6' : ''; }); paySave(); payMaj(); toast('Échéancier effacé'); });
+    $('payClr').addEventListener('click', function(){ PAYK.forEach(function(id){ var e = $(id); e.value = e.tagName === 'SELECT' ? '6' : ''; }); PAYDOM = false; paySave(); payMaj(); toast('Échéancier effacé'); });
     payMaj();
   })();
   $('bceIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') bceOuvrir(); });
