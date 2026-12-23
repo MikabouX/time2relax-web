@@ -112,7 +112,7 @@
       <div class="act"><a id="gfLnk" href="#" title="Copier le code du chargeur et ouvrir Greenflux"><span class="ai">🌐</span><b>Greenflux</b><small>copie le code</small></a><button type="button" class="reg" id="gfSet" title="Régler le lien de Greenflux" aria-label="Régler le lien de Greenflux">⚙️</button></div>
       <div class="act"><a id="siteLnk" href="https://www.engie-vianeo.com/" target="_blank" rel="noopener" title="Ouvrir la page d'accueil www.engie-vianeo.com"><span class="ai">🏠</span><b>Vianeo</b><small>site web</small></a></div>
       <div class="act"><a id="inLnk" href="#" title="Ouvrir la page d'accueil de l'intranet"><span class="ai">🏢</span><b>Intranet</b><small>accueil</small></a><button type="button" class="reg" id="inSet" title="Régler le lien de l'intranet" aria-label="Régler le lien de l'intranet">⚙️</button></div>
-      <div class="act"><a id="tkLnk" href="#" title="Copier la fiche et ouvrir un ticket"><span class="ai">🎫</span><b>Ticket</b><small>copie la fiche</small></a><button type="button" class="reg" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
+      <div class="act"><a id="tkLnk" href="#" title="Copier la note et ouvrir un ticket"><span class="ai">🎫</span><b>Ticket</b><small>copie la note</small></a><button type="button" class="reg" id="tkSet" title="Régler le lien du formulaire de ticket" aria-label="Régler le lien du formulaire de ticket">⚙️</button></div>
       <div class="act vide"><span class="ai">➕</span><small>à venir</small></div>
       <div class="act vide"><span class="ai">➕</span><small>à venir</small></div>
     </div>
@@ -123,7 +123,7 @@
     <textarea class="note" id="note" placeholder="Note de l'appel… les boutons ci-dessous ajoutent des phrases toutes faites"></textarea>
     <div class="qt" id="qt"></div>
     <div class="row" style="justify-content:space-between"><span class="hint">Clique une phrase pour l'ajouter à la note.</span><button type="button" class="ic" id="qtEdit">✏️ Modifier les phrases</button></div>
-    <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la fiche</button></div>
+    <div class="acts"><button type="button" class="big raz" id="raz">🧽 RàZ</button><button type="button" class="big" id="copier">📋 Copier la note</button></div>
     <div class="sech">📷 Modèle de borne</div>
     <div class="mq" id="mq" role="group" aria-label="Marque et modèle de la borne"></div>
     <figure class="bph" id="bph" hidden><button type="button" id="bphBt" title="Agrandir la photo"><img id="bphI" alt=""></button><div class="hint vide" id="bphV">📷 Photo à venir</div><figcaption id="bphC"></figcaption></figure>
@@ -372,7 +372,10 @@
   $('qtOk').onclick = function(){ QT = $('qtTxt').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean); if (!QT.length) QT = QT0.slice(); ecrire('vianeo-qt', QT); dessinerQt(); $('qtDlg').close(); };
 
   // Copier / RàZ
+  // Pour l'instant on ne copie que le texte de la note ; passer FICHE_COMPLETE à true pour recopier aussi ID, téléphone, chargeur, lieu, borne
+  var FICHE_COMPLETE = false;
   function texte(){
+    if (!FICHE_COMPLETE) return $('note').value.trim();
     var l = [], c = F.chg.filter(Boolean);
     if ($('iid').value.trim()) l.push('Interaction ID : ' + $('iid').value.trim());
     if ($('tel').value.trim()) l.push('Téléphone : ' + $('tel').value.trim());
@@ -383,7 +386,7 @@
     if ($('note').value.trim()) l.push((l.length ? '\n' : '') + $('note').value.trim());
     return l.join('\n');
   }
-  $('copier').onclick = function(){ var t = texte(); if (!t) { toast('Fiche vide'); return; } var b = this; copier(t).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = '📋 Copier la fiche'; }, 1500); }); };
+  $('copier').onclick = function(){ var t = texte(); if (!t) { toast('Note vide'); return; } var b = this; copier(t).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = '📋 Copier la note'; }, 1500); }); };
   function raz(){ F = {chg: ['']}; ecrire('vianeo', F); ['iid', 'tel', 'lieu', 'note', 'acIn'].forEach(function(i){ $(i).value = ''; }); dessinerChg(); dessinerB(); infos(); carte(); fermerR(); toast('Fiche remise à zéro'); }
   $('raz').onclick = raz; window.vianeoRaz = raz;
   $('hdrRaz').onclick = raz;
