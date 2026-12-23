@@ -137,3 +137,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-23 : champ Compte : IBAN d'ENGIE (BE46 0003 2544 8336, ancien BE30 0960 1312 3111, avec ou sans BE..) = alerte rouge clignotante « COMPTE INCORRECT » ; liste IBANENGIE dans topo/index.html (12 derniers chiffres).
 - 2026-12-23 : ajouté BE21 3101 8027 5903 (refusé d'après Michaël, titulaire inconnu).
 - 2026-12-23 : bouton Dom de l'échéancier (#payDom) INDÉPENDANT de la case Dom de l'appel : info du dossier (déjà domicilié), pas une vente ; variable PAYDOM, gardée dans topo-pay.dom, remise à zéro par 🧽 Effacer et RàZ, jamais envoyée.
+- 2026-12-23 : coller dans BP / CA ne garde que les chiffres (lettres, espaces, points, 00 de début retirés) ; numéro complet collé = remplace la case ; plusieurs numéros = rangés comme avant, même avec « BP »/« CA » collés devant.

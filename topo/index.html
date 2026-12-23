@@ -1254,9 +1254,13 @@
   }
   function cliMaj(){ cliSave(); $('nouvel').disabled = !cliAny() && !S.appel && !NOM_APPELANT; }
   function cliColler(inp, row, e){
-    var txt = (e.clipboardData || window.clipboardData).getData('text') || '', m = (txt.replace(/[\s.\-]/g, ' ').match(/\b\d{10,13}\b/g) || []).map(function(x){ return x.replace(/^00/, ''); });
-    if (m.length < 2) return;
+    var txt = (e.clipboardData || window.clipboardData).getData('text') || '', m = (txt.replace(/[\s.\-]/g, ' ').match(/(?:^|\D)\d{10,13}(?!\d)/g) || []).map(function(x){ return cliD(x); });
     e.preventDefault();
+    if (m.length < 2){   // un seul numéro : seulement ses chiffres (« Client : 1 234 567 890 » → 1234567890)
+      var d = m[0] || cliD(txt); if (!d){ toast('Pas de chiffres dans le texte collé'); return; }
+      if (m.length || !inp.value) inp.value = d; else inp.setRangeText(d, inp.selectionStart, inp.selectionEnd, 'end');
+      inp.dispatchEvent(new Event('input', {bubbles: true})); return;
+    }
     var cur = null, vide = !cliLire().some(function(r){ return r.n || r.t || r.c.length; });
     if (vide) CLIR.innerHTML = '';
     m.forEach(function(x){
