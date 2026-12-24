@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
   if (!P.cron_token || req.headers.get("x-cron") !== P.cron_token) return new Response("interdit", { status: 403 });
 
   const test = new URL(req.url).searchParams.get("test") === "1";
-  const heure = Number(new Intl.DateTimeFormat("fr-BE", { timeZone: "Europe/Brussels", hour: "numeric", hour12: false }).format(new Date()));
+  const heure = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   if (!test && heure !== 9) return Response.json({ envoye: 0, raison: `il est ${heure} h à Bruxelles` });
 
   webpush.setVapidDetails("mailto:mb.technogeek@atomicmail.io", P.vapid_pub, P.vapid_priv);
