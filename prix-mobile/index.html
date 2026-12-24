@@ -1388,7 +1388,7 @@
       <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div id="marIdx" class="chart"></div>
         <p class="hint">Gaz : ZTP101 (prix à terme fixé le mois d'avant, Easy variable) et ZTPDAM (prix au jour le jour du mois, Flow, Direct Online). Électricité : ENDEX101 (à terme) et EPEXDAM (au jour le jour). Prix variable ENGIE ≈ fixe + coefficient × indice.</p></div>
       <div class="marcard"><h3>Cours au jour le jour <span class="hint">(€/MWh, 4 derniers mois)</span></h3><div id="marDay" class="chart"><p class="hint">Chargement…</p></div>
-        <p class="hint">Gaz européen TTF (Pays-Bas, référence de toute l'Europe, proche du ZTP belge) et électricité belge day-ahead (moyenne du jour). Sources : Yahoo Finance, energy-charts.info.</p></div>
+        <p class="hint">Gaz belge ZTP : moyenne de chaque mois (indice ZTPDAM des cartes ENGIE), en paliers. Gaz européen TTF (Pays-Bas, référence de toute l'Europe) et électricité belge day-ahead : jour par jour. Sources : ENGIE, Yahoo Finance, energy-charts.info.</p></div>
     </div>
     <div class="marcard"><h3>Ce qui fait bouger les prix</h3>
       <ul class="marwhy">
@@ -2530,7 +2530,7 @@
   function trimLbl(q){ var p = q.split('-'); return 'T' + ((+p[1] + 2) / 3) + ' ' + p[0]; }
   // Formules des contrats variables (par mois de signature) et paramètres d'indexation mensuels.
   var FQ = null;
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; render(); if (typeof ZONE !== 'undefined' && ZONE === 'mar') marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; render(); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -3696,21 +3696,40 @@
   }
   function marIdx(){
     if (!FQ) return;
-    marEngie();
+    marEngie(); marDay();
     function S(p){ var o = FQ.ix[p] || {}; return Object.keys(o).sort().map(function(k){ return [k, o[k]]; }); }
-    $('marIdx').innerHTML = svgChart([{n: 'Gaz ZTP101', c: '#1f77b4', pts: S('ZTP101')}, {n: 'Gaz ZTPDAM', c: '#7fb3e0', pts: S('ZTPDAM')}, {n: 'Élec ENDEX101', c: '#e8710a', pts: S('ENDEX101')}, {n: 'Élec EPEXDAM', c: '#f4b46e', pts: S('EPEXDAM')}], '€/MWh');
+    $('marIdx').innerHTML = svgChart([{n: 'Gaz belge ZTP101', c: '#1f77b4', pts: S('ZTP101')}, {n: 'Gaz belge ZTPDAM', c: '#7fb3e0', pts: S('ZTPDAM')}, {n: 'Élec ENDEX101', c: '#e8710a', pts: S('ENDEX101')}, {n: 'Élec EPEXDAM', c: '#f4b46e', pts: S('EPEXDAM')}], '€/MWh');
   }
   var MAR = null, MART = 0;
+  // Gaz belge : le cours ZTP quotidien n'est pas publié librement ; on trace la moyenne de chaque mois (indice ZTPDAM des cartes ENGIE), en paliers.
+  function marZtp(cut){
+    var o = FQ && FQ.ix.ZTPDAM || {}, pts = [];
+    Object.keys(o).sort().forEach(function(m){
+      var y = +m.slice(0, 4), k = +m.slice(5, 7), fin = m.slice(0, 8) + new Date(y, k, 0).getDate(), deb = m < cut ? cut : m;
+      if (fin >= cut) { var w = Math.round(o[m] * 100) / 100; pts.push([deb, w], [fin, w]); }
+    });
+    return pts;
+  }
+  function marDay(){
+    if (!MAR) return;
+    var d = MAR, cut = new Date(Date.now() - 122 * 86400000).toISOString().slice(0, 10), z = marZtp(cut), n = [];
+    function last(a){ return (a || []).filter(function(p){ return p[0] >= cut; }); }
+    function vieux(k){ var t = d.majs && d.majs[k]; return t && Date.now() - Date.parse(t) > 24 * 3600000 ? new Date(t).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) : ''; }
+    var be = last(d.be);
+    if (!be.length) n.push('Électricité belge : la source (energy-charts.info) ne répond pas pour le moment, la courbe reviendra toute seule.');
+    else if (vieux('be')) n.push('Électricité belge : source en panne, dernières valeurs reçues le ' + vieux('be') + '.');
+    if (vieux('ttf')) n.push('Gaz TTF : dernières valeurs reçues le ' + vieux('ttf') + '.');
+    if (z.length) n.push('Gaz belge ZTP connu jusqu\'à ' + moisLbl(z[z.length - 1][0].slice(0, 8) + '01') + '.');
+    $('marDay').innerHTML = svgChart([{n: 'Gaz Belgique ZTP (moyenne du mois)', c: '#00a37a', pts: z}, {n: 'Gaz TTF', c: '#1f77b4', pts: last(d.ttf)}, {n: 'Électricité Belgique', c: '#e8710a', pts: be}], '€/MWh') + (n.length ? '<p class="hint">' + n.map(esc).join('<br>') + '</p>' : '');
+  }
   function marLoad(){
     marIdx();
     if (MAR && Date.now() - MART < 30 * 60000) return;
     MART = Date.now();
     fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(d){
-      MAR = d;
-      var cut = new Date(Date.now() - 122 * 86400000).toISOString().slice(0, 10);
-      function last(a){ return (a || []).filter(function(p){ return p[0] >= cut; }); }
-      $('marDay').innerHTML = svgChart([{n: 'Gaz TTF', c: '#1f77b4', pts: last(d.ttf)}, {n: 'Électricité Belgique', c: '#e8710a', pts: last(d.be)}], '€/MWh');
-      $('marNews').innerHTML = (d.news || []).length ? d.news.map(function(i){
+      MAR = d; marDay();
+      var nw = (d.news || []).filter(function(i){ return !/indexbox/i.test(i.s || ''); });   // IndexBox : études de marché sans rapport
+      $('marNews').innerHTML = nw.length ? nw.map(function(i){
         return '<li><a href="' + esc(/^https?:/.test(i.l) ? i.l : '#') + '" target="_blank" rel="noopener">' + esc(i.t) + '</a><span class="hint">' + esc(i.s || '') + ' · ' + new Date(i.d).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) + '</span></li>';
       }).join('') : '<li class="hint">Actualité indisponible pour le moment.</li>';
       $('marMaj').textContent = d.maj ? '· mis à jour à ' + new Date(d.maj).toLocaleTimeString('fr-BE', {hour: '2-digit', minute: '2-digit'}) : '';
