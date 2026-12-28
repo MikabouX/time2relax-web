@@ -993,10 +993,12 @@
   adrIn.forEach(function(el){ if (ADR[el.dataset.k]) el.value = ADR[el.dataset.k];
     el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); ADR[el.dataset.k] = el.value; ecrire('topo-adr', ADR); }); });
   // ---- Téléphone + adresse (panneau « au besoin » sous les cases) ; gardés ici seulement ----
-  var PREF = [['+32', '🇧🇪 +32'], ['+33', '🇫🇷 +33'], ['+31', '🇳🇱 +31'], ['+49', '🇩🇪 +49'], ['+352', '🇱🇺 +352'], ['+44', '🇬🇧 +44'], ['+221', '🇸🇳 +221'], ['', 'sans préfixe']];
+  var PREF = [['+32', '🇧🇪 +32'], ['+33', '🇫🇷 +33'], ['+31', '🇳🇱 +31'], ['+49', '🇩🇪 +49'], ['+352', '🇱🇺 +352'], ['+44', '🇬🇧 +44'], ['', 'sans préfixe']];
   var TEL = lire('topo-tel', []);
   if (typeof TEL === 'string') TEL = TEL ? [{p: '+32', n: TEL}] : [];
   if (!Array.isArray(TEL) || !TEL.length) TEL = [{p: '+32', n: ''}];
+  // préfixe retiré de la liste (ex. +221) : gardé devant le numéro déjà noté
+  TEL.forEach(function(t){ if (t.p && !PREF.some(function(q){ return q[0] === t.p; })){ if (t.n) t.n = t.p + ' ' + t.n; t.p = t.n ? '' : '+32'; } });
   function telSave(){ ecrire('topo-tel', TEL.some(function(t){ return t.n.trim(); }) ? TEL : []); }
   function telCopie(t){ var d = t.n.replace(/[^\d+]/g, ''); if (d.indexOf('+') === 0) return d; if (d.indexOf('00') === 0) d = d.slice(2); else d = d.replace(/^0/, ''); return d ? (t.p || '') + d : ''; }
   window.__telTxt = function(){ return TEL.map(telCopie).filter(Boolean); };
