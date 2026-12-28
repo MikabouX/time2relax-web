@@ -8,5 +8,6 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Données : table `ech_etat`, une ligne (`supabase/echanges.sql`), accès par la fonction seulement. Demandes gardées 12 mois.
 - Le lien Calabrio est gardé en base et jamais renvoyé à une page ; l'horaire est relu à chaque visite (mémoire 1 min), jamais enregistré.
 - La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
+- Outil interne : lien et mode d'emploi réglables dans la page de Michaël (`data.cons`), montrés au collègue quand l'échange est accepté.
 - Règles : jour libre = accepté à la clôture (jeudi 12 h de la semaine d'avant, réglable) ; bloqué, rendez-vous, congé ou moins de 11 h
   de repos = refusé ; sinon Michaël choisit. Deux demandes : celui qui a eu le moins d'échanges, puis le premier arrivé.
