@@ -92,7 +92,7 @@ export function moteur(db, cal, now) {
       db.r.filter((y) => y.j === r.j && !y.s).forEach((y) => rep(y, 'non', 'jour déjà échangé avec ' + r.nom, 'Ce jour est déjà échangé'));
     } else Object.assign(r, {s: 'non', auto: 0, why: '', pub: ''});
   }
-  const semaines = [0, 7, 14, 21].map((n) => add(lundi(today), n));
+  const semaines = [0, 7, 14, 21, 28, 35].map((n) => add(lundi(today), n));
   const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
   return {today, base, ech, eff, rdv, eus, eusT, avis, auto, repondre, attente, parJour, clot, close, semaines, jours};
 }
