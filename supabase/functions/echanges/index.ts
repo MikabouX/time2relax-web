@@ -66,17 +66,23 @@ function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string) {
 function agir(q: any, db: any, M: any, cal: any) {
   switch (q.action) {
     case 'voir': case 'admin': return;
-    case 'demander': {
-      heures(q);
-      const nom = String(q.nom || '').trim().replace(/\s+/g, ' ').slice(0, 60), b = cal?.[q.j];
+    case 'demander': {                                                  // jusqu'à 5 jours d'un coup : tout passe ou rien n'est enregistré
+      const nom = String(q.nom || '').trim().replace(/\s+/g, ' ').slice(0, 60), L = Array.isArray(q.demandes) ? q.demandes : [q];
       if (nom.length < 2) non('Indique ton prénom et ton nom.');
+      if (!L.length || L.length > 5) non('Choisis de 1 à 5 jours.');
       if (!cal) non('Le planning de Michaël est injoignable pour le moment. Réessaie plus tard.', 503);
-      if (!M.jours().includes(q.j) || q.j < M.today || !b?.de || M.ech(q.j) || db.m[q.j] === 'bloque') non("Ce jour n'est pas disponible.");
-      if (q.de === b.de && q.a === b.a) non('Vous avez déjà les mêmes heures ce jour-là.');
-      const at = M.attente();
-      if (at.some((r: any) => r.j === q.j && (r.app === q.app || cle(r.nom) === cle(nom)))) non('Tu as déjà une demande en attente pour ce jour.');
-      if (at.filter((r: any) => r.app === q.app).length >= 10 || at.length >= 150) non('Trop de demandes en attente.', 429);
-      db.r.push({id: crypto.randomUUID(), t: Date.now(), app: q.app, j: q.j, nom, de: q.de, a: q.a, b: {de: b.de, a: b.a}, rem: String(q.rem || '').trim().slice(0, 200), s: ''}); return;
+      for (const x of L) {
+        const j = String(x?.j || ''), b = cal[j], at = M.attente(), p = D.test(j) ? `${j.slice(8)}/${j.slice(5, 7)} : ` : '';
+        const ko = (m: string, c = 400) => non(p + m, c);
+        if (!H.test(x?.de) || !H.test(x?.a)) ko('indique le début et la fin.');
+        if (mn(x.a) <= mn(x.de)) ko("l'heure de fin doit suivre l'heure de début.");
+        if (!M.jours().includes(j) || j < M.today || !b?.de || M.ech(j) || db.m[j] === 'bloque') ko("ce jour n'est pas disponible.");
+        if (x.de === b.de && x.a === b.a) ko('vous avez déjà les mêmes heures.');
+        if (at.some((r: any) => r.j === j && (r.app === q.app || cle(r.nom) === cle(nom)))) ko('tu as déjà une demande en attente.');
+        if (at.filter((r: any) => r.app === q.app).length >= 10 || at.length >= 150) non('Trop de demandes en attente.', 429);
+        db.r.push({id: crypto.randomUUID(), t: Date.now(), app: q.app, j, nom, de: x.de, a: x.a, b: {de: b.de, a: b.a}, rem: String(q.rem || '').trim().slice(0, 200), s: ''});
+      }
+      return;
     }
     case 'annuler': db.r = db.r.filter((r: any) => !(r.id === q.id && r.app === q.app && !r.s)); return;
     case 'repondre': if (!['ok', 'non', 're'].includes(q.rep)) non('réponse inconnue'); try { M.repondre(q.id, q.rep); } catch (e: any) { non(e.message); } return;

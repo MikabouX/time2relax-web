@@ -63,6 +63,7 @@ export function moteur(db, cal, now) {
     if (r.man) return ['toi', 'tu as repris la main sur cette demande'];
     if (!b) return ['toi', 'ce jour ne figure plus dans Calabrio'];
     if (b.de !== r.b.de || b.a !== r.b.a) return ['toi', 'ton horaire a changé depuis la demande'];
+    if (Math.abs(mn(r.de) - mn(b.de)) <= 60 && Math.abs(mn(r.a) - mn(b.a)) <= 60) return ['oui', "1 h d'écart au plus"];
     const d = (mn(r.a) - mn(r.de)) - (mn(b.a) - mn(b.de));
     if (d) return ['toi', `journée ${d > 0 ? 'plus longue' : 'plus courte'} de ${Math.abs(d)} min`];
     return db.m[r.j] === 'libre' ? ['oui', 'jour libre'] : ['toi', "tu n'as pas dit si ce jour est libre"];
@@ -75,8 +76,8 @@ export function moteur(db, cal, now) {
     refus();
     for (const l of parJour()) {
       const g = l[0]; if (!close(lundi(g.j)) || avis(g)[0] !== 'oui') continue;
-      const k = eus(g.nom), avant = new Map(l.map((r) => [r, eus(r.nom)]));
-      rep(g, 'ok', l.length > 1 ? `prioritaire : ${eusT(k)}` : 'jour libre', '');
+      const k = eus(g.nom), motif = avis(g)[1], avant = new Map(l.map((r) => [r, eus(r.nom)]));
+      rep(g, 'ok', l.length > 1 ? `prioritaire : ${eusT(k)}` : motif, '');
       l.slice(1).forEach((r) => { if (!r.man) rep(r, 'non', `donné à ${g.nom} (${eusT(k)})`, avant.get(r) > k ? "Donné à un collègue qui a eu moins d'échanges" : 'Un collègue avait demandé avant'); });
       refus();
     }

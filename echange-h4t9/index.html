@@ -49,22 +49,23 @@ textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line);bord
 .dt i b{font-weight:700}.dt i span{font-size:13px;overflow-wrap:anywhere}.dt i.y{background:var(--sun);color:#141a3a}.dt i.r{background:#c0281d;color:#fff}
 button.day:not(:disabled):hover .dt,.day.on .dt{outline:3px solid var(--sun);outline-offset:1px}
 .dt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--mut);writing-mode:vertical-rl}.nt{display:block;font-size:13px;line-height:1.2;padding-top:4px}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px 10px;align-items:end;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.lg b,.lg .sw{grid-column:1/-1;margin:0}.lg button{padding:0}
 #sa{margin:8px 0 0;font-size:13px;opacity:.85}@media(max-width:560px){.cal{--h:380px;gap:0 3px}.bk{flex-direction:column;gap:2px;font-size:13px;padding-top:4px}}
 </style></head><body>
-<header><div class="w"><div class="top"><h1 id="ti">Échanger avec Michaël</h1><button id="out" hidden>Sortir</button></div><p id="st" style="margin:0">Choisis un jour et propose tes heures.</p><p id="sa"></p></div></header>
+<header><div class="w"><div class="top"><h1 id="ti">Échanger avec Michaël</h1><button id="out" hidden>Sortir</button></div><p id="st" style="margin:0">Choisis jusqu'à 5 jours et propose tes heures.</p><p id="sa"></p></div></header>
 <main class="w">
 <p class="et" id="et" role="status">Lecture du planning…</p>
 <form id="log" hidden><h2>Ma page</h2><div class="g" style="grid-template-columns:1fr 1fr"><label style="grid-column:auto">E-mail<input id="em" type="email" autocomplete="username" required></label><label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label></div><p class="bad" id="le" role="alert"></p><button class="p">Se connecter</button></form>
 <div class="box" id="nb" hidden><label>Ton prénom et ton nom<input id="nom" maxlength="60" autocomplete="name"></label><p class="mut" style="margin:6px 0 0">Retenu sur cet appareil pour la prochaine fois.</p></div>
 <div id="pl"><div class="wk" id="wk"></div><div id="days"></div></div>
-<form id="f" hidden><h2 id="fT"></h2><div class="g" style="grid-template-columns:1fr 1fr"><label style="grid-column:auto">Tu commences à<input id="de" type="time" step="900" required></label><label>Tu finis à<input id="a" type="time" step="900" required></label></div>
-<label>Remarque (facultatif)<input id="rem" maxlength="200"></label><p class="sw" id="pv" aria-live="polite"></p><p class="bad" id="er" role="alert"></p><button class="p">Envoyer la demande</button></form>
+<form id="f" hidden><h2 id="fT"></h2><div id="fl"></div>
+<label>Remarque (facultatif)<input id="rem" maxlength="200"></label><p class="bad" id="er" role="alert" style="margin-top:10px"></p><button class="p" id="fb">Envoyer la demande</button></form>
 <section id="C"><div id="fin" hidden></div><h2>Mes demandes</h2><div id="mine"></div></section>
 <section id="M" hidden>
 <div class="box"><h3>Mon planning Calabrio</h3><p id="lk"></p><form id="lf" style="padding:0;margin:0;background:none"><label>Lien de partage du calendrier<input id="li" type="url" autocomplete="off" placeholder="https://…" required></label><p class="mut" style="margin-top:8px">Seul le lien est gardé, jamais montré à tes collègues. Ton horaire est relu à chaque visite.</p><p class="bad" id="lr" role="alert"></p><button class="p">Enregistrer le lien</button></form><div class="ac" id="la"><button id="lc">Changer le lien</button><button id="lo">Oublier le lien</button></div></div>
 <h2>À toi de choisir</h2><div id="in"></div>
 <h2>Le planning s'en occupe</h2><p class="mut" id="clt"></p><div id="att"></div><button id="now"></button>
-<h2>Mes disponibilités</h2><p class="mut">Libre : le planning accepte seul. Je choisis : il te demande. Bloqué : il refuse.</p><button id="all">Toute la semaine libre</button><div id="ed"></div>
+<h2>Mes disponibilités</h2><p class="mut">Libre : le planning accepte seul. Je choisis : il te demande, sauf jusqu'à 1 h d'écart (accepté). Bloqué : il refuse.</p><button id="all">Toute la semaine libre</button><div id="ed"></div>
 <div class="box"><h3>Ajouter un rendez-vous</h3><div class="g4"><label>Jour<select id="rj"></select></label><label>De<input id="rd" type="time" step="900"></label><label>À<input id="ra" type="time" step="900"></label><label>Note pour toi (facultatif)<input id="rn" maxlength="60"></label></div><p class="mut">Compte le trajet dans les heures. Tes collègues n'en voient rien. La note reste sur cet appareil.</p><p class="bad" id="re" role="alert"></p><button class="p" id="radd">Bloquer ces heures</button></div>
 <div class="box"><h3>Clôture des demandes</h3><div class="g4" style="grid-template-columns:1fr 1fr;margin:0"><label>La semaine d'avant, le<select id="cd"><option value="1">lundi</option><option value="2">mardi</option><option value="3">mercredi</option><option value="4">jeudi</option><option value="5">vendredi</option><option value="6">samedi</option><option value="7">dimanche</option></select></label><label>À<input id="ch" type="time" step="900"></label></div></div>
 <div class="box"><h3>Outil interne</h3><p class="mut">Affiché à tes collègues quand un échange est accepté, avec le jour et les heures à introduire.</p><label>Comment introduire la demande<textarea id="ct" rows="5" maxlength="1200" placeholder="1. Ouvre…"></textarea></label><label style="margin-top:10px">Lien vers la page de demande<input id="cu" type="url" maxlength="500" placeholder="https://…"></label><p class="bad" id="ce" role="alert" style="margin-top:8px"></p><button class="p" id="cs">Enregistrer</button></div>
@@ -79,7 +80,7 @@ const ls={g(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},s(k,
 const dt=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 const mn=t=>{const[h,m]=t.split(':');return h*60+ +m},fd=(s,o)=>dt(s).toLocaleDateString('fr-BE',o),long=s=>fd(s,{weekday:'long',day:'numeric',month:'long'}),court=s=>fd(s,{day:'numeric',month:'long'}),quand=c=>long(c.slice(0,10))+' à '+c.slice(11);
 let app=ls.g('ech_app');if(!app){app=([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));ls.s('ech_app',app)}
-let ses=ls.g('ech_session',null),notes=ls.g('ech_notes',{}),D=null,W=null,J=null,M=location.hash==='#michael',chg=false;
+let ses=ls.g('ech_session',null),notes=ls.g('ech_notes',{}),D=null,W=null,SEL=[],V={},M=location.hash==='#michael',chg=false;
 $('nom').value=ls.g('ech_nom','');
 async function post(url,b,jeton){const r=await fetch(SB+url,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json',...(jeton?{Authorization:'Bearer '+jeton}:{})},body:JSON.stringify(b)});let d;try{d=await r.json()}catch{}
  if(!r.ok){const e=new Error(d?.erreur||d?.msg||d?.error_description||'Erreur '+r.status);e.status=r.status;throw e}return d}
@@ -95,19 +96,19 @@ const charge=()=>{D=null;draw();if(!M)return faire('voir');if(ses)return faire('
 const jours=()=>D.jours.filter(x=>x.j>=W&&x.j<add(W,7));
 const tag=r=>r.s==='ok'?'<span class="tag t-ok">Accepté</span>':r.s==='non'?'<span class="tag t-non">Refusé</span>':'<span class="tag t-att">En attente</span>';
 function draw(){const log=M&&!ses;$('log').hidden=!log;$('out').hidden=!M||log;$('nb').hidden=$('pl').hidden=$('C').hidden=$('M').hidden=$('f').hidden=true;
- $('ti').textContent=M?'Mes échanges':'Échanger avec Michaël';$('st').textContent=M?'Le planning répond seul quand il le peut.':'Choisis un jour et propose tes heures.';$('mi').textContent=M?'Page des collègues':'Page de Michaël';$('mi').href=M?'#':'#michael';
+ $('ti').textContent=M?'Mes échanges':'Échanger avec Michaël';$('st').textContent=M?'Le planning répond seul quand il le peut.':"Choisis jusqu'à 5 jours et propose tes heures.";$('mi').textContent=M?'Page des collègues':'Page de Michaël';$('mi').href=M?'#':'#michael';
  $('et').hidden=log||!!D;$('et').textContent='Lecture du planning…';$('sa').textContent='';if(!D)return;
  W=D.semaines.some(s=>s.w===W)?W:D.semaines[1].w;const sw=D.semaines.find(s=>s.w===W);
  $('et').hidden=!D.err||(M&&!D.lien);$('et').textContent=M?`Calabrio : ${D.err}. Aucune réponse automatique en attendant.`:D.err==='lien'?"Michaël n'a pas encore ajouté son planning.":'Le planning de Michaël est injoignable pour le moment. Réessaie plus tard.';
- $('pl').hidden=M?!D.lien:!!D.err;$('C').hidden=M;$('nb').hidden=M||!!D.err;$('M').hidden=!M;$('f').hidden=M||!J||!!D.err;
+ $('pl').hidden=M?!D.lien:!!D.err;$('C').hidden=M;$('nb').hidden=M||!!D.err;$('M').hidden=!M;$('f').hidden=M||!SEL.length||!!D.err;
  $('wk').innerHTML=D.semaines.map((s,i)=>`<button data-w="${s.w}" aria-pressed="${s.w===W}">${i?i===1?'Semaine prochaine':'Du '+fd(s.w,{day:'numeric',month:'short'}):'Cette semaine'}</button>`).join('');
  const js=jours(),av=js.filter(x=>x.de),lo=Math.min(8,...av.map(x=>Math.floor(mn(x.de)/60))),hi=Math.max(20,...av.map(x=>Math.ceil(mn(x.a)/60))),pc=t=>(mn(t)-lo*60)/(hi-lo)/.6;
  $('days').className='cal';$('days').style.cssText=`--n:${js.length};--u:${hi-lo}`;
  $('days').innerHTML=`<div class="ax" aria-hidden="true">${Array.from({length:hi-lo+1},(_,i)=>i%2?'':`<span style="top:${i/(hi-lo)*100}%">${lo+i}h</span>`).join('')}</div>`+js.map(x=>{const T=M?'div':'button',pris=M?!!x.avec:x.etat==='pris',bl=!pris&&!!x.de&&(M?x.m==='bloque':x.etat==='non'&&x.j>=D.today);
-  const t=M?(x.avec?'échangé avec '+esc(x.avec):bl?'bloqué':x.m==='libre'?'libre':''):{pris:'déjà échangé',non:bl?'bloqué':"pas d'échange",ok:'choisir'}[x.etat]||'';
+  const t=M?(x.avec?'échangé avec '+esc(x.avec):bl?'bloqué':x.m==='libre'?'libre':''):{pris:'déjà échangé',non:bl?'bloqué':"pas d'échange",ok:SEL.includes(x.j)?'choisi':'choisir'}[x.etat]||'';
   const vide=M?(x.off?'Congé':'Pas dans Calabrio'):'Indisponible';
   const ck=M&&x.de&&!x.avec&&x.j>=D.today?`<label class="bk"><input type="checkbox" data-b="${x.j}" aria-label="Bloquer ${long(x.j)}" ${bl?'checked':''}>Bloquer</label>`:'';
-  return`<${T} class="day ${J===x.j&&!M?'on':''} ${bl?'bl':''}" ${M?'':`data-j="${x.j}" ${x.etat==='ok'?'':'disabled'}`}><span class="dh"><b>${fd(x.j,{weekday:'short'})}</b><span class="mut">${fd(x.j,{day:'numeric',month:'numeric'})}</span></span><span class="dt">${x.de?`<i class="${pris?'y':bl?'r':''}" style="top:${pc(x.de)}%;height:${pc(x.a)-pc(x.de)}%"><b>${x.de}</b><span>${t}</span><b>${x.a}</b></i>`:`<em>${vide}</em>`}</span>${x.conflit?'<span class="nt bad">conflit avec un rendez-vous</span>':''}${ck}</${T}>`}).join('');
+  return`<${T} class="day ${SEL.includes(x.j)&&!M?'on':''} ${bl?'bl':''}" ${M?'':`data-j="${x.j}" aria-pressed="${SEL.includes(x.j)}" ${x.etat==='ok'?'':'disabled'}`}><span class="dh"><b>${fd(x.j,{weekday:'short'})}</b><span class="mut">${fd(x.j,{day:'numeric',month:'numeric'})}</span></span><span class="dt">${x.de?`<i class="${pris?'y':bl?'r':''}" style="top:${pc(x.de)}%;height:${pc(x.a)-pc(x.de)}%"><b>${x.de}</b><span>${t}</span><b>${x.a}</b></i>`:`<em>${vide}</em>`}</span>${x.conflit?'<span class="nt bad">conflit avec un rendez-vous</span>':''}${ck}</${T}>`}).join('');
  $('sa').textContent=D.st?`${D.st.d} demandé${D.st.d>1?'s':''} · ${D.st.ok} accepté${D.st.ok>1?'s':''} · ${D.st.non} refusé${D.st.non>1?'s':''}`:'';
  M?dessM(sw):dessC();apercu()}
 const dc=j=>fd(j,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),acc=()=>D.miennes.filter(r=>r.s==='ok'&&r.j>=D.today).sort((x,y)=>x.j<y.j?-1:1);
@@ -129,15 +130,21 @@ function dessM(sw){const n=D.toi.length;$('ti').textContent=!D.lien?'Ajoute ton 
  $('done').innerHTML=D.faits.map(r=>`<div class="rq"><p><b>${esc(r.nom)}</b>, ${long(r.j)}, ${r.de} – ${r.a}<br><span class="mut">${r.auto?'Par le planning : '+esc(r.why):'Par toi'}</span></p><div class="ac">${tag(r)}${r.j>=D.today?`<button data-re="${esc(r.id)}">Reprendre la main</button>`:''}</div></div>`).join('')||'<p class="mut">Aucune réponse donnée.</p>';
  const ok=D.faits.filter(r=>r.s==='ok'&&r.j>=W&&r.j<add(W,7));$('cp').disabled=!ok.length;
  $('rc').textContent=ok.length?`Échanges d'horaire, semaine du ${fd(W,{day:'numeric',month:'long',year:'numeric'})}\n`+ok.map(r=>`- ${long(r.j)} : Michaël ${r.de} – ${r.a}, ${r.nom} ${r.b.de} – ${r.b.a}`).join('\n'):'Aucun échange accepté cette semaine-là.'}
-function apercu(){const x=D&&J&&D.jours.find(x=>x.j===J);if(!x||!x.de)return;$('fT').textContent=long(J);$('pv').textContent=$('de').value&&$('a').value?`Tu feras ${x.de} – ${x.a}, Michaël fera ${$('de').value} – ${$('a').value}.`:`Tu feras ${x.de} – ${x.a} à sa place.`}
-addEventListener('hashchange',()=>{M=location.hash==='#michael';J=null;chg=false;charge();scrollTo(0,0)});
+const phrase=j=>{const x=D.jours.find(x=>x.j===j),v=V[j];return`Tu feras ${x.de} – ${x.a}`+(v.de&&v.a?`, Michaël fera ${v.de} – ${v.a}.`:' à sa place.')};
+function apercu(){if(M||!D||D.err)return;SEL=SEL.filter(j=>D.jours.some(x=>x.j===j&&x.etat==='ok'));$('f').hidden=!SEL.length;const n=SEL.length;
+ $('fT').textContent=n>1?`${n} jours choisis`:'1 jour choisi';$('fb').textContent=n>1?`Envoyer les ${n} demandes`:'Envoyer la demande';
+ const k=SEL.join();if($('fl').dataset.k!==k){$('fl').dataset.k=k;$('fl').innerHTML=SEL.map(j=>`<div class="lg" data-l="${j}"><b>${long(j)}</b><label>Tu commences à<input type="time" step="900" data-h="de" value="${V[j].de}" required></label><label>Tu finis à<input type="time" step="900" data-h="a" value="${V[j].a}" required></label><button type="button" data-ot="${j}" aria-label="Retirer ${long(j)}">✕</button><p class="sw"></p></div>`).join('')}
+ document.querySelectorAll('#fl [data-l]').forEach(e=>e.querySelector('.sw').textContent=phrase(e.dataset.l))}
+const bascule=j=>{$('er').textContent='';if(SEL.includes(j))SEL=SEL.filter(x=>x!==j);else if(SEL.length>=5){$('er').textContent='5 jours au maximum par envoi.';return false}else{SEL=[...SEL,j].sort();V[j]??={de:'',a:''}}draw();return true};
+addEventListener('hashchange',()=>{M=location.hash==='#michael';SEL=[];chg=false;charge();scrollTo(0,0)});
 $('out').onclick=()=>{ses=null;ls.s('ech_session',null);location.hash=''};
 $('log').onsubmit=async e=>{e.preventDefault();$('le').textContent='';try{garde(await post('/auth/v1/token?grant_type=password',{email:$('em').value.trim().toLowerCase(),password:$('pw').value}));$('pw').value='';charge()}catch(x){$('le').textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message}};
-$('wk').onclick=e=>{const w=e.target.dataset.w;if(w){W=w;J=null;draw()}};
-$('days').onclick=e=>{const b=e.target.closest('[data-j]');if(b){J=b.dataset.j;$('er').textContent='';draw();$('f').scrollIntoView({block:'nearest'});$('de').focus({preventScroll:true})}};
+$('wk').onclick=e=>{const w=e.target.dataset.w;if(w){W=w;draw()}};
+$('days').onclick=e=>{const b=e.target.closest('[data-j]');if(b&&!b.disabled){bascule(b.dataset.j);if(SEL.length)$('f').scrollIntoView({block:'nearest'})}};
 $('days').onchange=async e=>{const j=e.target.dataset.b;if(j&&!await faire('mode',{j,m:e.target.checked?'bloque':''}))draw()};
-$('f').oninput=apercu;
-$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';$('nom').focus();return}if(await faire('demander',{j:J,nom:$('nom').value,de:$('de').value,a:$('a').value,rem:$('rem').value},'er')){J=null;$('de').value=$('a').value=$('rem').value='';draw();$('C').scrollIntoView({block:'nearest'})}};
+$('f').oninput=e=>{const l=e.target.closest('[data-l]');if(l){V[l.dataset.l][e.target.dataset.h]=e.target.value;apercu()}};
+$('f').onclick=e=>{const j=e.target.dataset.ot;if(j)bascule(j)};
+$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';$('nom').focus();return}if(await faire('demander',{nom:$('nom').value,demandes:SEL.map(j=>({j,...V[j]})),rem:$('rem').value},'er')){SEL=[];V={};$('rem').value='';draw();$('C').scrollIntoView({block:'nearest'})}};
 $('nom').oninput=()=>{ls.s('ech_nom',$('nom').value.trim())};
 $('C').onclick=async e=>{const{x,t}=e.target.dataset;if(x)faire('annuler',{id:x});if(t){let m='Copié';try{await navigator.clipboard.writeText(texte())}catch{m='Sélectionne le texte pour le copier'}e.target.textContent=m}};
 $('ct').oninput=$('cu').oninput=()=>{cm=true;$('cs').textContent='Enregistrer'};$('cs').onclick=async()=>{if(await faire('consigne',{txt:$('ct').value,url:$('cu').value},'ce')){cm=false;draw();$('cs').textContent='Enregistré'}};
@@ -148,6 +155,6 @@ $('radd').onclick=async()=>{const id=crypto.randomUUID?.()||String(Date.now()),n
 $('lf').onsubmit=async e=>{e.preventDefault();if(await faire('lien',{lien:$('li').value},'lr')){lienOuvert=false;$('li').value='';draw()}};
 $('lc').onclick=()=>{lienOuvert=true;draw();$('li').focus()};$('lo').onclick=()=>faire('oublier',{});
 $('cp').onclick=async()=>{let t='Copié';try{await navigator.clipboard.writeText($('rc').textContent)}catch{t='Sélectionne le texte pour le copier'}$('cp').textContent=t;setTimeout(()=>$('cp').textContent='Copier le récap',2000)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!J&&!lienOuvert)faire(M?'admin':'voir',{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!SEL.length&&!lienOuvert)faire(M?'admin':'voir',{})});
 charge();
 }</script></body></html>
