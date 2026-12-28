@@ -11,6 +11,7 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
   injoignable = aucune acceptation automatique.
 - Annulation : statut `ann` (`par` : c = collègue, jusqu'à la veille ; m = Michaël). Les autres demandes déjà refusées ne sont pas rouvertes.
 - Calendrier à abonner (`cal.js`) : `/functions/v1/echanges/<data.tk>.ics`, demandes en attente et échanges acceptés, jeton créé dans la page de Michaël.
+- Roue « Réglages » (section `#R`) : Calabrio, agenda, téléphone, mail, clôture, outil interne.
 - Mails (`mail.js`, Resend) : actifs seulement si le secret Supabase `RESEND_API_KEY` existe (expéditeur `MAIL_FROM`, défaut echanges@time2relax.app).
 - Cron `echanges-cloture` chaque heure (`supabase/echanges_cron.sql`).
 - La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
