@@ -85,6 +85,23 @@ export function moteur(db, cal, now, ext = []) {
       refus();
     }
   }
+  // Compare chaque échange à Calabrio : cv = {k : ok (encodé) | att (pas encore) | err (à vérifier), m : message, t : depuis quand}
+  function controler(ms) {
+    if (!cal) return;
+    for (const r of db.r) {
+      if (r.j < today) continue;
+      if (!(r.s === 'ok' || (r.s === 'ann' && r.ete))) { delete r.cv; delete r.ce; continue; }
+      const b = base(r.j), pareil = (x) => b?.de === x.de && b.a === x.a, // Dès la semaine d'avant, si rien n'a bougé depuis 24 h (le temps de l'introduire) ; sans délai la veille
+        tard = (t) => today >= add(lundi(r.j), -7) && (r.j <= add(today, 1) || (r.cv?.k === 'err' && r.cv.m === t) || (r.cv?.k === 'att' && ms - r.cv.t >= 86400000));
+      let k = 'att', m = '';
+      if (r.s === 'ann') { if (pareil(r) && !ech(r.j)) { const t = 'échange annulé, mais encore dans Calabrio'; if (tard(t)) { k = 'err'; m = t; } } else r.ete = 0; }
+      else if (pareil(r)) { k = 'ok'; r.ete = 1; }
+      else if (pareil(r.b)) { if (r.ete) { k = 'err'; m = 'Calabrio est revenu à ton horaire de départ'; } else if (tard('pas encore validé dans Calabrio')) { k = 'err'; m = 'pas encore validé dans Calabrio'; } }
+      else { k = 'err'; m = !b ? 'ce jour ne figure plus dans Calabrio' : b.off ? 'Calabrio indique un congé' : `Calabrio indique ${b.de} – ${b.a}`; }
+      if (r.cv?.k !== k || r.cv.m !== m) r.cv = {k, m, t: ms};
+      if (k !== 'err') delete r.ce;
+    }
+  }
   function repondre(id, x) {
     const r = db.r.find((r) => r.id === id); if (!r) throw new Error('demande introuvable');
     if (x === 're') {
@@ -98,5 +115,5 @@ export function moteur(db, cal, now, ext = []) {
   }
   const semaines = [0, 7, 14, 21, 28, 35].map((n) => add(lundi(today), n));
   const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
-  return {today, base, ech, eff, rdv, bloque, eus, eusT, avis, auto, repondre, attente, parJour, clot, close, semaines, jours};
+  return {today, base, ech, eff, rdv, bloque, eus, eusT, avis, auto, controler, repondre, attente, parJour, clot, close, semaines, jours};
 }

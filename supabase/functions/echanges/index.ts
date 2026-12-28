@@ -78,10 +78,10 @@ function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
   return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {}, st: stats(db), mailOn: !!CLE,
     jours: M.jours().map((j: string) => { const h = cal && M.eff(j), pris = !!M.ech(j);
       return {j, ...(h ? {de: h.de, a: h.a} : {}), etat: !h ? 'absent' : pris ? 'pris' : M.bloque(j) || j < M.today ? 'non' : 'ok'}; }),
-    miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || ''}))};
+    miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || '', val: r.s === 'ok' && r.cv?.k === 'ok'}))};
 }
 function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, ag: any) {
-  const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
+  const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, cv: r.cv, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue prioritaire attend ta réponse ce jour-là'})); }); }
   return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
@@ -167,7 +167,7 @@ Deno.serve(async (req: Request) => {
       const db = neuf(e.data), avant = JSON.stringify(e.data), M = moteur(db, cal, bxl(new Date()), A.l);
       if (ag !== undefined) { if (ag) db.ag = ag; else delete db.ag; }
       if (moi !== undefined) { if (moi) db.mail = moi; else delete db.mail; }
-      agir(q, db, M, cal); M.auto();
+      agir(q, db, M, cal); M.auto(); M.controler(Date.now());
       const lim = add(M.today, -365), vieux = add(M.today, -31);         // demandes gardées 12 mois, le reste 1 mois
       db.r = db.r.filter((r: any) => r.j >= lim); db.v = db.v.filter((v: any) => v.j >= vieux);
       for (const k of ['m', 'f']) for (const j in db[k]) if (j < vieux) delete db[k][j];

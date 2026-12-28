@@ -27,6 +27,12 @@ export function preparer(db, M, sur) {
     moi.forEach((r) => { r.nm = 1; });
     out.push({a: db.mail, sujet: `${moi.length} demande${moi.length > 1 ? 's' : ''} d'échange à trancher`, texte: ['Bonjour Michaël,', '', ...moi.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a} (${M.avis(r)[1]})`), '', PAGE + '#michael'].join('\n')});
   }
+  // Écart avec Calabrio : signalé une fois, s'il dure depuis près d'une heure (le temps d'un encodage en cours)
+  const err = db.mail ? db.r.filter((r) => r.cv?.k === 'err' && r.ce !== r.cv.m && r.j >= j && Date.now() - r.cv.t >= 50 * 60000) : [];
+  if (err.length && place()) {
+    err.forEach((r) => { r.ce = r.cv.m; });
+    out.push({a: db.mail, sujet: 'Échange à vérifier dans Calabrio', texte: ['Bonjour Michaël,', '', ...err.map((r) => `- ${long(r.j)}, avec ${r.nom} : ${r.cv.m}.\n  ${r.s === 'ann' ? `Tu devrais garder ${r.b.de} – ${r.b.a}` : `Horaire convenu : toi ${r.de} – ${r.a}, ${r.nom} ${r.b.de} – ${r.b.a}`}.`), '', PAGE + '#michael'].join('\n')});
+  }
   const ann = db.mail ? db.r.filter((r) => r.s === 'ann' && r.par === 'c' && !r.na && r.j >= j) : [];
   if (ann.length && place()) {
     ann.forEach((r) => { r.na = 1; });
