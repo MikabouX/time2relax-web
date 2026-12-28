@@ -6,6 +6,7 @@
 import ICAL from 'npm:ical.js@2.2.1';
 import { lireAgenda } from './agenda.js';
 import { adresse, envoyer, essai, preparer } from './mail.js';
+import { fichierCal } from './cal.js';
 import { add, bxl, cle, lireIcs, lundi, mn, moteur, neuf } from './moteur.js';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!, SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -83,7 +84,7 @@ function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, a
   const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue prioritaire attend ta réponse ce jour-là'})); }); }
-  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
     jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: e ? [] : M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
     rdv: [...db.v, ...(ag.l || []).map((v: any) => ({...v, ag: 1}))].filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s && r.j >= M.semaines[0]).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
@@ -117,6 +118,8 @@ function agir(q: any, db: any, M: any, cal: any) {
       return;
     }
     case 'annule': { const r = db.r.find((r: any) => r.id === q.id && r.s === 'ok'); if (r) Object.assign(r, {s: 'ann', par: 'm', auto: 0, why: '', pub: 'Annulé par Michaël'}); return; }
+    case 'cal': db.tk = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, ''); return;
+    case 'cal-': delete db.tk; return;
     case 'vu': { const r = db.r.find((r: any) => r.id === q.id); if (r) r.vu = 1; return; }
     case 'stop': { const m = db.r.find((r: any) => r.id === q.id)?.mail; if (m) db.r.forEach((r: any) => { if (r.mail === m) delete r.mail; }); return; }
     case 'repondre': if (!['ok', 'non', 're'].includes(q.rep) || db.r.some((r: any) => r.id === q.id && r.s === 'ann')) non('réponse inconnue'); try { M.repondre(q.id, q.rep); } catch (e: any) { non(e.message); } return;
@@ -136,6 +139,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', {headers: CORS});
   const dire = (o: any, status = 200) => new Response(JSON.stringify(o), {status, headers: CORS});
   try {
+    if (req.method === 'GET') {                                           // calendrier du téléphone : le jeton de l'adresse fait office de clé
+      const k = /\/([0-9a-f]{64})\.ics$/.exec(new URL(req.url).pathname)?.[1]; if (!k) non('POST seulement', 405);
+      const db = neuf((await lire()).data); if (db.tk !== k) non('calendrier introuvable', 404);
+      return new Response(fichierCal(db, add(bxl(new Date()).slice(0, 10), -31)), {headers: {'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store'}});
+    }
     if (req.method !== 'POST') non('POST seulement', 405);
     const txt = await req.text(); if (txt.length > 4000) non('demande trop longue', 413);
     let q: any; try { q = JSON.parse(txt); } catch { non('demande illisible'); }
