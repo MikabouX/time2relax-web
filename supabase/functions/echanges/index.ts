@@ -47,8 +47,9 @@ async function admin(req: Request) {
 const H = /^([01]\d|2[0-3]):[0-5]\d$/, D = /^\d{4}-\d{2}-\d{2}$/;
 const heures = (q: any) => { if (!H.test(q.de) || !H.test(q.a)) non('Indique le début et la fin.'); if (mn(q.a) <= mn(q.de)) non("L'heure de fin doit suivre l'heure de début."); };
 
+const stats = (db: any) => ({d: db.r.length, ok: db.r.filter((r: any) => r.s === 'ok').length, non: db.r.filter((r: any) => r.s === 'non').length});
 function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
-  return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {},
+  return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {}, st: stats(db),
     jours: M.jours().map((j: string) => { const h = cal && M.eff(j), pris = !!M.ech(j);
       return {j, ...(h ? {de: h.de, a: h.a} : {}), etat: !h ? 'absent' : pris ? 'pris' : db.m[j] === 'bloque' || j < M.today ? 'non' : 'ok'}; }),
     miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || ''}))};
@@ -57,7 +58,7 @@ function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string) {
   const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue prioritaire attend ta réponse ce jour-là'})); }); }
-  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, cl: db.cl, cons: db.cons || {}, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, cl: db.cl, cons: db.cons || {}, st: stats(db), semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
     jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', avec: e?.nom || '', conflit: !!e && (!!M.rdv(e) || db.m[j] === 'bloque')}; }),
     rdv: db.v.filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s && r.j >= M.semaines[0]).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
