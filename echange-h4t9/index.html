@@ -61,7 +61,7 @@ button.day:not(:disabled):hover .dt,.day.on .dt{outline:3px solid var(--sun);out
 <div class="box" id="nb" hidden><label>Ton prénom et ton nom<input id="nom" maxlength="60" autocomplete="name"></label><p class="mut" style="margin:6px 0 0">Retenu sur cet appareil pour la prochaine fois.</p><div id="mb" hidden style="margin-top:12px"><label>Ton e-mail pour recevoir la réponse (facultatif)<input id="mail" type="email" maxlength="120" autocomplete="email"></label><p class="mut" style="margin:6px 0 0">Sert seulement à t'envoyer la réponse. Effacé du serveur après la date de l'échange.</p></div></div>
 <div id="pl"><div class="wk" id="wk"></div><div id="days"></div></div>
 <form id="f" hidden><h2 id="fT"></h2><div id="fl"></div>
-<label>Remarque (facultatif)<input id="rem" maxlength="200"></label><p class="bad" id="er" role="alert" style="margin-top:10px"></p><button class="p" id="fb">Envoyer la demande</button></form>
+<p class="bad" id="er" role="alert" style="margin-top:10px"></p><button class="p" id="fb">Envoyer la demande</button></form>
 <section id="C"><div id="fin" hidden></div><h2>Mes demandes</h2><div id="mine"></div></section>
 <section id="M" hidden>
 <div id="av"></div>
@@ -162,7 +162,7 @@ $('days').onclick=e=>{const b=e.target.closest('[data-j]');if(b&&!b.disabled){ba
 $('days').onchange=async e=>{const j=e.target.dataset.b;if(j&&!await faire('mode',{j,m:e.target.checked?'bloque':''}))draw()};
 $('f').oninput=e=>{const l=e.target.closest('[data-l]');if(l){V[l.dataset.l][e.target.dataset.h]=e.target.value;apercu()}};
 $('f').onclick=e=>{const j=e.target.dataset.ot;if(j)bascule(j)};
-$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';$('nom').focus();return}if(await faire('demander',{nom:$('nom').value,demandes:SEL.map(j=>({j,...V[j]})),rem:$('rem').value,mail:D.mailOn?$('mail').value.trim():''},'er')){SEL=[];V={};$('rem').value='';draw();$('C').scrollIntoView({block:'nearest'})}};
+$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';$('nom').focus();return}if(await faire('demander',{nom:$('nom').value,demandes:SEL.map(j=>({j,...V[j]})),mail:D.mailOn?$('mail').value.trim():''},'er')){SEL=[];V={};draw();$('C').scrollIntoView({block:'nearest'})}};
 $('mail').oninput=()=>ls.s('ech_mail',$('mail').value.trim());
 $('nom').oninput=()=>{ls.s('ech_nom',$('nom').value.trim())};
 $('C').onclick=async e=>{const{x,xa,t}=e.target.dataset;if(x)faire('annuler',{id:x});if(xa&&confirm("Annuler cet échange ? Michaël et toi gardez vos heures de départ. Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi."))faire('annuler',{id:xa});if(t){let m='Copié';try{await navigator.clipboard.writeText(texte())}catch{m='Sélectionne le texte pour le copier'}e.target.textContent=m}};
