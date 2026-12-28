@@ -10,21 +10,27 @@ export const essai = (a) => ({a, sujet: "Échanges d'horaire : c'est activé", t
 // Prépare les mails à envoyer et marque les demandes, pour ne jamais écrire deux fois la même chose
 export function preparer(db, M, sur) {
   const out = [], j = M.today, place = () => { if (db.mj?.j !== j) db.mj = {j, n: 0}; return db.mj.n < MAX_JOUR && !!++db.mj.n; };
-  const g = Map.groupBy(db.r.filter((r) => r.mail && r.s && r.n !== r.s && r.j >= j), (r) => r.mail);
+  const g = Map.groupBy(db.r.filter((r) => r.mail && r.s && r.n !== r.s && r.par !== 'c' && r.j >= j), (r) => r.mail);
   for (const [a, l] of g) {
     if (!place()) break;
     l.sort((x, y) => (x.j < y.j ? -1 : 1)).forEach((r) => { r.n = r.s; });
-    const ok = l.filter((r) => r.s === 'ok'), ko = l.filter((r) => r.s === 'non'), t = ['Bonjour,', ''];
+    const ok = l.filter((r) => r.s === 'ok'), ko = l.filter((r) => r.s === 'non'), an = l.filter((r) => r.s === 'ann'), t = ['Bonjour,', ''];
     if (ok.length) t.push('ACCEPTÉ', ...ok.map((r) => `- ${long(r.j)} : tu fais ${r.b.de} – ${r.b.a}, Michaël fait ${r.de} – ${r.a}`), '');
+    if (an.length) t.push('ANNULÉ PAR MICHAËL', ...an.map((r) => `- ${long(r.j)} : chacun garde ses heures de départ`), "Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi.", '');
     if (ko.length) t.push('REFUSÉ', ...ko.map((r) => `- ${long(r.j)}${r.pub ? ' : ' + r.pub : ''}`), '');
     if (ok.length && (db.cons?.url || db.cons?.txt)) t.push("À introduire maintenant dans l'outil interne :", ...(db.cons.url ? [db.cons.url] : []), ...(db.cons.txt ? [db.cons.txt] : []), '');
     t.push('Le détail : ' + PAGE, '', 'Michaël Bardiaux', '', 'Ne plus recevoir ces mails : ' + PAGE + '#stop-' + l[0].id);
-    out.push({a, sujet: "Échange d'horaire : " + (ok.length && ko.length ? 'tes réponses' : ok.length ? 'accepté' : 'refusé'), texte: t.join('\n')});
+    out.push({a, sujet: "Échange d'horaire : " + ([ok, ko, an].filter((x) => x.length).length > 1 ? 'tes réponses' : ok.length ? 'accepté' : an.length ? 'annulé' : 'refusé'), texte: t.join('\n')});
   }
   const moi = db.mail && sur ? db.r.filter((r) => !r.s && !r.nm && r.j >= j && M.avis(r)[0] === 'toi') : [];
   if (moi.length && place()) {
     moi.forEach((r) => { r.nm = 1; });
     out.push({a: db.mail, sujet: `${moi.length} demande${moi.length > 1 ? 's' : ''} d'échange à trancher`, texte: ['Bonjour Michaël,', '', ...moi.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a} (${M.avis(r)[1]})`), '', PAGE + '#michael'].join('\n')});
+  }
+  const ann = db.mail ? db.r.filter((r) => r.s === 'ann' && r.par === 'c' && !r.na && r.j >= j) : [];
+  if (ann.length && place()) {
+    ann.forEach((r) => { r.na = 1; });
+    out.push({a: db.mail, sujet: "Échange annulé par ton collègue", texte: ['Bonjour Michaël,', '', ...ann.map((r) => `- ${r.nom}, ${long(r.j)} : tu gardes ${r.b.de} – ${r.b.a}`), '', "S'il est déjà dans l'outil interne, vérifie qu'il y est annulé aussi.", '', PAGE + '#michael'].join('\n')});
   }
   return out;
 }

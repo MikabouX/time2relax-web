@@ -9,6 +9,7 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Le lien Calabrio est gardé en base et jamais renvoyé à une page ; l'horaire est relu à chaque visite (mémoire 1 min), jamais enregistré.
 - Agenda personnel facultatif (`data.ag`, lien iCal secret Google/iCloud/Outlook) : lu par `agenda.js`, jamais montré aux collègues ;
   injoignable = aucune acceptation automatique.
+- Annulation : statut `ann` (`par` : c = collègue, jusqu'à la veille ; m = Michaël). Les autres demandes déjà refusées ne sont pas rouvertes.
 - Mails (`mail.js`, Resend) : actifs seulement si le secret Supabase `RESEND_API_KEY` existe (expéditeur `MAIL_FROM`, défaut echanges@time2relax.app).
 - Cron `echanges-cloture` chaque heure (`supabase/echanges_cron.sql`).
 - La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
