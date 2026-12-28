@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Échange d'horaire</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10142a);--ink:light-dark(#141a3a,#eef0ff);--mut:light-dark(#555c7d,#a9b0d4);--line:light-dark(#d9ddef,#30375c);--soft:light-dark(#eef1ff,#1a2040);--blue:light-dark(#2b50e0,#6d8bff);--on:light-dark(#fff,#0c1130);--field:light-dark(#2b50e0,#1d35a0);--sun:#ffd23f;--bad:light-dark(#b3261e,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.w{max-width:860px;margin:auto;padding:0 16px}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;margin:32px 0 10px}p{margin:0 0 10px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button.p{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:650}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input{font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+label{display:block;font-size:14px;color:var(--mut)}.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--field);color:#fff;padding:18px 0 22px}
+.tabs{display:flex;gap:6px;margin-bottom:22px}.tabs button{background:none;border-color:#ffffff66;color:#fff}.tabs [aria-pressed=true]{background:#fff;color:#1b2f94;font-weight:650}
+.wk{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}.wk [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.day{display:grid;grid-template-columns:104px minmax(0,1fr) 116px;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;background:none}
+button.day:hover,.day.on{background:var(--soft)}.day:disabled{cursor:default;opacity:.55}
+.day b{display:block}.tr{position:relative;height:30px;border-radius:7px;background:var(--soft)}.day.on .tr{background:var(--bg)}
+.tr i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--blue)}.tr i.y{background:var(--sun)}
+.hr{font-weight:650;font-variant-numeric:tabular-nums}.hr small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+@media(max-width:560px){.day{grid-template-columns:minmax(0,1fr) auto}.day .tr{grid-row:2;grid-column:1/-1;height:16px}.hr{text-align:right}}
+form{background:var(--soft);border-radius:14px;padding:18px;margin:18px 0}form h2{margin-top:0}
+.g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:10px}@media(max-width:560px){.g{grid-template-columns:1fr 1fr}.g label:first-child{grid-column:1/-1}}
+.sw{margin:12px 0;font-weight:600}
+.rq{border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.rq p{margin:0}.ac{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:560px){.rq{grid-template-columns:1fr}}
+.tag{font-size:14px;font-weight:650;border-radius:8px;padding:4px 10px;background:var(--soft)}.tag.ok{background:var(--sun);color:#141a3a}
+.ed{display:grid;grid-template-columns:100px 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ed .ck{grid-column:2/-1;display:flex;gap:18px;flex-wrap:wrap}.ck label{display:flex;gap:7px;align-items:center;min-height:32px}.ck input{width:20px;min-height:20px;accent-color:var(--blue)}
+pre{white-space:pre-wrap;font:inherit;background:var(--soft);border-radius:12px;padding:14px;margin:0 0 10px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0 40px}summary{cursor:pointer;min-height:44px;font-size:18px;font-weight:650;padding:8px 0}
+.md{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1}.md button{padding:6px 12px;font-size:15px}.md [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:650}
+.rv{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.rv button{min-height:36px;padding:4px 10px}
+.box{background:var(--soft);border-radius:14px;padding:16px;margin:14px 0}.box h3{margin:0 0 10px;font-size:18px}
+.g4{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr;gap:10px;margin-bottom:10px}@media(max-width:560px){.g4{grid-template-columns:1fr 1fr}.g4 label:first-child,.g4 label:last-child{grid-column:1/-1}}
+select{font:inherit;color:inherit;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}.top button{background:none;border-color:#ffffff66;color:#fff}
+.et{background:var(--soft);border-radius:12px;padding:12px 14px;margin:16px 0 0}.ok2{color:var(--ink)}[aria-busy=true]{opacity:.6}
+.day{grid-template-columns:104px minmax(0,1fr) 128px}@media(max-width:560px){.day{grid-template-columns:minmax(0,1fr) auto}}
+.ed{grid-template-columns:130px 1fr}.ed .md,.ed .rv{grid-column:2}@media(max-width:560px){.ed{grid-template-columns:1fr}.ed .md,.ed .rv{grid-column:1}}a{color:inherit}
+</style></head><body>
+<header><div class="w"><div class="top"><h1 id="ti">Échanger avec Michaël</h1><button id="out" hidden>Sortir</button></div><p id="st" style="margin:0">Choisis un jour et propose tes heures.</p></div></header>
+<main class="w">
+<p class="et" id="et" role="status">Lecture du planning…</p>
+<form id="log" hidden><h2>Ma page</h2><div class="g" style="grid-template-columns:1fr 1fr"><label style="grid-column:auto">E-mail<input id="em" type="email" autocomplete="username" required></label><label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label></div><p class="bad" id="le" role="alert"></p><button class="p">Se connecter</button></form>
+<div id="pl"><div class="wk" id="wk"></div><div id="days"></div></div>
+<form id="f" hidden><h2 id="fT"></h2><div class="g"><label>Ton prénom et ton nom<input id="nom" maxlength="60" autocomplete="name" required></label><label>Tu commences à<input id="de" type="time" step="900" required></label><label>Tu finis à<input id="a" type="time" step="900" required></label></div>
+<label>Remarque (facultatif)<input id="rem" maxlength="200"></label><p class="sw" id="pv" aria-live="polite"></p><p class="bad" id="er" role="alert"></p><button class="p">Envoyer la demande</button></form>
+<section id="C"><h2>Mes demandes</h2><div id="mine"></div></section>
+<section id="M" hidden>
+<div class="box"><h3>Mon planning Calabrio</h3><p id="lk"></p><form id="lf" style="padding:0;margin:0;background:none"><label>Lien de partage du calendrier<input id="li" type="url" autocomplete="off" placeholder="https://…" required></label><p class="mut" style="margin-top:8px">Seul le lien est gardé, jamais montré à tes collègues. Ton horaire est relu à chaque visite.</p><p class="bad" id="lr" role="alert"></p><button class="p">Enregistrer le lien</button></form><div class="ac" id="la"><button id="lc">Changer le lien</button><button id="lo">Oublier le lien</button></div></div>
+<h2>À toi de choisir</h2><div id="in"></div>
+<h2>Le planning s'en occupe</h2><p class="mut" id="clt"></p><div id="att"></div><button id="now"></button>
+<h2>Mes disponibilités</h2><p class="mut">Libre : le planning accepte seul. Je choisis : il te demande. Bloqué : il refuse.</p><button id="all">Toute la semaine libre</button><div id="ed"></div>
+<div class="box"><h3>Ajouter un rendez-vous</h3><div class="g4"><label>Jour<select id="rj"></select></label><label>De<input id="rd" type="time" step="900"></label><label>À<input id="ra" type="time" step="900"></label><label>Note pour toi (facultatif)<input id="rn" maxlength="60"></label></div><p class="mut">Compte le trajet dans les heures. Tes collègues n'en voient rien. La note reste sur cet appareil.</p><p class="bad" id="re" role="alert"></p><button class="p" id="radd">Bloquer ces heures</button></div>
+<div class="box"><h3>Clôture des demandes</h3><div class="g4" style="grid-template-columns:1fr 1fr;margin:0"><label>La semaine d'avant, le<select id="cd"><option value="1">lundi</option><option value="2">mardi</option><option value="3">mercredi</option><option value="4">jeudi</option><option value="5">vendredi</option><option value="6">samedi</option><option value="7">dimanche</option></select></label><label>À<input id="ch" type="time" step="900"></label></div></div>
+<h2>Déjà répondu</h2><div id="done"></div>
+<h2>Récap de la semaine</h2><pre id="rc"></pre><button id="cp">Copier le récap</button></section>
+<footer class="mut"><p>Ton nom et tes demandes sont gardés 12 mois, puis effacés (serveur Supabase, en Irlande). Seul Michaël les voit. Pour les faire supprimer : Michaël Bardiaux, mb.technogeek@atomicmail.io. <a href="../confidentialite/">Confidentialité</a> · <a href="#michael" id="mi">Page de Michaël</a></p></footer>
+</main>
+<script>{
+const SB='https://gxftbzbvbveocwpdavtt.supabase.co',PK='sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={g(k,d){try{return JSON.parse(localStorage[k])??d}catch{return d}},s(k,v){try{localStorage[k]=JSON.stringify(v)}catch{}}};
+const dt=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const mn=t=>{const[h,m]=t.split(':');return h*60+ +m},fd=(s,o)=>dt(s).toLocaleDateString('fr-BE',o),long=s=>fd(s,{weekday:'long',day:'numeric',month:'long'}),court=s=>fd(s,{day:'numeric',month:'long'}),quand=c=>long(c.slice(0,10))+' à '+c.slice(11);
+let app=ls.g('ech_app');if(!app){app=([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));ls.s('ech_app',app)}
+let ses=ls.g('ech_session',null),notes=ls.g('ech_notes',{}),D=null,W=null,J=null,M=location.hash==='#michael',chg=false;
+$('nom').value=ls.g('ech_nom','');
+async function post(url,b,jeton){const r=await fetch(SB+url,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json',...(jeton?{Authorization:'Bearer '+jeton}:{})},body:JSON.stringify(b)});let d;try{d=await r.json()}catch{}
+ if(!r.ok){const e=new Error(d?.erreur||d?.msg||d?.error_description||'Erreur '+r.status);e.status=r.status;throw e}return d}
+const FN='/functions/v1/echanges',garde=d=>{ses={a:d.access_token,r:d.refresh_token};ls.s('ech_session',ses)};
+async function api(action,x={}){const b={action,...x};if(!M)return post(FN,{...b,app});
+ try{return await post(FN,b,ses?.a)}catch(e){if(e.status!==401||!ses?.r)throw e;try{garde(await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.r}))}catch{throw e}return post(FN,b,ses.a)}}
+// Envoie une action, puis redessine avec la réponse ; l'erreur va dans l'élément donné
+async function faire(action,x,err='et'){if(chg)return false;chg=true;document.querySelector('main').setAttribute('aria-busy','true');if(err!=='et')$(err).textContent='';
+ const m=M;try{const d=await api(action,x);if(m!==M)return false;D=d;draw();return true}
+ catch(e){if(m!==M)return false;if(M&&(e.status===401||e.status===403)){ses=null;ls.s('ech_session',null);D=null;draw();$('le').textContent=e.status===403?e.message:''}else{const t=e.message==='Failed to fetch'?'Pas de connexion. Réessaie.':e.message;$(err).textContent=t;$(err).hidden=false}return false}
+ finally{chg=false;document.querySelector('main').removeAttribute('aria-busy')}}
+const charge=()=>{D=null;draw();if(!M)return faire('voir');if(ses)return faire('admin')};
+const jours=()=>D.jours.filter(x=>x.j>=W&&x.j<add(W,7));
+const bar=(h,c)=>{const l=Math.max(0,(mn(h.de)-360)/9),r=Math.min(100,(mn(h.a)-360)/9);return`<i class="${c}" style="left:${l}%;width:${Math.max(0,r-l)}%"></i>`};
+const tag=r=>r.s==='ok'?'<span class="tag ok">Accepté</span>':r.s==='non'?'<span class="tag">Refusé</span>':'<span class="tag">En attente</span>';
+function draw(){const log=M&&!ses;$('log').hidden=!log;$('out').hidden=!M||log;$('pl').hidden=$('C').hidden=$('M').hidden=$('f').hidden=true;
+ $('ti').textContent=M?'Mes échanges':'Échanger avec Michaël';$('st').textContent=M?'Le planning répond seul quand il le peut.':'Choisis un jour et propose tes heures.';$('mi').textContent=M?'Page des collègues':'Page de Michaël';$('mi').href=M?'#':'#michael';
+ $('et').hidden=log||!!D;$('et').textContent='Lecture du planning…';if(!D)return;
+ W=D.semaines.some(s=>s.w===W)?W:D.semaines[1].w;const sw=D.semaines.find(s=>s.w===W);
+ $('et').hidden=!D.err||(M&&!D.lien);$('et').textContent=M?`Calabrio : ${D.err}. Aucune réponse automatique en attendant.`:D.err==='lien'?"Michaël n'a pas encore ajouté son planning.":'Le planning de Michaël est injoignable pour le moment. Réessaie plus tard.';
+ $('pl').hidden=M?!D.lien:!!D.err;$('C').hidden=M;$('M').hidden=!M;$('f').hidden=M||!J||!!D.err;
+ $('wk').innerHTML=D.semaines.map((s,i)=>`<button data-w="${s.w}" aria-pressed="${s.w===W}">${i?i===1?'Semaine prochaine':'Du '+fd(s.w,{day:'numeric',month:'short'}):'Cette semaine'}</button>`).join('');
+ $('days').innerHTML=jours().map(x=>{const T=M?'div':'button',pris=M?!!x.avec:x.etat==='pris';
+  const t=M?(x.avec?'échangé avec '+esc(x.avec)+(x.conflit?' <span class="bad">conflit avec un rendez-vous</span>':''):x.off?'':!x.de?'pas dans Calabrio':x.m==='bloque'?'bloqué':x.m==='libre'?'libre':''):{absent:'',pris:'déjà échangé',non:"pas d'échange",ok:'choisir'}[x.etat];
+  return`<${T} class="day ${J===x.j&&!M?'on':''}" ${M?'':`data-j="${x.j}" ${x.etat==='ok'?'':'disabled'}`}><span><b>${fd(x.j,{weekday:'long'})}</b><span class="mut">${court(x.j)}</span></span><span class="tr">${x.de?bar(x,pris?'y':''):''}</span><span class="hr">${x.de?x.de+' – '+x.a:M&&x.off?'Congé':M?'—':'Indisponible'}<small>${t}</small></span></${T}>`}).join('');
+ M?dessM(sw):dessC();apercu()}
+function dessC(){$('mine').innerHTML=D.miennes.map(r=>{const s=D.semaines.find(s=>r.j>=s.w&&r.j<add(s.w,7));return`<div class="rq"><p><b>${long(r.j)}</b><br>Tu fais ${r.b.de} – ${r.b.a}, Michaël fait ${r.de} – ${r.a}<br><span class="mut">${r.s?esc(r.pub):!s||s.close?'Michaël va te répondre':'Réponse à partir du '+quand(s.clot)}</span></p><div class="ac">${tag(r)}${r.s?'':`<button data-x="${esc(r.id)}">Annuler</button>`}</div></div>`}).join('')||"<p class='mut'>Aucune demande pour l'instant.</p>"}
+const MD=[['libre','Libre'],['','Je choisis'],['bloque','Bloqué']];let lienOuvert=false;
+function dessM(sw){const n=D.toi.length;$('ti').textContent=!D.lien?'Ajoute ton planning':n?`${n} demande${n>1?'s':''} à trancher`:'Rien à trancher';
+ $('lk').hidden=!D.lien;$('lk').textContent=D.err?`Lien enregistré (${D.lien}), mais ${D.err}.`:`Lien enregistré (${D.lien}). Lu à ${new Date(D.maj).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})}.`;
+ $('lf').hidden=!!D.lien&&!lienOuvert;$('la').hidden=!D.lien||lienOuvert;if(!D.lien&&!$('li').value)$('li').value=(()=>{try{return localStorage['cal-lien']||''}catch{return''}})();
+ const li=(r,d)=>`<div class="rq"><div><p><b>${esc(r.nom)}</b>, ${long(r.j)}</p><p>Tu ferais <b>${r.de} – ${r.a}</b> au lieu de ${r.b.de} – ${r.b.a}</p>${r.rem?`<p>« ${esc(r.rem)} »</p>`:''}<p class="mut">${esc(r.eus)}</p>${r.pourquoi?`<p class="mut">Pourquoi toi : ${esc(r.pourquoi)}</p>`:''}</div>${d}</div>`;
+ $('in').innerHTML=D.toi.map(r=>li(r,`<div class="ac"><button class="p" data-ok="${esc(r.id)}" ${r.pris?'disabled style="opacity:.45"':''}>Accepter</button><button data-non="${esc(r.id)}">Refuser</button></div>`)).join('')||'<p class="mut">Rien pour toi.</p>';
+ $('att').innerHTML=D.seul.map(r=>li(r,`<span class="tag ${r.prio?'ok':''}">${r.prio?'Prioritaire':'Ensuite'}</span>`)).join('')||'<p class="mut">Aucune demande en attente.</p>';
+ $('clt').textContent=sw.close?'Demandes clôturées pour cette semaine-là : le planning répond aussitôt.':`Réponse le ${quand(sw.clot)}, pour laisser à chacun le temps de demander.`;
+ $('now').hidden=sw.close;$('now').textContent=`Clôturer maintenant la semaine du ${court(W)}`;
+ $('ed').innerHTML=jours().map(x=>`<div class="ed" data-d="${x.j}"><b>${long(x.j)}</b><div class="md" role="group" aria-label="Échanges ${long(x.j)}">${MD.map(([k,t])=>`<button data-m="${k}" aria-pressed="${x.m===k}">${t}</button>`).join('')}</div>${D.rdv.filter(v=>v.j===x.j).map(v=>`<div class="rv"><span><b>${v.de} – ${v.a}</b> ${esc(notes[v.id]||'Rendez-vous')}</span><button data-v="${esc(v.id)}">Retirer</button></div>`).join('')}</div>`).join('');
+ const k=$('rj').value;$('rj').innerHTML=[0,1,2,3,4,5,6].map(i=>add(W,i)).map(j=>`<option value="${j}">${long(j)}</option>`).join('');if(k>=W&&k<add(W,7))$('rj').value=k;$('cd').value=D.cl.d;$('ch').value=D.cl.t;
+ $('done').innerHTML=D.faits.map(r=>`<div class="rq"><p><b>${esc(r.nom)}</b>, ${long(r.j)}, ${r.de} – ${r.a}<br><span class="mut">${r.auto?'Par le planning : '+esc(r.why):'Par toi'}</span></p><div class="ac">${tag(r)}${r.j>=D.today?`<button data-re="${esc(r.id)}">Reprendre la main</button>`:''}</div></div>`).join('')||'<p class="mut">Aucune réponse donnée.</p>';
+ const ok=D.faits.filter(r=>r.s==='ok'&&r.j>=W&&r.j<add(W,7));$('cp').disabled=!ok.length;
+ $('rc').textContent=ok.length?`Échanges d'horaire, semaine du ${fd(W,{day:'numeric',month:'long',year:'numeric'})}\n`+ok.map(r=>`- ${long(r.j)} : Michaël ${r.de} – ${r.a}, ${r.nom} ${r.b.de} – ${r.b.a}`).join('\n'):'Aucun échange accepté cette semaine-là.'}
+function apercu(){const x=D&&J&&D.jours.find(x=>x.j===J);if(!x||!x.de)return;$('fT').textContent=long(J);$('pv').textContent=$('de').value&&$('a').value?`Tu feras ${x.de} – ${x.a}, Michaël fera ${$('de').value} – ${$('a').value}.`:`Tu feras ${x.de} – ${x.a} à sa place.`}
+addEventListener('hashchange',()=>{M=location.hash==='#michael';J=null;chg=false;charge();scrollTo(0,0)});
+$('out').onclick=()=>{ses=null;ls.s('ech_session',null);location.hash=''};
+$('log').onsubmit=async e=>{e.preventDefault();$('le').textContent='';try{garde(await post('/auth/v1/token?grant_type=password',{email:$('em').value.trim().toLowerCase(),password:$('pw').value}));$('pw').value='';charge()}catch(x){$('le').textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message}};
+$('wk').onclick=e=>{const w=e.target.dataset.w;if(w){W=w;J=null;draw()}};
+$('days').onclick=e=>{const b=e.target.closest('[data-j]');if(b){J=b.dataset.j;$('er').textContent='';draw();$('f').scrollIntoView({block:'nearest'});$($('nom').value?'de':'nom').focus({preventScroll:true})}};
+$('f').oninput=apercu;
+$('f').onsubmit=async e=>{e.preventDefault();ls.s('ech_nom',$('nom').value.trim());if(await faire('demander',{j:J,nom:$('nom').value,de:$('de').value,a:$('a').value,rem:$('rem').value},'er')){J=null;$('de').value=$('a').value=$('rem').value='';draw();$('C').scrollIntoView({block:'nearest'})}};
+$('mine').onclick=e=>{const x=e.target.dataset.x;if(x)faire('annuler',{id:x})};
+$('M').addEventListener('click',e=>{const d=e.target.dataset,id=d.ok||d.non||d.re;if(id)faire('repondre',{id,rep:d.ok?'ok':d.non?'non':'re'});else if(d.m!==undefined)faire('mode',{j:e.target.closest('[data-d]').dataset.d,m:d.m});else if(d.v){delete notes[d.v];ls.s('ech_notes',notes);faire('rdv-',{id:d.v})}});
+$('all').onclick=()=>faire('semaine',{w:W});$('now').onclick=()=>faire('clore',{w:W});
+$('cd').onchange=$('ch').onchange=()=>{if($('ch').value)faire('cloture',{d:+$('cd').value,t:$('ch').value})};
+$('radd').onclick=async()=>{const id=crypto.randomUUID?.()||String(Date.now()),n=$('rn').value.trim();if(n){notes[id]=n;ls.s('ech_notes',notes)}if(await faire('rdv',{id,j:$('rj').value,de:$('rd').value,a:$('ra').value},'re'))$('rd').value=$('ra').value=$('rn').value=''};
+$('lf').onsubmit=async e=>{e.preventDefault();if(await faire('lien',{lien:$('li').value},'lr')){lienOuvert=false;$('li').value='';draw()}};
+$('lc').onclick=()=>{lienOuvert=true;draw();$('li').focus()};$('lo').onclick=()=>faire('oublier',{});
+$('cp').onclick=async()=>{let t='Copié';try{await navigator.clipboard.writeText($('rc').textContent)}catch{t='Sélectionne le texte pour le copier'}$('cp').textContent=t;setTimeout(()=>$('cp').textContent='Copier le récap',2000)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!J&&!lienOuvert)faire(M?'admin':'voir',{})});
+charge();
+}</script></body></html>

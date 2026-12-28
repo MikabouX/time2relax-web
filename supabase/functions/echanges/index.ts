@@ -1,0 +1,122 @@
+// Échange d'horaire (time2relax.app/echange-h4t9/). Table privée : ech_etat (supabase/echanges.sql).
+// - Le lien Calabrio est gardé en base et n'est JAMAIS renvoyé à une page. Le calendrier est relu à chaque visite (mémoire : 1 min), jamais enregistré.
+// - Un collègue reçoit seulement : début et fin de chaque jour, jours disponibles, et ses propres demandes.
+// - Actions de Michaël : compte Supabase présent dans t2r_admins.
+import { add, bxl, cle, lireIcs, lundi, mn, moteur, neuf } from './moteur.js';
+
+const URL_SB = Deno.env.get('SUPABASE_URL')!, SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const CORS = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8'};
+const OK_HOST = /(^|\.)(teleopticloud\.com|teleopti\.com|calabriocloud\.com|calabrio\.com|calabrio\.net|calabriowfm\.com)$/i;
+class Refus extends Error { code: number; constructor(m: string, code = 400) { super(m); this.code = code; } }
+const non = (m: string, c = 400): never => { throw new Refus(m, c); };
+
+const sb = (path: string, o: any = {}) => fetch(URL_SB + path, {...o, headers: {apikey: SRV, Authorization: 'Bearer ' + SRV, 'Content-Type': 'application/json', ...(o.headers || {})}});
+async function lire() {
+  const r = await sb('/rest/v1/ech_etat?id=eq.1&select=version,lien,data'); if (!r.ok) non('serveur indisponible', 503);
+  const [e] = await r.json(); return e ?? non('table vide', 503);
+}
+async function ecrire(version: number, o: any) {
+  const r = await sb(`/rest/v1/ech_etat?id=eq.1&version=eq.${version}`, {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify({...o, version: version + 1, updated_at: new Date().toISOString()})});
+  if (!r.ok) non('enregistrement impossible', 503);
+  return (await r.json()).length === 1;                                   // faux : quelqu'un a écrit entre-temps
+}
+function lienOk(s: unknown) {
+  let u: URL; try { u = new URL(String(s || '').trim().replace(/^webcal:/i, 'https:')); } catch { return non('Ce lien n\'est pas valide.'); }
+  if (u.protocol !== 'https:' || !(OK_HOST.test(u.hostname) || /calabrio|teleopti/i.test(u.hostname))) non('Ce lien ne vient pas de Calabrio (' + u.hostname + ').');
+  return u.toString();
+}
+let cache: any = null;
+async function calendrier(lien: string | null, frais = false) {
+  if (!lien) return {err: 'aucun lien'};
+  if (!frais && cache?.lien === lien && Date.now() - cache.t < 60000) return cache;
+  try {
+    const r = await fetch(lien, {headers: {'User-Agent': 'Mozilla/5.0 (time2relax-calendrier)', Accept: 'text/calendar, */*'}, signal: AbortSignal.timeout(12000)});
+    const t = await r.text();
+    if (!r.ok) return {err: 'Calabrio répond : erreur ' + r.status};
+    if (!/BEGIN:VCALENDAR/.test(t)) return {err: 'ce lien ne donne pas un calendrier'};
+    const c = lireIcs(t); if (!c.n) return {err: 'ce calendrier est vide'};
+    return cache = {lien, jours: c.jours, t: Date.now()};
+  } catch { return {err: 'Calabrio est injoignable'}; }
+}
+async function admin(req: Request) {
+  const a = req.headers.get('Authorization') || ''; if (!/^Bearer ./.test(a)) non('Connecte-toi.', 401);
+  const r = await fetch(URL_SB + '/auth/v1/user', {headers: {apikey: SRV, Authorization: a}}); if (!r.ok) non('Session expirée.', 401);
+  const u = await r.json(), q = await sb('/rest/v1/t2r_admins?select=user_id&user_id=eq.' + encodeURIComponent(u.id));
+  if (!q.ok || !(await q.json()).length) non('Ce compte n\'a pas accès.', 403);
+}
+const H = /^([01]\d|2[0-3]):[0-5]\d$/, D = /^\d{4}-\d{2}-\d{2}$/;
+const heures = (q: any) => { if (!H.test(q.de) || !H.test(q.a)) non('Indique le début et la fin.'); if (mn(q.a) <= mn(q.de)) non("L'heure de fin doit suivre l'heure de début."); };
+
+function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
+  return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien',
+    jours: M.jours().map((j: string) => { const h = cal && M.eff(j), pris = !!M.ech(j);
+      return {j, ...(h ? {de: h.de, a: h.a} : {}), etat: !h ? 'absent' : pris ? 'pris' : db.m[j] === 'bloque' || j < M.today ? 'non' : 'ok'}; }),
+    miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || ''}))};
+}
+function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string) {
+  const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
+  const toi: any[] = [], seul: any[] = [];
+  for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue prioritaire attend ta réponse ce jour-là'})); }); }
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, cl: db.cl, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', avec: e?.nom || '', conflit: !!e && (!!M.rdv(e) || db.m[j] === 'bloque')}; }),
+    rdv: db.v.filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s && r.j >= M.semaines[0]).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
+}
+
+function agir(q: any, db: any, M: any, cal: any) {
+  switch (q.action) {
+    case 'voir': case 'admin': return;
+    case 'demander': {
+      heures(q);
+      const nom = String(q.nom || '').trim().replace(/\s+/g, ' ').slice(0, 60), b = cal?.[q.j];
+      if (nom.length < 2) non('Indique ton prénom et ton nom.');
+      if (!cal) non('Le planning de Michaël est injoignable pour le moment. Réessaie plus tard.', 503);
+      if (!M.jours().includes(q.j) || q.j < M.today || !b?.de || M.ech(q.j) || db.m[q.j] === 'bloque') non("Ce jour n'est pas disponible.");
+      if (q.de === b.de && q.a === b.a) non('Vous avez déjà les mêmes heures ce jour-là.');
+      const at = M.attente();
+      if (at.some((r: any) => r.j === q.j && (r.app === q.app || cle(r.nom) === cle(nom)))) non('Tu as déjà une demande en attente pour ce jour.');
+      if (at.filter((r: any) => r.app === q.app).length >= 10 || at.length >= 150) non('Trop de demandes en attente.', 429);
+      db.r.push({id: crypto.randomUUID(), t: Date.now(), app: q.app, j: q.j, nom, de: q.de, a: q.a, b: {de: b.de, a: b.a}, rem: String(q.rem || '').trim().slice(0, 200), s: ''}); return;
+    }
+    case 'annuler': db.r = db.r.filter((r: any) => !(r.id === q.id && r.app === q.app && !r.s)); return;
+    case 'repondre': if (!['ok', 'non', 're'].includes(q.rep)) non('réponse inconnue'); try { M.repondre(q.id, q.rep); } catch (e: any) { non(e.message); } return;
+    case 'mode': if (!D.test(q.j) || !['', 'libre', 'bloque'].includes(q.m)) non('jour invalide'); if (q.m) db.m[q.j] = q.m; else delete db.m[q.j]; return;
+    case 'semaine': M.jours().filter((j: string) => lundi(j) === q.w && db.m[j] !== 'bloque').forEach((j: string) => db.m[j] = 'libre'); return;
+    case 'rdv': if (!D.test(q.j)) non('jour invalide'); heures(q); if (db.v.length > 300) non('trop de rendez-vous'); db.v.push({id: String(q.id || crypto.randomUUID()).slice(0, 40), j: q.j, de: q.de, a: q.a}); return;
+    case 'rdv-': db.v = db.v.filter((v: any) => v.id !== q.id); return;
+    case 'cloture': if (!(q.d >= 1 && q.d <= 7) || !H.test(q.t)) non('clôture invalide'); db.cl = {d: Math.round(q.d), t: q.t}; return;
+    case 'clore': if (!M.semaines.includes(q.w)) non('semaine invalide'); db.f[q.w] = 1; return;
+    default: non('action inconnue');
+  }
+}
+const COLLEGUE = ['voir', 'demander', 'annuler'];
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', {headers: CORS});
+  const dire = (o: any, status = 200) => new Response(JSON.stringify(o), {status, headers: CORS});
+  try {
+    if (req.method !== 'POST') non('POST seulement', 405);
+    const txt = await req.text(); if (txt.length > 4000) non('demande trop longue', 413);
+    let q: any; try { q = JSON.parse(txt); } catch { non('demande illisible'); }
+    const col = COLLEGUE.includes(q?.action);
+    if (col) { if (!/^[0-9a-f-]{36}$/.test(q.app || '')) non('appareil inconnu'); } else await admin(req);
+    let lien: string | null | undefined;
+    if (q.action === 'lien') { lien = lienOk(q.lien); const c = await calendrier(lien, true); if (c.err) non('Lien non enregistré : ' + c.err + '.'); q.action = 'admin'; }
+    if (q.action === 'oublier') { lien = null; cache = null; q.action = 'admin'; }
+    for (let i = 0; i < 6; i++) {
+      const e = await lire(), L = lien === undefined ? e.lien : lien, c = await calendrier(L), cal = c.jours || null;
+      const db = neuf(e.data), avant = JSON.stringify(e.data), M = moteur(db, cal, bxl(new Date()));
+      agir(q, db, M, cal); M.auto();
+      const lim = add(M.today, -365), vieux = add(M.today, -31);         // demandes gardées 12 mois, le reste 1 mois
+      db.r = db.r.filter((r: any) => r.j >= lim); db.v = db.v.filter((v: any) => v.j >= vieux);
+      for (const k of ['m', 'f']) for (const j in db[k]) if (j < vieux) delete db[k][j];
+      const change = lien !== undefined || (JSON.stringify(db) !== avant && !(q.action === 'voir' && !db.r.length));
+      if (change && !(await ecrire(e.version, {data: db, ...(lien !== undefined ? {lien} : {})}))) continue;
+      const M2 = moteur(db, cal, bxl(new Date()));
+      return dire(col ? vueCollegue(M2, db, cal, q.app, !!L) : vueAdmin(M2, db, cal, L, c.err || ''));
+    }
+    non('Trop de demandes en même temps, réessaie.', 409);
+  } catch (e: any) {
+    if (e instanceof Refus) return dire({erreur: e.message}, e.code);
+    console.error(e?.message); return dire({erreur: 'Erreur du serveur.'}, 500);
+  }
+});

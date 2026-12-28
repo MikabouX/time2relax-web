@@ -1,0 +1,12 @@
+# CLAUDEKEY — Échange d'horaire (fiche de reprise pour Claude)
+
+Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes très concis.
+
+- Page unique `index.html` : collègues par défaut, page de Michaël avec `#michael` (compte Supabase présent dans `t2r_admins`).
+  Page cachée : aucun lien depuis le site, `noindex`. URL : https://time2relax.app/echange-h4t9/
+- Serveur : fonction Edge `echanges` (`supabase/functions/echanges/` ; règles dans `moteur.js`), sans JWT, vérifie elle-même le compte.
+- Données : table `ech_etat`, une ligne (`supabase/echanges.sql`), accès par la fonction seulement. Demandes gardées 12 mois.
+- Le lien Calabrio est gardé en base et jamais renvoyé à une page ; l'horaire est relu à chaque visite (mémoire 1 min), jamais enregistré.
+- La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
+- Règles : jour libre = accepté à la clôture (jeudi 12 h de la semaine d'avant, réglable) ; bloqué, rendez-vous, congé ou moins de 11 h
+  de repos = refusé ; sinon Michaël choisit. Deux demandes : celui qui a eu le moins d'échanges, puis le premier arrivé.

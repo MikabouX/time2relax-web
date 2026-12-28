@@ -1,0 +1,98 @@
+// Règles de l'échange d'horaire : lecture du calendrier et décisions. Aucun accès réseau ici.
+export const p2 = (n) => String(n).padStart(2, '0');
+export const mn = (t) => { const [h, m] = t.split(':'); return h * 60 + +m; };
+export const add = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const lundi = (j) => add(j, -((new Date(j + 'T00:00:00Z').getUTCDay() + 6) % 7));
+const FMT = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+export const bxl = (d) => FMT.format(d).replace(' ', 'T');              // « 2027-01-05T08:00 » à Bruxelles
+export const cle = (s) => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+const CONGE = /cong[ée]|vacance|absen|holiday|leave|time ?off|r[ée]cup|jour f[ée]ri[ée]|maladie|sick|day ?off|repos|verlof/i;
+
+// Calendrier → { jour : {de, a} | {off: 1} }. Un jour sans rien n'y figure pas (horaire pas encore publié).
+export function lireIcs(t) {
+  const J = {}, date = (v, par) => {
+    const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?(Z)?$/.exec(v); if (!m) return null;
+    if (!m[4]) return {j: `${m[1]}-${m[2]}-${m[3]}`, jour: 1};
+    const s = m[7] || /TZID="?(UTC|GMT|Etc)/i.test(par) ? bxl(new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]))) : `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`;
+    return {j: s.slice(0, 10), h: s.slice(11)};
+  };
+  let ev = null, n = 0;
+  for (const l of t.replace(/\r?\n[ \t]/g, '').split(/\r?\n/)) {
+    if (l === 'BEGIN:VEVENT') ev = {};
+    else if (l === 'END:VEVENT') {
+      if (ev?.d) {
+        n++; const f = ev.f || ev.d, off = CONGE.test(ev.s || '');
+        if (ev.d.jour) { if (off) { let j = ev.d.j, i = 0; do { (J[j] ??= {}).off = 1; j = add(j, 1); } while (j < f.j && ++i < 60); } }
+        else if (off) (J[ev.d.j] ??= {}).off = 1;
+        else { const o = J[ev.d.j] ??= {}, fin = f.j > ev.d.j ? '23:59' : f.h; if (!o.de || ev.d.h < o.de) o.de = ev.d.h; if (!o.a || fin > o.a) o.a = fin; }
+      }
+      ev = null;
+    } else if (ev) {
+      const i = l.indexOf(':'); if (i < 0) continue;
+      const g = l.slice(0, i), k = g.split(';')[0].toUpperCase(), v = l.slice(i + 1).trim();
+      if (k === 'DTSTART') ev.d = date(v, g); else if (k === 'DTEND') ev.f = date(v, g); else if (k === 'SUMMARY') ev.s = v;
+    }
+  }
+  for (const j in J) if (J[j].de) delete J[j].off;                       // congé d'une partie de la journée : on garde les heures travaillées
+  return {jours: J, n};
+}
+
+export const neuf = (d) => ({m: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
+
+// db : m = mode par jour (libre | bloque | sinon « je choisis »), v = heures bloquées, cl = clôture, f = semaines clôturées à la main,
+// r = demandes (s '' | ok | non ; auto ; why = raison pour Michaël ; pub = raison pour le collègue ; man = il reprend la main ; b = ses heures au moment de la demande)
+export function moteur(db, cal, now) {
+  const today = now.slice(0, 10), base = (j) => cal?.[j];
+  const ech = (j) => db.r.find((r) => r.j === j && r.s === 'ok');
+  const eff = (j) => { const e = ech(j), b = base(j); return e ? {de: e.de, a: e.a} : b?.de ? b : null; };
+  const rdv = (r) => db.v.find((v) => v.j === r.j && mn(v.de) < mn(r.a) && mn(r.de) < mn(v.a));
+  const eus = (nom) => db.r.filter((r) => r.s === 'ok' && cle(r.nom) === cle(nom)).length;
+  const eusT = (k) => k ? `${k} échange${k > 1 ? 's' : ''} déjà obtenu${k > 1 ? 's' : ''}` : "aucun échange obtenu jusqu'ici";
+  const ordre = (x, y) => eus(x.nom) - eus(y.nom) || x.t - y.t;
+  const clot = (w) => add(w, db.cl.d - 8) + 'T' + db.cl.t, close = (w) => !!db.f[w] || now >= clot(w);
+  const attente = () => db.r.filter((r) => !r.s && r.j >= today);
+  const rep = (r, s, why, pub) => Object.assign(r, {s, auto: 1, why, pub});
+  function avis(r) {
+    const b = base(r.j), v = eff(add(r.j, -1)), q = eff(add(r.j, 1)), e = ech(r.j), x = rdv(r);
+    if (!cal) return ['toi', 'Calabrio ne répond pas pour le moment'];
+    const non = e && e !== r ? ['non', 'jour déjà échangé avec ' + e.nom, 'Ce jour est déjà échangé'] : b?.off ? ['non', 'tu ne travailles pas ce jour-là']
+      : db.m[r.j] === 'bloque' ? ['non', 'jour bloqué'] : x ? ['non', `tu as un rendez-vous de ${x.de} à ${x.a}`]
+      : v && mn(r.de) + 1440 - mn(v.a) < 660 ? ['non', 'moins de 11 h de repos après la veille']
+      : q && mn(q.de) + 1440 - mn(r.a) < 660 ? ['non', 'moins de 11 h de repos avant le lendemain'] : null;
+    if (non) return r.man ? ['toi', non[1]] : non;
+    if (r.man) return ['toi', 'tu as repris la main sur cette demande'];
+    if (!b) return ['toi', 'ce jour ne figure plus dans Calabrio'];
+    if (b.de !== r.b.de || b.a !== r.b.a) return ['toi', 'ton horaire a changé depuis la demande'];
+    const d = (mn(r.a) - mn(r.de)) - (mn(b.a) - mn(b.de));
+    if (d) return ['toi', `journée ${d > 0 ? 'plus longue' : 'plus courte'} de ${Math.abs(d)} min`];
+    return db.m[r.j] === 'libre' ? ['oui', 'jour libre'] : ['toi', "tu n'as pas dit si ce jour est libre"];
+  }
+  const refus = () => attente().forEach((r) => { const [k, w, p] = avis(r); if (k === 'non') rep(r, 'non', w, p || 'Pas possible ce jour-là'); });
+  const parJour = () => [...new Set(attente().map((r) => r.j))].sort().map((j) => attente().filter((r) => r.j === j).sort(ordre));
+  // Refus certains tout de suite ; à la clôture, un jour libre va à celui qui a eu le moins d'échanges. Rien n'est décidé sans Calabrio.
+  function auto() {
+    if (!cal) return;
+    refus();
+    for (const l of parJour()) {
+      const g = l[0]; if (!close(lundi(g.j)) || avis(g)[0] !== 'oui') continue;
+      const k = eus(g.nom), avant = new Map(l.map((r) => [r, eus(r.nom)]));
+      rep(g, 'ok', l.length > 1 ? `prioritaire : ${eusT(k)}` : 'jour libre', '');
+      l.slice(1).forEach((r) => { if (!r.man) rep(r, 'non', `donné à ${g.nom} (${eusT(k)})`, avant.get(r) > k ? "Donné à un collègue qui a eu moins d'échanges" : 'Un collègue avait demandé avant'); });
+      refus();
+    }
+  }
+  function repondre(id, x) {
+    const r = db.r.find((r) => r.id === id); if (!r) throw new Error('demande introuvable');
+    if (x === 're') {
+      const l = [r, ...(r.s === 'ok' ? db.r.filter((y) => y.j === r.j && y.s === 'non' && y.auto && /^(donné à|jour déjà)/.test(y.why)) : [])];
+      l.forEach((y) => Object.assign(y, {s: '', auto: 0, man: 1, why: '', pub: ''}));
+    } else if (x === 'ok') {
+      if (ech(r.j) && ech(r.j) !== r) throw new Error('Ce jour est déjà échangé.');
+      Object.assign(r, {s: 'ok', auto: 0, why: '', pub: ''});
+      db.r.filter((y) => y.j === r.j && !y.s).forEach((y) => rep(y, 'non', 'jour déjà échangé avec ' + r.nom, 'Ce jour est déjà échangé'));
+    } else Object.assign(r, {s: 'non', auto: 0, why: '', pub: ''});
+  }
+  const semaines = [0, 7, 14, 21].map((n) => add(lundi(today), n));
+  const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
+  return {today, base, ech, eff, rdv, eus, eusT, avis, auto, repondre, attente, parJour, clot, close, semaines, jours};
+}
