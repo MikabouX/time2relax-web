@@ -1,7 +1,10 @@
 // Échange d'horaire (time2relax.app/echange-h4t9/). Table privée : ech_etat (supabase/echanges.sql).
 // - Le lien Calabrio est gardé en base et n'est JAMAIS renvoyé à une page. Le calendrier est relu à chaque visite (mémoire : 1 min), jamais enregistré.
+// - Agenda personnel (data.ag) : même principe ; un collègue n'en voit rien, sauf « bloqué » pour une journée entière.
 // - Un collègue reçoit seulement : début et fin de chaque jour, jours disponibles, et ses propres demandes.
 // - Actions de Michaël : compte Supabase présent dans t2r_admins.
+import ICAL from 'npm:ical.js@2.2.1';
+import { lireAgenda } from './agenda.js';
 import { add, bxl, cle, lireIcs, lundi, mn, moteur, neuf } from './moteur.js';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!, SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -38,6 +41,26 @@ async function calendrier(lien: string | null, frais = false) {
     return cache = {lien, jours: c.jours, t: Date.now()};
   } catch { return {err: 'Calabrio est injoignable'}; }
 }
+const OK_AG = /(^|\.)(calendar\.google\.com|icloud\.com|outlook\.live\.com|outlook\.office365\.com|outlook\.office\.com)$/i;
+function agendaOk(s: unknown) {
+  let u: URL; try { u = new URL(String(s || '').trim().replace(/^webcal:/i, 'https:')); } catch { return non('Ce lien n\'est pas valide.'); }
+  if (u.protocol !== 'https:' || !OK_AG.test(u.hostname)) non('Seuls les agendas Google, iCloud et Outlook sont acceptés.');
+  if (u.hostname === 'calendar.google.com' && !u.pathname.startsWith('/calendar/ical/')) non('Prends l\'« adresse secrète au format iCal » : elle finit par .ics.');
+  return u.toString();
+}
+let cacheAg: any = null;
+async function agenda(lien: string | null, frais = false): Promise<any> {
+  if (!lien) return {l: []};
+  const du = bxl(new Date()).slice(0, 10);
+  if (!frais && cacheAg?.lien === lien && cacheAg.du === du && Date.now() - cacheAg.t < 60000) return cacheAg;
+  try {
+    const r = await fetch(lien, {headers: {'User-Agent': 'Mozilla/5.0 (time2relax-calendrier)', Accept: 'text/calendar, */*'}, signal: AbortSignal.timeout(12000)}), t = await r.text();
+    if (!r.ok) return {l: null, err: 'agenda introuvable (erreur ' + r.status + ')'};
+    if (!/BEGIN:VCALENDAR/.test(t)) return {l: null, err: 'ce lien ne donne pas un agenda'};
+    if (t.length > 8000000) return {l: null, err: 'agenda trop gros'};
+    return cacheAg = {lien, du, l: lireAgenda(ICAL, t, add(lundi(du), -1), add(du, 43)), t: Date.now()};
+  } catch { return {l: null, err: 'agenda injoignable ou illisible'}; }
+}
 async function admin(req: Request) {
   const a = req.headers.get('Authorization') || ''; if (!/^Bearer ./.test(a)) non('Connecte-toi.', 401);
   const r = await fetch(URL_SB + '/auth/v1/user', {headers: {apikey: SRV, Authorization: a}}); if (!r.ok) non('Session expirée.', 401);
@@ -51,16 +74,16 @@ const stats = (db: any) => ({d: db.r.length, ok: db.r.filter((r: any) => r.s ===
 function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
   return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {}, st: stats(db),
     jours: M.jours().map((j: string) => { const h = cal && M.eff(j), pris = !!M.ech(j);
-      return {j, ...(h ? {de: h.de, a: h.a} : {}), etat: !h ? 'absent' : pris ? 'pris' : db.m[j] === 'bloque' || j < M.today ? 'non' : 'ok'}; }),
+      return {j, ...(h ? {de: h.de, a: h.a} : {}), etat: !h ? 'absent' : pris ? 'pris' : M.bloque(j) || j < M.today ? 'non' : 'ok'}; }),
     miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || ''}))};
 }
-function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string) {
+function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, ag: any) {
   const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: !!M.ech(r.j), ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue prioritaire attend ta réponse ce jour-là'})); }); }
-  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, cl: db.cl, cons: db.cons || {}, st: stats(db), semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
-    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', avec: e?.nom || '', conflit: !!e && (!!M.rdv(e) || db.m[j] === 'bloque')}; }),
-    rdv: db.v.filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s && r.j >= M.semaines[0]).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', cl: db.cl, cons: db.cons || {}, st: stats(db), semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', avec: e?.nom || '', conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
+    rdv: [...db.v, ...(ag.l || []).map((v: any) => ({...v, ag: 1}))].filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s && r.j >= M.semaines[0]).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
 
 function agir(q: any, db: any, M: any, cal: any) {
@@ -76,7 +99,7 @@ function agir(q: any, db: any, M: any, cal: any) {
         const ko = (m: string, c = 400) => non(p + m, c);
         if (!H.test(x?.de) || !H.test(x?.a)) ko('indique le début et la fin.');
         if (mn(x.a) <= mn(x.de)) ko("l'heure de fin doit suivre l'heure de début.");
-        if (!M.jours().includes(j) || j < M.today || !b?.de || M.ech(j) || db.m[j] === 'bloque') ko("ce jour n'est pas disponible.");
+        if (!M.jours().includes(j) || j < M.today || !b?.de || M.ech(j) || M.bloque(j)) ko("ce jour n'est pas disponible.");
         if (x.de === b.de && x.a === b.a) ko('vous avez déjà les mêmes heures.');
         if (at.some((r: any) => r.j === j && (r.app === q.app || cle(r.nom) === cle(nom)))) ko('tu as déjà une demande en attente.');
         if (at.filter((r: any) => r.app === q.app).length >= 10 || at.length >= 150) non('Trop de demandes en attente.', 429);
@@ -110,17 +133,21 @@ Deno.serve(async (req: Request) => {
     let lien: string | null | undefined;
     if (q.action === 'lien') { lien = lienOk(q.lien); const c = await calendrier(lien, true); if (c.err) non('Lien non enregistré : ' + c.err + '.'); q.action = 'admin'; }
     if (q.action === 'oublier') { lien = null; cache = null; q.action = 'admin'; }
+    let ag: string | null | undefined;
+    if (q.action === 'agenda') { ag = agendaOk(q.lien); const c = await agenda(ag, true); if (c.err) non('Agenda non enregistré : ' + c.err + '.'); q.action = 'admin'; }
+    if (q.action === 'agenda-') { ag = null; cacheAg = null; q.action = 'admin'; }
     for (let i = 0; i < 6; i++) {
-      const e = await lire(), L = lien === undefined ? e.lien : lien, c = await calendrier(L), cal = c.jours || null;
-      const db = neuf(e.data), avant = JSON.stringify(e.data), M = moteur(db, cal, bxl(new Date()));
+      const e = await lire(), L = lien === undefined ? e.lien : lien, LA = ag === undefined ? e.data.ag : ag, [c, A] = await Promise.all([calendrier(L), agenda(LA)]), cal = c.jours || null;
+      const db = neuf(e.data), avant = JSON.stringify(e.data), M = moteur(db, cal, bxl(new Date()), A.l);
+      if (ag !== undefined) { if (ag) db.ag = ag; else delete db.ag; }
       agir(q, db, M, cal); M.auto();
       const lim = add(M.today, -365), vieux = add(M.today, -31);         // demandes gardées 12 mois, le reste 1 mois
       db.r = db.r.filter((r: any) => r.j >= lim); db.v = db.v.filter((v: any) => v.j >= vieux);
       for (const k of ['m', 'f']) for (const j in db[k]) if (j < vieux) delete db[k][j];
       const change = lien !== undefined || (JSON.stringify(db) !== avant && !(q.action === 'voir' && !db.r.length));
       if (change && !(await ecrire(e.version, {data: db, ...(lien !== undefined ? {lien} : {})}))) continue;
-      const M2 = moteur(db, cal, bxl(new Date()));
-      return dire(col ? vueCollegue(M2, db, cal, q.app, !!L) : vueAdmin(M2, db, cal, L, c.err || ''));
+      const M2 = moteur(db, cal, bxl(new Date()), A.l);
+      return dire(col ? vueCollegue(M2, db, cal, q.app, !!L) : vueAdmin(M2, db, cal, L, c.err || '', A));
     }
     non('Trop de demandes en même temps, réessaie.', 409);
   } catch (e: any) {
