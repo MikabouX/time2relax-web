@@ -140,3 +140,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-23 : coller dans BP / CA ne garde que les chiffres (lettres, espaces, points, 00 de début retirés) ; numéro complet collé = remplace la case ; plusieurs numéros = rangés comme avant, même avec « BP »/« CA » collés devant.
 - 2026-12-23 : 🙈 (#ibanSec) à côté du 📋 du compte : copie masquée « BE12 **** **** *123 » (4 premiers + 3 derniers caractères) ; compte incomplet = rien copié.
 - 2026-12-28 : préfixe +221 retiré de la liste des téléphones (demande de Michaël : inutile, ou alors toute l'Europe).
+- 2026-12-28 : préfixes du monde entier (PAYS, code ISO + indicatif, noms via Intl.DisplayNames ; TEL garde p et c) : courants d'abord, puis alphabétique. GARDE0 = pays où le 0 de début reste (Italie, Saint-Marin, Côte d'Ivoire, Bénin, Congo).

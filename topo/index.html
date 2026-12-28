@@ -88,6 +88,8 @@
   .cpbox textarea{display:block;width:100%;font:inherit;font-size:14px;line-height:1.35;padding:7px 9px;border:1px solid #9aa3b1;border-radius:10px;background:#fff;color:var(--ink);resize:vertical;min-height:38px}
   .copier.ok{background:#1f8a4c}
   .copier:disabled{background:var(--badge);color:#fff;cursor:not-allowed}
+  .pfx{position:relative;flex:none;display:inline-flex;align-items:center;min-width:78px;box-sizing:border-box;padding:6px 8px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;font-size:13px;white-space:nowrap}
+  .pfx select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;font-size:14px} .pfx:focus-within{outline:2px solid #6db3e3;outline-offset:1px}
   .clirow{display:flex;gap:6px;align-items:center;margin-top:8px}
   .clirow input{flex:1 1 0;min-width:0;font:inherit;font-size:15px;letter-spacing:.5px;padding:6px 9px;border:1px solid #9aa3b1;border-radius:9px}
   .clirow .idcp{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px}
@@ -993,14 +995,24 @@
   adrIn.forEach(function(el){ if (ADR[el.dataset.k]) el.value = ADR[el.dataset.k];
     el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); ADR[el.dataset.k] = el.value; ecrire('topo-adr', ADR); }); });
   // ---- Téléphone + adresse (panneau « au besoin » sous les cases) ; gardés ici seulement ----
-  var PREF = [['+32', '🇧🇪 +32'], ['+33', '🇫🇷 +33'], ['+31', '🇳🇱 +31'], ['+49', '🇩🇪 +49'], ['+352', '🇱🇺 +352'], ['+44', '🇬🇧 +44'], ['', 'sans préfixe']];
+  // Préfixes du monde entier (code du pays + indicatif), noms en français par le navigateur ; les pays les plus courants d'abord
+  var PAYS = 'AF93 AX358 AL355 DZ213 AS1 AD376 AO244 AI1 AG1 AR54 AM374 AW297 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BM1 BT975 BO591 BQ599 BA387 BW267 BR55 IO246 VG1 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1 CF236 TD235 CL56 CN86 CX61 CC61 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1 GP590 GU1 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 NF672 KP850 MK389 MP1 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 BL590 SH290 KN1 LC1 MF590 PM508 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SX1 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SJ47 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1 TN216 TR90 TM993 TC1 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1 WF681 EH212 YE967 ZM260 ZW263'.split(' ').map(function(x){ return {c: x.slice(0, 2), p: '+' + x.slice(2)}; });
+  var PCOUR = ['BE', 'FR', 'NL', 'DE', 'LU', 'GB'], PAR = {};
+  (function(){
+    var nom = null; try { nom = new Intl.DisplayNames(['fr'], {type: 'region'}); } catch(e){}
+    PAYS.forEach(function(q){ try { q.n = nom ? nom.of(q.c) : q.c; } catch(e){ q.n = q.c; } PAR[q.c] = q; });
+    PAYS.sort(function(a, b){ return a.n.localeCompare(b.n, 'fr'); });
+  })();
+  var PDEF = {'+1': 'US', '+7': 'RU', '+39': 'IT', '+44': 'GB', '+47': 'NO', '+61': 'AU', '+212': 'MA', '+262': 'RE', '+358': 'FI', '+590': 'GP', '+599': 'CW'};
+  function telPays(t){ if (!t.p) return ''; if (t.c && PAR[t.c] && PAR[t.c].p === t.p) return t.c; if (PDEF[t.p]) return PDEF[t.p]; var q = PAYS.filter(function(q){ return q.p === t.p; })[0]; return q ? q.c : ''; }
+  function drapeau(c){ return String.fromCodePoint(127397 + c.charCodeAt(0), 127397 + c.charCodeAt(1)); }
+  // Pays où le 0 de début fait partie du numéro, même avec l'indicatif
+  var GARDE0 = {'+39': 1, '+378': 1, '+225': 1, '+229': 1, '+242': 1};
   var TEL = lire('topo-tel', []);
   if (typeof TEL === 'string') TEL = TEL ? [{p: '+32', n: TEL}] : [];
   if (!Array.isArray(TEL) || !TEL.length) TEL = [{p: '+32', n: ''}];
-  // préfixe retiré de la liste (ex. +221) : gardé devant le numéro déjà noté
-  TEL.forEach(function(t){ if (t.p && !PREF.some(function(q){ return q[0] === t.p; })){ if (t.n) t.n = t.p + ' ' + t.n; t.p = t.n ? '' : '+32'; } });
   function telSave(){ ecrire('topo-tel', TEL.some(function(t){ return t.n.trim(); }) ? TEL : []); }
-  function telCopie(t){ var d = t.n.replace(/[^\d+]/g, ''); if (d.indexOf('+') === 0) return d; if (d.indexOf('00') === 0) d = d.slice(2); else d = d.replace(/^0/, ''); return d ? (t.p || '') + d : ''; }
+  function telCopie(t){ var d = t.n.replace(/[^\d+]/g, ''); if (d.indexOf('+') === 0) return d; if (d.indexOf('00') === 0) d = d.slice(2); else if (!GARDE0[t.p]) d = d.replace(/^0/, ''); return d ? (t.p || '') + d : ''; }
   window.__telTxt = function(){ return TEL.map(telCopie).filter(Boolean); };
   var telBox = $('telList');
   function telDraw(){
@@ -1009,18 +1021,25 @@
       var r = document.createElement('div'); r.className = 'clirow';
       var x = document.createElement('button'); x.type = 'button'; x.className = 'xedel'; x.textContent = '✕'; x.title = 'Supprimer ce numéro'; x.setAttribute('aria-label', 'Supprimer ce numéro');
       x.addEventListener('click', function(){ TEL.splice(i, 1); if (!TEL.length) TEL.push({p: '+32', n: ''}); telSave(); telDraw(); });
-      var sel = document.createElement('select'); sel.title = 'Préfixe (le 0 de début est retiré à la copie)'; sel.setAttribute('aria-label', 'Préfixe');
-      PREF.forEach(function(q){ var o = document.createElement('option'); o.value = q[0]; o.textContent = q[1]; if (q[0] === t.p) o.selected = true; sel.appendChild(o); });
-      sel.addEventListener('change', function(){ t.p = sel.value; telSave(); });
+      // la case montre « drapeau +32 » ; la liste (transparente, par-dessus) montre les noms : taper les premières lettres du pays y saute
+      var pf = document.createElement('span'), pv = document.createElement('span'), sel = document.createElement('select'); pf.className = 'pfx'; pv.setAttribute('aria-hidden', 'true');
+      sel.setAttribute('aria-label', 'Pays (préfixe)');
+      function opt(g, c, txt){ var o = document.createElement('option'); o.value = c; o.textContent = txt; g.appendChild(o); }
+      function grp(l, a){ var g = document.createElement('optgroup'); g.label = l; a.forEach(function(q){ opt(g, q.c, q.n + ' (' + q.p + ')'); }); return g; }
+      var g1 = grp('Courants', PCOUR.map(function(c){ return PAR[c]; })); opt(g1, '', 'sans préfixe'); sel.appendChild(g1);
+      sel.appendChild(grp('Monde entier', PAYS.filter(function(q){ return PCOUR.indexOf(q.c) < 0; })));
+      function voir(){ var c = telPays(t); sel.value = c; pv.textContent = (c ? drapeau(c) + ' ' + t.p : 'sans') + ' ▾'; pf.title = (c ? PAR[c].n + ' ' + t.p : 'Sans préfixe') + ' · clique et tape le nom du pays'; }
+      sel.addEventListener('change', function(){ t.c = sel.value; t.p = t.c ? PAR[t.c].p : ''; telSave(); voir(); });
+      voir(); pf.appendChild(pv); pf.appendChild(sel);
       var inp = document.createElement('input'); inp.type = 'tel'; inp.inputMode = 'tel'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = 'Téléphone du client'; inp.setAttribute('aria-label', 'Téléphone du client'); inp.value = t.n;
       inp.addEventListener('input', function(){ t.n = inp.value; telSave(); });
       var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'idcp'; cp.textContent = '📋'; cp.title = 'Copier (sans le 0 de début)'; cp.setAttribute('aria-label', 'Copier le téléphone');
       cp.addEventListener('click', function(){ var v = telCopie(t); if (!v) return; copierTexte(v).then(function(){ cp.classList.add('ok'); cp.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ cp.classList.remove('ok'); cp.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
-      r.appendChild(x); r.appendChild(sel); r.appendChild(inp); r.appendChild(cp); telBox.appendChild(r);
+      r.appendChild(x); r.appendChild(pf); r.appendChild(inp); r.appendChild(cp); telBox.appendChild(r);
     });
   }
   telDraw();
-  $('telAdd').addEventListener('click', function(){ TEL.push({p: (TEL[TEL.length - 1] || {}).p || '+32', n: ''}); telDraw(); var l = telBox.querySelectorAll('input'); if (l.length) l[l.length - 1].focus(); });
+  $('telAdd').addEventListener('click', function(){ var d = TEL[TEL.length - 1] || {}; TEL.push({p: d.p || '+32', c: d.p ? d.c : 'BE', n: ''}); telDraw(); var l = telBox.querySelectorAll('input'); if (l.length) l[l.length - 1].focus(); });
   function telVider(){ TEL = [{p: '+32', n: ''}]; ecrire('topo-tel', []); telDraw(); }
   adrIn.forEach(function(el){ var b = document.createElement('button'); b.type = 'button'; b.className = 'idcp'; b.textContent = '📋'; b.title = 'Copier ce champ'; b.setAttribute('aria-label', 'Copier ' + (el.getAttribute('aria-label') || 'ce champ'));
     b.addEventListener('click', function(){ var v = el.value.trim(); if (!v) return; copierTexte(v).then(function(){ b.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ b.textContent = '📋'; }, 1000); }, function(){ toast('Copie impossible'); }); });
