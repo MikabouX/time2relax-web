@@ -77,7 +77,7 @@ export function moteur(db, cal, now, ext = []) {
     if (rouvert) return ['toi', `tu as débloqué ce jour, mais ton agenda est pris ${y.jour ? 'toute la journée' : `de ${y.de} à ${y.a}`}`];
     if (autre) return ['toi', `accord déjà donné à ${e.nom}, pas encore dans Calabrio`];
     if (attente().some((y) => y !== r && y.j === r.j)) return ['toi', 'plusieurs collègues veulent ce jour'];
-    if (r.man) return ['toi', 'tu as repris la main sur cette demande'];
+    if (r.man) return ['toi', r.mo ? 'tu as modifié cette demande' : 'tu as repris la main sur cette demande'];
     if (!b) return ['toi', 'ce jour ne figure plus dans Calabrio'];
     if (b.de !== r.b.de || b.a !== r.b.a) return ['toi', 'ton horaire a changé depuis la demande'];
     if (Math.abs(mn(r.de) - mn(b.de)) <= 60 && Math.abs(mn(r.a) - mn(b.a)) <= 60) return ['oui', "1 h d'écart au plus"];
@@ -106,6 +106,7 @@ export function moteur(db, cal, now, ext = []) {
         tard = (t) => today >= add(lundi(r.j), -7) && (r.j <= add(today, 1) || (r.cv?.k === 'err' && r.cv.m === t) || (r.cv?.k === 'att' && ms - r.cv.t >= 86400000));
       let k = 'att', m = '';
       if (r.s === 'ann') { if (pareil(r) && !ech(r.j)) { const t = 'échange annulé, mais encore dans Calabrio'; if (tard(t)) { k = 'err'; m = t; } } else r.ete = 0; }
+      else if (r.de === r.b.de && r.a === r.b.a) k = 'att';                // seul le collègue bouge : Calabrio de Michaël ne peut rien confirmer
       else if (pareil(r)) { k = 'ok'; r.ete = 1; }
       else if (pareil(r.b)) { if (r.ete) { k = 'err'; m = 'Calabrio est revenu à ton horaire de départ'; } else if (tard('pas encore validé dans Calabrio')) { k = 'err'; m = 'pas encore validé dans Calabrio'; } }
       else { k = 'err'; m = !b ? 'ce jour ne figure plus dans Calabrio' : b.off ? 'Calabrio indique un congé' : `Calabrio indique ${b.de} – ${b.a}`; }

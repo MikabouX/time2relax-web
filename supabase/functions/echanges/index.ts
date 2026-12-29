@@ -85,7 +85,7 @@ function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, a
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue attend ta réponse ce jour-là'})); }); }
   return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', ab: !!db.ab, cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
-    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', note: db.nt[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', fait: M.fait(j), conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
+    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, b: M.base(j)?.de ? M.base(j) : null, m: db.m[j] || '', note: db.nt[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', fait: M.fait(j), conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
     rdv: [...db.v, ...(ag.l || []).map((v: any) => ({...v, ag: 1}))].filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s || r.j < M.today).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
 
@@ -122,6 +122,14 @@ function agir(q: any, db: any, M: any, cal: any) {
     }
     case 'annule': { const r = db.r.find((r: any) => r.id === q.id && r.s === 'ok'); if (r) Object.assign(r, {s: 'ann', par: 'm', auto: 0, why: '', pub: 'Annulé par Michaël'}); if (r && q.muet) muet(r); return; }
     case 'effacer': { const r = db.r.find((r: any) => r.id === q.id); if (r && r.j >= M.today && r.s === 'ok') non("Annule d'abord cet échange."); q.sup = q.prev && r?.mail && r.j >= M.today ? r : null; db.r = db.r.filter((x: any) => x !== r); return; } // sup = à prévenir par mail
+    case 'modifier': {                                                  // Michaël corrige une demande en attente : jour, heures prévues du collègue, heures de chacun après l'échange
+      const r = db.r.find((r: any) => r.id === q.id && !r.s && r.j >= M.today); if (!r) return non('Cette demande n\'est plus en attente.');
+      if (!cal) non('Calabrio ne répond pas pour le moment.', 503);
+      for (const x of [q.o, q.l, q.moi]) heures(x || {});
+      if (!M.jours().includes(q.j) || q.j < M.today || !cal[q.j]?.de || M.fait(q.j)) non("Ce jour n'est pas disponible.");
+      if (M.attente().some((y: any) => y !== r && y.j === q.j && cle(y.nom) === cle(r.nom))) non(`${r.nom} a déjà une demande ce jour-là.`);
+      const h = (x: any) => ({de: x.de, a: x.a}); Object.assign(r, {j: q.j, o: h(q.o), l: h(q.l), ...h(q.moi), b: h(cal[q.j]), man: 1, mo: 1}); return;
+    }
     case 'cal': db.tk = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, ''); return;
     case 'cal-': delete db.tk; return;
     case 'vu': { const r = db.r.find((r: any) => r.id === q.id); if (r) r.vu = 1; return; }
