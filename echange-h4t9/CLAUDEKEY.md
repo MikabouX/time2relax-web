@@ -20,4 +20,6 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
 - Outil interne : lien et mode d'emploi réglables dans la page de Michaël (`data.cons`), montrés au collègue quand l'échange est accepté.
 - Règles : jour libre, ou 1 h d'écart au plus au début et à la fin, = accepté à la clôture (jeudi 12 h de la semaine d'avant, réglable) ; bloqué, rendez-vous, congé ou moins de 11 h
-  de repos = refusé ; sinon Michaël choisit. Deux demandes : celui qui a eu le moins d'échanges, puis le premier arrivé.
+  de repos = refusé ; sinon Michaël choisit. Plusieurs demandes pour un jour : Michaël choisit toujours (décision du 29 décembre 2026).
+- Tant que l'accord n'est pas encodé dans Calabrio, un autre collègue peut encore proposer ce jour (`etat: accord`). Accepter le second annule le premier accord (il est prévenu par mail).
+- `effacer` : Michaël supprime une demande de l'historique (passée, refusée ou annulée ; jamais une demande en cours). Il voit tout l'historique (12 mois).

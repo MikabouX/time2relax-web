@@ -44,7 +44,7 @@ export const neuf = (d) => ({m: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [],
 // ext = rendez-vous de l'agenda personnel ; null = agenda relié mais injoignable (alors rien n'est accepté tout seul)
 export function moteur(db, cal, now, ext = []) {
   const today = now.slice(0, 10), base = (j) => cal?.[j];
-  const ech = (j) => db.r.find((r) => r.j === j && r.s === 'ok');
+  const ech = (j) => db.r.find((r) => r.j === j && r.s === 'ok'), fait = (j) => ech(j)?.cv?.k === 'ok'; // fait = encodé dans Calabrio
   const eff = (j) => { const e = ech(j), b = base(j); return e ? {de: e.de, a: e.a} : b?.de ? b : null; };
   const bloque = (j) => db.m[j] === 'bloque' || !!ext?.some((v) => v.jour && v.j === j);
   const rdv = (r) => [...db.v, ...(ext || [])].find((v) => v.j === r.j && mn(v.de) < mn(r.a) && mn(r.de) < mn(v.a));
@@ -57,12 +57,14 @@ export function moteur(db, cal, now, ext = []) {
   function avis(r) {
     const b = base(r.j), v = eff(add(r.j, -1)), q = eff(add(r.j, 1)), e = ech(r.j), x = rdv(r);
     if (!cal) return ['toi', 'Calabrio ne répond pas pour le moment'];
-    const non = e && e !== r ? ['non', 'jour déjà échangé avec ' + e.nom, 'Ce jour est déjà échangé'] : b?.off ? ['non', 'tu ne travailles pas ce jour-là']
+    const autre = e && e !== r, non = autre && fait(r.j) ? ['non', 'jour déjà échangé avec ' + e.nom, 'Ce jour est déjà échangé'] : b?.off ? ['non', 'tu ne travailles pas ce jour-là']
       : bloque(r.j) ? ['non', db.m[r.j] === 'bloque' ? 'jour bloqué' : 'journée prise dans ton agenda'] : x ? ['non', `tu as un rendez-vous de ${x.de} à ${x.a}`]
       : v && mn(r.de) + 1440 - mn(v.a) < 660 ? ['non', 'moins de 11 h de repos après la veille']
       : q && mn(q.de) + 1440 - mn(r.a) < 660 ? ['non', 'moins de 11 h de repos avant le lendemain'] : null;
     if (non) return r.man ? ['toi', non[1]] : non;
     if (!ext) return ['toi', 'ton agenda personnel ne répond pas pour le moment'];
+    if (autre) return ['toi', `accord déjà donné à ${e.nom}, pas encore dans Calabrio`];
+    if (attente().some((y) => y !== r && y.j === r.j)) return ['toi', 'plusieurs collègues veulent ce jour'];
     if (r.man) return ['toi', 'tu as repris la main sur cette demande'];
     if (!b) return ['toi', 'ce jour ne figure plus dans Calabrio'];
     if (b.de !== r.b.de || b.a !== r.b.a) return ['toi', 'ton horaire a changé depuis la demande'];
@@ -73,16 +75,13 @@ export function moteur(db, cal, now, ext = []) {
   }
   const refus = () => attente().forEach((r) => { const [k, w, p] = avis(r); if (k === 'non') rep(r, 'non', w, p || 'Pas possible ce jour-là'); });
   const parJour = () => [...new Set(attente().map((r) => r.j))].sort().map((j) => attente().filter((r) => r.j === j).sort(ordre));
-  // Refus certains tout de suite ; à la clôture, un jour libre va à celui qui a eu le moins d'échanges. Rien n'est décidé sans Calabrio.
+  // Refus certains tout de suite ; à la clôture, accord si une seule demande pour ce jour (sinon Michaël choisit). Rien n'est décidé sans Calabrio.
   function auto() {
     if (!cal) return;
     refus();
     for (const l of parJour()) {
-      const g = l[0]; if (!close(lundi(g.j)) || avis(g)[0] !== 'oui') continue;
-      const k = eus(g.nom), motif = avis(g)[1], avant = new Map(l.map((r) => [r, eus(r.nom)]));
-      rep(g, 'ok', l.length > 1 ? `prioritaire : ${eusT(k)}` : motif, '');
-      l.slice(1).forEach((r) => { if (!r.man) rep(r, 'non', `donné à ${g.nom} (${eusT(k)})`, avant.get(r) > k ? "Donné à un collègue qui a eu moins d'échanges" : 'Un collègue avait demandé avant'); });
-      refus();
+      const g = l[0], [k, motif] = avis(g); if (!close(lundi(g.j)) || k !== 'oui') continue;
+      rep(g, 'ok', motif, ''); refus();
     }
   }
   // Compare chaque échange à Calabrio : cv = {k : ok (encodé) | att (pas encore) | err (à vérifier), m : message, t : depuis quand}
@@ -108,12 +107,13 @@ export function moteur(db, cal, now, ext = []) {
       const l = [r, ...(r.s === 'ok' ? db.r.filter((y) => y.j === r.j && y.s === 'non' && y.auto && /^(donné à|jour déjà)/.test(y.why)) : [])];
       l.forEach((y) => Object.assign(y, {s: '', auto: 0, man: 1, why: '', pub: ''}));
     } else if (x === 'ok') {
-      if (ech(r.j) && ech(r.j) !== r) throw new Error('Ce jour est déjà échangé.');
+      const e = ech(r.j);
+      if (e && e !== r) { if (fait(r.j)) throw new Error('Ce jour est déjà échangé.'); Object.assign(e, {s: 'ann', par: 'm', auto: 0, why: 'donné à ' + r.nom, pub: 'Donné à un autre collègue'}); }
       Object.assign(r, {s: 'ok', auto: 0, why: '', pub: ''});
       db.r.filter((y) => y.j === r.j && !y.s).forEach((y) => rep(y, 'non', 'jour déjà échangé avec ' + r.nom, 'Ce jour est déjà échangé'));
     } else Object.assign(r, {s: 'non', auto: 0, why: '', pub: ''});
   }
   const semaines = [0, 7, 14, 21, 28, 35].map((n) => add(lundi(today), n));
   const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
-  return {today, base, ech, eff, rdv, bloque, eus, eusT, avis, auto, controler, repondre, attente, parJour, clot, close, semaines, jours};
+  return {today, base, ech, fait, eff, rdv, bloque, eus, eusT, avis, auto, controler, repondre, attente, parJour, clot, close, semaines, jours};
 }
