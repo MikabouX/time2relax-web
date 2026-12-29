@@ -77,15 +77,15 @@ const stats = (db: any) => ({d: db.r.length, ok: db.r.filter((r: any) => r.s ===
 function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
   return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {}, st: stats(db), mailOn: !!CLE,
     jours: M.jours().map((j: string) => { const e = M.ech(j), pris = !!e && (M.fait(j) || e.app === app || !M.base(j)?.de), h = cal && (e && !pris ? M.base(j) : M.eff(j));
-      return {j, ...(h ? {de: h.de, a: h.a} : {}), ...(M.fait(j) ? {fait: 1} : {}), etat: !h ? 'absent' : pris ? 'pris' : M.bloque(j) || j < M.today ? (e ? 'pris' : 'non') : e ? 'accord' : 'ok'}; }),
+      return {j, ...(h ? {de: h.de, a: h.a} : {}), ...(M.fait(j) ? {fait: 1} : {}), ...(db.nt[j] && j >= M.today && !pris && !M.bloque(j) ? {note: db.nt[j]} : {}), etat: !h ? 'absent' : pris ? 'pris' : M.bloque(j) || j < M.today ? (e ? 'pris' : 'non') : e ? 'accord' : 'ok'}; }),
     miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || '', val: r.s === 'ok' && r.cv?.k === 'ok'}))};
 }
 function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, ag: any) {
   const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, cv: r.cv, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: M.fait(r.j), rival: M.ech(r.j) && M.ech(r.j) !== r ? M.ech(r.j).nom : '', ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue attend ta réponse ce jour-là'})); }); }
-  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
-    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', fait: M.fait(j), conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', ab: !!db.ab, cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+    jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, m: db.m[j] || '', note: db.nt[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', fait: M.fait(j), conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
     rdv: [...db.v, ...(ag.l || []).map((v: any) => ({...v, ag: 1}))].filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s || r.j < M.today).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
 
@@ -125,8 +125,10 @@ function agir(q: any, db: any, M: any, cal: any) {
     case 'vu': { const r = db.r.find((r: any) => r.id === q.id); if (r) r.vu = 1; return; }
     case 'stop': { const m = db.r.find((r: any) => r.id === q.id)?.mail; if (m) db.r.forEach((r: any) => { if (r.mail === m) delete r.mail; }); return; }
     case 'repondre': if (!['ok', 'non', 're'].includes(q.rep) || db.r.some((r: any) => r.id === q.id && r.s === 'ann')) non('réponse inconnue'); try { M.repondre(q.id, q.rep); } catch (e: any) { non(e.message); } return;
-    case 'mode': if (!D.test(q.j) || !['', 'libre', 'bloque'].includes(q.m)) non('jour invalide'); if (q.m) db.m[q.j] = q.m; else delete db.m[q.j]; return;
-    case 'semaine': M.jours().filter((j: string) => lundi(j) === q.w && db.m[j] !== 'bloque').forEach((j: string) => db.m[j] = 'libre'); return;
+    case 'mode': if (!D.test(q.j) || !['', 'libre', 'bloque'].includes(q.m)) non('jour invalide'); if (q.m) db.m[q.j] = q.m; else delete db.m[q.j]; db.k[q.j] = 1; return;
+    case 'abloc': if (q.on) { db.ab = 1; for (const j in db.m) db.k[j] = 1; } else delete db.ab; return; // les jours déjà réglés restent tels quels
+    case 'note': { if (!D.test(q.j)) non('jour invalide'); const t = String(q.txt || '').trim().replace(/\s+/g, ' ').slice(0, 60); if (t) db.nt[q.j] = t; else delete db.nt[q.j]; return; }
+    case 'semaine': M.jours().filter((j: string) => lundi(j) === q.w && !M.bloque(j)).forEach((j: string) => db.m[j] = 'libre'); return;
     case 'rdv': if (!D.test(q.j)) non('jour invalide'); heures(q); if (db.v.length > 300) non('trop de rendez-vous'); db.v.push({id: String(q.id || crypto.randomUUID()).slice(0, 40), j: q.j, de: q.de, a: q.a}); return;
     case 'rdv-': db.v = db.v.filter((v: any) => v.id !== q.id); return;
     case 'cloture': if (!(q.d >= 1 && q.d <= 7) || !H.test(q.t)) non('clôture invalide'); db.cl = {d: Math.round(q.d), t: q.t}; return;
@@ -172,7 +174,7 @@ Deno.serve(async (req: Request) => {
       agir(q, db, M, cal); M.auto(); M.controler(Date.now());
       const lim = add(M.today, -365), vieux = add(M.today, -31);         // demandes gardées 12 mois, le reste 1 mois
       db.r = db.r.filter((r: any) => r.j >= lim); db.v = db.v.filter((v: any) => v.j >= vieux);
-      for (const k of ['m', 'f']) for (const j in db[k]) if (j < vieux) delete db[k][j];
+      for (const k of ['m', 'f', 'k', 'nt']) for (const j in db[k]) if (j < vieux) delete db[k][j];
       db.r.forEach((r: any) => { if (r.mail && r.j < M.today) delete r.mail; });   // adresse effacée une fois la date passée
       const mails = CLE ? preparer(db, M, !!cal && !!A.l) : [];
       const change = lien !== undefined || (JSON.stringify(db) !== avant && !(q.action === 'voir' && !db.r.length));

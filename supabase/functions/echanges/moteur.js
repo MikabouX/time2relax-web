@@ -37,16 +37,17 @@ export function lireIcs(t) {
   return {jours: J, n};
 }
 
-export const neuf = (d) => ({m: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
+export const neuf = (d) => ({m: {}, k: {}, nt: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
 
 // db : m = mode par jour (libre | bloque | sinon « je choisis »), v = heures bloquées, cl = clôture, f = semaines clôturées à la main,
 // r = demandes (s '' | ok | non ; auto ; why = raison pour Michaël ; pub = raison pour le collègue ; man = il reprend la main ; b = ses heures au moment de la demande)
+// ab = bloquer tout jour qui a un rendez-vous dans l'agenda ; k = jours réglés à la main (gardés tels quels) ; nt = note de Michaël par jour, vue par les collègues
 // ext = rendez-vous de l'agenda personnel ; null = agenda relié mais injoignable (alors rien n'est accepté tout seul)
 export function moteur(db, cal, now, ext = []) {
   const today = now.slice(0, 10), base = (j) => cal?.[j];
   const ech = (j) => db.r.find((r) => r.j === j && r.s === 'ok'), fait = (j) => ech(j)?.cv?.k === 'ok'; // fait = encodé dans Calabrio
   const eff = (j) => { const e = ech(j), b = base(j); return e ? {de: e.de, a: e.a} : b?.de ? b : null; };
-  const bloque = (j) => db.m[j] === 'bloque' || !!ext?.some((v) => v.jour && v.j === j);
+  const pris = (j) => !!ext?.some((v) => v.j === j && (v.jour || db.ab)), bloque = (j) => db.m[j] === 'bloque' || (pris(j) && !db.k[j]);
   const rdv = (r) => [...db.v, ...(ext || [])].find((v) => v.j === r.j && mn(v.de) < mn(r.a) && mn(r.de) < mn(v.a));
   const eus = (nom) => db.r.filter((r) => r.s === 'ok' && cle(r.nom) === cle(nom)).length;
   const eusT = (k) => k ? `${k} échange${k > 1 ? 's' : ''} déjà obtenu${k > 1 ? 's' : ''}` : "aucun échange obtenu jusqu'ici";
@@ -55,14 +56,15 @@ export function moteur(db, cal, now, ext = []) {
   const attente = () => db.r.filter((r) => !r.s && r.j >= today);
   const rep = (r, s, why, pub) => Object.assign(r, {s, auto: 1, why, pub});
   function avis(r) {
-    const b = base(r.j), v = eff(add(r.j, -1)), q = eff(add(r.j, 1)), e = ech(r.j), x = rdv(r);
+    const b = base(r.j), v = eff(add(r.j, -1)), q = eff(add(r.j, 1)), e = ech(r.j), y = rdv(r), rouvert = y && !db.v.includes(y) && pris(r.j) && db.k[r.j], x = rouvert ? null : y;
     if (!cal) return ['toi', 'Calabrio ne répond pas pour le moment'];
     const autre = e && e !== r, non = autre && fait(r.j) ? ['non', 'jour déjà échangé avec ' + e.nom, 'Ce jour est déjà échangé'] : b?.off ? ['non', 'tu ne travailles pas ce jour-là']
-      : bloque(r.j) ? ['non', db.m[r.j] === 'bloque' ? 'jour bloqué' : 'journée prise dans ton agenda'] : x ? ['non', `tu as un rendez-vous de ${x.de} à ${x.a}`]
+      : bloque(r.j) ? ['non', db.m[r.j] === 'bloque' ? 'jour bloqué' : ext.some((v) => v.j === r.j && v.jour) ? 'journée prise dans ton agenda' : 'rendez-vous dans ton agenda'] : x ? ['non', `tu as un rendez-vous de ${x.de} à ${x.a}`]
       : v && mn(r.de) + 1440 - mn(v.a) < 660 ? ['non', 'moins de 11 h de repos après la veille']
       : q && mn(q.de) + 1440 - mn(r.a) < 660 ? ['non', 'moins de 11 h de repos avant le lendemain'] : null;
     if (non) return r.man ? ['toi', non[1]] : non;
     if (!ext) return ['toi', 'ton agenda personnel ne répond pas pour le moment'];
+    if (rouvert) return ['toi', `tu as débloqué ce jour, mais ton agenda est pris ${y.jour ? 'toute la journée' : `de ${y.de} à ${y.a}`}`];
     if (autre) return ['toi', `accord déjà donné à ${e.nom}, pas encore dans Calabrio`];
     if (attente().some((y) => y !== r && y.j === r.j)) return ['toi', 'plusieurs collègues veulent ce jour'];
     if (r.man) return ['toi', 'tu as repris la main sur cette demande'];
