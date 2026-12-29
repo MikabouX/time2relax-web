@@ -21,7 +21,7 @@ export function preparer(db, M, sur) {
     if (!place()) break;
     l.sort((x, y) => (x.j < y.j ? -1 : 1)).forEach((r) => { r.n = r.s; });
     const ok = l.filter((r) => r.s === 'ok'), ko = l.filter((r) => r.s === 'non'), an = l.filter((r) => r.s === 'ann'), t = ['Bonjour,', ''];
-    if (ok.length) t.push('ACCEPTÉ', ...ok.map((r) => `- ${long(r.j)} : tu fais ${(r.l || r.b).de} – ${(r.l || r.b).a}, Michaël fait ${r.de} – ${r.a}${r.im ? " (Michaël l'introduit dans l'outil interne)" : ''}`), '');
+    if (ok.length) t.push('ACCEPTÉ', ...ok.map((r) => `- ${long(r.j)} : tu fais ${(r.l || r.b).de} – ${(r.l || r.b).a}, Michaël fait ${r.de} – ${r.a}${r.im ? " (Michaël l'introduit dans l'outil interne)" : ''}${M.spe(r.j) ? `. Attention, risque de refus : Michaël a « ${M.spe(r.j)} »` : ''}`), '');
     if (an.length) t.push('ANNULÉ PAR MICHAËL', ...an.map((r) => `- ${long(r.j)} : chacun garde ses heures de départ`), "Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi.", '');
     if (ko.length) t.push('REFUSÉ', ...ko.map((r) => `- ${long(r.j)}${r.pub ? ' : ' + r.pub : ''}`), '');
     if (ok.some((r) => !r.im) && (db.cons?.url || db.cons?.txt)) t.push("À introduire maintenant dans l'outil interne :", ...(db.cons.url ? [db.cons.url] : []), ...(db.cons.txt ? [db.cons.txt] : []), '');
@@ -38,6 +38,12 @@ export function preparer(db, M, sur) {
   if (imp.length && place()) {
     imp.forEach((r) => { r.ni = 1; });
     out.push({a: db.mail, sujet: `${imp.length} échange${imp.length > 1 ? 's' : ''} à introduire pour ${imp.every((r) => r.nom === imp[0].nom) ? imp[0].nom : 'tes collègues'}`, texte: ['Bonjour Michaël,', '', "On te demande de l'introduire dans l'outil interne :", ...imp.map((r) => `- ${long(r.j)} : ${r.nom} ${(r.l || r.b).de} – ${(r.l || r.b).a}, toi ${r.de} – ${r.a}`), '', ...(db.cons?.url ? [db.cons.url, ''] : []), 'Une fois fait, coche-le ici : ' + PAGE + '#michael'].join('\n')});
+  }
+  // Échange accepté sur un jour où une activité spéciale est apparue depuis l'accord
+  const ris = db.mail ? db.r.filter((r) => r.s === 'ok' && r.cv?.k !== 'ok' && r.j >= j && M.spe(r.j) && r.sg !== M.spe(r.j)) : [];
+  if (ris.length && place()) {
+    ris.forEach((r) => { r.sg = M.spe(r.j); });
+    out.push({a: db.mail, sujet: "Échange d'horaire : risque de refus", texte: ['Bonjour Michaël,', '', "Tu as une activité spéciale un jour d'échange, l'outil interne risque de refuser :", ...ris.map((r) => `- ${long(r.j)}, avec ${r.nom} : ${M.spe(r.j)}`), '', PAGE + '#michael'].join('\n')});
   }
   // Écart avec Calabrio : signalé une fois, s'il dure depuis près d'une heure (le temps d'un encodage en cours)
   const err = db.mail ? db.r.filter((r) => r.cv?.k === 'err' && r.ce !== r.cv.m && r.j >= j && Date.now() - r.cv.t >= 50 * 60000) : [];

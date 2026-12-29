@@ -33,4 +33,5 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - `r.im` : le collègue demande à Michaël d'introduire l'échange dans l'outil interne (case du formulaire, ou bouton après l'accord, action `confier`) ; mail à Michaël une fois accepté (`r.ni`), encadré `#ai`, « C'est introduit » = `r.imf`.
 - Compteurs de Michaël : `calcul()`, total = somme des parties (attente et annulées comprises).
 - Surveillance (`surveiller()`) : heures Calabrio des jours bloqués relevées dans `data.bl` ; changement = `data.mv`, mail URGENT (hors plafond), encadré rouge jusqu'à « J'ai vu » (`mvu`).
+- Activités spéciales (`SPECIAL` dans `moteur.js`, lues dans les titres Calabrio : Training, Teammeeting, Agile review, E-learning, Knowledgetest, Market News…) : jour orange « risque de refus » sur les deux pages, jamais accepté seul, mail à Michaël si l'activité apparaît après l'accord (`r.sg`). Activités normales : Phone, Break, Lunch, E-mail RTBF, Sambrienne, Home.
 - `effacer` : Michaël supprime une demande en attente, passée, refusée ou annulée (jamais un échange accepté à venir : l'annuler d'abord). Il voit tout l'historique (12 mois).

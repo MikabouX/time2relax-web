@@ -8,7 +8,9 @@ export const bxl = (d) => FMT.format(d).replace(' ', 'T');              // « 20
 export const cle = (s) => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 const CONGE = /cong[ée]|vacance|absen|holiday|leave|time ?off|r[ée]cup|jour f[ée]ri[ée]|maladie|sick|day ?off|repos|verlof/i;
 
-// Calendrier → { jour : {de, a} | {off: 1} }. Un jour sans rien n'y figure pas (horaire pas encore publié).
+// Activités spéciales : l'outil interne risque de refuser un échange ce jour-là
+const SPECIAL = /training|formation|meeting|r[ée]union|review|learning|knowledge|\btest|coaching|workshop|atelier|entretien|feedback|\bnews\b|rise ?up/i;
+// Calendrier → { jour : {de, a} | {off: 1} ; sp = activités spéciales [{t, de, a}] }. Un jour sans rien n'y figure pas (horaire pas encore publié).
 export function lireIcs(t) {
   const J = {}, date = (v, par) => {
     const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?)?(Z)?$/.exec(v); if (!m) return null;
@@ -24,7 +26,7 @@ export function lireIcs(t) {
         n++; const f = ev.f || ev.d, off = CONGE.test(ev.s || '');
         if (ev.d.jour) { if (off) { let j = ev.d.j, i = 0; do { (J[j] ??= {}).off = 1; j = add(j, 1); } while (j < f.j && ++i < 60); } }
         else if (off) (J[ev.d.j] ??= {}).off = 1;
-        else { const o = J[ev.d.j] ??= {}, fin = f.j > ev.d.j ? '23:59' : f.h; if (!o.de || ev.d.h < o.de) o.de = ev.d.h; if (!o.a || fin > o.a) o.a = fin; }
+        else { const o = J[ev.d.j] ??= {}, fin = f.j > ev.d.j ? '23:59' : f.h; if (!o.de || ev.d.h < o.de) o.de = ev.d.h; if (!o.a || fin > o.a) o.a = fin; if (SPECIAL.test(ev.s || '')) (o.sp ??= []).push({t: ev.s.replace(/\\(.)/g, '$1').slice(0, 60), de: ev.d.h, a: fin}); }
       }
       ev = null;
     } else if (ev) {
@@ -57,6 +59,7 @@ export const neuf = (d) => ({m: {}, k: {}, nt: {}, bl: {}, mv: {}, v: [], cl: {d
 export function moteur(db, cal, now, ext = []) {
   const today = now.slice(0, 10), base = (j) => cal?.[j];
   const ech = (j) => db.r.find((r) => r.j === j && r.s === 'ok'), fait = (j) => ech(j)?.cv?.k === 'ok'; // fait = encodé dans Calabrio
+  const spe = (j) => (base(j)?.sp || []).slice().sort((x, y) => (x.de < y.de ? -1 : 1)).map((x) => `${x.t} ${x.de} – ${x.a}`).join(', ');
   const eff = (j) => { const e = ech(j), b = base(j); return e ? {de: e.de, a: e.a} : b?.de ? b : null; };
   const pris = (j) => !!ext?.some((v) => v.j === j && (v.jour || db.ab)), bloque = (j) => db.m[j] === 'bloque' || (pris(j) && !db.k[j]);
   const rdv = (r) => [...db.v, ...(ext || [])].find((v) => v.j === r.j && mn(v.de) < mn(r.a) && mn(r.de) < mn(v.a));
@@ -79,6 +82,7 @@ export function moteur(db, cal, now, ext = []) {
     if (autre) return ['toi', `accord déjà donné à ${e.nom}, pas encore dans Calabrio`];
     if (attente().some((y) => y !== r && y.j === r.j)) return ['toi', 'plusieurs collègues veulent ce jour'];
     if (r.man) return ['toi', r.mo ? 'tu as modifié cette demande' : 'tu as repris la main sur cette demande'];
+    if (spe(r.j)) return ['toi', 'risque de refus : ' + spe(r.j)];
     if (!b) return ['toi', 'ce jour ne figure plus dans Calabrio'];
     if (b.de !== r.b.de || b.a !== r.b.a) return ['toi', 'ton horaire a changé depuis la demande'];
     if (Math.abs(mn(r.de) - mn(b.de)) <= 60 && Math.abs(mn(r.a) - mn(b.a)) <= 60) return ['oui', "1 h d'écart au plus"];
@@ -138,11 +142,11 @@ export function moteur(db, cal, now, ext = []) {
     } else if (x === 'ok') {
       const e = ech(r.j);
       if (e && e !== r) { if (fait(r.j)) throw new Error('Ce jour est déjà échangé.'); Object.assign(e, {s: 'ann', par: 'm', auto: 0, why: 'donné à ' + r.nom, pub: 'Donné à un autre collègue'}); }
-      Object.assign(r, {s: 'ok', auto: 0, why: '', pub: ''});
+      Object.assign(r, {s: 'ok', auto: 0, why: '', pub: '', sg: spe(r.j)});           // sg = risque connu au moment de l'accord
       db.r.filter((y) => y.j === r.j && !y.s).forEach((y) => rep(y, 'non', 'jour déjà échangé avec ' + r.nom, 'Ce jour est déjà échangé'));
     } else Object.assign(r, {s: 'non', auto: 0, why: '', pub: ''});
   }
   const semaines = [0, 7, 14, 21, 28, 35].map((n) => add(lundi(today), n));
   const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
-  return {today, base, ech, fait, eff, rdv, bloque, eus, eusT, avis, auto, controler, surveiller, repondre, attente, parJour, clot, close, semaines, jours};
+  return {today, base, ech, fait, spe, eff, rdv, bloque, eus, eusT, avis, auto, controler, surveiller, repondre, attente, parJour, clot, close, semaines, jours};
 }
