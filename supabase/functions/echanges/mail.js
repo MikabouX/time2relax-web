@@ -3,14 +3,19 @@ const PAGE = 'https://time2relax.app/echange-h4t9/', MAX_JOUR = 80;        // Re
 const long = (j) => new Date(j + 'T12:00:00Z').toLocaleDateString('fr-BE', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'});
 export const adresse = (s) => { const m = String(s || '').trim().toLowerCase(); return m.length <= 120 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/.test(m) ? m : ''; };
 export async function envoyer(cle, de, m) {
-  const r = await fetch('https://api.resend.com/emails', {method: 'POST', headers: {Authorization: 'Bearer ' + cle, 'Content-Type': 'application/json'}, body: JSON.stringify({from: de, to: [m.a], subject: m.sujet, text: m.texte}), signal: AbortSignal.timeout(10000)});
+  const r = await fetch('https://api.resend.com/emails', {method: 'POST', headers: {Authorization: 'Bearer ' + cle, 'Content-Type': 'application/json'}, body: JSON.stringify({from: de, to: [m.a], subject: m.sujet, text: m.texte, ...(m.urgent ? {headers: {'X-Priority': '1', Importance: 'high'}} : {})}), signal: AbortSignal.timeout(10000)});
   if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
 export const essai = (a) => ({a, sujet: "Échanges d'horaire : c'est activé", texte: `Bonjour Michaël,\n\nTu recevras un mail ici quand une demande attend ta réponse.\n\n${PAGE}#michael`});
 export const supprimee = (r) => ({a: r.mail, sujet: "Échange d'horaire : demande supprimée", texte: ['Bonjour,', '', `Michaël a supprimé ta demande du ${long(r.j)}${r.o ? ` (ton horaire : ${r.o.de} – ${r.o.a})` : ''}.`, "Si c'était une erreur d'encodage, tu peux en refaire une ici :", PAGE, '', 'Michaël Bardiaux'].join('\n')});
 // Prépare les mails à envoyer et marque les demandes, pour ne jamais écrire deux fois la même chose
 export function preparer(db, M, sur) {
-  const out = [], j = M.today, place = () => { if (db.mj?.j !== j) db.mj = {j, n: 0}; return db.mj.n < MAX_JOUR && !!++db.mj.n; };
+  const out = [], bouge = db.mail ? Object.entries(db.mv).filter(([, v]) => !v.n).sort() : []; // jour bloqué modifié dans Calabrio : toujours envoyé, en premier
+  if (bouge.length) {
+    bouge.forEach(([, v]) => { v.n = 1; });
+    out.push({a: db.mail, urgent: 1, sujet: `URGENT : ton horaire du ${long(bouge[0][0])} a changé${bouge.length > 1 ? ` (et ${bouge.length - 1} autre${bouge.length > 2 ? 's' : ''})` : ''}`, texte: ['Bonjour Michaël,', '', 'Calabrio a bougé sur un jour que tu avais bloqué :', ...bouge.map(([d, v]) => `- ${long(d)} : ${v.av} avant, ${v.ap} maintenant`), '', PAGE + '#michael'].join('\n')});
+  }
+  const j = M.today, place = () => { if (db.mj?.j !== j) db.mj = {j, n: 0}; return db.mj.n < MAX_JOUR && !!++db.mj.n; };
   const g = Map.groupBy(db.r.filter((r) => r.mail && r.s && r.n !== r.s && r.par !== 'c' && r.j >= j), (r) => r.mail);
   for (const [a, l] of g) {
     if (!place()) break;

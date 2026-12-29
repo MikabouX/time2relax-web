@@ -47,11 +47,12 @@ export function partage(m, c) {
   return moi.de === m.de || lui.de === c.de ? null : {moi, lui};
 }
 
-export const neuf = (d) => ({m: {}, k: {}, nt: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
+export const neuf = (d) => ({m: {}, k: {}, nt: {}, bl: {}, mv: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
 
 // db : m = mode par jour (libre | bloque | sinon « je choisis »), v = heures bloquées, cl = clôture, f = semaines clôturées à la main,
 // r = demandes (s '' | ok | non ; auto ; why = raison pour Michaël ; pub = raison pour le collègue ; man = il reprend la main ; b = ses heures au moment de la demande ; de, a = ses nouvelles heures ; o = heures encodées par le collègue ; l = nouvelles heures du collègue)
 // ab = bloquer tout jour qui a un rendez-vous dans l'agenda ; k = jours réglés à la main (gardés tels quels) ; nt = note de Michaël par jour, vue par les collègues
+// bl = heures Calabrio relevées sur les jours bloqués {h, p} ; mv = mouvement constaté {av, ap, t, n : mail parti}, jusqu'à « J'ai vu »
 // ext = rendez-vous de l'agenda personnel ; null = agenda relié mais injoignable (alors rien n'est accepté tout seul)
 export function moteur(db, cal, now, ext = []) {
   const today = now.slice(0, 10), base = (j) => cal?.[j];
@@ -114,6 +115,21 @@ export function moteur(db, cal, now, ext = []) {
       if (k !== 'err') delete r.ce;
     }
   }
+  // Jour bloqué dont les heures changent dans Calabrio : alerte. Un jour qui disparaît doit manquer deux fois de suite (calendrier incomplet)
+  function surveiller(ms) {
+    if (!cal) return;
+    for (const l of [db.bl, db.mv]) for (const j in l) if (j < today) delete l[j];
+    if (ext) for (const j in db.bl) if (!bloque(j)) delete db.bl[j];
+    for (const j of jours()) {
+      if (j < today || !bloque(j)) continue;
+      const b = base(j), h = b?.de ? `${b.de} – ${b.a}` : b?.off ? 'congé' : 'rien de prévu', x = db.bl[j], e = ech(j);
+      if (!x) { db.bl[j] = {h}; continue; }
+      if (x.h === h) { delete x.p; continue; }
+      if (h === 'rien de prévu' && !(x.p && ms - x.p >= 300000)) { x.p ??= ms; continue; }
+      if (x.h !== 'rien de prévu' && !(e && e.de === b?.de && e.a === b.a)) db.mv[j] = {av: x.h, ap: h, t: ms}; // un premier horaire publié ou un échange convenu n'est pas une alerte
+      db.bl[j] = {h};
+    }
+  }
   function repondre(id, x) {
     const r = db.r.find((r) => r.id === id); if (!r) throw new Error('demande introuvable');
     if (x === 're') {
@@ -128,5 +144,5 @@ export function moteur(db, cal, now, ext = []) {
   }
   const semaines = [0, 7, 14, 21, 28, 35].map((n) => add(lundi(today), n));
   const jours = () => semaines.flatMap((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i)).filter((j, i) => i < 5 || base(j)?.de || ech(j)));
-  return {today, base, ech, fait, eff, rdv, bloque, eus, eusT, avis, auto, controler, repondre, attente, parJour, clot, close, semaines, jours};
+  return {today, base, ech, fait, eff, rdv, bloque, eus, eusT, avis, auto, controler, surveiller, repondre, attente, parJour, clot, close, semaines, jours};
 }

@@ -22,7 +22,7 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Pas de champ « Remarque » pour les collègues : choix de Michaël, ne pas le remettre.
 - Calendrier : échange accepté = « Accord pour échange », vert-jaune ; `cv` ok = « Échange fait » (collègues : « C'est fait »), vert foncé (`fait` dans les jours). Listes : `plie()` range les anciennes demandes dans une zone à déplier (date passée ; chez Michaël aussi refusées et annulées).
 - Mails (`mail.js`, Resend) : actifs seulement si le secret Supabase `RESEND_API_KEY` existe (expéditeur `MAIL_FROM`, défaut echanges@time2relax.app).
-- Cron `echanges-cloture` chaque heure (`supabase/echanges_cron.sql`).
+- Cron `echanges-cloture` toutes les 10 minutes (`supabase/echanges_cron.sql`).
 - La note d'un rendez-vous reste dans le navigateur (`ech_notes`) ; seules les heures vont au serveur.
 - Outil interne : lien et mode d'emploi réglables dans la page de Michaël (`data.cons`), montrés au collègue quand l'échange est accepté.
 - Règles : jour libre, ou 1 h d'écart au plus au début et à la fin, = accepté à la clôture (jeudi 12 h de la semaine d'avant, réglable) ; bloqué, rendez-vous, congé ou moins de 11 h
@@ -32,4 +32,5 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - `modifier` : Michaël corrige une demande en attente (jour, horaire prévu du collègue, heures de chacun après) ; elle attend ensuite toujours sa réponse (`man`, `mo`). Si son horaire ne bouge pas, Calabrio ne peut pas confirmer : l'échange reste « Accord ».
 - `r.im` : le collègue demande à Michaël d'introduire l'échange dans l'outil interne (case du formulaire, ou bouton après l'accord, action `confier`) ; mail à Michaël une fois accepté (`r.ni`), encadré `#ai`, « C'est introduit » = `r.imf`.
 - Compteurs de Michaël : `calcul()`, total = somme des parties (attente et annulées comprises).
+- Surveillance (`surveiller()`) : heures Calabrio des jours bloqués relevées dans `data.bl` ; changement = `data.mv`, mail URGENT (hors plafond), encadré rouge jusqu'à « J'ai vu » (`mvu`).
 - `effacer` : Michaël supprime une demande en attente, passée, refusée ou annulée (jamais un échange accepté à venir : l'annuler d'abord). Il voit tout l'historique (12 mois).

@@ -84,7 +84,7 @@ function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, a
   const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, o: r.o, l: r.l || r.b, im: r.im, imf: r.imf, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, cv: r.cv, why: r.why, mail: !!r.mail && !!CLE, eus: M.eusT(M.eus(r.nom)), pris: M.fait(r.j), rival: M.ech(r.j) && M.ech(r.j) !== r ? M.ech(r.j).nom : '', ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue attend ta réponse ce jour-là'})); }); }
-  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', ab: !!db.ab, cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
+  return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', ab: !!db.ab, mv: db.mv, cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
     jours: M.jours().map((j: string) => { const h = M.eff(j), e = M.ech(j); return {j, ...(h ? {de: h.de, a: h.a} : {}), off: !!M.base(j)?.off, b: M.base(j)?.de ? M.base(j) : null, m: db.m[j] || '', note: db.nt[j] || '', jp: M.bloque(j) && db.m[j] !== 'bloque', dem: M.attente().filter((r: any) => r.j === j).map((r: any) => ({nom: r.nom, de: r.de, a: r.a})), avec: e?.nom || '', fait: M.fait(j), conflit: !!e && (!!M.rdv(e) || M.bloque(j))}; }),
     rdv: [...db.v, ...(ag.l || []).map((v: any) => ({...v, ag: 1}))].filter((v: any) => v.j >= M.semaines[0]), toi, seul, faits: db.r.filter((r: any) => r.s || r.j < M.today).sort((x: any, y: any) => x.j < y.j ? -1 : 1).map((r: any) => f(r))};
 }
@@ -132,6 +132,7 @@ function agir(q: any, db: any, M: any, cal: any) {
       if (M.attente().some((y: any) => y !== r && y.j === q.j && cle(y.nom) === cle(r.nom))) non(`${r.nom} a déjà une demande ce jour-là.`);
       const h = (x: any) => ({de: x.de, a: x.a}); Object.assign(r, {j: q.j, o: h(q.o), l: h(q.l), ...h(q.moi), b: h(cal[q.j]), man: 1, mo: 1}); return;
     }
+    case 'mvu': delete db.mv[q.j]; return;                              // alerte vue
     case 'cal': db.tk = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, ''); return;
     case 'cal-': delete db.tk; return;
     case 'vu': { const r = db.r.find((r: any) => r.id === q.id); if (r) r.vu = 1; return; }
@@ -180,17 +181,17 @@ Deno.serve(async (req: Request) => {
     }
     for (let i = 0; i < 6; i++) {
       const e = await lire(), L = lien === undefined ? e.lien : lien, LA = ag === undefined ? e.data.ag : ag, [c, A] = await Promise.all([calendrier(L), agenda(LA)]), cal = c.jours || null;
-      const db = neuf(e.data), avant = JSON.stringify(e.data), M = moteur(db, cal, bxl(new Date()), A.l);
+      const db = neuf(e.data), avant = JSON.stringify(neuf(e.data)), M = moteur(db, cal, bxl(new Date()), A.l);
       if (ag !== undefined) { if (ag) db.ag = ag; else delete db.ag; }
       if (moi !== undefined) { if (moi) db.mail = moi; else delete db.mail; }
-      agir(q, db, M, cal); M.auto(); M.controler(Date.now());
+      agir(q, db, M, cal); M.auto(); M.controler(Date.now()); M.surveiller(Date.now());
       const lim = add(M.today, -365), vieux = add(M.today, -31);         // demandes gardées 12 mois, le reste 1 mois
       db.r = db.r.filter((r: any) => r.j >= lim); db.v = db.v.filter((v: any) => v.j >= vieux);
       for (const k of ['m', 'f', 'k', 'nt']) for (const j in db[k]) if (j < vieux) delete db[k][j];
       db.r.forEach((r: any) => { if (r.mail && r.j < M.today) delete r.mail; });   // adresse effacée une fois la date passée
       const mails = CLE ? preparer(db, M, !!cal && !!A.l) : [];
       if (CLE && q.sup) mails.push(supprimee(q.sup));
-      const change = lien !== undefined || (JSON.stringify(db) !== avant && !(q.action === 'voir' && !db.r.length));
+      const change = lien !== undefined || JSON.stringify(db) !== avant;
       if (change && !(await ecrire(e.version, {data: db, ...(lien !== undefined ? {lien} : {})}))) continue;
       if (mails.length) {
         const p = Promise.allSettled(mails.map((m: any) => envoyer(CLE, DE, m))).then((l) => l.forEach((x: any) => { if (x.status === 'rejected') console.error('mail', x.reason?.message); }));
