@@ -127,6 +127,7 @@ body{--wall:light-dark(#b9e0d2,#1d4943);--desk:light-dark(#8a3f2c,#5a2a1e);--pap
 <h2>Le planning s'en occupe</h2><p class="mut" id="clt"></p><div id="att"></div><button id="now"></button>
 <h2>Mes rendez-vous</h2><p class="mut" id="es"></p><div id="ed"></div>
 <div class="box"><h3>Ajouter un rendez-vous</h3><div class="g4"><label>Jour<select id="rj"></select></label><label>De<input id="rd" type="time" step="900"></label><label>À<input id="ra" type="time" step="900"></label><label>Note pour toi (facultatif)<input id="rn" maxlength="60"></label></div><p class="mut">Compte le trajet dans les heures. Tes collègues n'en voient rien. La note reste sur cet appareil.</p><p class="bad" id="re" role="alert"></p><button class="p" id="radd">Bloquer ces heures</button></div>
+<h2 id="agT"></h2><p class="mut" id="agS"></p><div id="agL"></div>
 <h2>Déjà répondu</h2><div id="done"></div>
 <h2>Récap de la semaine</h2><pre id="rc"></pre><button id="cp">Copier le récap</button></section>
 <section id="R" hidden>
@@ -176,6 +177,13 @@ const dc=j=>fd(j,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})
 const texte=()=>"Échange d'horaire avec Michaël Bardiaux\n"+acc().map(r=>`${dc(r.j)} : moi ${r.l.de} – ${r.l.a}, Michaël ${r.de} – ${r.a}`).join('\n');
 function afaire(){const l=acc(),c=D.cons||{};$('fin').hidden=!l.length;if(!l.length)return;
  $('fin').innerHTML=`<h2>À introduire dans l'outil interne</h2><table><thead><tr><th>Date</th><th>Toi<small>veut commencer – finir</small></th><th>Michaël<small>veut commencer – finir</small></th></tr></thead><tbody>${l.map(r=>`<tr><td>${dc(r.j)}</td><td>${r.l.de} – ${r.l.a}</td><td>${r.de} – ${r.a}</td></tr>`).join('')}</tbody></table>${c.txt?`<p class="tx">${esc(c.txt)}</p>`:''}<div class="ac">${/^https?:\/\//i.test(c.url||'')?`<a class="bt" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Ouvrir la page de demande</a>`:''}<button data-t="1">Copier</button><button data-cf="${l.map(r=>r.id).join()}">Demander à Michaël de le faire</button></div>`}
+// Tous les rendez-vous à venir lus dans l'agenda personnel, avec leur effet sur les demandes
+function agListe(){const el=$('agL'),o=!!el.querySelector('details')?.open,fin=add(D.semaines.at(-1).w,6),l=D.rdv.filter(v=>v.ag&&v.j>=D.today&&v.j<=fin).sort((x,y)=>x.j+x.de<y.j+y.de?-1:1);
+ $('agT').textContent=`Trouvé dans ton agenda${/google/.test(D.agenda)?' Google':''}`;
+ $('agS').textContent=!D.agenda?'Aucun agenda relié. Tu peux le faire dans les réglages.':D.agErr?`Lecture impossible : ${D.agErr}.`:l.length?`${l.length} rendez-vous d'ici au ${long(fin)}. Tes collègues ne voient pas cette liste.`:`Aucun rendez-vous d'ici au ${long(fin)}.`;
+ const eff=v=>{const x=D.jours.find(x=>x.j===v.j);return x?.off?'congé':!x?.de?"pas d'horaire dans Calabrio ce jour-là":x.m==='bloque'||x.jp?'jour bloqué':v.jour||D.ab?'jour débloqué par toi':'refuse les demandes à ces heures'};
+ const f=v=>`<div class="ed"><b>${long(v.j)}</b><div class="rv"><span><b>${v.jour?'Toute la journée':v.de+' – '+v.a}</b> ${esc(v.t||'Sans titre')}<br><span class="mut">${eff(v)}</span></span></div></div>`;
+ el.innerHTML=l.slice(0,10).map(f).join('')+(l.length>10?`<details ${o?'open':''}><summary>Voir la suite (${l.length-10})</summary>${l.slice(10).map(f).join('')}</details>`:'')}
 // Anciennes demandes : dans une zone à déplier, qui reste ouverte quand la page se redessine
 const plie=(id,l,vieux,f,vide)=>{const el=$(id),o=!!el.querySelector('details')?.open,a=l.filter(vieux).reverse(),n=l.filter(r=>!vieux(r));
  el.innerHTML=(n.map(f).join('')||`<p class="mut">${vide}</p>`)+(a.length?`<details ${o?'open':''}><summary>Anciennes demandes (${a.length})</summary>${a.map(f).join('')}</details>`:'')};
@@ -220,6 +228,7 @@ function dessM(sw){const n=D.toi.length;$('ti').textContent=!D.lien?'Ajoute ton 
  $('now').hidden=sw.close;$('now').textContent=`Clôturer maintenant la semaine du ${court(W)}`;
  const rv=D.rdv.filter(v=>v.j>=W&&v.j<add(W,7));$('es').textContent=`Semaine du ${court(W)}${rv.length?'':' : aucun rendez-vous'}. Pour une autre semaine, touche son titre dans le tableau.`;
  $('ed').innerHTML=[...new Set(rv.map(v=>v.j))].sort().map(j=>`<div class="ed"><b>${long(j)}</b>${rv.filter(v=>v.j===j).map(v=>`<div class="rv"><span><b>${v.jour?'Toute la journée':v.de+' – '+v.a}</b> ${esc(v.ag?v.t||'Occupé':notes[v.id]||'Rendez-vous')}${v.ag?' <span class="mut">(agenda)</span>':''}</span>${v.ag?'':`<button data-v="${esc(v.id)}">Retirer</button>`}</div>`).join('')}</div>`).join('');
+ agListe();
  const k=$('rj').value;$('rj').innerHTML=[0,1,2,3,4,5,6].map(i=>add(W,i)).map(j=>`<option value="${j}">${long(j)}</option>`).join('');if(k>=W&&k<add(W,7))$('rj').value=k;if(document.activeElement!==$('ct')&&document.activeElement!==$('cu')&&!cm){$('ct').value=D.cons?.txt||'';$('cu').value=D.cons?.url||''}$('cd').value=D.cl.d;$('ch').value=D.cl.t;
  plie('done',D.faits,r=>r.j<D.today||r.s!=='ok',r=>`<div class="rq"><p><b>${esc(r.nom)}</b>, ${long(r.j)}, ${r.de} – ${r.a}<br><span class="mut">${!r.s?'Restée sans réponse':r.s==='ann'?(r.par==='c'?'Par ton collègue':'Par toi'+(r.why?' : '+esc(r.why):'')):r.auto?'Par le planning : '+esc(r.why):'Par toi'}</span>${kv(r)}</p><div class="ac">${tag(r)}${r.j>=D.today&&r.s==='ok'?`<button data-an="${esc(r.id)}">Annuler l'échange</button>`:''}${r.j>=D.today&&r.s!=='ann'?`<button data-re="${esc(r.id)}">Reprendre la main</button>`:''}${r.j<D.today||r.s!=='ok'?sup(r):''}${np(r)}</div></div>`,D.faits.length?'Aucun échange accepté à venir.':'Aucune réponse donnée.');
  const ok=D.faits.filter(r=>r.s==='ok'&&r.j>=W&&r.j<add(W,7));$('cp').disabled=!ok.length;
