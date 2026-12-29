@@ -117,7 +117,7 @@ export function moteur(db, cal, now, ext = []) {
     const r = db.r.find((r) => r.id === id); if (!r) throw new Error('demande introuvable');
     if (x === 're') {
       const l = [r, ...(r.s === 'ok' ? db.r.filter((y) => y.j === r.j && y.s === 'non' && y.auto && /^(donné à|jour déjà)/.test(y.why)) : [])];
-      l.forEach((y) => Object.assign(y, {s: '', auto: 0, man: 1, why: '', pub: ''}));
+      l.forEach((y) => { if (y.mu) { delete y.n; delete y.mu; } Object.assign(y, {s: '', auto: 0, man: 1, why: '', pub: ''}); });
     } else if (x === 'ok') {
       const e = ech(r.j);
       if (e && e !== r) { if (fait(r.j)) throw new Error('Ce jour est déjà échangé.'); Object.assign(e, {s: 'ann', par: 'm', auto: 0, why: 'donné à ' + r.nom, pub: 'Donné à un autre collègue'}); }

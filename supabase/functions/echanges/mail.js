@@ -7,6 +7,7 @@ export async function envoyer(cle, de, m) {
   if (!r.ok) throw new Error('Resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
 export const essai = (a) => ({a, sujet: "Échanges d'horaire : c'est activé", texte: `Bonjour Michaël,\n\nTu recevras un mail ici quand une demande attend ta réponse.\n\n${PAGE}#michael`});
+export const supprimee = (r) => ({a: r.mail, sujet: "Échange d'horaire : demande supprimée", texte: ['Bonjour,', '', `Michaël a supprimé ta demande du ${long(r.j)}${r.o ? ` (ton horaire : ${r.o.de} – ${r.o.a})` : ''}.`, "Si c'était une erreur d'encodage, tu peux en refaire une ici :", PAGE, '', 'Michaël Bardiaux'].join('\n')});
 // Prépare les mails à envoyer et marque les demandes, pour ne jamais écrire deux fois la même chose
 export function preparer(db, M, sur) {
   const out = [], j = M.today, place = () => { if (db.mj?.j !== j) db.mj = {j, n: 0}; return db.mj.n < MAX_JOUR && !!++db.mj.n; };

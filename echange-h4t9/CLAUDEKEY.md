@@ -28,4 +28,5 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Règles : jour libre, ou 1 h d'écart au plus au début et à la fin, = accepté à la clôture (jeudi 12 h de la semaine d'avant, réglable) ; bloqué, rendez-vous, congé ou moins de 11 h
   de repos = refusé ; sinon Michaël choisit. Plusieurs demandes pour un jour : Michaël choisit toujours (décision du 29 décembre 2026).
 - Tant que l'accord n'est pas encodé dans Calabrio, un autre collègue peut encore proposer ce jour (`etat: accord`). Accepter le second annule le premier accord (il est prévenu par mail).
-- `effacer` : Michaël supprime une demande de l'historique (passée, refusée ou annulée ; jamais une demande en cours). Il voit tout l'historique (12 mois).
+- Case « Prévenir par mail » par demande : décochée, `muet` (réponse ou annulation sans mail, `r.mu`) ; à la suppression, `prev` envoie `supprimee()`. Cochée d'office pour une demande en attente ou acceptée, décochée pour l'historique.
+- `effacer` : Michaël supprime une demande en attente, passée, refusée ou annulée (jamais un échange accepté à venir : l'annuler d'abord). Il voit tout l'historique (12 mois).
