@@ -30,4 +30,6 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Tant que l'accord n'est pas encodé dans Calabrio, un autre collègue peut encore proposer ce jour (`etat: accord`). Accepter le second annule le premier accord (il est prévenu par mail).
 - Case « Prévenir par mail » par demande : décochée, `muet` (réponse ou annulation sans mail, `r.mu`) ; à la suppression, `prev` envoie `supprimee()`. Cochée d'office pour une demande en attente ou acceptée, décochée pour l'historique.
 - `modifier` : Michaël corrige une demande en attente (jour, horaire prévu du collègue, heures de chacun après) ; elle attend ensuite toujours sa réponse (`man`, `mo`). Si son horaire ne bouge pas, Calabrio ne peut pas confirmer : l'échange reste « Accord ».
+- `r.im` : le collègue demande à Michaël d'introduire l'échange dans l'outil interne (case du formulaire, ou bouton après l'accord, action `confier`) ; mail à Michaël une fois accepté (`r.ni`), encadré `#ai`, « C'est introduit » = `r.imf`.
+- Compteurs de Michaël : `calcul()`, total = somme des parties (attente et annulées comprises).
 - `effacer` : Michaël supprime une demande en attente, passée, refusée ou annulée (jamais un échange accepté à venir : l'annuler d'abord). Il voit tout l'historique (12 mois).
