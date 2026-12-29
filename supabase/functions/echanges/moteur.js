@@ -37,10 +37,20 @@ export function lireIcs(t) {
   return {jours: J, n};
 }
 
+// Échange entre deux journées (m = Michaël, c = collègue), chacun garde sa durée : celui qui est le plus tard prend le début, l'autre prend la fin.
+// 08:00-16:30 et 14:00-18:00 donnent : collègue 08:00-12:00, Michaël 09:30-18:00. null = rien à échanger (un horaire compris dans l'autre).
+export function partage(m, c) {
+  const h = (n) => p2(Math.floor(n / 60)) + ':' + p2(n % 60), [a, b, x, y] = [m.de, m.a, c.de, c.a].map(mn), S = Math.min(a, x), E = Math.max(b, y);
+  const t = (d, o) => ({debut: {de: h(S), a: h(S + d)}, fin: {de: h(E - d), a: h(E)}})[o], tard = x >= a && y >= b;
+  if (!tard && !(x <= a && y <= b)) return null;
+  const moi = t(b - a, tard ? 'fin' : 'debut'), lui = t(y - x, tard ? 'debut' : 'fin');
+  return moi.de === m.de || lui.de === c.de ? null : {moi, lui};
+}
+
 export const neuf = (d) => ({m: {}, k: {}, nt: {}, v: [], cl: {d: 4, t: '12:00'}, f: {}, r: [], site: false, ...d});
 
 // db : m = mode par jour (libre | bloque | sinon « je choisis »), v = heures bloquées, cl = clôture, f = semaines clôturées à la main,
-// r = demandes (s '' | ok | non ; auto ; why = raison pour Michaël ; pub = raison pour le collègue ; man = il reprend la main ; b = ses heures au moment de la demande)
+// r = demandes (s '' | ok | non ; auto ; why = raison pour Michaël ; pub = raison pour le collègue ; man = il reprend la main ; b = ses heures au moment de la demande ; de, a = ses nouvelles heures ; o = heures encodées par le collègue ; l = nouvelles heures du collègue)
 // ab = bloquer tout jour qui a un rendez-vous dans l'agenda ; k = jours réglés à la main (gardés tels quels) ; nt = note de Michaël par jour, vue par les collègues
 // ext = rendez-vous de l'agenda personnel ; null = agenda relié mais injoignable (alors rien n'est accepté tout seul)
 export function moteur(db, cal, now, ext = []) {

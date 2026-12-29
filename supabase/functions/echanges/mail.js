@@ -15,7 +15,7 @@ export function preparer(db, M, sur) {
     if (!place()) break;
     l.sort((x, y) => (x.j < y.j ? -1 : 1)).forEach((r) => { r.n = r.s; });
     const ok = l.filter((r) => r.s === 'ok'), ko = l.filter((r) => r.s === 'non'), an = l.filter((r) => r.s === 'ann'), t = ['Bonjour,', ''];
-    if (ok.length) t.push('ACCEPTÉ', ...ok.map((r) => `- ${long(r.j)} : tu fais ${r.b.de} – ${r.b.a}, Michaël fait ${r.de} – ${r.a}`), '');
+    if (ok.length) t.push('ACCEPTÉ', ...ok.map((r) => `- ${long(r.j)} : tu fais ${(r.l || r.b).de} – ${(r.l || r.b).a}, Michaël fait ${r.de} – ${r.a}`), '');
     if (an.length) t.push('ANNULÉ PAR MICHAËL', ...an.map((r) => `- ${long(r.j)} : chacun garde ses heures de départ`), "Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi.", '');
     if (ko.length) t.push('REFUSÉ', ...ko.map((r) => `- ${long(r.j)}${r.pub ? ' : ' + r.pub : ''}`), '');
     if (ok.length && (db.cons?.url || db.cons?.txt)) t.push("À introduire maintenant dans l'outil interne :", ...(db.cons.url ? [db.cons.url] : []), ...(db.cons.txt ? [db.cons.txt] : []), '');
@@ -25,13 +25,13 @@ export function preparer(db, M, sur) {
   const moi = db.mail && sur ? db.r.filter((r) => !r.s && !r.nm && r.j >= j && M.avis(r)[0] === 'toi') : [];
   if (moi.length && place()) {
     moi.forEach((r) => { r.nm = 1; });
-    out.push({a: db.mail, sujet: `${moi.length} demande${moi.length > 1 ? 's' : ''} d'échange à trancher`, texte: ['Bonjour Michaël,', '', ...moi.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a} (${M.avis(r)[1]})`), '', PAGE + '#michael'].join('\n')});
+    out.push({a: db.mail, sujet: `${moi.length} demande${moi.length > 1 ? 's' : ''} d'échange à trancher`, texte: ['Bonjour Michaël,', '', ...moi.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a}${r.l ? `, et ${r.nom} ${r.l.de} – ${r.l.a} au lieu de ${r.o.de} – ${r.o.a}` : ''} (${M.avis(r)[1]})`), '', PAGE + '#michael'].join('\n')});
   }
   // Écart avec Calabrio : signalé une fois, s'il dure depuis près d'une heure (le temps d'un encodage en cours)
   const err = db.mail ? db.r.filter((r) => r.cv?.k === 'err' && r.ce !== r.cv.m && r.j >= j && Date.now() - r.cv.t >= 50 * 60000) : [];
   if (err.length && place()) {
     err.forEach((r) => { r.ce = r.cv.m; });
-    out.push({a: db.mail, sujet: 'Échange à vérifier dans Calabrio', texte: ['Bonjour Michaël,', '', ...err.map((r) => `- ${long(r.j)}, avec ${r.nom} : ${r.cv.m}.\n  ${r.s === 'ann' ? `Tu devrais garder ${r.b.de} – ${r.b.a}` : `Horaire convenu : toi ${r.de} – ${r.a}, ${r.nom} ${r.b.de} – ${r.b.a}`}.`), '', PAGE + '#michael'].join('\n')});
+    out.push({a: db.mail, sujet: 'Échange à vérifier dans Calabrio', texte: ['Bonjour Michaël,', '', ...err.map((r) => `- ${long(r.j)}, avec ${r.nom} : ${r.cv.m}.\n  ${r.s === 'ann' ? `Tu devrais garder ${r.b.de} – ${r.b.a}` : `Horaire convenu : toi ${r.de} – ${r.a}, ${r.nom} ${(r.l || r.b).de} – ${(r.l || r.b).a}`}.`), '', PAGE + '#michael'].join('\n')});
   }
   const ann = db.mail ? db.r.filter((r) => r.s === 'ann' && r.par === 'c' && !r.na && r.j >= j) : [];
   if (ann.length && place()) {

@@ -7,7 +7,7 @@ import ICAL from 'npm:ical.js@2.2.1';
 import { lireAgenda } from './agenda.js';
 import { adresse, envoyer, essai, preparer } from './mail.js';
 import { fichierCal } from './cal.js';
-import { add, bxl, cle, lireIcs, lundi, mn, moteur, neuf } from './moteur.js';
+import { add, bxl, cle, lireIcs, lundi, mn, moteur, neuf, partage } from './moteur.js';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!, SRV = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CLE = Deno.env.get('RESEND_API_KEY') || '', DE = Deno.env.get('MAIL_FROM') || "Échanges d'horaire <echanges@time2relax.app>";
@@ -78,10 +78,10 @@ function vueCollegue(M: any, db: any, cal: any, app: string, lien: boolean) {
   return {today: M.today, semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})), err: lien ? (cal ? '' : 'planning') : 'lien', cons: db.cons || {}, st: stats(db), mailOn: !!CLE,
     jours: M.jours().map((j: string) => { const e = M.ech(j), pris = !!e && (M.fait(j) || e.app === app || !M.base(j)?.de), h = cal && (e && !pris ? M.base(j) : M.eff(j));
       return {j, ...(h ? {de: h.de, a: h.a} : {}), ...(M.fait(j) ? {fait: 1} : {}), ...(db.nt[j] && j >= M.today && !pris && !M.bloque(j) ? {note: db.nt[j]} : {}), etat: !h ? 'absent' : pris ? 'pris' : M.bloque(j) || j < M.today ? (e ? 'pris' : 'non') : e ? 'accord' : 'ok'}; }),
-    miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, s: r.s, pub: r.pub || '', val: r.s === 'ok' && r.cv?.k === 'ok'}))};
+    miennes: db.r.filter((r: any) => r.app === app && r.j >= add(M.today, -7)).map((r: any) => ({id: r.id, j: r.j, de: r.de, a: r.a, b: r.b, l: r.l || r.b, s: r.s, pub: r.pub || '', val: r.s === 'ok' && r.cv?.k === 'ok'}))};
 }
 function vueAdmin(M: any, db: any, cal: any, lien: string | null, err: string, ag: any) {
-  const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, cv: r.cv, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: M.fait(r.j), rival: M.ech(r.j) && M.ech(r.j) !== r ? M.ech(r.j).nom : '', ...x});
+  const f = (r: any, x = {}) => ({id: r.id, j: r.j, nom: r.nom, de: r.de, a: r.a, b: r.b, o: r.o, l: r.l || r.b, rem: r.rem, s: r.s, auto: r.auto, par: r.par, vu: r.vu, cv: r.cv, why: r.why, eus: M.eusT(M.eus(r.nom)), pris: M.fait(r.j), rival: M.ech(r.j) && M.ech(r.j) !== r ? M.ech(r.j).nom : '', ...x});
   const toi: any[] = [], seul: any[] = [];
   for (const l of M.parJour()) { const ok = M.avis(l[0])[0] === 'oui'; l.forEach((r: any, i: number) => { const v = M.avis(r); ok ? seul.push(f(r, {prio: i === 0})) : toi.push(f(r, {pourquoi: v[0] === 'toi' ? v[1] : 'un collègue attend ta réponse ce jour-là'})); }); }
   return {today: M.today, lien: lien ? new URL(lien).hostname : '', err, maj: cache?.t || 0, agenda: db.ag ? new URL(db.ag).hostname : '', agErr: ag.err || '', ab: !!db.ab, cl: db.cl, cons: db.cons || {}, st: stats(db), mailOn: !!CLE, mail: db.mail || '', tk: db.tk || '', semaines: M.semaines.map((w: string) => ({w, clot: M.clot(w), close: M.close(w)})),
@@ -105,10 +105,11 @@ function agir(q: any, db: any, M: any, cal: any) {
         if (mn(x.a) <= mn(x.de)) ko("l'heure de fin doit suivre l'heure de début.");
         if (!M.jours().includes(j) || j < M.today || !b?.de || M.fait(j) || M.bloque(j)) ko("ce jour n'est pas disponible.");
         if (x.de === b.de && x.a === b.a) ko('vous avez déjà les mêmes heures.');
+        const p2 = partage(b, x); if (!p2) return ko("un des deux horaires est compris dans l'autre : il n'y a rien à échanger.");
         if (e && (e.app === q.app || cle(e.nom) === cle(nom))) ko("tu as déjà l'accord pour ce jour.");
         if (at.some((r: any) => r.j === j && (r.app === q.app || cle(r.nom) === cle(nom)))) ko('tu as déjà une demande en attente.');
         if (at.filter((r: any) => r.app === q.app).length >= 10 || at.length >= 150) non('Trop de demandes en attente.', 429);
-        db.r.push({id: crypto.randomUUID(), t: Date.now(), app: q.app, j, nom, de: x.de, a: x.a, b: {de: b.de, a: b.a}, rem: String(q.rem || '').trim().slice(0, 200), s: '', ...(ml ? {mail: ml} : {})});
+        db.r.push({id: crypto.randomUUID(), t: Date.now(), app: q.app, j, nom, ...p2.moi, b: {de: b.de, a: b.a}, o: {de: x.de, a: x.a}, l: p2.lui, rem: String(q.rem || '').trim().slice(0, 200), s: '', ...(ml ? {mail: ml} : {})});
       }
       return;
     }
