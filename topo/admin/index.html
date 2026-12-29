@@ -111,6 +111,17 @@
       </div>
     </section>
 
+    <section class="card" id="accCard" hidden>
+      <h2>🔒 Mot de passe de Topo et Vianeo</h2>
+      <p class="hint" id="accInfo"></p>
+      <form class="row" id="accForm">
+        <input type="password" id="accMdp" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe" autocomplete="new-password" minlength="6" maxlength="72" required style="width:220px">
+        <input type="password" id="accMdp2" placeholder="Encore une fois" aria-label="Répéter le nouveau mot de passe" autocomplete="new-password" required style="width:220px">
+        <button class="main" type="submit">Enregistrer</button>
+        <span class="msg" id="accMsg"></span>
+      </form>
+    </section>
+
     <details class="card" id="clsCard">
       <summary>🗂️ Classement des raisons d'appel <span class="hint" id="clsInfo"></span></summary>
       <p class="hint" style="margin:8px 0">Attribue à chaque raison encodée sa sous-catégorie du programme. La page Topo de tout le monde range ses boutons selon cette liste (au prochain chargement). « Masquée » retire le bouton de Topo ; ✏️ renomme (et fusionne si le nom existe déjà).</p>
@@ -275,7 +286,7 @@
     return rpc('t2r_role', {}).then(function(role){
       if (role !== 'admin' && role !== 'cheffe') throw new Error("Ce compte n'a pas accès à Topo Admin.");
       $('loginCard').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('who').textContent = S.email;
-      if (role === 'admin') document.body.classList.add('admin'); else $('clsCard').hidden = true;
+      if (role === 'admin'){ document.body.classList.add('admin'); $('accCard').hidden = false; accEtat(); } else $('clsCard').hidden = true;
       return chargerRef().catch(function(){}).then(function(){ periode(0); if (role === 'admin') chargerCls().catch(function(e){ msg('clsMsg', e.message, 'err'); }); });
     });
   }
@@ -284,6 +295,15 @@
     call('/auth/v1/token?grant_type=password', {email: S.email, password: $('pwd').value}, false).then(function(d){
       S.access = d.access_token; S.refresh = d.refresh_token; store(); $('pwd').value = ''; return enter();
     }).then(function(){ msg('loginMsg', ''); }).catch(function(e){ msg('loginMsg', e.message, 'err'); });
+  });
+  // Mot de passe commun de Topo et Vianeo (voir acces.js et supabase/acces_pages.sql)
+  function accEtat(){
+    return rpc('acces_etat', {p_jeton: ''}).then(function(e){ $('accInfo').textContent = e === 'libre' ? 'Aucun mot de passe pour l\'instant : les deux pages sont ouvertes à tous.' : 'Protection active. Changer le mot de passe le redemande sur tous les ordinateurs.'; }).catch(function(e){ msg('accMsg', e.message, 'err'); });
+  }
+  $('accForm').addEventListener('submit', function(e){
+    e.preventDefault(); var m = $('accMdp').value;
+    if (m !== $('accMdp2').value){ msg('accMsg', 'Les deux mots de passe sont différents.', 'err'); return; }
+    rpc('acces_definir', {p_mdp: m}).then(function(){ $('accMdp').value = $('accMdp2').value = ''; msg('accMsg', '✓ Enregistré', 'ok'); return accEtat(); }).catch(function(x){ msg('accMsg', x.message, 'err'); });
   });
   $('logout').addEventListener('click', function(){ try { sessionStorage.removeItem('topo-admin'); } catch (e) {} location.reload(); });
 
