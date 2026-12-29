@@ -13,6 +13,7 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - Calendrier à abonner (`cal.js`) : `/functions/v1/echanges/<data.tk>.ics`, demandes en attente et échanges acceptés, jeton créé dans la page de Michaël.
 - Roue « Réglages » (section `#R`) : Calabrio, agenda, téléphone, mail, clôture, outil interne.
 - Contrôle Calabrio (`controler`) : `r.cv` = ok / att / err. Encodé → retiré du calendrier du téléphone et du tableau du collègue ; écart → encadré rouge + mail après 50 min.
+- Page des collègues = secrétariat (29 décembre 2026) : Josiane, personnage dessiné en SVG dans la page ; style sous `body.cli`, répliques dans `replique()`, `dire()` et `BLAGUES`. Police Shantell Sans (licence OFL) dans `shantell-600.woff2`. Page de Michaël inchangée.
 - Pas de champ « Remarque » pour les collègues : choix de Michaël, ne pas le remettre.
 - Calendrier : échange accepté = « Accord pour échange », vert-jaune ; `cv` ok = « Échange fait » (collègues : « C'est fait »), vert foncé (`fait` dans les jours). Listes : `plie()` range les anciennes demandes dans une zone à déplier (date passée ; chez Michaël aussi refusées et annulées).
 - Mails (`mail.js`, Resend) : actifs seulement si le secret Supabase `RESEND_API_KEY` existe (expéditeur `MAIL_FROM`, défaut echanges@time2relax.app).

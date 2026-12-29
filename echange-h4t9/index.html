@@ -53,16 +53,57 @@ button.day:not(:disabled):hover .dt,.day.on .dt{outline:3px solid var(--sun);out
 .dt em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--mut);writing-mode:vertical-rl}.nt{display:block;font-size:13px;line-height:1.2;padding-top:4px}
 .lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px 10px;align-items:end;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.lg b,.lg .sw{grid-column:1/-1;margin:0}.lg button{padding:0}
 #sa{margin:8px 0 0;font-size:13px;opacity:.85}@media(max-width:560px){.cal{--h:380px;gap:0 3px}.dt i{padding:6px 0}.dt i span{font-size:12px}.bk{flex-direction:column;gap:2px;font-size:13px;padding-top:4px}}
+/* Page des collègues : le secrétariat (body.cli). La page de Michaël n'est pas touchée. */
+@font-face{font-family:Shantell;src:url(shantell-600.woff2) format("woff2");font-weight:600;font-display:swap}
+body{--wall:light-dark(#b9e0d2,#1d4943);--desk:light-dark(#8a3f2c,#5a2a1e);--pap:light-dark(#fffdf3,#12172f)}
+.cli h1,.cli h2,.cli #bu,.cli .tag,.cli .mini p{font-family:Shantell,ui-rounded,"Trebuchet MS",sans-serif;font-weight:600;letter-spacing:0}
+.cli header{background:var(--wall);color:var(--ink);padding:16px 0 0;position:relative}
+.cli header::after{content:"";position:absolute;inset:auto 0 0;height:58px;background:var(--desk);border-top:6px solid light-dark(#a9553e,#7a3d2d)}
+.cli header .w{position:relative}.cli h1{font-size:clamp(20px,4vw,27px);margin:0}
+#sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 26px;align-items:end;position:relative;z-index:1}
+#bu{position:relative;align-self:center;margin:12px 0 70px;background:var(--bg);color:var(--ink);border-radius:22px;padding:16px 20px;font-size:clamp(18px,3.4vw,25px);line-height:1.3;min-height:4.6em;display:grid;align-items:center}
+#bu::after{content:"";position:absolute;right:-13px;bottom:30px;border:12px solid transparent;border-left:14px solid var(--bg);border-top-width:4px;border-right:0}
+#jo{all:unset;cursor:pointer;display:block;width:clamp(142px,34vw,270px);margin-bottom:12px}#jo:focus-visible{outline:3px solid var(--sun);border-radius:14px}#jo svg{display:block;width:100%;height:auto;overflow:visible}
+.cli #sa{position:absolute;z-index:1;left:16px;bottom:12px;color:#fff;opacity:1;margin:0;max-width:calc(100% - 190px);line-height:1.3}
+.pl{fill:none;stroke:#1d2440;stroke-linecap:round;stroke-linejoin:round}
+.bh{display:var(--bh,none)}.bo{display:var(--bo,none)}.bn{display:var(--bn,none)}.m-ok{--bh:block}.m-oh{--bo:block}.m-non{--bn:block}
+#jo .oe{transform-box:fill-box;transform-origin:center;animation:cil 5s infinite}@keyframes cil{0%,95%,100%{transform:scaleY(1)}97.500%{transform:scaleY(.1)}}
+.note #bras{animation:ecr .32s 5 alternate ease-in-out}@keyframes ecr{to{transform:translate(9px,2px)}}
+.note #tete{animation:hoche .5s 2;transform-box:fill-box;transform-origin:50% 90%}@keyframes hoche{50%{transform:rotate(3deg)}}
+.cli #nb{background:var(--pap);border:1px solid var(--line);border-radius:6px;border-left:8px solid var(--sun);margin-top:26px}
+.cli #pl{position:relative;margin-top:44px;background:var(--pap);border:1px solid var(--line);border-radius:8px;padding:30px 14px 16px;box-shadow:5px 6px 0 var(--line)}
+.cli #pl::before{content:"";position:absolute;inset:-13px 20px auto;height:28px;background:repeating-linear-gradient(90deg,transparent 0 11px,light-dark(#59607c,#8d95b8) 11px 17px,transparent 17px 28px)}
+.cli .wk{margin:0 0 6px}.cli .wk button{min-height:40px;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}.cli .wk [aria-pressed=true]{border-bottom-color:var(--sun)}
+.cli button.day:not(:disabled):hover .dt{transform:translateY(-3px)}.cli .dt{transition:transform .12s}
+.cli #f{background:light-dark(#fff3b8,#3a3310);border-radius:3px 3px 26px 3px;box-shadow:5px 6px 0 var(--line)}
+.mini{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 14px}.mini p{margin:0;font-size:19px;line-height:1.3}.mini svg{width:64px;height:64px;border-radius:50%;background:var(--wall);display:block}
+.cli #mine .rq{border-radius:3px;box-shadow:4px 5px 0 var(--line)}
+.cli #mine .tag{background:none;border:3px solid;border-radius:7px;transform:rotate(-5deg);font-size:19px;padding:4px 12px;margin-right:8px}
+.cli .t-ok{color:light-dark(#126b30,#7ddc9a)}.cli .t-non{color:light-dark(#b3261e,#ff9c92)}.cli .t-att{color:light-dark(#8a4700,#ffbf6b)}.cli .t-ann{color:var(--mut)}
+.neuf #mine .rq:not(details .rq) .tag{animation:tam .35s .15s both cubic-bezier(.3,1.500,.5,1)}@keyframes tam{from{transform:rotate(-14deg) scale(2.200);opacity:0}}
+@media(max-width:560px){#sec{gap:0 16px}#bu{padding:12px 14px;margin-bottom:66px;border-radius:16px}.cli #pl{padding:26px 8px 12px}}
 </style></head><body>
-<header><div class="w"><div class="top"><h1 id="ti">Échanger avec Michaël</h1><div class="hb"><button id="rg" hidden aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.500l-2.400-1-2 3.400 2 1.600a7.600 7.600 0 0 0 0 3l-2 1.600 2 3.400 2.400-1a7.600 7.600 0 0 0 2.600 1.500l.4 2.500h4l.4-2.500a7.600 7.600 0 0 0 2.600-1.500l2.400 1 2-3.400z"/></svg></button><button id="out" hidden>Sortir</button></div></div><p id="st" style="margin:0">Choisis jusqu'à 5 jours et propose tes heures.</p><p id="sa"></p></div></header>
+<header><div class="w"><div class="top"><h1 id="ti">Échanger avec Michaël</h1><div class="hb"><button id="rg" hidden aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.500l-2.400-1-2 3.400 2 1.600a7.600 7.600 0 0 0 0 3l-2 1.600 2 3.400 2.400-1a7.600 7.600 0 0 0 2.600 1.500l.4 2.500h4l.4-2.500a7.600 7.600 0 0 0 2.600-1.500l2.400 1 2-3.400z"/></svg></button><button id="out" hidden>Sortir</button></div></div><p id="st" style="margin:0">Choisis jusqu'à 5 jours et propose tes heures.</p><div id="sec" hidden><p id="bu" role="status"></p><button type="button" id="jo" aria-label="Parler à Josiane"><svg viewBox="0 0 260 232" aria-hidden="true">
+<g id="tete"><circle cx="131" cy="25" r="21" fill="#c4482c"/><path class="pl" stroke="#f2b632" style="stroke:#f2b632" stroke-width="6" d="M101 38 163 12"/><path d="M84 96C76 48 98 34 131 34s55 14 47 62c-1 12-8 24-14 28H98c-6-4-13-16-14-28Z" fill="#c4482c"/>
+<path d="M118 124h26v32h-26z" fill="#e9ab88"/><ellipse cx="131" cy="96" rx="35" ry="41" fill="#f6c3a2"/><circle cx="97" cy="104" r="6" fill="#f6c3a2"/><circle cx="165" cy="104" r="6" fill="#f6c3a2"/><circle cx="96" cy="115" r="5" fill="#d8352a"/><circle cx="166" cy="115" r="5" fill="#d8352a"/>
+<path d="M95 88c2-30 22-40 44-37 20 2 29 18 28 37-14-4-24-12-31-24-8 13-22 21-41 24Z" fill="#d95a36"/>
+<circle cx="107" cy="112" r="6" fill="#ef9c82"/><circle cx="155" cy="112" r="6" fill="#ef9c82"/>
+<path d="M100 88l30 5c0 14-6 19-14 19-9 0-15-8-16-24ZM162 88l-30 5c0 14 6 19 14 19 9 0 15-8 16-24Z" fill="#fff" stroke="#1d2440" stroke-width="4" stroke-linejoin="round"/><g class="oe" fill="#1d2440"><circle cx="116" cy="101" r="4"/><circle cx="146" cy="101" r="4"/></g>
+<path class="pl bh" stroke-width="3.500" d="M118 121q13 13 26 0"/><ellipse class="bo" cx="131" cy="125" rx="6" ry="7" fill="#8d2a22"/><path class="pl bn" stroke-width="3.500" d="M121 127q10-7 20 0"/></g>
+<path d="M52 232c0-52 28-74 62-80l17 14 17-14c34 6 62 28 62 80Z" fill="#2f5fb3"/><path d="M112 149l19 20-13 13-17-28ZM150 149l-19 20 13 13 17-28Z" fill="#fff"/><circle cx="131" cy="192" r="4" fill="#fff"/><circle cx="131" cy="211" r="4" fill="#fff"/>
+<path d="M187 180q22 30-22 36" fill="none" stroke="#264f98" stroke-width="22" stroke-linecap="round"/><circle cx="160" cy="217" r="10" fill="#f6c3a2"/>
+<path d="M86 208h76l8 22H76Z" fill="#fffdf3" stroke="#1d2440" stroke-width="2.500"/><path class="pl" stroke-width="2" d="M92 215h30M90 222h44"/>
+<g id="bras"><path d="M75 180q-24 32 22 32" fill="none" stroke="#264f98" stroke-width="22" stroke-linecap="round"/><path class="pl" stroke-width="5" style="stroke:#f2b632" d="M97 194l13 24"/><circle cx="102" cy="209" r="10" fill="#f6c3a2"/></g>
+<g><path d="M206 226q2-24 14-24h16q12 0 14 24Z" fill="#d8352a"/><circle cx="228" cy="215" r="7" fill="#fff"/><path d="M200 202q0-14 28-14t28 14q0 5-6 5h-6q-4 0-4-7h-24q0 7-4 7h-6q-6 0-6-5Z" fill="#b3261e"/></g>
+<path d="M8 206h28v20q0 4-5 4H13q-5 0-5-4Z" fill="#fff"/><path d="M8 211q-9-1-9 5t9 6" fill="none" stroke="#fff" stroke-width="4"/><path d="M8 214h28v5H8z" fill="#1a7f3c"/></svg></button></div><p id="sa"></p></div></header>
 <main class="w">
 <p class="et" id="et" role="status">Lecture du planning…</p>
 <form id="log" hidden><h2>Ma page</h2><div class="g" style="grid-template-columns:1fr 1fr"><label style="grid-column:auto">E-mail<input id="em" type="email" autocomplete="username" required></label><label>Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label></div><p class="bad" id="le" role="alert"></p><button class="p">Se connecter</button></form>
 <div class="box" id="nb" hidden><label>Ton prénom et ton nom<input id="nom" maxlength="60" autocomplete="name"></label><p class="mut" style="margin:6px 0 0">Retenu sur cet appareil pour la prochaine fois.</p><div id="mb" hidden style="margin-top:12px"><label>Ton e-mail pour recevoir la réponse (facultatif)<input id="mail" type="email" maxlength="120" autocomplete="email"></label><p class="mut" style="margin:6px 0 0">Sert seulement à t'envoyer la réponse. Effacé du serveur après la date de l'échange.</p></div></div>
 <div id="pl"><div class="wk" id="wk"></div><div id="days"></div></div>
-<form id="f" hidden><h2 id="fT"></h2><div id="fl"></div>
+<form id="f" hidden><div class="mini"><svg viewBox="76 26 110 110" aria-hidden="true"><use href="#tete"/></svg><div><h2 id="fT" style="margin:0 0 2px"></h2><p id="b2"></p></div></div><div id="fl"></div>
 <p class="bad" id="er" role="alert" style="margin-top:10px"></p><button class="p" id="fb">Envoyer la demande</button></form>
-<section id="C"><div id="fin" hidden></div><h2>Mes demandes</h2><div id="mine"></div></section>
+<section id="C"><div id="fin" hidden></div><h2>Ton dossier</h2><div id="mine"></div></section>
 <section id="M" hidden>
 <div id="av"></div>
 <h2>À toi de choisir</h2><div id="in"></div>
@@ -80,7 +121,7 @@ button.day:not(:disabled):hover .dt,.day.on .dt{outline:3px solid var(--sun);out
 <div class="box"><h3>Outil interne</h3><p class="mut">Affiché à tes collègues quand un échange est accepté, avec le jour et les heures à introduire.</p><label>Comment introduire la demande<textarea id="ct" rows="5" maxlength="1200" placeholder="1. Ouvre…"></textarea></label><label style="margin-top:10px">Lien vers la page de demande<input id="cu" type="url" maxlength="500" placeholder="https://…"></label><p class="bad" id="ce" role="alert" style="margin-top:8px"></p><button class="p" id="cs">Enregistrer</button></div>
 <button class="p" id="rr">Retour à mes échanges</button>
 </section>
-<footer class="mut"><p>Ton nom et tes demandes sont gardés 12 mois, puis effacés (serveur Supabase, en Irlande). Seul Michaël les voit. Pour les faire supprimer : Michaël Bardiaux, mb.technogeek@atomicmail.io. <a href="../confidentialite/">Confidentialité</a> · <a href="#michael" id="mi">Page de Michaël</a></p></footer>
+<footer class="mut"><p>Josiane est un personnage : ses réponses sont automatiques. Ton nom et tes demandes sont gardés 12 mois, puis effacés (serveur Supabase, en Irlande). Seul Michaël les voit. Pour les faire supprimer : Michaël Bardiaux, mb.technogeek@atomicmail.io. <a href="../confidentialite/">Confidentialité</a> · <a href="#michael" id="mi">Page de Michaël</a></p></footer>
 </main>
 <script>{
 const SB='https://gxftbzbvbveocwpdavtt.supabase.co',PK='sb_publishable_9fKWGXevueh6hHJpGQvmhg_EFOd_-dR';
@@ -105,10 +146,11 @@ const charge=async()=>{D=null;draw();const st=/^#stop-([0-9a-f-]{36})$/.exec(loc
 const jours=()=>D.jours.filter(x=>x.j>=W&&x.j<add(W,7));
 const tag=r=>r.s==='ok'?'<span class="tag t-ok">Accepté</span>':r.s==='non'?'<span class="tag t-non">Refusé</span>':r.s==='ann'?'<span class="tag t-ann">Annulé</span>':'<span class="tag t-att">En attente</span>';
 function draw(){const log=M&&!ses;$('log').hidden=!log;$('out').hidden=!M||log;$('nb').hidden=$('pl').hidden=$('C').hidden=$('M').hidden=$('R').hidden=$('f').hidden=$('rg').hidden=true;
- $('ti').textContent=M?'Mes échanges':'Échanger avec Michaël';$('st').textContent=M?'Le planning répond seul quand il le peut.':"Choisis jusqu'à 5 jours et propose tes heures.";$('mi').textContent=M?'Page des collègues':'Page de Michaël';$('mi').href=M?'#':'#michael';
- $('et').hidden=log||!!D;$('et').textContent='Lecture du planning…';$('sa').textContent='';if(!D)return;
+ document.body.classList.toggle('cli',!M);$('sec').hidden=M;$('st').hidden=!M;if(!M)parle();
+ $('ti').textContent=M?'Mes échanges':'Le secrétariat de Michaël';$('st').textContent='Le planning répond seul quand il le peut.';$('mi').textContent=M?'Page des collègues':'Page de Michaël';$('mi').href=M?'#':'#michael';
+ $('et').hidden=log||!!D||!M;$('et').textContent='Lecture du planning…';$('sa').textContent='';if(!D)return;
  W=D.semaines.some(s=>s.w===W)?W:D.semaines[1].w;const sw=D.semaines.find(s=>s.w===W);
- const R=M&&(reg||!D.lien);$('et').hidden=!(D.err||D.agErr)||R;$('et').textContent=M?`${[D.err&&'Calabrio : '+D.err,D.agErr&&'Agenda : '+D.agErr].filter(Boolean).join('. ')}. Aucune réponse automatique en attendant.`:D.err==='lien'?"Michaël n'a pas encore ajouté son planning.":'Le planning de Michaël est injoignable pour le moment. Réessaie plus tard.';
+ const R=M&&(reg||!D.lien);$('et').hidden=!M||!(D.err||D.agErr)||R;$('et').textContent=`${[D.err&&'Calabrio : '+D.err,D.agErr&&'Agenda : '+D.agErr].filter(Boolean).join('. ')}. Aucune réponse automatique en attendant.`;
  $('pl').hidden=M?R:!!D.err;$('C').hidden=M;$('nb').hidden=M||!!D.err;$('mb').hidden=!D.mailOn;$('M').hidden=!M||R;$('R').hidden=!R;$('rg').hidden=!M;$('rg').setAttribute('aria-pressed',R);$('rr').hidden=!D.lien;$('f').hidden=M||!SEL.length||!!D.err;
  $('wk').innerHTML=D.semaines.map((s,i)=>`<button data-w="${s.w}" aria-pressed="${s.w===W}">${i?i===1?'Semaine prochaine':'Du '+fd(s.w,{day:'numeric',month:'short'}):'Cette semaine'}</button>`).join('');
  const js=jours(),av=js.filter(x=>x.de),lo=Math.min(8,...av.map(x=>Math.floor(mn(x.de)/60))),hi=Math.max(20,...av.map(x=>Math.ceil(mn(x.a)/60))),pc=t=>(mn(t)-lo*60)/(hi-lo)/.6;
@@ -119,7 +161,7 @@ function draw(){const log=M&&!ses;$('log').hidden=!log;$('out').hidden=!M||log;$
   const ck=M&&x.de&&!x.avec&&!x.jp&&x.j>=D.today?`<label class="bk"><input type="checkbox" data-b="${x.j}" aria-label="Bloquer ${long(x.j)}" ${bl?'checked':''}>Bloquer</label>`:'';
   return`<${T} class="day ${SEL.includes(x.j)&&!M?'on':''} ${bl?'bl':''} ${md?'at':''} ${pris?'pr':''}" ${M?'':`data-j="${x.j}" aria-pressed="${SEL.includes(x.j)}" ${(x.etat==='ok'||x.etat==='accord')&&!md?'':'disabled'}`}><span class="dh"><b>${fd(x.j,{weekday:'short'})}</b><span class="mut">${fd(x.j,{day:'numeric',month:'numeric'})}</span></span><span class="dt">${x.de?`<i class="${pris?x.fait?'v':'y':bl?'r':M&&x.dem.length?'o':md?'p':x.etat==='accord'?'y':''}" style="top:${pc(x.de)}%;height:${pc(x.a)-pc(x.de)}%"><b>${x.de}</b><span>${t}</span><b>${x.a}</b></i>`:`<em>${vide}</em>`}</span>${x.conflit?'<span class="nt bad">conflit avec un rendez-vous</span>':''}${ck}</${T}>`}).join('');
  $('sa').textContent=D.st?`${D.st.d} demandé${D.st.d>1?'s':''} · ${D.st.ok} accepté${D.st.ok>1?'s':''} · ${D.st.non} refusé${D.st.non>1?'s':''}`:'';
- M?dessM(sw):dessC();apercu()}
+ M?dessM(sw):dessC();apercu();if(!M)parle()}
 const dc=j=>fd(j,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}),acc=()=>D.miennes.filter(r=>r.s==='ok'&&!r.val&&r.j>=D.today).sort((x,y)=>x.j<y.j?-1:1);
 const texte=()=>"Échange d'horaire avec Michaël Bardiaux\n"+acc().map(r=>`${dc(r.j)} : moi ${r.b.de} – ${r.b.a}, Michaël ${r.de} – ${r.a}`).join('\n');
 function afaire(){const l=acc(),c=D.cons||{};$('fin').hidden=!l.length;if(!l.length)return;
@@ -147,25 +189,41 @@ function dessM(sw){const n=D.toi.length;$('ti').textContent=!D.lien?'Ajoute ton 
  plie('done',D.faits,r=>r.j<D.today||r.s!=='ok',r=>`<div class="rq"><p><b>${esc(r.nom)}</b>, ${long(r.j)}, ${r.de} – ${r.a}<br><span class="mut">${!r.s?'Restée sans réponse':r.s==='ann'?(r.par==='c'?'Par ton collègue':'Par toi'+(r.why?' : '+esc(r.why):'')):r.auto?'Par le planning : '+esc(r.why):'Par toi'}</span>${kv(r)}</p><div class="ac">${tag(r)}${r.j>=D.today&&r.s==='ok'?`<button data-an="${esc(r.id)}">Annuler l'échange</button>`:''}${r.j>=D.today&&r.s!=='ann'?`<button data-re="${esc(r.id)}">Reprendre la main</button>`:''}${r.j<D.today||r.s!=='ok'?`<button data-ef="${esc(r.id)}" aria-label="Supprimer la demande de ${esc(r.nom)}, ${long(r.j)}">Supprimer</button>`:''}</div></div>`,D.faits.length?'Aucun échange accepté à venir.':'Aucune réponse donnée.');
  const ok=D.faits.filter(r=>r.s==='ok'&&r.j>=W&&r.j<add(W,7));$('cp').disabled=!ok.length;
  $('rc').textContent=ok.length?`Échanges d'horaire, semaine du ${fd(W,{day:'numeric',month:'long',year:'numeric'})}\n`+ok.map(r=>`- ${long(r.j)} : Michaël ${r.de} – ${r.a}, ${r.nom} ${r.b.de} – ${r.b.a}`).join('\n'):'Aucun échange accepté cette semaine-là.'}
+// Josiane, la secrétaire (personnage) : sa bulle suit ce que fait le collègue. DIT = réplique du moment, effacée à l'action suivante
+let DIT=null,poke=0;
+const BLAGUES=["Oui, c'est moi qui note tout. Michaël, lui, il répond au téléphone.","Les réclamations ? Au guichet 4. Il n'y a pas de guichet 4.","Je suis payée en trombones. Et en café.","Cinq jours à la fois, pas un de plus : mon carnet est petit.","Mon téléphone est rouge, mais ce n'est jamais urgent."];
+function replique(){if(DIT)return DIT;if(!D)return["Un instant, j'ouvre l'agenda de Michaël…",'oh'];
+ if(D.err)return[D.err==='lien'?"Michaël ne m'a pas encore donné son planning. Reviens un peu plus tard.":"L'agenda de Michaël ne s'ouvre pas pour le moment. Réessaie un peu plus tard.",'non'];
+ const nom=$('nom').value.trim(),pn=nom.split(/\s+/)[0],n=SEL.length;
+ if(n){const v=SEL.every(j=>V[j].de&&V[j].a);if(nom.length<2)return["C'est noté. Mais c'est à quel nom ? Écris-le en haut de la page.",'oh'];
+  return v?[`C'est bien ça${pn?', '+pn:''} ? Alors tu peux envoyer.`,'ok']:[n>1?`${n} jours, je note. Quelles sont tes heures ces jours-là ?`:`${long(SEL[0])}, je note. Quelles sont tes heures ce jour-là ?`.replace(/^./,c=>c.toUpperCase()),'ok']}
+ if(nom.length<2)return["Bonjour ! Josiane, secrétaire de Michaël. C'est à quel nom ?",'ok'];
+ const l=acc(),at=D.miennes.filter(r=>!r.s&&r.j>=D.today).length;
+ if(l.length)return[`Bonne nouvelle, ${pn} ! ${l.length>1?`Michaël est d'accord pour ${l.length} jours`:`Michaël est d'accord pour ${long(l[0].j)}`}. Il reste à l'introduire dans l'outil interne : tout est prêt plus bas.`,'ok'];
+ return[at?`Rebonjour ${pn} ! ${at>1?`Tes ${at} demandes sont`:'Ta demande est'} dans mon dossier. Un autre jour à échanger ?`:`Bonjour ${pn} ! Quel jour veux-tu échanger ? Montre-moi dans l'agenda.`,'ok']}
+function parle(){const[t,h]=replique(),b=$('bu');if(b.textContent!==t){b.textContent=t;const s=$('sec');s.classList.remove('note');void s.offsetWidth;if(D)s.classList.add('note')}document.body.classList.remove('m-ok','m-oh','m-non');document.body.classList.add('m-'+h);$('b2').textContent=t}
+const dire=(t,h='ok')=>{DIT=[t,h];if(!M)parle()};
+const recu=l=>{const n=l.length,ko=l.filter(r=>r.s==='non').length,ok=l.filter(r=>r.s==='ok').length;dire(ko===n?`Aïe, c'est non${n>1?' pour ces jours-là':''}. J'ai mis la réponse dans ton dossier.`:ok===n?"C'est accepté ! Tout est dans ton dossier.":ko||ok?"C'est noté, et j'ai déjà des réponses. Regarde ton dossier.":n>1?`Tes ${n} demandes sont notées et classées dans ton dossier.`:"C'est noté et classé dans ton dossier.",ko===n?'non':'ok');document.body.classList.add('neuf');setTimeout(()=>document.body.classList.remove('neuf'),900)};
+$('jo').onclick=()=>dire(BLAGUES[poke++%BLAGUES.length]);
 const phrase=j=>{const x=D.jours.find(x=>x.j===j),v=V[j];return`Tu feras ${x.de} – ${x.a}`+(v.de&&v.a?`, Michaël fera ${v.de} – ${v.a}.`:' à sa place.')};
 function apercu(){if(M||!D||D.err)return;SEL=SEL.filter(j=>D.jours.some(x=>x.j===j&&(x.etat==='ok'||x.etat==='accord')));$('f').hidden=!SEL.length;const n=SEL.length;
  $('fT').textContent=n>1?`${n} jours choisis`:'1 jour choisi';$('fb').textContent=n>1?`Envoyer les ${n} demandes`:'Envoyer la demande';
  const k=SEL.join();if($('fl').dataset.k!==k){$('fl').dataset.k=k;$('fl').innerHTML=SEL.map(j=>`<div class="lg" data-l="${j}"><b>${long(j)}</b><label>Tu commences à<input type="time" step="900" data-h="de" value="${V[j].de}" required></label><label>Tu finis à<input type="time" step="900" data-h="a" value="${V[j].a}" required></label><button type="button" data-ot="${j}" aria-label="Retirer ${long(j)}">✕</button><p class="sw"></p></div>`).join('')}
  document.querySelectorAll('#fl [data-l]').forEach(e=>e.querySelector('.sw').textContent=phrase(e.dataset.l))}
-const bascule=j=>{$('er').textContent='';if(SEL.includes(j))SEL=SEL.filter(x=>x!==j);else if(SEL.length>=5){$('er').textContent='5 jours au maximum par envoi.';return false}else{SEL=[...SEL,j].sort();V[j]??={de:'',a:''}}draw();return true};
-addEventListener('hashchange',()=>{M=location.hash==='#michael';SEL=[];reg=false;chg=false;charge();scrollTo(0,0)});
+const bascule=j=>{DIT=null;$('er').textContent='';if(SEL.includes(j))SEL=SEL.filter(x=>x!==j);else if(SEL.length>=5){$('er').textContent='5 jours au maximum par envoi.';dire('Cinq jours, mon carnet est plein ! Envoie déjà ceux-là.','oh');return false}else{SEL=[...SEL,j].sort();V[j]??={de:'',a:''}}draw();return true};
+addEventListener('hashchange',()=>{M=location.hash==='#michael';SEL=[];DIT=null;reg=false;chg=false;charge();scrollTo(0,0)});
 const regler=v=>{reg=v;lienOuvert=false;draw();scrollTo(0,0)};$('rg').onclick=()=>regler(!reg);$('rr').onclick=()=>regler(false);
 $('out').onclick=()=>{ses=null;reg=false;ls.s('ech_session',null);location.hash=''};
 $('log').onsubmit=async e=>{e.preventDefault();$('le').textContent='';try{garde(await post('/auth/v1/token?grant_type=password',{email:$('em').value.trim().toLowerCase(),password:$('pw').value}));$('pw').value='';charge()}catch(x){$('le').textContent=/invalid/i.test(x.message)?'E-mail ou mot de passe incorrect.':x.message}};
 $('wk').onclick=e=>{const w=e.target.dataset.w;if(w){W=w;draw()}};
 $('days').onclick=e=>{const b=e.target.closest('[data-j]');if(b&&!b.disabled){bascule(b.dataset.j);if(SEL.length)$('f').scrollIntoView({block:'nearest'})}};
 $('days').onchange=async e=>{const j=e.target.dataset.b;if(j&&!await faire('mode',{j,m:e.target.checked?'bloque':''}))draw()};
-$('f').oninput=e=>{const l=e.target.closest('[data-l]');if(l){V[l.dataset.l][e.target.dataset.h]=e.target.value;apercu()}};
+$('f').oninput=e=>{const l=e.target.closest('[data-l]');if(l){V[l.dataset.l][e.target.dataset.h]=e.target.value;apercu();DIT=null;parle()}};
 $('f').onclick=e=>{const j=e.target.dataset.ot;if(j)bascule(j)};
-$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';$('nom').focus();return}if(await faire('demander',{nom:$('nom').value,demandes:SEL.map(j=>({j,...V[j]})),mail:D.mailOn?$('mail').value.trim():''},'er')){SEL=[];V={};draw();$('C').scrollIntoView({block:'nearest'})}};
+$('f').onsubmit=async e=>{e.preventDefault();if($('nom').value.trim().length<2){$('er').textContent='Indique ton prénom et ton nom en haut de la page.';DIT=null;parle();$('nom').focus();return}const av=new Set(D.miennes.map(r=>r.id));DIT=null;if(await faire('demander',{nom:$('nom').value,demandes:SEL.map(j=>({j,...V[j]})),mail:D.mailOn?$('mail').value.trim():''},'er')){SEL=[];V={};draw();recu(D.miennes.filter(r=>!av.has(r.id)));$('C').scrollIntoView({block:'nearest'})}else dire("Je n'ai pas pu envoyer. La raison est écrite en rouge.",'non')};
 $('mail').oninput=()=>ls.s('ech_mail',$('mail').value.trim());
-$('nom').oninput=()=>{ls.s('ech_nom',$('nom').value.trim())};
-$('C').onclick=async e=>{const{x,xa,t}=e.target.dataset;if(x)faire('annuler',{id:x});if(xa&&confirm("Annuler cet échange ? Michaël et toi gardez vos heures de départ. Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi."))faire('annuler',{id:xa});if(t){let m='Copié';try{await navigator.clipboard.writeText(texte())}catch{m='Sélectionne le texte pour le copier'}e.target.textContent=m}};
+$('nom').oninput=()=>{ls.s('ech_nom',$('nom').value.trim())};$('nom').onchange=()=>{DIT=null;if(!M)parle()};
+$('C').onclick=async e=>{const{x,xa,t}=e.target.dataset;if(x&&await faire('annuler',{id:x}))dire("C'est rayé. Autre chose ?");if(xa&&confirm("Annuler cet échange ? Michaël et toi gardez vos heures de départ. Si tu l'as déjà introduit dans l'outil interne, annule-le là aussi.")&&await faire('annuler',{id:xa}))dire("C'est annulé, je préviens Michaël.");if(t){let m='Copié';try{await navigator.clipboard.writeText(texte())}catch{m='Sélectionne le texte pour le copier'}e.target.textContent=m}};
 $('ct').oninput=$('cu').oninput=()=>{cm=true;$('cs').textContent='Enregistrer'};$('cs').onclick=async()=>{if(await faire('consigne',{txt:$('ct').value,url:$('cu').value},'ce')){cm=false;draw();$('cs').textContent='Enregistré'}};
 $('M').addEventListener('click',e=>{const d=e.target.dataset,id=d.ok||d.non||d.re;if(d.vu)return faire('vu',{id:d.vu});if(d.an){if(confirm("Annuler cet échange ? Chacun garde ses heures de départ. S'il est déjà dans l'outil interne, annule-le là aussi."))faire('annule',{id:d.an});return}if(d.ef){if(confirm("Supprimer cette demande de l'historique ? Elle disparaît aussi chez ton collègue et des compteurs."))faire('effacer',{id:d.ef});return}if(d.ok&&d.riv&&!confirm(`${d.riv} a déjà ton accord pour ce jour. Donner l'échange à ${d.nom} à la place ? L'accord de ${d.riv} sera annulé.`))return;if(id)faire('repondre',{id,rep:d.ok?'ok':d.non?'non':'re'});else if(d.m!==undefined)faire('mode',{j:e.target.closest('[data-d]').dataset.d,m:d.m});else if(d.v){delete notes[d.v];ls.s('ech_notes',notes);faire('rdv-',{id:d.v})}});
 $('all').onclick=()=>faire('semaine',{w:W});$('now').onclick=()=>faire('clore',{w:W});
