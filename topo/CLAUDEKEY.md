@@ -141,3 +141,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - 2026-12-23 : 🙈 (#ibanSec) à côté du 📋 du compte : copie masquée « BE12 **** **** *123 » (4 premiers + 3 derniers caractères) ; compte incomplet = rien copié.
 - 2026-12-28 : préfixe +221 retiré de la liste des téléphones (demande de Michaël : inutile, ou alors toute l'Europe).
 - 2026-12-28 : préfixes du monde entier (PAYS, code ISO + indicatif, noms via Intl.DisplayNames ; TEL garde p et c) : courants d'abord, puis alphabétique. GARDE0 = pays où le 0 de début reste (Italie, Saint-Marin, Côte d'Ivoire, Bénin, Congo).
+- Case brune (29/12/2026) : `#prec` est dans `#idsBox`, sous le compte en banque, visible aussi en BLOCNOTE+. À chaque RàZ / Nouveau : `S.prec` = code + note de l'appel fini ; note vide => `S.prec = null` (case vidée).
