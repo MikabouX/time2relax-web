@@ -33,6 +33,12 @@ export function preparer(db, M, sur) {
     moi.forEach((r) => { r.nm = 1; });
     out.push({a: db.mail, sujet: `${moi.length} demande${moi.length > 1 ? 's' : ''} d'échange à trancher`, texte: ['Bonjour Michaël,', '', ...moi.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a}${r.l ? `, et ${r.nom} ${r.l.de} – ${r.l.a} au lieu de ${r.o.de} – ${r.o.a}` : ''} (${M.avis(r)[1]})`), '', PAGE + '#michael'].join('\n')});
   }
+  // Refus décidés par le planning : Michaël les reçoit aussi et peut accepter quand même (sauf ceux qui découlent d'un échange déjà donné)
+  const ref = db.mail ? db.r.filter((r) => r.s === 'non' && r.auto && !r.nr && r.j >= j && !/^jour déjà/.test(r.why)) : [];
+  if (ref.length && place()) {
+    ref.forEach((r) => { r.nr = 1; });
+    out.push({a: db.mail, sujet: `${ref.length} demande${ref.length > 1 ? 's refusées' : ' refusée'} par le planning`, texte: ['Bonjour Michaël,', '', 'Le planning a refusé, mais tu peux encore accepter :', ...ref.map((r) => `- ${r.nom}, ${long(r.j)} : tu ferais ${r.de} – ${r.a} au lieu de ${r.b.de} – ${r.b.a}${r.l ? `, et ${r.nom} ${r.l.de} – ${r.l.a} au lieu de ${r.o.de} – ${r.o.a}` : ''}. Raison : ${r.why}`), '', PAGE + '#michael'].join('\n')});
+  }
   // Échanges que des collègues lui demandent d'introduire dans l'outil interne
   const imp = db.mail ? db.r.filter((r) => r.s === 'ok' && r.im && !r.imf && !r.ni && r.cv?.k !== 'ok' && r.j >= j) : [];
   if (imp.length && place()) {
