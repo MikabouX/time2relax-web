@@ -568,6 +568,7 @@
     <button type="button" class="idcp coordbtn" id="coordBtn" hidden aria-expanded="true" title="Téléphone et adresse du client (au besoin)">📞 Tél. / 🏠 adresse</button>
     <div id="coordBox">
       <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
+      <textarea id="adrTxt" class="clitxt" rows="1" autocomplete="off" spellcheck="false" style="margin:8px 0 0" placeholder="📥 Colle ici une adresse" aria-label="Coller un texte contenant une ou plusieurs adresses : elles sont retrouvées et rangées" title="Colle une adresse, un mail, une signature… : rue, numéro, boîte, code postal et localité sont retrouvés et corrigés. Le texte lui-même n'est ni gardé ni envoyé."></textarea>
       <div id="adrList"></div><button type="button" class="sec" id="adrAdd" title="Ajouter une autre adresse" style="margin:4px 0 0">＋ adresse</button>
     </div>
     <div class="hint" id="ventesTot" hidden></div>
@@ -1208,6 +1209,27 @@
   }
   $('adrAdd').addEventListener('click', function(){ ADRS.push({}); adrSave(); adrDraw(); var l = $('adrList').lastElementChild.querySelector('[data-k=c]'); l.focus(); });
   adrDraw();
+  // Zone « Colle ici une adresse » : RUES.lire (rues.js) retrouve chaque adresse et corrige la rue ; tout se fait dans le navigateur.
+  var CPL = null;
+  function cpListe(){ return CPL = CPL || fetch('../prix-mobile/cp.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){ return d.n; }).catch(function(e){ CPL = null; throw e; }); }
+  function adrColler(t){
+    if (!window.RUES || !t.trim()) return;
+    cpListe().then(function(L){ return RUES.lire(t, L, RUES.charger, /^\d{4}$/.test(cpIn.value) ? cpIn.value : ''); }).then(function(l){
+      if (!l.length){ $('adrTxt').value = t; toast('Adresse non trouvée : vérifie le code postal'); return; }
+      var deja = 0, neuf = [], doute = 0;
+      l.forEach(function(x){
+        var a = {r: x.r, n: x.n, b: x.b, c: x.c, l: x.l}, k = RUES.norm(adrLigne(a)); if (ADRS.some(function(y){ return RUES.norm(adrLigne(y)) === k; })){ deja++; return; }
+        var i = ADRS.findIndex(function(y){ return !adrPlein(y) && !(y.t || '').trim() && !y.v; }); if (i < 0) ADRS.push(a); else ADRS[i] = a;
+        neuf.push(a); if (!x.sur || !x.n) doute++;
+      });
+      $('adrTxt').value = ''; adrSave(); adrDraw();
+      neuf.forEach(function(a){ var w = $('adrList').children[ADRS.indexOf(a)]; if (a.r) w.querySelector('[data-k=r]').dispatchEvent(new Event('input', {bubbles: true})); });   // rue connue = verte, sinon propositions
+      toast(neuf.length ? (neuf.length > 1 ? neuf.length + ' adresses rangées' : 'Adresse rangée') + (doute ? ' : à vérifier' : '') + (deja ? ' · ' + deja + ' déjà là' : '') : 'Adresse déjà dans la liste');
+    }).catch(function(){ $('adrTxt').value = t; toast('Lecture impossible (connexion ?)'); });
+  }
+  $('adrTxt').addEventListener('paste', function(e){ var t = (e.clipboardData || window.clipboardData).getData('text') || ''; e.preventDefault(); adrColler(t); });
+  $('adrTxt').addEventListener('drop', function(e){ var t = e.dataTransfer && e.dataTransfer.getData('text'); if (!t) return; e.preventDefault(); adrColler(t); });
+  $('adrTxt').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); adrColler(this.value); } });
   function xeTexte(g){ // lignes des EAN supplémentaires d'un bloc
     var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim() || (x.t || '').trim() || injTexte(x.jj, x.jn).length)) return;
       l.push((x.e.trim() ? 'EAN : ' + x.e.trim() : 'EAN') + ((x.t || '').trim() ? ' (' + x.t.trim() + ')' : '')); if (x.c.trim()) l.push('Compteur : ' + x.c.trim());

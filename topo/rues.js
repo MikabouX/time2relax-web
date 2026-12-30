@@ -60,5 +60,59 @@
     FIC[k] = FIC[k] || fetch('rues/' + k + '.json').then(function(r){ if (r.status === 404) return {}; if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function(e){ delete FIC[k]; throw e; });
     return FIC[k].then(function(d){ return d[cp] ? (CP[cp] = preparer(d[cp])) : null; });
   }
-  R.RUES = {chercher: chercher, preparer: preparer, charger: charger, norm: function(t){ return mots(t).join(' '); }, son: son};
+  // ---------- Lire une ou plusieurs adresses dans un texte collé ----------
+  // L = [[code, localité, commune], …] ; charge(cp) → rues préparées ; defaut = code postal si le texte n'en a pas. Renvoie [{r, n, b, c, l, sur, tape}].
+  var FIN = /^(.*?)[\s,]*(?:\bn[°ºr]\.?\s*|\bnum[ée]ro\s*)?\b(\d{1,4}(?:\s?[a-z](?![a-z]))?(?:\s?[-\/]\s?\d{1,4}[a-z]?)?)\s*,?\s*(?:(?:bo[iî]te|bte|bt|bus|box|b|app(?:artement|t)?)\.?\s*(?:n[°º]\s*)?:?\s*([\w.\/-]{1,8}))?[\s,.;:()–-]*$/i;
+  var DEBUT = /(?:^|[\s,:])(\d{1,4}\s?[a-z]?)\s*,?\s+((?:rue|r\.|avenue|av\.?|chauss[ée]e|ch[ée]e|place|pl\.|boulevard|bd|chemin|all[ée]e|square|clos|impasse|quai|route|rte|dr[èe]ve|sentier|venelle|ruelle)\b.*)$/i;
+  var BTE = /[\s,]*\b(?:bo[iî]te|bte|bt|bus|box)\.?\s*(?:n[°º]\s*)?:?\s*([\w.\/-]{1,8})[\s,.;]*$/i;
+  function rueDans(seg, liste, strict){   // un bout de texte → {r, n, b, v}
+    seg = seg.replace(/\s+/g, ' ').trim(); var n = '', b = '', t = seg, m = FIN.exec(seg);
+    var mb = BTE.exec(seg), nu = mb ? seg.slice(0, mb.index) : seg, d = /^[\s,]*(\d{1,4}\s?(?:[a-z](?![a-zà-ÿ]))?)\s*,?\s+([a-zà-ÿ'].*)$/i.exec(nu);   // « 46 Route de Borsu bte 13 »
+    if (d){ n = d[1]; t = d[2]; b = mb ? mb[1] : ''; }
+    else if (m && /[a-zà-ÿ]{2}/i.test(m[1])){ t = m[1]; n = m[2]; b = m[3] || ''; }
+    else { if (mb) b = mb[1]; m = DEBUT.exec(nu); if (m){ n = m[1]; t = m[2]; } else t = nu; }
+    var w = t.replace(/[,:;()]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(-10), best = null;
+    for (var i = 0; i < w.length; i++){ var c = w.slice(i).join(' '), x = liste ? chercher(liste, c, 1)[0] : null; if (x && (!best || x.v > best.v + .001)) best = {r: x.nom, v: x.v, tape: c}; }
+    var ty = -1; w.forEach(function(y, k){ var z = mots(y)[0]; if (TYPES[z] || /(straat|laan|steenweg|weg|plein|lei|dreef)$/.test(z || '')) ty = TYPES[z] ? k : Math.max(ty, k); });
+    if (best && strict && ty < 0 && !n) best = null;
+    if (!best && ty >= 0){ var z0 = mots(w[ty])[0]; best = {r: (TYPES[z0] ? w.slice(ty) : w).join(' '), v: 0, tape: ''}; }
+    return best ? {r: best.r, n: n.replace(/\s+/g, ''), b: b, v: best.v, tape: best.tape} : null;
+  }
+  function lieuApres(txt, noms){   // la localité écrite juste après le code postal : la plus longue qui colle, à une faute près
+    var a = norm(txt.slice(0, 60)), best = null;
+    noms.forEach(function(x){ var y = norm(x), w = a.split(' ').slice(0, y.split(' ').length).join(' '); if (!y || !w) return; var e = w === y ? 0 : y.length > 4 ? ecart(w, y) : 1; if (e <= .25 && (!best || e < best.e || (e === best.e && y.length > best.y.length))) best = {nom: x, y: y, e: e, mots: y.split(' ').length}; });
+    return best;
+  }
+  function sansLieu(t, k){ var re = /[A-Za-zÀ-ÿœŒ0-9]+/g, m, f = 0; while (k-- > 0 && (m = re.exec(t))) f = re.lastIndex; return t.slice(f); }   // retire les k premiers mots (la localité)
+  function lire(texte, L, charge, defaut){
+    var T = String(texte || '').replace(/\r/g, '').replace(/[\t\u00a0]+/g, ' ').replace(/[;|•]/g, '\n'), parCp = {}, CPS = [], re = /(^|[^\d])([1-9]\d{3})(?!\d|[.,\/-]\d)/g, m;
+    L.forEach(function(x){ var l = parCp[x[0]] = parCp[x[0]] || []; [x[1], x[2]].forEach(function(n){ if (n && l.indexOf(n) < 0) l.push(n); }); });
+    while ((m = re.exec(T))){ re.lastIndex = m.index + m[1].length + 1; var cp = m[2], pos = m.index + m[1].length, av = T.slice(0, pos), ap = T.slice(pos + 4);
+      if (!parCp[cp] || /[\d][.\/-]\s?$/.test(av)) continue;
+      var l = lieuApres(ap.replace(/^[\s,:–-]+/, ''), parCp[cp]), tel = /\d{3}[ .\/]$/.test(av) || /^[ .]\d{2,}/.test(ap);
+      CPS.push({cp: cp, pos: pos, fin: pos + 4, lieu: l, fort: !!l, tel: tel}); }
+    var forts = CPS.filter(function(x){ return x.fort; }); CPS = forts.length ? forts : CPS.filter(function(x){ return !x.tel; }).slice(-1);
+    if (!CPS.length){   // pas de code postal : une localité connue dans le texte, sinon le code postal déjà encodé
+      var N = ' ' + norm(T) + ' ', cand = [], vu = {};
+      L.forEach(function(x){ var y = ' ' + norm(x[1]) + ' ', k = N.lastIndexOf(y); if (k >= 0 && y.length > 4) cand.push({cp: String(x[0]), nom: x[1], k: k + y.length, len: y.length}); });
+      cand.sort(function(a, b){ return b.k - a.k || b.len - a.len; }); cand = cand.filter(function(x){ return vu[x.cp] ? false : (vu[x.cp] = 1); }).slice(0, 6);
+      if (defaut && parCp[defaut] && !vu[defaut]) cand.push({cp: defaut, nom: parCp[defaut].length === 1 || parCp[defaut][0] ? parCp[defaut][0] : ''});
+      return Promise.all(cand.map(function(c){ return charge(c.cp).catch(function(){ return null; }).then(function(li){
+        var t = T; if (c.k) t = t.replace(new RegExp('[\\s,(-]*' + c.nom.replace(/[^\wÀ-ÿ]+/g, '[^\\wÀ-ÿ]+') + '[\\s,).]*$', 'i'), '');
+        var r = segments(t).reduce(function(b, g){ return b && b.v >= .9 ? b : (function(x){ return x && (!b || x.v > b.v) ? x : b; })(rueDans(g, li, true)); }, null);
+        return r && r.v >= .7 ? {r: r.r, n: r.n, b: r.b, c: c.cp, l: c.nom, v: r.v, sur: r.v >= .9, tape: r.tape} : null; }); }))
+        .then(function(o){ o = o.filter(Boolean).sort(function(a, b){ return b.v - a.v; }); return o.slice(0, 1); });
+    }
+    return Promise.all(CPS.map(function(x, i){ return charge(x.cp).catch(function(){ return null; }).then(function(li){
+      var avant = T.slice(i ? CPS[i - 1].fin : 0, x.pos).replace(/[\s,(–-]*(?:\bBE?)?[\s,(–-]*$/i, ''), apres = T.slice(x.fin, i + 1 < CPS.length ? CPS[i + 1].pos : T.length), noms = parCp[x.cp], lieu = x.lieu ? x.lieu.nom : '';
+      if (i && CPS[i - 1].lieu) avant = sansLieu(avant, CPS[i - 1].lieu.mots);
+      if (!lieu){ var fin = norm(avant); noms.forEach(function(n){ if (!lieu && (' ' + fin).slice(-norm(n).length - 1) === ' ' + norm(n)){ lieu = n; avant = avant.slice(0, avant.length - n.length); } }); if (!lieu && noms.length === 1) lieu = noms[0]; if (!lieu){ var q = /^[\s,:–-]*([A-Za-zÀ-ÿ' -]{2,40})/.exec(apres); lieu = q ? q[1].trim().split(/\s+/).slice(0, 3).join(' ') : noms[0]; } }
+      var r = null; segments(avant).some(function(g){ var y = rueDans(g, li, false); if (y && (!r || y.v > r.v)) r = y; return r && r.v >= .7; });
+      if (!r || r.v < .7){ var suite = apres.replace(/^[\s,:–-]+/, ''); if (x.lieu) suite = sansLieu(suite, x.lieu.mots).replace(/^[\s,:–-]+/, ''); segments(suite, true).some(function(g){ var y = rueDans(g, li, true); if (y && (!r || y.v > r.v)) r = y; return r && r.v >= .7; }); }
+      return {r: r ? r.r : '', n: r ? r.n : '', b: r ? r.b : '', c: x.cp, l: lieu, v: r ? r.v : 0, sur: !!r && r.v >= .9, tape: r ? r.tape : ''}; }); }));
+  }
+  function segments(t, debut){   // bouts à essayer : la ligne la plus proche du code postal, puis avec les précédentes
+    var l = t.split('\n').map(function(x){ return x.trim(); }).filter(Boolean), o = []; for (var k = 1; k <= Math.min(3, l.length); k++) o.push(debut ? l.slice(0, k).join(', ') : l.slice(-k).join(', ')); return o;
+  }
+  R.RUES = {lire: lire, chercher: chercher, preparer: preparer, charger: charger, norm: function(t){ return mots(t).join(' '); }, son: son};
 })(typeof window === 'undefined' ? module.exports : window);
