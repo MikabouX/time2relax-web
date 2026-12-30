@@ -549,6 +549,9 @@
   .ixt .ixs{display:inline-flex;border:1.5px solid #17517f;border-radius:9px;overflow:hidden} .tools .ixt .ixs button{margin:0;border:0;border-radius:0;background:#fff;color:#17517f;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;min-height:0;box-shadow:none;cursor:pointer} .tools .ixt .ixs button[aria-pressed=true]{background:#17517f;color:#fff}
   .ixt .ixw{flex:1 1 100%;overflow-x:auto} .ixt table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums} .ixt th,.ixt td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .ixt th{font-size:12.5px;background:#fdf0e3;color:#8a4600} .ixt.g th{background:#e8f2fb;color:#14609a} .ixt th:first-child,.ixt td:first-child{text-align:left;font-weight:700}
   .ixt td b{font-size:15.5px} .ixt td small{display:block;font-size:11px;color:var(--muted,#6b7785)} .ixt td input[type=text]{width:78px;text-align:right;padding:4px 6px} .ixt td input.mod{border-color:#d9822b;background:#fff6ea} .ixt td input.vide{border-style:dashed;border-color:#d9822b}
+  .ginfo{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 6px} .ginfo[hidden]{display:none}
+  .ginfo .gi{flex:1 1 260px;background:#eaf3fb;border-left:5px solid #1769aa;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.4;color:#1f3548}
+  .ginfo .gi b{display:block;font-size:22px;line-height:1.25;color:#0f4c7f;font-variant-numeric:tabular-nums} .ginfo .gi a{color:#0f4c7f} .ginfo .gi button{margin:7px 0 0;font:inherit;font-weight:700;border:1.5px solid #17517f;border-radius:8px;background:#fff;color:#17517f;padding:5px 11px;min-height:0;cursor:pointer}
   .ixt .hint{flex:1 1 100%} .ixt .pro{font-size:11.5px;font-weight:700;color:#b85f00}
   .tcol{display:flex;flex-direction:column;gap:12px;min-width:0}
   .tool.acpt{background:linear-gradient(135deg,#eef7ff,#e2f0fc);border-color:#b9d8f0}
@@ -807,6 +810,7 @@
         <label>TVA <select id="pvxT"><option value="">Automatique</option><option value="6">6 %</option><option value="21">21 %</option><option value="0">Sans TVA</option></select></label>
         <button type="button" class="sec" id="pvxCp">Copier</button>
       </div>
+      <div class="ginfo" id="pvxInfo" hidden></div>
       <div class="ixw" id="pvxR" aria-live="polite"><span class="hint">Chargement des formules…</span></div>
       <span class="hint" id="pvxH"></span>
     </div>
@@ -1425,7 +1429,7 @@
       <p class="hint" id="marEngN"></p>
     </div>
     <div class="margrid">
-      <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div id="marIdx" class="chart"></div>
+      <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div class="ginfo" id="marInfo" hidden></div><div id="marIdx" class="chart"></div>
         <p class="hint">Gaz : ZTP101 (prix à terme fixé le mois d'avant, Easy variable) et ZTPDAM (prix au jour le jour du mois, Flow, Direct Online). Électricité : ENDEX101 (à terme) et EPEXDAM (au jour le jour). Prix variable ENGIE ≈ fixe + coefficient × indice.</p></div>
       <div class="marcard"><h3>Cours au jour le jour <span class="hint">(€/MWh, 4 derniers mois)</span></h3><div id="marDay" class="chart"><p class="hint">Chargement…</p></div>
         <p class="hint">Gaz belge ZTP : moyenne de chaque mois (indice ZTPDAM des cartes ENGIE), en paliers. Gaz européen TTF (Pays-Bas, référence de toute l'Europe) et électricité belge day-ahead : jour par jour. Sources : ENGIE, Yahoo Finance, ENTSO-E Transparency Platform.</p></div>
@@ -2573,6 +2577,13 @@
   // EPEXDAM pas encore encodé : moyenne des prix belges du jour au jour (ENTSO-E, fonction conso-marche), dès 10 jours connus. Un indice encodé passe toujours avant.
   var EPEXC = {};   // {'2026-12-01': {v, j: jours connus, n: jours du mois}}
   function ixCalc(p, m){ var c = p === 'EPEXDAM' && EPEXC[m]; return c && c.j >= 10 ? c : null; }
+  // Indices du gaz à titre informatif (param ZTPDAM_INFO, ZTP101_INFO dans conso_indice) : affichés tant que l'indice officiel n'est pas encodé, jamais utilisés seuls dans un calcul.
+  function infosGaz(){ return FQ ? (FQ.info || []).filter(function(i){ return !(FQ.ix[i.param] && FQ.ix[i.param][i.mois] !== undefined); }) : []; }
+  function infoGazHtml(par){
+    return infosGaz().map(function(i){ var s = String(i.source || '').split('|'), k = i.param + '|' + i.mois;
+      return '<div class="gi">🔥 ' + esc(i.param) + ' de ' + moisLbl(i.mois) + ', à titre informatif<b>' + String(i.valeur).replace('.', ',') + ' €/MWh</b>Source : ' + (/^https:/.test(s[1] || '') ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + (par === i.param && IXS.ov[k] === undefined ? '<br><button type="button" data-gi="' + esc(k) + '" data-v="' + i.valeur + '">Utiliser dans ce calcul</button>' : '') + '</div>'; }).join('');
+  }
+  function poseInfo(id, par){ var z = $(id), h = infoGazHtml(par); if (z){ z.innerHTML = h; z.hidden = !h; } }
   function calcLbl(c){ return c.j === c.n ? 'mois complet' : c.j + ' jours connus sur ' + c.n; }
   function epexPose(d){ var o = d && d.beMois || {}; Object.keys(o).forEach(function(m){ EPEXC[m + '-01'] = o[m]; }); }
   // ---------- Outils : prix variable selon l'indice = (a + b × indice) × TVA, par mois depuis la signature, ou à l'indice annuel estimé de la carte ----------
@@ -2616,6 +2627,7 @@
   }
   function pvxDessin(){
     if (!FQ || !$('pvxR')) return; var X = pvxCalcul(), libre = $('pvxC').value === '*'; $('pvxAw').hidden = $('pvxBw').hidden = !libre; $('pvxBox').classList.toggle('g', IXS.en === 'g'); IXS.txt = '';
+    if (IXS.en === 'g') poseInfo('pvxInfo', X && IXS.per === 'm' && pvxLignes(X).length ? X.F.param : ''); else $('pvxInfo').hidden = true;
     if (!X){ $('pvxR').innerHTML = '<span class="hint">Pas de formule pour ce choix.</span>'; $('pvxH').textContent = ''; return; }
     if (IXS.per === 'a' && !libre) pvxAnnuel(X);
     var F = X.F, L = pvxLignes(X), cols = IXR.filter(function(c){ return F[c[0] + '_b'] !== null && F[c[0] + '_b'] !== undefined; }); if (libre && !cols.length) cols = [IXR[0]]; if (cols.length === 1) cols = [[cols[0][0], 'c€/kWh']];
@@ -2650,6 +2662,7 @@
     document.querySelectorAll('input[name="seg"]').forEach(function(r){ r.addEventListener('change', function(){ presse('sg', SEG() === 'P' ? 'P' : 'R'); pvxMenus(); }); });
     $('pvxBox').addEventListener('click', function(e){ var b = e.target.closest('[data-ix]'); if (!b) return; presse(b.dataset.ix, b.dataset.v); if (b.dataset.ix === 'per') pvxDessin(); else pvxMenus(); });
     $('pvxM').addEventListener('change', pvxMenus); ['pvxC', 'pvxT'].forEach(function(i){ $(i).addEventListener('change', pvxDessin); }); ['pvxA', 'pvxB'].forEach(function(i){ $(i).addEventListener('input', pvxDessin); });
+    $('pvxInfo').addEventListener('click', function(e){ var b = e.target.closest('[data-gi]'); if (b){ IXS.ov[b.dataset.gi] = +b.dataset.v; pvxDessin(); } });
     $('pvxR').addEventListener('input', function(e){   // indice changé : seule la ligne est recalculée, le curseur reste en place
       var tr = e.target.closest('tr[data-k]'); if (!tr) return; var v = pvxVal(e.target.value); if (v === null) delete IXS.ov[tr.dataset.k]; else IXS.ov[tr.dataset.k] = v;
       var X = pvxCalcul(), L = pvxLignes(X), l = L.filter(function(x){ return x.k === tr.dataset.k; })[0], cols = IXR.filter(function(c){ return X.F[c[0] + '_b'] !== null && X.F[c[0] + '_b'] !== undefined; }); if (!cols.length) cols = [IXR[0]];
@@ -2658,7 +2671,7 @@
     $('pvxR').addEventListener('change', function(e){ if (!e.target.value.trim()) pvxDessin(); });
     $('pvxCp').addEventListener('click', function(){ if (!IXS.txt) return; var b = this; navigator.clipboard.writeText(IXS.txt).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
   })();
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc') marEngie(); }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix, info: (d.infos || []).map(function(i){ return {param: i.param, mois: String(i.mois).slice(0, 10), valeur: +i.valeur, source: i.source}; })}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc') marEngie(); }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -2667,7 +2680,7 @@
   function provHtml(){
     if (!PROV.length) return '';
     var t = PROV.every(function(x){ return x.calc; }) ? 'Moyenne des prix de la bourse belge (ENTSO-E), en attendant l\'indice officiel.' : 'Il manque un indice dans l\'outil : le calcul utilise le dernier connu. Fais une capture d\'écran et envoie-la par mail à Michaël pour qu\'il le mette à jour.';
-    return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return x.calc ? 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' calculé d\'après la bourse (' + calcLbl(x.calc) + ')' : 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)'; }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
+    return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return x.calc ? 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' calculé d\'après la bourse (' + calcLbl(x.calc) + ')' : 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)' + infosGaz().filter(function(i){ return i.param === x.p && i.mois === x.m; }).map(function(i){ return ', à titre informatif : ' + String(i.valeur).replace('.', ',') + ' €/MWh (' + esc(i.source.split('|')[0]) + ')'; }).join(''); }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
   }
   function formSet(piece, en, F){
     var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][piece.m];
@@ -3824,7 +3837,7 @@
   }
   function marIdx(){
     if (!FQ) return;
-    marEngie(); marDay();
+    marEngie(); marDay(); poseInfo('marInfo', '');
     function S(p){ var o = FQ.ix[p] || {}; return Object.keys(o).sort().map(function(k){ return [k, o[k]]; }); }
     $('marIdx').innerHTML = svgChart([{n: 'Gaz belge ZTP101', c: '#1f77b4', pts: S('ZTP101')}, {n: 'Gaz belge ZTPDAM', c: '#7fb3e0', pts: S('ZTPDAM')}, {n: 'Élec ENDEX101', c: '#e8710a', pts: S('ENDEX101')}, {n: 'Élec EPEXDAM', c: '#f4b46e', pts: S('EPEXDAM')}], '€/MWh');
   }
