@@ -148,3 +148,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Volets (30/12/2026) : sur grand écran, FUNNEL ou FACTURE occupe les 2 colonnes de gauche, bouton `.volsw` en haut du volet (plus côte à côte). Défaut FUNNEL, choix gardé dans `topo-vip`.
 - Index d'injection jour / nuit (30/12/2026) : `input.inj` sur les EAN électricité ; localStorage `topo-inj` [jour, nuit], supplémentaires `jj`, `jn` dans `topo-xe`. Dans « Copier le dossier » et 💾, vidés par ✕ et RàZ, jamais envoyés.
 - EAN traité (30/12/2026) : ligne réduite à un résumé `.resu` (champs masqués en CSS par `.fait`, décocher pour modifier). `📋` = EAN seul, `📋 Tout` (`.cpall`, `eanTout`) = EAN, Compteur #, Hi, Lo, inj Hi, inj Lo (kWh ; gaz : Index en m³), Note ; lignes vides omises.
+- EAN traités (30/12/2026) : regroupés en haut du bloc (CSS `order` + `:has(.fait)`), ligne noire `::after`, puis zone d'édition.
