@@ -97,6 +97,7 @@
   .clirow .idcp.ok{border-color:#1f8a4c;background:#f1fbf5}
   .clirow input.ko{border-color:#c0392b;background:#fdf2f1}
   .clis{display:flex;flex-direction:column;gap:6px}
+  .clitxt{display:block;box-sizing:border-box;width:100%;height:34px;margin:0 0 6px;padding:7px 9px;font:inherit;font-size:13px;line-height:1.3;border:1.5px dashed var(--pri);border-radius:9px;background:var(--card);color:var(--ink);resize:none;overflow:hidden}
   .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
   .bpl{display:flex;flex-direction:column;gap:4px}
   .bpl .clh,.bpl .cax{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
@@ -529,6 +530,7 @@
   <div class="last" id="last">Dernier appel : —</div>
   <div class="appel" id="appelBox">
     <div class="sech">📁 Dossier du client</div>
+    <textarea id="cliTxt" class="clitxt" rows="1" autocomplete="off" spellcheck="false" placeholder="📥 Colle ici un texte avec BP / CA" aria-label="Coller un texte contenant des BP et des CA : ils sont rangés dans la liste" title="Colle un mail, une ligne du CRM… : les BP et CA trouvés sont rangés ci-dessous. Le texte lui-même n'est ni gardé ni envoyé."></textarea>
     <div class="clis" id="cliRows"></div><button type="button" class="idcp cliadd" id="cliAddRow" title="Ajouter un BP ou un CA">＋ BP / CA</button>
     <div class="aph"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.17em;fill:#1e9e4a"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.100.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.3 0 .7-.2 1z"/></svg> Appel en cours <small id="apinfo">clique sur les questions du client</small></div>
     <div class="opts">
@@ -1435,6 +1437,40 @@
     sv.forEach(function(r){ cliLigne(r.n, r.c, false, r.t); });
     if (!CLIR.children.length) cliLigne('', [], false);
   })();
+  // Zone « Colle ici un texte » : les BP (1…) et CA (2…) à 10 chiffres sont extraits et rangés ; BP déjà dans la liste = ses CA s'y ajoutent.
+  function cliExtraire(txt){
+    var out = [], m, re = /(^|\D)((?:00)?[12]\d{9}|(?:00)?[12]\d{0,3}(?:[ .\u00a0\u202f]\d{3}){2,3})(?![.,]?\d)/gi;
+    while ((m = re.exec(txt))){ var d = cliD(m[2]); if (!/BE\s?$/i.test(txt.slice(0, m.index + m[0].length - m[2].length)) && d.length === 10 && out.indexOf(d) < 0) out.push(d); }
+    return out;
+  }
+  function cliInteger(txt){
+    var nums = cliExtraire(txt); if (!nums.length) return false;
+    var lignes = function(){ return Array.prototype.slice.call(CLIR.children); }, num = function(e){ return cliD(e.value); }, nBp = 0, nCa = 0, deja = 0, der = nums.length - 1;
+    var avant = nums[0][0] === '2' && nums[der][0] === '1';   // « CA … BP … » : le CA va avec le BP qui le suit
+    function vide(){ return lignes().filter(function(r){ return !r.querySelector('.cn').value && !r.querySelector('.clh .nt').value && !r.querySelector('.cax'); })[0]; }
+    function ligne(n){ var v = vide(); if (v) v.remove(); return cliLigne(n, [], false); }
+    var bps = {};
+    nums.forEach(function(n){ if (n[0] !== '1') return; var r = lignes().filter(function(x){ return num(x.querySelector('.cn')) === n; })[0]; if (r) deja++; else { r = ligne(n); nBp++; } bps[n] = r; });
+    nums.forEach(function(n, i){
+      if (n[0] !== '2') return; var bp = null, k;
+      if (avant) for (k = i + 1; k <= der && !bp; k++) bp = bps[nums[k]] || null; else for (k = i - 1; k >= 0 && !bp; k--) bp = bps[nums[k]] || null;
+      if (Array.prototype.some.call(CLIR.querySelectorAll('.ci'), function(x){ return num(x) === n; })){ deja++; return; }
+      var seul = lignes().filter(function(x){ return num(x.querySelector('.cn')) === n; })[0], note = '';
+      if (seul && !bp){ deja++; return; }
+      if (seul){ note = seul.querySelector('.clh .nt').value; seul.remove(); }   // CA déjà noté seul : il rejoint son BP, avec sa note
+      if (!bp){ ligne(n); nCa++; return; }
+      var libre = Array.prototype.filter.call(bp.querySelectorAll('.cax'), function(w){ return !w.querySelector('.ci').value && !w.querySelector('.nt').value; })[0]; if (libre) libre.remove();
+      cliCa(bp, n, false, note); nCa++;
+    });
+    cliMaj();
+    var a = []; if (nBp) a.push(nBp + ' BP'); if (nCa) a.push(nCa + ' CA');
+    toast((a.length ? a.join(' et ') + ' rangé' + (nBp + nCa > 1 ? 's' : '') : '') + (deja ? (a.length ? ' · ' : '') + deja + ' déjà dans la liste' : ''));
+    return true;
+  }
+  function cliTxtLire(t){ if (cliInteger(t)) $('cliTxt').value = ''; else toast('Aucun BP ni CA trouvé (10 chiffres commençant par 1 ou 2)'); }
+  $('cliTxt').addEventListener('paste', function(e){ var t = (e.clipboardData || window.clipboardData).getData('text') || ''; e.preventDefault(); if (t.trim()) cliTxtLire(t); });
+  $('cliTxt').addEventListener('drop', function(e){ var t = e.dataTransfer && e.dataTransfer.getData('text'); if (!t) return; e.preventDefault(); cliTxtLire(t); });
+  $('cliTxt').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); if (this.value.trim()) cliTxtLire(this.value); } });
   $('cliAddRow').addEventListener('click', function(){ cliLigne('', [], true); });
   // Tout effacer : tous les champs de saisie de cette page (pas les compteurs ni les raisons)
   $('toutEff').addEventListener('click', function(){

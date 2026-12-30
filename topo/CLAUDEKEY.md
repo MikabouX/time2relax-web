@@ -149,3 +149,4 @@ Vérifier qu'aucun nom d'appelant / note ne part dans les requêtes.
 - Index d'injection jour / nuit (30/12/2026) : `input.inj` sur les EAN électricité ; localStorage `topo-inj` [jour, nuit], supplémentaires `jj`, `jn` dans `topo-xe`. Dans « Copier le dossier » et 💾, vidés par ✕ et RàZ, jamais envoyés.
 - EAN traité (30/12/2026) : ligne réduite à un résumé `.resu` (champs masqués en CSS par `.fait`, décocher pour modifier). `📋` = EAN seul, `📋 Tout` (`.cpall`, `eanTout`) = EAN, Compteur #, Hi, Lo, inj Hi, inj Lo (kWh ; gaz : Index en m³), Note ; lignes vides omises.
 - EAN traités (30/12/2026) : regroupés en haut du bloc (CSS `order` + `:has(.fait)`), ligne noire `::after`, puis zone d'édition.
+- Zone `#cliTxt` au-dessus des BP / CA (30/12/2026) : texte collé → `cliExtraire` (10 chiffres, 1… / 2…, espaces ou points admis, « BE 1… » ignoré) → `cliInteger` : BP existant = CA ajoutés dessous, doublons ignorés, CA seul rejoint son BP avec sa note. Texte jamais gardé.
