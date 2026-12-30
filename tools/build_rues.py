@@ -21,6 +21,9 @@ cp = col(r'^(cd_)?(post(al)?_?code|zip)', r'post.*(code|cd)|zip')
 fr, nl, de = (col(r'(street|str|rue|road).*[_ ]%s$' % x, r'(street|str|rue).*%s' % x) for x in ('fr', 'nl', 'de'))
 assert cp is not None and (fr is not None or nl is not None), H
 print('colonnes :', H[cp], *[H[i] for i in (fr, nl, de) if i is not None])
+def net(t):   # le fichier Statbel remplace « œ » et « ’ » par le caractère 0x1A à certains endroits
+    t = re.sub(r"\b([dl])\x1a", r"\1'", t, flags=re.I); t = re.sub(r"\x1a(?=[a-zà-ÿ])", 'œ', t).replace('\x1a', "'")
+    return re.sub(r'\s+', ' ', t).strip()
 R = {}; vus = set(); K = [i for i in (cp, fr, nl, de) if i is not None]
 for r in L:
     try: k = tuple([r[i] for i in K])
@@ -28,7 +31,7 @@ for r in L:
     if k in vus: continue
     vus.add(k)
     if not re.fullmatch(r'[1-9]\d{3}', r[cp].strip()): continue
-    n = [re.sub(r'\s+', ' ', r[i]).strip() if i is not None else '' for i in (fr, nl, de)]
+    n = [net(r[i]) if i is not None else '' for i in (fr, nl, de)]
     n = [x for x in n if x and x.upper() != 'NULL']
     if n: R.setdefault(r[cp].strip(), set()).add((n[0], n[1] if len(n) > 1 and n[1] != n[0] else ''))
 F = {}

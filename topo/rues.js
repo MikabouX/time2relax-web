@@ -42,9 +42,14 @@
     e = Math.min(e, t / poids + .03);
     return Math.max(0, .9 - e) - .004 * Math.min(10, Math.abs(x.j.length - q.j.length)) + (x.m[0] === q.m[0] ? .01 : 0);
   }
+  function typeProche(t){   // « shemain du flux », « chein du moulin » : le premier mot mal écrit redevient « chemin »
+    var m = mots(t), w = m[0], b = null, d0 = 9; if (m.length < 2 || TYPES[w] || ART[w] || w.length < 3) return null;
+    Object.keys(TYPES).forEach(function(k){ var d = son(k) === son(w) ? .5 : dist(w, k); if (d < d0){ d0 = d; b = k; } });
+    return d0 <= (w.length > 5 ? 2 : 1) ? [b].concat(m.slice(1)).join(' ') : null;
+  }
   function chercher(liste, saisie, max, large){   // large : candidats lointains, pour l'IA
-    var q = prep(saisie); if (!q.n || (q.c.length === 1 && TYPES[q.c[0]]) || q.j.length < 2) return [];
-    return liste.map(function(r){ var a = comparer(q, r.p[0]), b = r.p[1] ? comparer(q, r.p[1]) : 0; return {nom: r.nom, alt: r.alt, v: Math.max(a, b), parAlt: b > a}; })
+    var q = prep(saisie), tp = typeProche(saisie), q2 = tp ? prep(tp) : null; if (!q.n || (q.c.length === 1 && TYPES[q.c[0]]) || q.j.length < 2) return [];
+    return liste.map(function(r){ var f = function(x){ return x ? Math.max(comparer(q, x), q2 ? comparer(q2, x) - .01 : 0) : 0; }, a = f(r.p[0]), b = f(r.p[1]); return {nom: r.nom, alt: r.alt, v: Math.max(a, b), parAlt: b > a}; })
       .filter(function(r){ return r.v >= (large ? .2 : .56); }).sort(function(a, b){ return b.v - a.v || a.nom.localeCompare(b.nom, 'fr'); })
       .filter(function(r, i, t){ return large || r.v >= t[0].v - .22; }).slice(0, max || 6);
   }

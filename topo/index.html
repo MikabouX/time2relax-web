@@ -560,7 +560,7 @@
     <div id="coordBox">
       <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
       <div class="eg adr"><button type="button" class="adrx" id="adrX" title="Effacer l'adresse" aria-label="Effacer l'adresse">✕</button><div class="egt">🏠 Adresse postale</div>
-      <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
+      <div class="idr"><input id="adrRue" class="adr" title="Rues du code postal : Statbel, registres régionaux d'adresses, 15/01/2026" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
       <div class="adrsug" id="rueSug" role="status" hidden></div>
       <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"></div>
       </div>
@@ -1163,6 +1163,7 @@
         rueSug.innerHTML = r.length ? (titre ? '<small>' + titre + '</small>' : '') + r.map(function(x){ return '<button type="button" data-rue="' + esc(x.nom) + '">' + esc(x.nom) + (x.parAlt ? ' <small>' + esc(x.alt) + '</small>' : '') + '</button>'; }).join('') : '<small>Aucune rue proche à ' + esc(cp) + '.</small>';
         rueSug.hidden = false;
       }
+      if (!r.length && s.length < 4) return;   // deux ou trois lettres : trop tôt pour conclure
       montre(r); if (r.length || !IA.on || IA.etat !== 'prete' || s.length < 5) return;
       // Rien de proche à l'oreille : l'IA de la page (si activée) classe les 24 rues les moins éloignées
       setTimeout(function(){
