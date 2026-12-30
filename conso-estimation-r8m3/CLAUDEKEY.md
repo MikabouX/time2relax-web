@@ -131,3 +131,9 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 
 ## 30/12/2026 : onglet gardé au rechargement
 - Le rechargement automatique (`maj.js`) refermait Outils et Appels : `restaurer` recliquait sur le bouton du volet déjà rouvert par le `#` de l adresse. Le `#` suffit, ne plus recliquer. `restaurer` ne déclenche plus que le ↺ de la simulation.
+
+## 30/12/2026 : ENTSO-E et EPEXDAM calculé
+- Fonction Supabase `conso-marche` (versions 5 et 6, code dans Supabase : `index.ts`, `entsoe.ts`) : électricité belge = ENTSO-E (document A44, secret `ENTSOE_TOKEN`), sinon energy-charts. Moyenne par jour belge, gardée dans `conso_marche_cache` ; les trous des 60 derniers jours sont redemandés.
+- `beMois` = moyenne simple des jours du mois. Comparé aux cartes ENGIE : sept. 156,41 et oct. 174,40 identiques ; nov. 233,65 au lieu de 232,86 (le 20/11 manque chez ENTSO-E). Déc. = 183,41, mois complet.
+- Page : `ixCalc` donne cette moyenne pour EPEXDAM si l'indice du mois n'est pas encodé et que 10 jours sont connus (« ≈ calculé »). L'indice encodé dans `conso_indice` passe toujours avant : continuer à l'encoder depuis la carte ENGIE.
+- ZTPDAM : pas de source quotidienne libre, reste au dernier indice connu.

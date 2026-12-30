@@ -1383,7 +1383,7 @@
       <div class="marcard"><h3>Indices des contrats variables ENGIE <span class="hint">(€/MWh, par mois)</span></h3><div id="marIdx" class="chart"></div>
         <p class="hint">Gaz : ZTP101 (prix à terme fixé le mois d'avant, Easy variable) et ZTPDAM (prix au jour le jour du mois, Flow, Direct Online). Électricité : ENDEX101 (à terme) et EPEXDAM (au jour le jour). Prix variable ENGIE ≈ fixe + coefficient × indice.</p></div>
       <div class="marcard"><h3>Cours au jour le jour <span class="hint">(€/MWh, 4 derniers mois)</span></h3><div id="marDay" class="chart"><p class="hint">Chargement…</p></div>
-        <p class="hint">Gaz belge ZTP : moyenne de chaque mois (indice ZTPDAM des cartes ENGIE), en paliers. Gaz européen TTF (Pays-Bas, référence de toute l'Europe) et électricité belge day-ahead : jour par jour. Sources : ENGIE, Yahoo Finance, energy-charts.info.</p></div>
+        <p class="hint">Gaz belge ZTP : moyenne de chaque mois (indice ZTPDAM des cartes ENGIE), en paliers. Gaz européen TTF (Pays-Bas, référence de toute l'Europe) et électricité belge day-ahead : jour par jour. Sources : ENGIE, Yahoo Finance, ENTSO-E Transparency Platform.</p></div>
     </div>
     <div class="marcard"><h3>Ce qui fait bouger les prix</h3>
       <ul class="marwhy">
@@ -2525,6 +2525,11 @@
   function trimLbl(q){ var p = q.split('-'); return 'T' + ((+p[1] + 2) / 3) + ' ' + p[0]; }
   // Formules des contrats variables (par mois de signature) et paramètres d'indexation mensuels.
   var FQ = null;
+  // EPEXDAM pas encore encodé : moyenne des prix belges du jour au jour (ENTSO-E, fonction conso-marche), dès 10 jours connus. Un indice encodé passe toujours avant.
+  var EPEXC = {};   // {'2026-12-01': {v, j: jours connus, n: jours du mois}}
+  function ixCalc(p, m){ var c = p === 'EPEXDAM' && EPEXC[m]; return c && c.j >= 10 ? c : null; }
+  function calcLbl(c){ return c.j === c.n ? 'mois complet' : c.j + ' jours connus sur ' + c.n; }
+  function epexPose(d){ var o = d && d.beMois || {}; Object.keys(o).forEach(function(m){ EPEXC[m + '-01'] = o[m]; }); }
   // ---------- Outils : prix variable selon l'indice = (a + b × indice) × TVA, par mois depuis la signature, ou à l'indice annuel estimé de la carte ----------
   var IXS = {en: 'e', sg: 'R', per: 'm', ov: {}, an: {}, txt: ''};
   var IXR = [['k', 'Normal'], ['j', 'Jour'], ['n', 'Nuit'], ['x', 'Excl. nuit'], ['t1', 'Pleines'], ['t2', 'Creuses'], ['t3', 'Super-creuses']], IXEST = {k: 'est_kwh', j: 'est_jour', n: 'est_nuit'};
@@ -2556,8 +2561,8 @@
       for (var m = X.m0, g = 0; m <= fin && g < 40; g++){ L.unshift({id: m, lbl: moisLbl(m), ix: ix[m] === undefined ? null : ix[m]}); mo++; if (mo > 12){ mo = 1; y++; } m = y + '-' + ('0' + mo).slice(-2) + '-01'; }
     }
     var ks = Object.keys(ix).sort(), der = ks[ks.length - 1];
-    if (IXS.per === 'm' && der) L.forEach(function(l){ if (l.ix === null && l.id > der){ l.ix = ix[der]; l.prov = der; } });   // même règle que le simulateur : dernier indice connu, signalé
-    L.forEach(function(l){ l.k = X.F.param + '|' + l.id; if (IXS.ov[l.k] !== undefined){ l.ix = IXS.ov[l.k]; l.mod = true; l.prov = null; } });
+    if (IXS.per === 'm' && der) L.forEach(function(l){ if (l.ix === null && l.id > der){ var c = ixCalc(X.F.param, l.id); if (c){ l.ix = c.v; l.calc = c; } else { l.ix = ix[der]; l.prov = der; } } });   // même règle que le simulateur : indice calculé d'après la bourse, sinon dernier connu, signalé
+    L.forEach(function(l){ l.k = X.F.param + '|' + l.id; if (IXS.ov[l.k] !== undefined){ l.ix = IXS.ov[l.k]; l.mod = true; l.prov = l.calc = null; } });
     return L;
   }
   function pvxCellule(F, r, ix, tva){
@@ -2570,7 +2575,7 @@
     if (IXS.per === 'a' && !libre) pvxAnnuel(X);
     var F = X.F, L = pvxLignes(X), cols = IXR.filter(function(c){ return F[c[0] + '_b'] !== null && F[c[0] + '_b'] !== undefined; }); if (libre && !cols.length) cols = [IXR[0]]; if (cols.length === 1) cols = [[cols[0][0], 'c€/kWh']];
     $('pvxR').innerHTML = '<table><thead><tr><th>' + (IXS.per === 'a' ? 'Période' : 'Mois') + '</th><th>' + F.param + ' (€/MWh)</th>' + cols.map(function(c){ return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>'
-      + L.map(function(l){ return '<tr data-k="' + esc(l.k) + '"><td>' + esc(l.lbl) + (l.prov ? ' <span class="pro" title="Indice pas encore publié : celui de ' + moisLbl(l.prov) + ' est utilisé">! provisoire</span>' : '') + '</td><td><input type="text" inputmode="decimal" autocomplete="off" class="' + (l.mod ? 'mod' : l.ix === null || l.prov ? 'vide' : '') + '" value="' + (l.ix === null ? '' : pvxF(l.ix)) + '" placeholder="à taper" aria-label="Indice ' + F.param + ', ' + esc(l.lbl) + '"></td>' + pvxTds(F, cols, l.ix, X.tva) + '</tr>'; }).join('') + '</tbody></table>';
+      + L.map(function(l){ return '<tr data-k="' + esc(l.k) + '"><td>' + esc(l.lbl) + (l.prov ? ' <span class="pro" title="Indice pas encore publié : celui de ' + moisLbl(l.prov) + ' est utilisé">! provisoire</span>' : l.calc ? ' <span class="pro" title="Moyenne des prix de la bourse belge, ' + calcLbl(l.calc) + '. L\'indice officiel n\'est pas encore encodé.">≈ calculé</span>' : '') + '</td><td><input type="text" inputmode="decimal" autocomplete="off" class="' + (l.mod ? 'mod' : l.ix === null || l.prov || l.calc ? 'vide' : '') + '" value="' + (l.ix === null ? '' : pvxF(l.ix)) + '" placeholder="à taper" aria-label="Indice ' + F.param + ', ' + esc(l.lbl) + '"></td>' + pvxTds(F, cols, l.ix, X.tva) + '</tr>'; }).join('') + '</tbody></table>';
     pvxTexte(X, L, cols);
   }
   function pvxTds(F, cols, ix, tva){ return cols.map(function(c){ var z = pvxCellule(F, c[0], ix, tva); return '<td class="px"><b>' + z[0] + '</b><small>' + z[1] + '</small></td>'; }).join(''); }
@@ -2579,10 +2584,10 @@
     h.push('Prix en c€/kWh, ' + tv + ' : énergie seule, sans énergie verte, réseau ni taxes. Indicatif.');
     if (!X.libre && F.fixe_an !== null && F.fixe_an !== undefined) h.push('Redevance : ' + pvxN(+F.fixe_an * (1 + X.tva / 100), 2) + ' €/an.');
     if (L.some(function(l){ return l.ix === null; })) h.push(IXS.per === 'a' ? 'L\'indice annuel de ce mois n\'est pas dans l\'outil : tape-le.' : 'Case vide = indice pas encore publié : tape une valeur pour simuler.');
-    else { var pr = L.filter(function(l){ return l.prov; }); if (pr.length) h.push('« ! provisoire » : indice pas encore publié, celui de ' + moisLbl(pr[0].prov) + ' est utilisé.'); h.push('Chaque indice peut être changé pour simuler (case orange) ; vide la case pour revenir à l\'indice officiel.'); }
+    else { var pr = L.filter(function(l){ return l.prov; }); if (pr.length) h.push('« ! provisoire » : indice pas encore publié, celui de ' + moisLbl(pr[0].prov) + ' est utilisé.'); var ca = L.filter(function(l){ return l.calc; })[0]; if (ca) h.push('« ≈ calculé » : moyenne des prix de la bourse belge en ' + moisLbl(ca.id) + ' (' + calcLbl(ca.calc) + ', source ENTSO-E), en attendant l\'indice officiel.'); h.push('Chaque indice peut être changé pour simuler (case orange) ; vide la case pour revenir à l\'indice officiel.'); }
     if (IXS.per === 'm' && L.length > 12 && !X.libre) h.push('Contrat d\'un an renouvelé entre-temps : choisis le mois du renouvellement.');
     $('pvxH').textContent = h.join(' ');
-    IXS.txt = (IXS.en === 'e' ? '⚡ ' : '🔥 ') + nom + '\n' + L.map(function(l){ return l.ix === null ? '' : l.lbl + ' (' + F.param + ' ' + pvxF(l.ix) + (l.mod ? ', simulé' : l.prov ? ', provisoire' : '') + ') : ' + cols.map(function(c){ var z = pvxCellule(F, c[0], l.ix, X.tva); return z[2] === null ? '' : (cols.length > 1 ? c[1].toLowerCase() + ' ' : '') + z[0]; }).filter(Boolean).join(' · ') + ' c€/kWh'; }).filter(Boolean).join('\n') + '\n' + tv + ', énergie seule, prix indicatifs';
+    IXS.txt = (IXS.en === 'e' ? '⚡ ' : '🔥 ') + nom + '\n' + L.map(function(l){ return l.ix === null ? '' : l.lbl + ' (' + F.param + ' ' + pvxF(l.ix) + (l.mod ? ', simulé' : l.prov ? ', provisoire' : l.calc ? ', calculé' : '') + ') : ' + cols.map(function(c){ var z = pvxCellule(F, c[0], l.ix, X.tva); return z[2] === null ? '' : (cols.length > 1 ? c[1].toLowerCase() + ' ' : '') + z[0]; }).filter(Boolean).join(' · ') + ' c€/kWh'; }).filter(Boolean).join('\n') + '\n' + tv + ', énergie seule, prix indicatifs';
     if (!L.some(function(l){ return l.ix !== null; })) IXS.txt = '';
   }
   function pvxAnnuel(X){   // indice annuel estimé : déduit du prix annuel estimé imprimé sur la carte du mois de signature
@@ -2608,7 +2613,7 @@
     $('pvxR').addEventListener('change', function(e){ if (!e.target.value.trim()) pvxDessin(); });
     $('pvxCp').addEventListener('click', function(){ if (!IXS.txt) return; var b = this; navigator.clipboard.writeText(IXS.txt).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
   })();
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; pvxMenus(); render(); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc') marEngie(); }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -2616,16 +2621,16 @@
   var PROV = [];   // indices provisoires utilisés pendant le calcul en cours
   function provHtml(){
     if (!PROV.length) return '';
-    var t = 'Il manque un indice dans l\'outil : le calcul utilise le dernier connu. Fais une capture d\'écran et envoie-la par mail à Michaël pour qu\'il le mette à jour.';
-    return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)'; }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
+    var t = PROV.every(function(x){ return x.calc; }) ? 'Moyenne des prix de la bourse belge (ENTSO-E), en attendant l\'indice officiel.' : 'Il manque un indice dans l\'outil : le calcul utilise le dernier connu. Fais une capture d\'écran et envoie-la par mail à Michaël pour qu\'il le mette à jour.';
+    return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return x.calc ? 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' calculé d\'après la bourse (' + calcLbl(x.calc) + ')' : 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)'; }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
   }
   function formSet(piece, en, F){
     var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][piece.m];
     if (v === undefined){   // mois pas encore encodé : dernier indice connu (provisoire, signalé par un « ! »), jamais pour combler un trou dans le passé
       var ks = Object.keys(FQ.ix[F.param] || {}).sort(), last = ks[ks.length - 1];
       if (!last || last > piece.m) return {miss: true};
-      v = FQ.ix[F.param][last];
-      if (!PROV.some(function(x){ return x.p === F.param && x.m === piece.m; })) PROV.push({p: F.param, m: piece.m, de: last});
+      var cal = ixCalc(F.param, piece.m); v = cal ? cal.v : FQ.ix[F.param][last];
+      if (!PROV.some(function(x){ return x.p === F.param && x.m === piece.m; })) PROV.push({p: F.param, m: piece.m, de: last, calc: cal});
     }
     var m = T && T.mois_dispo && T.mois_dispo.indexOf(piece.m) >= 0 ? piece.m : (T ? T.mois : null);
     var R = priceSet(m, en, true); if (R === 'load') return 'load'; if (!R) R = {};
@@ -3754,14 +3759,14 @@
   // ENGIE particuliers : prix du mois de signature, 12 derniers mois, TVAC 6 %.
   function marEngie(){
     if (!FQ) return;
-    var prov = [];
+    var prov = [], calc = [];
     function S(en, cle){
       var L = FQ.f.filter(function(f){ return f.segment === 'R' && f.energie === en && f.cle === cle; }).sort(function(a, b){ return String(a.mois) < String(b.mois) ? -1 : 1; }).slice(-12);
       return L.map(function(f){
         var m = String(f.mois).slice(0, 10), v = 0, pv = false;
         if (f.param !== 'FIXE'){
           var ix = FQ.ix[f.param] || {}; v = ix[m];
-          if (v === undefined){ var ks = Object.keys(ix).sort(); v = ks.length ? ix[ks[ks.length - 1]] : null; pv = true; if (prov.indexOf(f.param + ' ' + moisLbl(m)) < 0) prov.push(f.param + ' ' + moisLbl(m)); }
+          if (v === undefined){ var ks = Object.keys(ix).sort(), c = ixCalc(f.param, m), li = c ? calc : prov; v = c ? c.v : ks.length ? ix[ks[ks.length - 1]] : null; pv = true; if (li.indexOf(f.param + ' ' + moisLbl(m)) < 0) li.push(f.param + ' ' + moisLbl(m)); }
           if (v === null) return null;
         }
         return [m, Math.round((+f.k_a + +f.k_b * v) * 1.06 * 100) / 100, pv];
@@ -3770,7 +3775,7 @@
     var o = {W: 620, H: 300, dots: true};
     $('marEngE').innerHTML = svgChart([{n: 'Easy variable', c: '#0071b5', pts: S('e', 'Easy variable')}, {n: 'Easy fixe', c: '#00a37a', pts: S('e', 'Easy fixe')}], 'c€/kWh', o);
     $('marEngG').innerHTML = svgChart([{n: 'Easy variable', c: '#0071b5', pts: S('g', 'Easy variable')}, {n: 'Easy fixe', c: '#00a37a', pts: S('g', 'Easy fixe')}], 'c€/kWh', o);
-    $('marEngN').innerHTML = prov.length ? '<span class="bang" style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#f0a500;color:#fff;font-weight:800;font-size:11px">!</span> Indice pas encore encodé (' + esc(prov.join(', ')) + ') : dernier connu utilisé, point entouré d\'orange.' : '';
+    $('marEngN').innerHTML = prov.length ? '<span class="bang" style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#f0a500;color:#fff;font-weight:800;font-size:11px">!</span> Indice pas encore encodé (' + esc(prov.join(', ')) + ') : dernier connu utilisé, point entouré d\'orange.' : ''; if (calc.length) $('marEngN').innerHTML += (prov.length ? '<br>' : '') + esc(calc.join(', ')) + ' : calculé d\'après la bourse belge, point entouré d\'orange.';
   }
   function marIdx(){
     if (!FQ) return;
@@ -3794,7 +3799,7 @@
     function last(a){ return (a || []).filter(function(p){ return p[0] >= cut; }); }
     function vieux(k){ var t = d.majs && d.majs[k]; return t && Date.now() - Date.parse(t) > 24 * 3600000 ? new Date(t).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) : ''; }
     var be = last(d.be);
-    if (!be.length) n.push('Électricité belge : la source (energy-charts.info) ne répond pas pour le moment, la courbe reviendra toute seule.');
+    if (!be.length) n.push('Électricité belge : la source (ENTSO-E) ne répond pas pour le moment, la courbe reviendra toute seule.');
     else if (vieux('be')) n.push('Électricité belge : source en panne, dernières valeurs reçues le ' + vieux('be') + '.');
     if (vieux('ttf')) n.push('Gaz TTF : dernières valeurs reçues le ' + vieux('ttf') + '.');
     if (z.length) n.push('Gaz belge ZTP connu jusqu\'à ' + moisLbl(z[z.length - 1][0].slice(0, 8) + '01') + '.');
@@ -3805,7 +3810,7 @@
     if (MAR && Date.now() - MART < 30 * 60000) return;
     MART = Date.now();
     fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(d){
-      MAR = d; marDay();
+      MAR = d; epexPose(d); marDay();
       var nw = (d.news || []).filter(function(i){ return !/indexbox/i.test(i.s || ''); });   // IndexBox : études de marché sans rapport
       $('marNews').innerHTML = nw.length ? nw.map(function(i){
         return '<li><a href="' + esc(/^https?:/.test(i.l) ? i.l : '#') + '" target="_blank" rel="noopener">' + esc(i.t) + '</a><span class="hint">' + esc(i.s || '') + ' · ' + new Date(i.d).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) + '</span></li>';
