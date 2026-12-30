@@ -33,6 +33,7 @@ Créé le 28 décembre 2026. Michaël tutoie, parle français, veut des textes t
 - `r.im` : le collègue demande à Michaël d'introduire l'échange dans l'outil interne (case du formulaire, ou bouton après l'accord, action `confier`) ; mail à Michaël une fois accepté (`r.ni`), encadré `#ai`, « C'est introduit » = `r.imf`.
 - Compteurs de Michaël : `calcul()`, total = somme des parties (attente et annulées comprises).
 - Surveillance (`surveiller()`) : heures Calabrio des jours bloqués relevées dans `data.bl` ; changement = `data.mv`, mail URGENT (hors plafond), encadré rouge jusqu'à « J'ai vu » (`mvu`).
+- Page de Michaël compacte (`body.adm`, dernier bloc `<style>`) : tableau, puis onglets `#tb` (À trancher, Refusées, En attente, Répondu, Agenda ; panneaux `data-p`, choix dans `TAB`), côte à côte dès 1000 px. La page des collègues (`body.cli`) n'est pas touchée.
 - Refus automatiques : partie « Refusées par le planning » (Accepter quand même / Garder le refus) et mail à Michaël (`r.nr`), sauf « jour déjà échangé ». Un jour bloqué reste impossible à demander.
 - `agListe()` : liste « Trouvé dans ton agenda », page de Michaël seulement (tous les rendez-vous à venir sur 6 semaines et leur effet).
 - Activités spéciales (`SPECIAL` dans `moteur.js`, lues dans les titres Calabrio : Training, Teammeeting, Agile review, E-learning, Knowledgetest, Market News…) : jour orange « risque de refus » sur les deux pages, jamais accepté seul, mail à Michaël si l'activité apparaît après l'accord (`r.sg`). Activités normales : Phone, Break, Lunch, E-mail RTBF, Sambrienne, Home.
