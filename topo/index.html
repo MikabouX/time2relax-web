@@ -280,7 +280,13 @@
   #fun input.ent{flex:1 1 150px;font-size:12.5px;letter-spacing:0;border-style:dashed}
   #fun .evu{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 10px;border:1.5px solid #9aa3b1;border-radius:999px;background:#fff;color:#4a5262;cursor:pointer;user-select:none}
   #fun .evu input{flex:0 0 auto;width:auto;margin:0;accent-color:#1f8a4c}
-  #fun .idr.fait{background:#dff3e6;box-shadow:0 0 0 4px #dff3e6;border-radius:6px;margin:9px 4px 8px} #fun .idr.fait .evu{border-color:#1f8a4c;background:#1f8a4c;color:#fff}
+  #fun .cpall{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:5px 8px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:var(--pri);white-space:nowrap} #fun .cpall.ok{border-color:#1f8a4c;background:#f1fbf5;color:#1f8a4c}
+  #fun .resu{display:none;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#1b3a28} #fun .resu b{letter-spacing:.3px}
+  /* EAN traité : une seule ligne de texte ; les champs reviennent en décochant */
+  #fun .idr.fait{background:#dff3e6;box-shadow:0 0 0 4px #dff3e6;border-radius:6px;margin:9px 4px 8px;flex-wrap:nowrap}
+  #fun .idr.fait > input,#fun .idr.fait > .xedel,#fun .idr.fait > .idv{display:none} #fun .idr.fait .resu{display:block}
+  #fun .idr.fait .idcp,#fun .idr.fait .idcp2,#fun .idr.fait .cpall{padding:3px 6px;font-size:12px} #fun .idr.fait .evu{padding:3px 8px}
+  @media (max-width:1399px){#fun .idr.fait .evu{font-size:0;gap:0;padding:5px 7px} #fun .idr.fait .resu b{letter-spacing:0}}   /* place pour l'EAN entier */ #fun .idr.fait .evu{border-color:#1f8a4c;background:#1f8a4c;color:#fff}
   #fun .xeadd{font:inherit;font-size:12.5px;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px dashed var(--pri);background:#fff;color:var(--pri);cursor:pointer}
   #fun .xedel{flex:0 0 auto;border:0;background:rgba(0,0,0,.08);color:inherit;width:24px;height:24px;border-radius:12px;font-size:12px;padding:0;cursor:pointer} #fun .xedel:hover{background:#c0392b;color:#fff}
   #fun .idcp2{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px} #fun .idcp2.ok{border-color:#1f8a4c;background:#f1fbf5}
@@ -492,14 +498,14 @@
   <div class="viph"><div class="volsw" role="group" aria-label="Volet affiché"><button type="button" data-vol="fun" aria-pressed="true">FUNNEL</button><button type="button" data-vol="vip" aria-pressed="false">FACTURE</button></div><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. jour" title="Index d'injection jour (panneaux solaires)" aria-label="Index d'injection jour de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. nuit" title="Index d'injection nuit (panneaux solaires)" aria-label="Index d'injection nuit de l'EAN 1"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN électricité" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN électricité"> Traité</label><span class="idv"></span></div>
+      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><span class="resu"></span><button type="button" class="idcp" title="Copier l'EAN seul" aria-label="Copier l'EAN seul">📋</button><button type="button" class="cpall" title="Copier l'EAN avec compteur, relevés et note" aria-label="Copier l'EAN avec compteur, relevés et note">📋 Tout</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. jour" title="Index d'injection jour (panneaux solaires)" aria-label="Index d'injection jour de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. nuit" title="Index d'injection nuit (panneaux solaires)" aria-label="Index d'injection nuit de l'EAN 1"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN électricité" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN électricité"> Traité</label><span class="idv"></span></div>
       <div id="xeE"></div><div class="idr"><button type="button" class="xeadd" data-g="e" title="Ajouter un EAN d'électricité">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
       </div>
       <div class="eg gaz"><div class="egt">🔥 Gaz</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="gs" aria-label="Scénario gaz"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN gaz : 5414…" aria-label="Code EAN 3"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN gaz" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN gaz"> Traité</label><span class="idv"></span></div>
+      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN gaz : 5414…" aria-label="Code EAN 3"><span class="resu"></span><button type="button" class="idcp" title="Copier l'EAN seul" aria-label="Copier l'EAN seul">📋</button><button type="button" class="cpall" title="Copier l'EAN avec compteur, relevés et note" aria-label="Copier l'EAN avec compteur, relevés et note">📋 Tout</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 3"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index" aria-label="Index de l'EAN 3"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN gaz" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN gaz"> Traité</label><span class="idv"></span></div>
       <div id="xeG"></div><div class="idr"><button type="button" class="xeadd" data-g="g" title="Ajouter un EAN de gaz">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="gc" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="gd" type="date" id="gdate" aria-label="Date de début souhaitée du gaz"></label><label class="dosm"><input type="checkbox" id="gMeme" checked> identique à l'élec</label></div>
@@ -974,9 +980,29 @@
   function injTexte(j, n){ var l = []; j = (j || '').trim(); n = (n || '').trim(); if (j) l.push('Injection jour : ' + j); if (n) l.push('Injection nuit : ' + n); return l; }
   (lire('topo-inj', []) || []).forEach(function(v, k){ if (injIn[k]) injIn[k].value = v || ''; });
   injIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); injSave(); }); });
+  // Une ligne d'EAN (principale ou supplémentaire) : valeurs, résumé quand elle est traitée, copie complète
+  function eanVals(row){
+    var g = function(q){ var e = row.querySelector(q); return e ? e.value.trim() : ''; }, el = !!row.querySelector('.idn, .idn2'), j = row.querySelectorAll('.inj');
+    return {e: g('.ean, .ean2').replace(/\s/g, ''), c: g('.cpt, .cpt2'), t: g('.ent'),
+      r: el ? [['Hi', g('.idx, .idx2')], ['Lo', g('.idn, .idn2')], ['inj Hi', j[0].value.trim()], ['inj Lo', j[1].value.trim()]].map(function(x){ return x.concat('kWh'); }) : [['Index', g('.idx, .idx2'), 'm³']]};
+  }
+  function eanResu(row){
+    var v = eanVals(row), ko = v.e && !(eanCheck(v.e) || {}).ok, l = v.c ? ['n° ' + v.c] : [];
+    v.r.forEach(function(x){ if (x[1]) l.push(x[0] + ' ' + x[1]); }); if (v.t) l.push(v.t);
+    var s = row.querySelector('.resu'); s.innerHTML = (ko ? '⚠️ ' : '') + '<b>' + esc(v.e || 'EAN vide') + '</b>' + (l.length ? ' · ' + esc(l.join(' · ')) : ''); s.title = s.textContent;
+  }
+  function eanTout(row){
+    var v = eanVals(row), l = []; if (v.e) l.push('EAN : ' + v.e); if (v.c) l.push('Compteur # : ' + v.c);
+    v.r.forEach(function(x){ if (x[1]) l.push(x[0] + ' : ' + x[1] + ' ' + x[2]); }); if (v.t) l.push('Note : ' + v.t);
+    return l.join('\n');
+  }
+  $('fun').addEventListener('click', function(e){
+    var b = e.target.closest('.cpall'); if (!b) return; var t = eanTout(b.closest('.idr')); if (!t){ toast('Rien à copier'); return; }
+    copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓ Copié'; toast('EAN et relevés copiés'); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋 Tout'; }, 1200); }, function(){ toast('Copie impossible'); });
+  });
   // Note et case « Traité » des 2 EAN principaux (les EAN supplémentaires les gardent dans topo-xe : t, v). Local seulement, jamais envoyé.
   var entIn = Array.prototype.slice.call(document.querySelectorAll('#fun input.ent')), efIn = Array.prototype.slice.call(document.querySelectorAll('#fun input.efait'));
-  function entMaj(){ efIn.forEach(function(c){ c.closest('.idr').classList.toggle('fait', c.checked); }); }
+  function entMaj(){ efIn.forEach(function(c){ var r = c.closest('.idr'); eanResu(r); r.classList.toggle('fait', c.checked); }); }
   function entSave(){ entMaj(); ecrire('topo-eannt', entIn.map(function(x, k){ return {t: x.value, v: efIn[k].checked}; })); }
   (lire('topo-eannt', []) || []).forEach(function(x, k){ if (entIn[k] && x){ entIn[k].value = x.t || ''; efIn[k].checked = !!x.v; } });
   entIn.concat(efIn).forEach(function(el){ el.addEventListener('input', entSave); });
@@ -986,7 +1012,7 @@
   var XE = lire('topo-xe', []) || [], ADR = lire('topo-adr', {}) || {};
   function xeRow(x, k){
     var el = x.g === 'e', n = k + 1;
-    return '<div class="idr xe' + (x.v ? ' fait' : '') + '" data-k="' + k + '"><button type="button" class="xedel" data-del="' + k + '" title="Supprimer cet EAN" aria-label="Supprimer cet EAN">✕</button><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><button type="button" class="idcp2" data-xe="' + k + '" title="Copier" aria-label="Copier">📋</button>'
+    return '<div class="idr xe' + (x.v ? ' fait' : '') + '" data-k="' + k + '"><button type="button" class="xedel" data-del="' + k + '" title="Supprimer cet EAN" aria-label="Supprimer cet EAN">✕</button><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><span class="resu"></span><button type="button" class="idcp2" data-xe="' + k + '" title="Copier l\'EAN seul" aria-label="Copier l\'EAN seul">📋</button><button type="button" class="cpall" title="Copier l\'EAN avec compteur, relevés et note" aria-label="Copier l\'EAN avec compteur, relevés et note">📋 Tout</button>'
       + '<input class="cpt2" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur" value="' + esc(x.c || '') + '"><input class="idx2" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (el ? 'Index jour' : 'Index') + '" aria-label="Index" value="' + esc(x.i || '') + '">'
       + (el ? '<input class="idn2" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit" value="' + esc(x.n || '') + '">'
         + ['jour', 'nuit'].map(function(m, q){ return '<input class="inj" data-j="' + (q ? 'jn' : 'jj') + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. ' + m + '" title="Index d\'injection ' + m + ' (panneaux solaires)" aria-label="Index d\'injection ' + m + '" value="' + esc(x[q ? 'jn' : 'jj'] || '') + '">'; }).join('') : '')
@@ -998,7 +1024,7 @@
     ['e', 'g'].forEach(function(g){ var h = '';
       XE.forEach(function(x, k){ if (x.g === g) h += xeRow(x, k); });
       $(g === 'e' ? 'xeE' : 'xeG').innerHTML = h; });
-    document.querySelectorAll('#fun .xe').forEach(xeVal);
+    document.querySelectorAll('#fun .xe').forEach(function(r){ xeVal(r); eanResu(r); });
   }
   function xeSave(){ ecrire('topo-xe', XE); }
   document.querySelectorAll('#fun .xeadd').forEach(function(b){ b.addEventListener('click', function(){ XE.push({g: b.dataset.g, e: '', c: '', i: '', n: ''}); xeSave(); xeDraw(); var r = document.querySelectorAll('#fun .xe'), l = r[r.length - 1]; for (var q = r.length - 1; q >= 0; q--) if (r[q].parentNode.id === (b.dataset.g === 'e' ? 'xeE' : 'xeG')){ l = r[q]; break; } if (l) l.querySelector('.ean2').focus(); }); });
@@ -1011,7 +1037,7 @@
       else if (t.classList.contains('idn2')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x.n = t.value; }
       else if (t.classList.contains('inj')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x[t.dataset.j] = t.value; }
       else if (t.classList.contains('ent')) x.t = t.value;
-      else if (t.classList.contains('efait')){ x.v = t.checked; row.classList.toggle('fait', x.v); }
+      else if (t.classList.contains('efait')){ x.v = t.checked; eanResu(row); row.classList.toggle('fait', x.v); }
       else { x.e = t.value; xeVal(row); if (x.v){ x.v = false; row.querySelector('.efait').checked = false; row.classList.remove('fait'); } }   // autre EAN : plus « traité »
       xeSave();
     });
