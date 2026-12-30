@@ -301,6 +301,12 @@
   #fun .idr.fait > input,#fun .idr.fait > .xedel,#fun .idr.fait > .idv{display:none} #fun .idr.fait .resu{display:block}
   #fun .idr.fait .idcp,#fun .idr.fait .idcp2,#fun .idr.fait .cpall{padding:3px 6px;font-size:12px} #fun .idr.fait .evu{padding:3px 8px}
   @media (max-width:1399px){#fun .idr.fait .evu{font-size:0;gap:0;padding:5px 7px} #fun .idr.fait .resu b{letter-spacing:0}}   /* place pour l'EAN entier */ #fun .idr.fait .evu{border-color:#1f8a4c;background:#1f8a4c;color:#fff}
+  /* Tout en bas du FUNNEL : explication du code EAN, repliée derrière un (i) */
+  .eanx{margin:10px 0 4px;text-align:left;font-size:13px;line-height:1.45} .eanx summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;font-weight:600;color:var(--pri)} .eanx summary::-webkit-details-marker{display:none}
+  .eanx summary span{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font:italic 700 13px/1 Georgia,serif}
+  .eanx p{margin:7px 0} .eanx ul{list-style:none;margin:6px 0;padding:0} .eanx li{position:relative;padding-left:19px;margin:4px 0} .eanx li i{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:3px}
+  .eanz{display:flex;flex-wrap:wrap;gap:3px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:.5px} .eanz span{padding:3px 6px;border-radius:5px}
+  .eanx .z1{background:#1b3a5c;color:#fff} .eanx .z2{background:#0071b5;color:#fff} .eanx .z3{background:#f2b705;color:#1f1a00} .eanx .z4{background:#d5dbe2;color:#1b222c} .eanx .z5{background:#c0392b;color:#fff} .eanx .eansrc{font-size:11.5px;color:var(--muted)}
   #fun .xeadd{font:inherit;font-size:12.5px;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px dashed var(--pri);background:#fff;color:var(--pri);cursor:pointer}
   #fun .xedel{flex:0 0 auto;border:0;background:rgba(0,0,0,.08);color:inherit;width:24px;height:24px;border-radius:12px;font-size:12px;padding:0;cursor:pointer} #fun .xedel:hover{background:#c0392b;color:#fff}
   #fun .idcp2{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:14px} #fun .idcp2.ok{border-color:#1f8a4c;background:#f1fbf5}
@@ -533,6 +539,19 @@
       </div>
       <div class="idr dosf"><label class="dosm"><input type="checkbox" id="dosEinv"> Facture e-invoice</label><button type="button" class="copier" id="dosCopy" title="Copie un texte structuré : EAN, notes, compteurs, index, contrat, acompte, dates, e-invoice (champs vides ignorés)">📋 Copier le dossier</button></div>
       <div class="hint" style="margin:2px 0 0;text-align:left">Gardés sur cet ordinateur seulement (même après rafraîchissement), jamais envoyés (l'option e-invoice suit la case de l'appel). « ❌ Effacer » (à côté de « Copier ») les retire.</div>
+      <details class="eanx"><summary><span aria-hidden="true">i</span> C'est quoi, un code EAN ?</summary>
+        <p>C'est le numéro qui identifie un <b>point de raccordement</b> à l'électricité ou au gaz : 18 chiffres, un code par énergie. Il est lié à l'<b>adresse</b>, pas au client ni au compteur.</p>
+        <div class="eanz" role="img" aria-label="Exemple : 54, 144, 90, 1234567890, 8"><span class="z1">54</span><span class="z2">144</span><span class="z3">90</span><span class="z4">1234567890</span><span class="z5">8</span></div>
+        <ul>
+          <li><i class="z1"></i><b>54</b> : Belgique (et Luxembourg).</li>
+          <li><i class="z2"></i><b>144</b> : secteur de l'énergie.</li>
+          <li><i class="z3"></i><b>2 chiffres</b> : gestionnaire de réseau. <b>88</b> Fluvius (Flandre), <b>89</b> Sibelga (Bruxelles), <b>90</b> ORES (Wallonie). D'autres existent : en cas de doute, fie-toi à l'adresse.</li>
+          <li><i class="z4"></i><b>10 chiffres</b> : numéro propre à ce point de raccordement.</li>
+          <li><i class="z5"></i><b>Dernier chiffre</b> : contrôle, calculé avec les 17 autres. Topo s'en sert pour repérer une faute de frappe.</li>
+        </ul>
+        <p><b>Déménagement</b> : le client reprend l'EAN de sa nouvelle adresse, l'ancien reste sur place. <b>Compteur remplacé</b> : le numéro de compteur change, l'EAN reste le même.</p>
+        <p class="eansrc">Exemple inventé. Source : <a href="https://www.energuide.be/en/questions-answers/what-is-an-ean-code-and-what-is-it-for/41/" target="_blank" rel="noopener">Energuide (Sibelga)</a> et GS1.</p>
+      </details>
 </aside>
 <div class="total">
   <b id="total">0</b>
