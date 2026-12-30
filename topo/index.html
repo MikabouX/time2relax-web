@@ -300,14 +300,23 @@
   .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
   .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
   /* Volet escamotable Facturation (à gauche) : tiroir sur petit écran, colonne à gauche sur grand écran */
-  /* Grand écran (≥ 1400 px) : Facturation et FUNNEL sont des sections de la page, toujours visibles côte à côte */
+  /* Grand écran (≥ 1400 px) : Facturation ou FUNNEL occupe la place des deux colonnes de gauche, à tour de rôle (.volsw) */
   @media (min-width:1400px){
     body.pgwide{grid-template-columns:minmax(300px,20vw) minmax(300px,20vw) minmax(340px,400px) 1fr;max-width:none;width:100%}
-    body.pgwide #vip{grid-column:1} body.pgwide #fun{grid-column:2}
+    body.pgwide #vip,body.pgwide #fun{grid-column:1/3}
     body.pgwide .total{grid-column:3}
     body.pgwide #zone,body.pgwide .hint,body.pgwide #sugg,body.pgwide .add,body.pgwide .export,body.pgwide #rcol{grid-column:4}
     body.pgwide .modes,body.pgwide #vipX,body.pgwide #funX{display:none}
   }
+  .volsw{flex:0 1 380px;display:flex;border:1.5px solid var(--pri);border-radius:10px;overflow:hidden}
+  .volsw button{flex:1 1 0;border:0;background:var(--card);color:var(--pri);font:inherit;font-size:14px;font-weight:800;padding:7px 12px;cursor:pointer}
+  .volsw button[aria-pressed=true]{background:var(--pri);color:#fff}
+  .volsw button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+  .rel{flex:0 1 auto;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;min-width:0} .rel[hidden]{display:none}
+  .rel .relok{color:#1f8a4c;background:#e6f5ec;border-radius:8px;padding:5px 9px}
+  .rel select{font:inherit;font-size:13px;font-weight:600;padding:6px 4px;border:1px solid #9aa3b1;border-radius:8px;background:var(--card);color:inherit;max-width:200px}
+  .rel select.vide{border-style:dashed;border-color:#d9822b}
+  .rel button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 9px;border:1.5px solid #1f8a4c;border-radius:8px;background:#fff;color:#1f8a4c;cursor:pointer;white-space:nowrap}
   #vipBtn,#funBtn{font-size:13px;font-weight:700;border:1.5px solid var(--pri);color:var(--pri);padding:5px 10px}
   body.vip-on #vipBtn,body.fun-on #funBtn{background:var(--pri);color:#fff}
   /* Volet de gauche (Facturation ou FUNNEL, un seul à la fois) : la page prend tout l'écran, l'appel et les raisons ne sont jamais masqués */
@@ -467,7 +476,7 @@
   <div class="jset" id="jset" hidden>Horaires (si pas de planning) : de <input type="time" id="jDeb" value="08:00"> à <input type="time" id="jFin" value="16:30"> <button type="button" class="sec" id="jOk">OK</button></div>
 </header>
 <aside id="vip" aria-label="Volet Facturation">
-  <div class="viph"><b>Facturation</b><button type="button" class="ico" id="vipX" aria-label="Fermer le volet Facturation">✕</button></div>
+  <div class="viph"><div class="volsw" role="group" aria-label="Volet affiché"><button type="button" data-vol="fun" aria-pressed="false">FUNNEL</button><button type="button" data-vol="vip" aria-pressed="true">FACTURE</button></div><button type="button" class="ico" id="vipX" aria-label="Fermer le volet Facturation">✕</button></div>
   <div class="pay calc ids" id="payBox">
         <div class="payt">💶 Échéancier : ce que le client va payer</div>
         <div class="idr"><label class="dosl">Date de la facture <input id="payFd" type="date" aria-label="Date de la facture"></label><label class="dosl">Montant € <input id="payFa" type="text" inputmode="decimal" autocomplete="off" placeholder="facture" aria-label="Montant de la facture en euros"></label></div>
@@ -479,7 +488,7 @@
       </div>
 </aside>
 <aside id="fun" class="calc ids" aria-label="Volet FUNNEL">
-  <div class="viph"><b>FUNNEL</b><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
+  <div class="viph"><div class="volsw" role="group" aria-label="Volet affiché"><button type="button" data-vol="fun" aria-pressed="true">FUNNEL</button><button type="button" data-vol="vip" aria-pressed="false">FACTURE</button></div><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
       <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN électricité" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN électricité"> Traité</label><span class="idv"></span></div>
@@ -568,7 +577,7 @@
     <span id="idsHome" hidden></span>
     <div class="calc ids" id="idsBox">
             <div class="crow2" style="margin-top:0"><span class="ctt" style="flex:1">🔢 Code postal, compte et codes EAN (compteur, index)</span></div>
-      <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="idv" id="cpCommune"></span></div>
+      <div class="idr"><input id="codePostal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code postal" aria-label="Code postal du client"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" id="grdBtn" class="grdbtn" disabled title="Gestionnaire de réseau : contacts et infos" aria-expanded="false">GRD</button><span class="rel" id="rel" role="status" hidden></span><span class="idv" id="cpCommune"></span></div>
       <div id="grdPan" class="grdpan" hidden></div>
       <div class="idr"><input id="iban" type="text" autocomplete="off" spellcheck="false" placeholder="Compte : BE68 5390 0754 7034" aria-label="Numéro de compte (IBAN)"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><button type="button" class="idms" id="ibanSec" title="Copier en mode secret : BE12 **** **** *123" aria-label="Copier le compte en mode secret">🙈</button><span class="idv" id="ibanV" role="status"></span></div>
       <div class="prec" id="prec" hidden></div>
@@ -1282,6 +1291,36 @@
     var b = e.target.closest('[data-cpy]'); if (!b) return;
     copierTexte(b.dataset.cpy).then(function(){ toast('Copié'); }, function(){ toast('Copie impossible'); });
   });
+  // ---------- Mois du relevé annuel : officiel (Sibelga), validé (5 postes d'accord) ou à encoder / confirmer ----------
+  var RELM = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], REL = {cp: '', d: null, seq: 0}, RELN = 5;
+  function relDessin(){
+    var b = $('rel'), d = REL.d; b.hidden = !d; if (!d){ b.innerHTML = ''; return; }
+    if (d.off.length || d.valide){
+      var t = d.off.length ? d.off.map(function(x){ return RELM[x.m - 1] + (x.p ? ' (' + x.p + ')' : ''); }).join(' ou ') : RELM[d.valide - 1];
+      b.innerHTML = '<span class="relok" title="' + (d.off.length ? 'Relevé annuel : calendrier officiel du gestionnaire de réseau' : 'Relevé annuel : validé par ' + RELN + ' postes') + '">📅 Relevé : ' + esc(t) + (d.off.length ? '' : ' ✓') + '</span>'; return;
+    }
+    var n = {}, top = d.votes[0]; d.votes.forEach(function(x){ n[x.m] = x.n; });
+    var egal = top && d.votes[1] && d.votes[1].n === top.n;
+    b.innerHTML = '<select id="relSel" class="' + (d.moi ? '' : 'vide') + '" aria-label="Mois du relevé de compteur" title="Mois du relevé annuel. Validé quand ' + RELN + ' postes donnent le même mois ; ta réponse reste modifiable d\'ici là.">'
+      + '<option value="">' + (d.moi ? '✕ retirer ma réponse' : top ? '📅 ' + RELM[top.m - 1] + ' ? ' + top.n + '/' + RELN : '📅 Relevé : mois ?') + '</option>'
+      + RELM.map(function(m, i){ return '<option value="' + (i + 1) + '"' + (d.moi === i + 1 ? ' selected' : '') + '>' + (d.moi === i + 1 ? '📅 ' : '') + m + (n[i + 1] ? ' · ' + n[i + 1] + '/' + RELN : '') + '</option>'; }).join('') + '</select>'
+      + (!d.moi && top && !egal ? '<button type="button" id="relOk" data-m="' + top.m + '" title="Confirmer : relevé en ' + RELM[top.m - 1] + '">✓ Confirmer</button>' : '');
+  }
+  function relChercher(){
+    var v = cpIn.value.trim(), my = ++REL.seq; REL.cp = /^\d{4}$/.test(v) ? v : ''; REL.d = null; relDessin(); if (!REL.cp) return;
+    rpc('conso_releve_get', {p_code: +REL.cp, p_appareil: APPAREIL}).then(function(d){ if (my !== REL.seq || !d) return; REL.d = d; relDessin(); }, function(){});
+  }
+  function relEnvoi(m){
+    var my = REL.seq, cp = REL.cp, j = ''; if (!cp) return; try { j = localStorage.getItem('acces-pages') || ''; } catch (e) {}
+    $('rel').querySelectorAll('select, button').forEach(function(x){ x.disabled = true; });
+    rpc('conso_releve_set', {p_code: +cp, p_mois: m, p_appareil: APPAREIL, p_jeton: j}).then(function(d){
+      toast(d && d.valide ? cp + ' : ' + RELM[d.valide - 1] + ' validé' : m ? cp + ' : relevé en ' + RELM[m - 1] + ' enregistré' : cp + ' : réponse retirée');
+      if (my === REL.seq && d){ REL.d = d; relDessin(); }
+    }, function(e){ if (my === REL.seq) relDessin(); toast('Mois non enregistré' + (e && /inconnu/.test(e.message) ? ' : code postal inconnu' : ' (connexion ?)')); });
+  }
+  $('rel').addEventListener('change', function(e){ if (e.target.id === 'relSel') relEnvoi(+e.target.value || null); });
+  $('rel').addEventListener('click', function(e){ var b = e.target.closest('#relOk'); if (b) relEnvoi(+b.dataset.m); });
+  cpIn.addEventListener('input', relChercher); relChercher();
   cpIn.addEventListener('input', grdChercher);
   grdChercher();
   // ---------- Numéro de client (BP ou CA) : gardé sur cet ordinateur, copiable ----------
@@ -2452,10 +2491,10 @@
 </script>
 <script>
 (function(){
-  // Volets de gauche (Facturation, FUNNEL) : un seul ouvert à la fois ; l'état est retenu.
+  // Volets de gauche (Facturation, FUNNEL) : un seul ouvert à la fois ; l'état est retenu. Grand écran : toujours un des deux, on passe de l'un à l'autre.
   var V = [['vip', 'vipBtn', 'vipX'], ['fun', 'funBtn', 'funX']];
   function set(k, on){
-    if (document.body.classList.contains('pgwide')) return;
+    if (!on && document.body.classList.contains('pgwide')) return;
     V.forEach(function(v){ var o = v[0] === k ? on : false, b = document.getElementById(v[1]);
       document.body.classList.toggle(v[0] + '-on', o); if (b) b.setAttribute('aria-pressed', o ? 'true' : 'false'); });
     try { localStorage.setItem('topo-vip', on ? k : ''); } catch (e) {}
@@ -2465,11 +2504,13 @@
     b.addEventListener('click', function(){ set(v[0], !document.body.classList.contains(v[0] + '-on')); });
     if (x) x.addEventListener('click', function(){ set(v[0], false); });
   });
+  document.querySelectorAll('.volsw button').forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.vol, true); var n = document.querySelector('#' + b.dataset.vol + ' .volsw [aria-pressed=true]'); if (n) n.focus({preventScroll: true}); }); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && (document.body.classList.contains('vip-on') || document.body.classList.contains('fun-on'))) set('vip', false); });
   var mq = window.matchMedia ? matchMedia('(min-width:1400px)') : {matches: false};
   function reste(){ try { var k = localStorage.getItem('topo-vip'); if (k === '1') k = 'vip'; if (k === 'vip' || k === 'fun') set(k, true); } catch (e) {} }
   function large(){
-    if (mq.matches){ document.body.classList.add('pgwide', 'vip-on', 'fun-on'); V.forEach(function(v){ var b = document.getElementById(v[1]); if (b) b.setAttribute('aria-pressed', 'true'); }); }
+    if (mq.matches){ document.body.classList.add('pgwide'); reste();
+      if (!document.body.classList.contains('vip-on') && !document.body.classList.contains('fun-on')) document.body.classList.add('fun-on'); }   // rien de retenu : FUNNEL, sans changer le choix des petits écrans
     else if (document.body.classList.contains('pgwide')){ document.body.classList.remove('pgwide', 'vip-on', 'fun-on'); reste(); }
   }
   if (mq.addEventListener) mq.addEventListener('change', large);
@@ -2479,7 +2520,7 @@
 <dialog id="pgHelpDlg" aria-labelledby="pgHelpT"><h2 id="pgHelpT"></h2><ol id="pgHelpL"></ol><div class="hb"><button type="button" id="pgHelpOk">Compris</button></div></dialog>
 <script>
 (function(){ // Aide « ? » : quelques lignes pour comprendre la page affichée
-  var H = {"appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN (note et case « Traité »), compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
+  var H = {"appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Code postal</b> : le mois du relevé s'affiche à côté de GRD ; inconnu, tu peux l'encoder (validé quand 5 postes sont d'accord).", "<b>FUNNEL / FACTURE</b> : le bouton au-dessus du volet passe de l'un à l'autre. <b>Facture</b> : échéancier. <b>FUNNEL</b> : EAN (note et case « Traité »), compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
   b.addEventListener('click', function(){ var h = H['appels'] || H[Object.keys(H)[0]];
     document.getElementById('pgHelpT').textContent = h.t; document.getElementById('pgHelpL').innerHTML = h.l.map(function(x){ return '<li>' + x + '</li>'; }).join('');
     if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
