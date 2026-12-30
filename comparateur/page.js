@@ -70,11 +70,18 @@
     $('compteur').setAttribute('aria-label', n0(tot) + ' euros par an');
     liste(R); parts(es, R, tot); acompte(es, R, tot); reseau(es);
   }
+  function fournisseurs(){   // la liste suit la région ; le filtre ne change que l'affichage, pas le contrat retenu
+    var v = $('four').value, x = D.offres[E.region], L = [];
+    ['e', 'g'].forEach(function(en){ (x[en] || []).forEach(function(o){ if (L.indexOf(o.f) < 0) L.push(o.f); }); }); L.sort(function(a, b){ return a.localeCompare(b, 'fr'); });
+    $('four').innerHTML = '<option value="">tous</option>' + L.map(function(f){ return '<option>' + esc(f) + '</option>'; }).join(''); $('four').value = L.indexOf(v) < 0 ? '' : v; return $('four').value;
+  }
   function liste(R){
+    var four = fournisseurs();
     var en = E.voir, z = $('liste'), o = options(en); z.classList.toggle('g', en === 'g');
     if (!E.grd[en]){ z.innerHTML = '<li class="vide">Pas de réseau de gaz naturel connu à ' + esc(E.nom) + '.</li>'; $('plus').hidden = true; $('offresDit').textContent = ''; $('notes').textContent = ''; return; }
     if (!o.kwh){ z.innerHTML = '<li class="vide">Indiquez votre consommation ' + (en === 'e' ? 'd\'électricité' : 'de gaz') + ' pour voir les contrats.</li>'; $('plus').hidden = true; $('offresDit').textContent = ''; $('notes').textContent = ''; return; }
     var L = C.classer(D, en, o), p = R[en] ? cle(R[en].of) : '', m = mien(en, o), max = L.length ? L[L.length - 1].total : 1;
+    var b = L.filter(function(l){ return !C.sousCondition(l.of); })[0]; if (four) L = L.filter(function(l){ return l.of.f === four; });
     if (m){ max = Math.max(max, m.total); L.push(m); L.sort(function(a, b){ return a.total - b.total; }); }
     $('offresDit').textContent = 'Pour ' + n0(o.kwh) + ' kWh ' + (en === 'e' ? 'd\'électricité' : 'de gaz') + ' par an ' + (E.cp ? 'à ' + E.nom : 'en Wallonie (indiquez votre commune pour un calcul juste)') + ', prix de ' + moisTxt(D.mois) + '.';
     var vus = E.tout ? L : L.filter(function(l, k){ return k < 6 || l.mien || cle(l.of) === p; });
@@ -83,11 +90,10 @@
       var pris = cle(f) === p, d = [f.type[0].toUpperCase() + f.type.slice(1) + (f.duree ? ', ' + f.duree : ''), (f.est ? 'environ ' : '') + n2(l.prix) + ' c€/kWh', 'redevance ' + n0(f.red) + ' €'].join(', ');
       var x = f.promo && o.promo ? f.promo.t : '', r = [f.rem, x, f.carte !== D.mois ? 'prix de ' + moisTxt(f.carte) : ''].filter(Boolean).join('. ');
       return '<li' + (pris ? ' class="pris"' : '') + '><div><h3>' + esc(f.f) + ' ' + esc(f.c) + '</h3><p>' + esc(d) + '</p>' + (r ? '<p' + (C.sousCondition(f) ? ' class="cond"' : '') + '>' + esc(r) + '</p>' : '') + '<div class="barre"><i style="width:' + (100 * l.total / max) + '%"></i></div></div><div class="montant"><b>' + n0(l.total) + ' €</b><small>' + n0(l.total / 12) + ' € par mois</small></div><button type="button" data-prend="' + esc(cle(f)) + '" aria-pressed="' + pris + '" aria-label="' + (pris ? 'Retenu' : 'Retenir') + ' : ' + esc(f.f + ' ' + f.c) + '">' + (pris ? 'Retenu' : 'Retenir') + '</button></li>';
-    }).join('') || '<li class="vide">Aucun contrat de ce type dans cette région.</li>';
+    }).join('') || '<li class="vide">' + (four ? 'Pas de contrat ' + (en === 'e' ? 'd\'électricité' : 'de gaz') + ' de ce type chez ' + esc(four) + ' ici.' : 'Aucun contrat de ce type dans cette région.') + '</li>';
     $('plus').hidden = L.length <= 6; $('plus').textContent = E.tout ? 'Montrer seulement les premiers' : 'Montrer les ' + (L.length - (m ? 1 : 0)) + ' contrats';
     $('notes').textContent = [D.notes[E.region], D.partiel].filter(Boolean).join(' ');
     $('mVertBox').hidden = en === 'g';
-    var b = L.filter(function(l){ return !l.mien && !C.sousCondition(l.of); })[0];
     $('mDit').textContent = !m ? '' : b && b.total < m.total - 5 ? 'Votre contrat revient à ' + n0(m.total) + ' € par an. Le moins cher sans condition, ' + b.of.f + ' ' + b.of.c + ', coûterait ' + n0(m.total - b.total) + ' € de moins.' : 'Votre contrat revient à ' + n0(m.total) + ' € par an. Aucune offre sans condition n\'est nettement moins chère : gardez-le.';
   }
   function mien(en, o){ var k = lire('mPrix'); if (k === null || k <= 0) return null; var l = C.chiffrer(D, en, {f: '', c: 'mien', type: 'fixe', red: lire('mRed') || 0, k: k, j: null, n: null, vert: en === 'e' ? lire('mVert') || 0 : 0}, o); if (l) l.mien = true; return l; }
@@ -137,6 +143,7 @@
   ['fa', 'fb', 'fi'].forEach(function(i){ $(i).addEventListener('input', formule); });
   document.querySelector('.onglets').addEventListener('click', function(e){ var b = e.target.closest('[data-voir]'); if (b){ E.voir = b.dataset.voir; E.tout = false; ['mPrix', 'mRed', 'mVert'].forEach(function(i){ $(i).value = ''; }); maj(); } });
   $('liste').addEventListener('click', function(e){ var b = e.target.closest('[data-prend]'); if (!b) return; E.pris[E.voir] = E.pris[E.voir] === b.dataset.prend ? null : b.dataset.prend; var c = b.dataset.prend; maj(); var n = [].filter.call(document.querySelectorAll('[data-prend]'), function(x){ return x.dataset.prend === c; })[0]; if (n) n.focus({preventScroll: true}); });
+  $('four').addEventListener('change', function(){ E.tout = false; maj(); });
   $('plus').addEventListener('click', function(){ E.tout = !E.tout; maj(); });
 
   compteur(0);
