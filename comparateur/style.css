@@ -1,0 +1,122 @@
+@font-face{font-family:Barlow;src:url(polices/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(polices/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Etroit";src:url(polices/barlow-semi-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+/* Le boîtier d'un compteur : métal clair, plaque foncée, tambours blancs, dernier chiffre rouge. Orange = électricité, bleu = gaz, partout. */
+:root{--encre:#172430;--gris:#52616d;--trait:#c5ced4;--fond:#e9eef0;--papier:#fff;--elec:#b9540a;--elec-f:#fbe9db;--gaz:#17639c;--gaz-f:#e0edf6;--rouge:#c4261d;--vert:#3f7a35;--reseau:#7d8c97;--taxes:#b4bfc6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 17px/1.5 Barlow,system-ui,sans-serif}
+.large{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:"Barlow Etroit",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,1.4rem + 2.6vw,3.3rem)}
+h2{font-size:1.65rem;margin-bottom:10px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--gaz)}
+b{font-weight:600}
+:focus-visible{outline:3px solid var(--gaz);outline-offset:2px}
+.evite{position:absolute;left:-999px}.evite:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+.aide{color:var(--gris);font-size:.92rem}
+/* Haut : la plaque du compteur */
+.haut{background:var(--encre);color:#fff;padding:38px 0 34px}
+.haut .large{display:grid;grid-template-columns:1fr auto;gap:28px 56px;align-items:center}
+.intro p{margin-top:14px;font-size:1.12rem;color:#cfd9df;max-width:46ch}
+.compteur{min-width:330px}
+.tambours{display:flex;gap:5px;padding:11px;background:#0a1219;border:2px solid #5a6b77;border-radius:4px;width:max-content}
+.tambour{width:58px;height:84px;overflow:hidden;background:linear-gradient(#b9c1c6,#fff 28%,#fff 72%,#b9c1c6);color:#101a22;border-radius:2px}
+.tambour:last-child{background:linear-gradient(#7d120c,var(--rouge) 28%,var(--rouge) 72%,#7d120c);color:#fff}
+.tambour i{display:block;font:600 66px/84px "Barlow Etroit",Barlow,sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;transition:transform .7s cubic-bezier(.2,.75,.25,1)}
+.tambour i span{display:block;height:84px}
+.unite{margin-top:8px;font-weight:600;font-size:1.05rem}
+.compteur p{margin:2px 0 0;color:#cfd9df;font-size:.95rem;max-width:36ch;min-height:2.9em}
+/* Corps */
+.deux{display:grid;grid-template-columns:330px minmax(0,1fr);gap:44px;padding-top:34px;padding-bottom:30px;align-items:start}
+.resultats section{padding-bottom:34px}
+.resultats section+section{border-top:1px solid var(--trait);padding-top:28px}
+.vous{display:grid;gap:16px}
+.vous h2{margin:0}
+.champ{position:relative}
+.champ label,legend,.filtres label{font-weight:600;font-size:.97rem}
+.champ label{display:block;margin-bottom:4px}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:inherit;background:var(--papier);border:1px solid #8b9aa5;border-radius:4px;padding:9px 11px;min-height:44px}
+select{padding-right:8px}
+input::placeholder{color:#7b8a94}
+input[type=range]{width:calc(100% - 78px);accent-color:var(--encre);height:32px;vertical-align:middle;margin:0}
+output{display:inline-block;width:70px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+fieldset{border:0;padding:0;margin:0}
+legend{padding:0;margin-bottom:5px}
+.choix{display:flex;flex-wrap:wrap}
+.choix legend{width:100%}
+.choix label{flex:1 1 auto;position:relative;margin-left:-1px}
+.choix input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choix span{display:block;text-align:center;padding:9px 10px;border:1px solid #8b9aa5;background:var(--papier);font-size:.97rem}
+.choix input:checked+span{background:var(--encre);border-color:var(--encre);color:#fff;font-weight:600}
+.choix input:focus-visible+span{outline:3px solid var(--gaz);outline-offset:2px}
+#mEst{display:grid;gap:14px}
+details>summary{cursor:pointer;font-weight:600;padding:8px 0}
+.vous details .champ{margin-top:8px}
+.kwh{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.kwh.seul{grid-template-columns:1fr}
+.kwh input{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.e input{border-left:6px solid var(--elec)}.g input{border-left:6px solid var(--gaz)}
+.lieux{position:absolute;z-index:5;left:0;right:0;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #8b9aa5;border-radius:4px;max-height:290px;overflow:auto;box-shadow:0 10px 22px rgba(23,36,48,.18)}
+.lieux li{padding:9px 12px;cursor:pointer}.lieux li[aria-selected=true],.lieux li:hover{background:var(--gaz-f)}
+#lieuDit{margin:5px 0 0}#grdChoix select{margin-top:4px}
+/* Offres */
+.filtres{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 12px}
+.filtres select{width:auto;margin-left:6px}
+.coche{display:flex;gap:8px;align-items:center}.coche input{width:20px;height:20px;accent-color:var(--encre)}
+.onglets{display:flex}
+.onglets button{font:600 1rem Barlow,sans-serif;padding:10px 18px;min-height:44px;border:1px solid #8b9aa5;background:var(--papier);color:inherit;cursor:pointer}
+.onglets button+button{margin-left:-1px}
+.onglets [data-voir=e][aria-pressed=true]{background:var(--elec);border-color:var(--elec);color:#fff}
+.onglets [data-voir=g][aria-pressed=true]{background:var(--gaz);border-color:var(--gaz);color:#fff}
+.liste{list-style:none;margin:0;padding:0;background:var(--papier);border:1px solid var(--trait);border-radius:4px}
+.liste li{display:grid;grid-template-columns:minmax(0,1fr) 130px 118px;gap:4px 18px;align-items:center;padding:13px 16px;border-top:1px solid var(--trait)}
+.liste li:first-child{border-top:0}
+.liste li.pris{background:var(--elec-f);box-shadow:inset 6px 0 var(--elec)}
+.liste.g li.pris{background:var(--gaz-f);box-shadow:inset 6px 0 var(--gaz)}
+.liste li.mien{background:#f1f3f4;box-shadow:inset 6px 0 var(--encre)}
+.liste h3{font-size:1.1rem;font-weight:600;margin:0;line-height:1.25}
+.liste p{margin:2px 0 0;font-size:.92rem;color:var(--gris);max-width:none}
+.liste .cond{color:#8a3b00}
+.liste .barre{height:5px;background:#dde3e7;margin-top:7px;max-width:430px}
+.liste .barre i{display:block;height:100%;background:var(--elec)}
+.liste.g .barre i{background:var(--gaz)}
+.montant{text-align:right;font-variant-numeric:tabular-nums}
+.montant b{display:block;font:600 1.6rem/1.1 "Barlow Etroit",Barlow,sans-serif}
+.montant small{font-size:.88rem;color:var(--gris)}
+.liste button,.plus{font:600 1rem Barlow,sans-serif;border:1px solid var(--encre);background:transparent;color:inherit;border-radius:4px;min-height:42px;padding:8px 12px;cursor:pointer}
+.liste button:hover,.plus:hover{background:var(--encre);color:#fff}
+.liste .pris button{background:var(--encre);color:#fff}
+.liste .vide{display:block}
+.plus{margin:12px 0}
+.mien{margin-top:8px}
+.ligne3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;max-width:640px;margin-bottom:12px}
+/* Où va l'argent */
+.part{margin:14px 0 20px}
+.part h3{font-size:1.08rem;margin:0 0 6px;font-weight:600}
+.pile{display:flex;height:42px;border-radius:3px;overflow:hidden}
+.pile i{display:block;min-width:2px}
+.cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 18px;margin:9px 0 0;padding:0;list-style:none}
+.cles li{display:grid;grid-template-columns:14px 1fr;gap:0 8px;align-items:baseline;font-size:.95rem}
+.cles i{width:14px;height:14px;border-radius:2px;transform:translateY(2px)}
+.cles b{grid-column:2;font-variant-numeric:tabular-nums}
+.gros{font:600 1.35rem/1.35 "Barlow Etroit",Barlow,sans-serif}
+.court{max-width:290px;margin-bottom:12px}
+#comprendre details,#sources details,.mien{border-bottom:1px solid var(--trait);padding:4px 0}
+#comprendre ul,#sources ul{padding-left:20px;margin:4px 0 12px;max-width:72ch}
+#comprendre li,#sources li{margin-bottom:6px}
+#reseauBox{background:var(--papier);border:1px solid var(--trait);border-radius:4px;padding:14px 16px;margin-bottom:10px}
+#reseauBox p:last-child{margin:0}
+footer{border-top:1px solid var(--trait);padding-top:20px;padding-bottom:34px;font-size:.93rem;color:var(--gris)}
+@media (max-width:900px){
+  .haut{padding:26px 0 24px}.haut .large,.deux{grid-template-columns:minmax(0,1fr)}.deux{gap:34px;padding-top:26px}
+}
+@media (max-width:560px){
+  .large{padding-left:16px;padding-right:16px}.compteur{min-width:0}
+  .tambour{width:50px;height:70px}.tambour i{font-size:54px;line-height:70px}.tambour i span{height:70px}
+  .liste li{grid-template-columns:minmax(0,1fr) auto;padding:13px 12px}.liste li>div:first-child{grid-column:1/-1}.montant{text-align:left}
+  .ligne3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.tambour i{transition:none}}

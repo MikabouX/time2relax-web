@@ -1,0 +1,17 @@
+{"mois":"2026-12","grd":[
+["sibelga","Sibelga","Bruxelles",{"k":11.53,"j":11.53,"n":9.24,"f":61.14},{"k":1.521,"f":64.17},"02 549 41 00","sibelga.be"],
+["ores","ORES","Wallonie",{"k":13.89,"j":15.11,"n":9.56,"f":13.3},{"k":2.237,"f":132.95},"078 15 78 01","ores.be"],
+["resa","RESA","Wallonie",{"k":13.03,"j":14.1,"n":9.21,"f":25},{"k":2.542,"f":115.14},"04 220 12 11","resa.be"],
+["aieg","AIEG","Wallonie",{"k":12.84,"j":13.96,"n":8.88,"f":18.39},null,"085 27 49 00","aieg.be"],
+["aiesh","AIESH","Wallonie",{"k":15.46,"j":16.9,"n":10.34,"f":16.91},null,"060 45 91 60","aiesh.be"],
+["rew","REW (Wavre)","Wallonie",{"k":14.36,"j":15.59,"n":9.98,"f":24.94},null,"010 22 26 53","rew.be"],
+["fl-antwerpen","Fluvius Antwerpen","Flandre",{"k":5.05027,"f":141.36},{"k":1.01,"f":96.36},"078 35 35 34","fluvius.be"],
+["fl-halle-vilvoorde","Fluvius Halle-Vilvoorde","Flandre",{"k":5.3177,"f":157.96},{"k":1.081,"f":105.94},"078 35 35 34","fluvius.be"],
+["fl-imewo","Fluvius Imewo","Flandre",{"k":5.22864,"f":153.35},{"k":1.122,"f":111.07},"078 35 35 34","fluvius.be"],
+["fl-kempen","Fluvius Kempen","Flandre",{"k":5.97838,"f":158.37},{"k":0.988,"f":98.82},"078 35 35 34","fluvius.be"],
+["fl-limburg","Fluvius Limburg","Flandre",{"k":5.42695,"f":140.47},{"k":1.083,"f":90.93},"078 35 35 34","fluvius.be"],
+["fl-midden-vlaanderen","Fluvius Midden-Vlaanderen","Flandre",{"k":4.98061,"f":143.16},{"k":1.014,"f":99.65},"078 35 35 34","fluvius.be"],
+["fl-west","Fluvius West","Flandre",{"k":6.31937,"f":160.6},{"k":1.151,"f":113.15},"078 35 35 34","fluvius.be"],
+["fl-zenne-dijle","Fluvius Zenne-Dijle","Flandre",{"k":5.53921,"f":158.16},{"k":1.115,"f":110.04},"078 35 35 34","fluvius.be"]],
+"taxes":{"Wallonie":{"e":{"k":4.29075,"f":0},"g":{"k":1.03808,"f":0}},"Bruxelles":{"e":{"k":4.22,"f":20.1604},"g":{"k":1.031,"f":11.8774}},"Flandre":{"e":{"k":4.22,"f":0},"g":{"k":1.031,"f":0}}},
+"releve":{"1000":"février (centre) ou avril (quartier Ambiorix)","1020":"octobre","1030":"mai ou juillet, selon la rue","1040":"août","1050":"septembre","1060":"décembre","1070":"janvier ou octobre, selon la rue","1080":"mars, juillet ou août, selon la rue","1081":"avril","1082":"mars","1083":"juin","1090":"avril","1120":"octobre","1130":"octobre","1140":"mars","1150":"juin","1160":"mars","1170":"mai","1180":"novembre","1190":"janvier","1200":"juin","1210":"février"}}

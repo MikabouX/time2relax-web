@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><!-- aperçu : à retirer quand Michaël donne son accord pour la version publique -->
+<title>Comparer les prix de l'électricité et du gaz en Belgique</title>
+<meta name="description" content="Estimez votre consommation, comparez les contrats d'électricité et de gaz de votre commune et comprenez votre facture. Gratuit, sans inscription.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23172430'/%3E%3Crect x='4' y='9' width='7' height='14' fill='%23fff'/%3E%3Crect x='12.5' y='9' width='7' height='14' fill='%23fff'/%3E%3Crect x='21' y='9' width='7' height='14' fill='%23c4261d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="evite" href="#offres">Aller aux offres</a>
+<header class="haut">
+  <div class="large">
+    <div class="intro">
+      <h1>Combien devrait coûter votre énergie&nbsp;?</h1>
+      <p>Les contrats des fournisseurs belges, calculés pour votre commune et votre consommation, réseau et taxes compris.</p>
+    </div>
+    <div class="compteur" role="img" id="compteur" aria-label="">
+      <div class="tambours" id="tambours" aria-hidden="true"></div>
+      <div class="unite" aria-hidden="true">€ par an</div>
+      <p id="cptDit"></p>
+    </div>
+  </div>
+</header>
+<main class="large deux">
+  <form id="vous" class="vous" autocomplete="off">
+    <h2>Votre logement</h2>
+    <div class="champ">
+      <label for="lieu">Code postal ou commune</label>
+      <input id="lieu" type="text" inputmode="text" placeholder="7390 ou Quaregnon" role="combobox" aria-expanded="false" aria-controls="lieux" aria-autocomplete="list">
+      <ul id="lieux" class="lieux" role="listbox" hidden></ul>
+      <p class="aide" id="lieuDit"></p>
+      <div id="grdChoix"></div>
+    </div>
+    <fieldset class="choix"><legend>Vous comparez</legend>
+      <label><input type="radio" name="en" value="eg" checked><span>Électricité et gaz</span></label>
+      <label><input type="radio" name="en" value="e"><span>Électricité</span></label>
+      <label><input type="radio" name="en" value="g"><span>Gaz</span></label>
+    </fieldset>
+    <fieldset class="choix"><legend>Votre consommation</legend>
+      <label><input type="radio" name="mode" value="est" checked><span>Estimer</span></label>
+      <label><input type="radio" name="mode" value="sais"><span>Je la connais</span></label>
+    </fieldset>
+    <div id="mEst">
+      <div class="champ"><label for="pers">Personnes dans le ménage</label><input id="pers" type="range" min="1" max="5" value="3"><output id="persV" for="pers">3</output></div>
+      <div class="champ"><label for="m2">Surface habitable</label><input id="m2" type="range" min="30" max="300" step="10" value="130"><output id="m2V" for="m2">130 m²</output></div>
+      <div class="champ"><label for="iso">Isolation</label><select id="iso"><option value="bonne">Bonne (récent ou bien rénové)</option><option value="moyenne" selected>Moyenne</option><option value="faible">Faible (ancien, peu isolé)</option></select></div>
+      <div class="champ"><label for="chauffe">Chauffage</label><select id="chauffe"><option value="gaz">Gaz</option><option value="pac">Pompe à chaleur</option><option value="elec">Électrique</option><option value="autre">Mazout, bois, autre</option></select></div>
+      <div class="champ"><label for="eau">Eau chaude</label><select id="eau"><option value="gaz">Gaz</option><option value="elec">Boiler électrique</option><option value="autre">Autre</option></select></div>
+      <details><summary>Voiture électrique, panneaux solaires</summary>
+        <div class="champ"><label for="km">Kilomètres par an chargés à la maison</label><input id="km" type="number" min="0" max="80000" step="1000" placeholder="0" inputmode="numeric"></div>
+        <div class="champ"><label for="kwc">Panneaux solaires (kWc)</label><input id="kwc" type="number" min="0" max="20" step="0.5" placeholder="0" inputmode="decimal"><p class="aide">Compte seulement l'électricité consommée sur place. L'injection et l'ancien régime wallon de compensation ne sont pas calculés.</p></div>
+      </details>
+    </div>
+    <div class="kwh">
+      <div class="champ e"><label for="ke">Électricité, kWh par an</label><input id="ke" type="number" min="0" max="100000" step="100" inputmode="numeric" value="3200"></div>
+      <div class="champ g"><label for="kg">Gaz, kWh par an</label><input id="kg" type="number" min="0" max="200000" step="500" inputmode="numeric" value="18000"></div>
+    </div>
+    <p class="aide" id="kwhDit"></p>
+    <div class="champ" id="cptBox"><label for="bi">Compteur d'électricité</label><select id="bi"><option value="0">Un seul tarif</option><option value="1">Jour et nuit</option></select>
+      <div id="nuitBox" hidden><label for="nuit">Part consommée la nuit et le week-end</label><input id="nuit" type="range" min="10" max="90" step="5" value="50"><output id="nuitV" for="nuit">50 %</output></div></div>
+  </form>
+
+  <div class="resultats">
+    <section id="offres" aria-labelledby="tOffres">
+      <h2 id="tOffres">Les contrats du moins cher au plus cher</h2>
+      <p class="aide" id="offresDit"></p>
+      <div class="filtres">
+        <div class="onglets" role="group" aria-label="Énergie affichée"><button type="button" data-voir="e" aria-pressed="true">Électricité</button><button type="button" data-voir="g" aria-pressed="false">Gaz</button></div>
+        <label>Prix <select id="type"><option value="fv">fixes et variables</option><option value="fixe">fixes</option><option value="variable">variables</option><option value="dynamique">dynamiques</option></select></label>
+        <label class="coche"><input type="checkbox" id="promo"> <span>Compter les promos de la première année</span></label>
+      </div>
+      <ol class="liste" id="liste"></ol>
+      <button type="button" class="plus" id="plus" hidden></button>
+      <p class="aide" id="notes"></p>
+      <details class="mien"><summary>Comparer avec mon contrat actuel</summary>
+        <p class="aide">Reprenez les chiffres de votre carte tarifaire ou de votre facture, TVA comprise. Rien n'est envoyé.</p>
+        <div class="ligne3">
+          <div class="champ"><label for="mPrix">Prix de l'énergie, c€/kWh</label><input id="mPrix" type="text" inputmode="decimal" placeholder="18,50"></div>
+          <div class="champ"><label for="mRed">Redevance, € par an</label><input id="mRed" type="text" inputmode="decimal" placeholder="60"></div>
+          <div class="champ" id="mVertBox"><label for="mVert">Énergie verte, c€/kWh</label><input id="mVert" type="text" inputmode="decimal" placeholder="3,18"></div>
+        </div>
+        <p id="mDit" role="status"></p>
+      </details>
+    </section>
+
+    <section id="facture" aria-labelledby="tFacture">
+      <h2 id="tFacture">Où va votre argent</h2>
+      <p class="aide" id="partDit"></p>
+      <div id="parts"></div>
+    </section>
+
+    <section id="acompte" aria-labelledby="tAcompte">
+      <h2 id="tAcompte">Votre acompte mensuel</h2>
+      <p id="acDit" class="gros"></p>
+      <div class="champ court"><label for="acPaye">Vous payez aujourd'hui, € par mois</label><input id="acPaye" type="text" inputmode="decimal" placeholder="250"></div>
+      <p id="acRes" role="status"></p>
+    </section>
+
+    <section id="comprendre" aria-labelledby="tComprendre">
+      <h2 id="tComprendre">Comprendre</h2>
+      <div id="reseauBox"></div>
+      <details><summary>Fixe, variable ou dynamique ?</summary><p><b>Fixe</b> : le prix de l'énergie ne bouge pas pendant la durée du contrat. <b>Variable</b> : il suit un indice de marché, en général chaque mois. <b>Dynamique</b> : il change d'heure en heure ou de quart d'heure en quart d'heure et demande un compteur communicant.</p><p>Dans les trois cas, seul le prix de l'énergie dépend du fournisseur. Le réseau et les taxes sont les mêmes partout pour une adresse donnée.</p></details>
+      <details><summary>Calculer un prix variable avec sa formule</summary><p>La carte tarifaire d'un contrat variable donne une formule : une part fixe, plus un coefficient multiplié par un indice. L'indice le plus courant en électricité est la moyenne du mois sur la bourse belge (EPEX, aussi appelé Belpex), en gaz le ZTP ou le TTF. Recopiez les trois nombres.</p>
+        <div class="ligne3"><div class="champ"><label for="fa">Part fixe, c€/kWh</label><input id="fa" type="text" inputmode="decimal" placeholder="1,96"></div><div class="champ"><label for="fb">Coefficient</label><input id="fb" type="text" inputmode="decimal" placeholder="0,117"></div><div class="champ"><label for="fi">Indice du mois, €/MWh</label><input id="fi" type="text" inputmode="decimal" placeholder="150"></div></div><p id="fDit" role="status"></p><p class="aide">Les formules des cartes sont en général hors TVA. Certaines cartes les donnent TVA comprise : c'est écrit à côté.</p></details>
+      <details><summary>Énergie verte, redevance, TVA</summary><p><b>Énergie verte</b> : contribution que le fournisseur répercute pour financer les certificats verts. Certains l'incluent dans leur prix, d'autres la comptent à part. Ici, elle est toujours ajoutée.</p><p><b>Redevance</b> : le montant fixe du fournisseur, dû même si vous ne consommez rien. Avant de changer, regardez sur votre carte tarifaire ce qui reste dû si vous partez en cours d'année.</p><p><b>TVA</b> : 6 % pour les ménages, en électricité comme en gaz. Tous les montants de cette page l'incluent.</p></details>
+      <details><summary>Et le tarif social ?</summary><p>Certains ménages ont droit au tarif social, le même chez tous les fournisseurs et souvent plus avantageux. Il n'est pas repris dans ce classement. Les montants du trimestre sont publiés par la <a href="https://www.creg.be/" target="_blank" rel="noopener">CREG</a>.</p></details>
+    </section>
+
+    <section id="sources" aria-labelledby="tSources">
+      <h2 id="tSources">Sources et méthode</h2>
+      <p id="srcDit"></p>
+      <details><summary>Comment la consommation est estimée</summary><p>Ce sont des ordres de grandeur. Votre décompte annuel est toujours plus juste.</p><ul>
+        <li>Vie courante : 1 200 kWh pour une personne, 2 350 pour deux et 3 200 pour trois, d'après les moyennes belges publiées par <a href="https://callmepower.be/fr/energie/guides/consommation/moyenne-electricite" target="_blank" rel="noopener">CallMePower</a> ; 3 500 kWh pour quatre personnes et 4 200 à partir de cinq sont nos estimations.</li>
+        <li>Chauffage : 60, 120 ou 180 kWh par m² et par an selon l'isolation. Ces valeurs sont les nôtres, choisies pour qu'une maison moyenne arrive près de la <a href="https://selectra.be/fr/energie/consommation" target="_blank" rel="noopener">moyenne belge de 18 000 kWh de gaz</a>.</li>
+        <li>Pompe à chaleur : 1 kWh d'électricité pour 3 kWh de chaleur. Boiler électrique : <a href="https://callmepower.be/fr/energie/guides/comprendre/boiler-thermodynamique" target="_blank" rel="noopener">640 kWh par personne</a>. Voiture : 18 kWh aux 100 km.</li>
+        <li>Panneaux solaires : 900 kWh par kWc et par an, dont 30 % consommés sur place.</li></ul></details>
+      <details><summary>Ce que le classement ne compte pas</summary><ul>
+        <li>Les contrats variables et dynamiques sont estimés sur 12 mois quand la carte le permet, sinon au prix du mois. Le prix réel dépendra du marché.</li>
+        <li>Les remises de fidélité ou liées au mode de paiement, le tarif social, les contrats professionnels et l'injection solaire.</li>
+        <li>En Flandre, le tarif de capacité est compté au minimum (2,5 kW). Une pointe plus élevée augmente la part du réseau.</li>
+        <li>Les petits fournisseurs absents de la liste peuvent être intéressants eux aussi.</li></ul></details>
+      <p>Avant de signer, vérifiez toujours la carte tarifaire du fournisseur et le comparateur officiel de votre région : <a href="https://www.compacwape.be/" target="_blank" rel="noopener">CompaCWaPE</a> en Wallonie, <a href="https://www.brusim.be/" target="_blank" rel="noopener">BruSim</a> à Bruxelles, <a href="https://www.vtest.be/" target="_blank" rel="noopener">V-test</a> en Flandre.</p>
+    </section>
+  </div>
+</main>
+<footer class="large">
+  <p>Version d'essai. Outil gratuit et personnel, à titre indicatif. Aucun fournisseur ne le finance, et aucun lien n'est rémunéré. Édité par Michaël Bardiaux (Belgique), <a href="mailto:mb.technogeek@atomicmail.io">mb.technogeek@atomicmail.io</a>.</p>
+  <p>Aucun cookie, aucune statistique. Ce que vous tapez reste dans votre navigateur et disparaît quand vous fermez la page. <a href="../confidentialite/">Confidentialité</a></p>
+</footer>
+<script src="calcul.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

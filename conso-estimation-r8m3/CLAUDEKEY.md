@@ -122,3 +122,9 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - 2026-12-24 : le pulse Teams a sa propre case « Agile » dans Outils > Pour moi (.agtool), à côté de HR helper qui ne garde que les heures SDWorks.
 - 2026-12-24 : boîte à outils sans trous : 4 colonnes indépendantes section.tz.tz1-4 (Montants, Tarif social, Dossier du client, Pour moi) dans .tools ; ≥1240 px 4 colonnes, 980-1239 3 + « Pour moi » en rangée, 700-979 2, sinon 1. Un nouvel outil = une div .tool dans la bonne section (plus de style order).
 - 2026-12-30 : outil « Prix variable selon l'indice » (Outils, section .tz5 pleine largeur, ids pvx*, fonctions pvx*, état IXS) sur le modèle de l'Excel ENGIE CALCULATOR E / G : (a + b × indice) × TVA par mois depuis la signature, ou annuel (indice déduit de est_* / formule, cartes de nov. et déc. 2026 seulement). Indice modifiable pour simuler ; mois sans indice = dernier connu, « ! provisoire ». Injection : pas de formules en base, passer par « Autre formule ».
+
+## 30/12/2026 : page publique `/comparateur/`
+- Comparateur pour particuliers, sans rien d'interne : `index.html`, `style.css`, `page.js` (affichage), `calcul.js` (calculs seuls), polices locales. Aucune requête externe, rien d'enregistré.
+- Données générées : après chaque mise à jour de `concurrence/cartes.json`, lancer `python3 tools/build_comparateur.py` puis pousser `comparateur/donnees.json`. Tarifs de réseau et taxes : `tools/comparateur_reseau.json` (à revoir en janvier, les tarifs changent).
+- Encore cachée (`noindex, nofollow`) et sans lien depuis le site : retirer la balise seulement quand Michaël le demande.
+- Aucun lien ni mention des pages de travail dans cette page. ENGIE y est un fournisseur comme un autre.
