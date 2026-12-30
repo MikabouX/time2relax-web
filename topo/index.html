@@ -276,6 +276,7 @@
   /* FUNNEL : EAN visible en entier, lignes EAN supplémentaires, adresse, identité */
   #fun input.ean,#fun input.ean2{flex:1 1 210px;min-width:200px}
   #fun input.cpt2{flex:0 1 140px;text-transform:uppercase} #fun input.idx2,#fun input.idn2{flex:0 1 110px}
+  #fun input.inj{flex:0 1 110px}
   #fun input.ent{flex:1 1 150px;font-size:12.5px;letter-spacing:0;border-style:dashed}
   #fun .evu{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 10px;border:1.5px solid #9aa3b1;border-radius:999px;background:#fff;color:#4a5262;cursor:pointer;user-select:none}
   #fun .evu input{flex:0 0 auto;width:auto;margin:0;accent-color:#1f8a4c}
@@ -491,7 +492,7 @@
   <div class="viph"><div class="volsw" role="group" aria-label="Volet affiché"><button type="button" data-vol="fun" aria-pressed="true">FUNNEL</button><button type="button" data-vol="vip" aria-pressed="false">FACTURE</button></div><button type="button" class="ico" id="funX" aria-label="Fermer le volet FUNNEL">✕</button></div>
       <div class="eg elec"><div class="egt">⚡ Électricité</div>
       <div class="idr"><label class="dosl">Scénario <select class="dos" data-k="es" aria-label="Scénario électricité"><option value="">—</option><option>Take Over</option><option>Move Out</option><option>First Opening</option><option>Open Existing</option><option>Seal Off</option><option>Supplier Switch Win</option></select></label></div>
-      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN électricité" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN électricité"> Traité</label><span class="idv"></span></div>
+      <div class="idr"><button type="button" class="xedel mainx" title="Effacer cet EAN (code, compteur, index, note)" aria-label="Effacer cet EAN">✕</button><input class="ean" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN électricité : 5414…" aria-label="Code EAN 1"><button type="button" class="idcp" title="Copier" aria-label="Copier">📋</button><input class="cpt" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur de l'EAN 1"><input class="idx" type="text" inputmode="decimal" autocomplete="off" placeholder="Index jour" aria-label="Index jour de l'EAN 1"><input class="idn" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. jour" title="Index d'injection jour (panneaux solaires)" aria-label="Index d'injection jour de l'EAN 1"><input class="inj" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. nuit" title="Index d'injection nuit (panneaux solaires)" aria-label="Index d'injection nuit de l'EAN 1"><input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l'EAN électricité" maxlength="60"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN traité : l'EAN électricité"> Traité</label><span class="idv"></span></div>
       <div id="xeE"></div><div class="idr"><button type="button" class="xeadd" data-g="e" title="Ajouter un EAN d'électricité">＋ EAN</button></div>
       <div class="idr"><label class="dosl dosc">Contrat <input class="dos" data-k="ec" type="text" autocomplete="off" placeholder="souhaité" aria-label="Contrat souhaité"></label><label class="dosl dosa2">Acompte € <input class="dos dosa" data-k="ea" type="text" inputmode="decimal" autocomplete="off" placeholder="souhaité" aria-label="Acompte souhaité"></label></div>
       <div class="idr dosd"><label class="dosl">Début souhaité <input class="dos" data-k="ed" type="date" aria-label="Date de début souhaitée de l'électricité"></label></div>
@@ -967,6 +968,12 @@
   gMeme.addEventListener('change', function(){ gdMaj(); dosSave(); }); gdMaj();
   dosEinv.addEventListener('change', function(){ var e = $('einv'); if (e.checked !== dosEinv.checked) e.click(); });
   setInterval(function(){ var e = $('einv'); if (e && dosEinv.checked !== e.checked) dosEinv.checked = e.checked; }, 500);
+  // Index d'injection (jour, nuit) de l'EAN électricité principal ; les EAN supplémentaires : jj, jn dans topo-xe. Local seulement, jamais envoyé.
+  var injIn = Array.prototype.slice.call(document.querySelectorAll('#fun .eg.elec > .idr:not(.xe) input.inj'));
+  function injSave(){ ecrire('topo-inj', injIn.map(function(x){ return x.value; })); }
+  function injTexte(j, n){ var l = []; j = (j || '').trim(); n = (n || '').trim(); if (j) l.push('Injection jour : ' + j); if (n) l.push('Injection nuit : ' + n); return l; }
+  (lire('topo-inj', []) || []).forEach(function(v, k){ if (injIn[k]) injIn[k].value = v || ''; });
+  injIn.forEach(function(el){ el.addEventListener('input', function(){ el.value = el.value.replace(/[^\d .,\/-]/g, ''); injSave(); }); });
   // Note et case « Traité » des 2 EAN principaux (les EAN supplémentaires les gardent dans topo-xe : t, v). Local seulement, jamais envoyé.
   var entIn = Array.prototype.slice.call(document.querySelectorAll('#fun input.ent')), efIn = Array.prototype.slice.call(document.querySelectorAll('#fun input.efait'));
   function entMaj(){ efIn.forEach(function(c){ c.closest('.idr').classList.toggle('fait', c.checked); }); }
@@ -981,7 +988,8 @@
     var el = x.g === 'e', n = k + 1;
     return '<div class="idr xe' + (x.v ? ' fait' : '') + '" data-k="' + k + '"><button type="button" class="xedel" data-del="' + k + '" title="Supprimer cet EAN" aria-label="Supprimer cet EAN">✕</button><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><button type="button" class="idcp2" data-xe="' + k + '" title="Copier" aria-label="Copier">📋</button>'
       + '<input class="cpt2" type="text" inputmode="numeric" autocomplete="off" placeholder="N° compteur" aria-label="Numéro de compteur" value="' + esc(x.c || '') + '"><input class="idx2" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (el ? 'Index jour' : 'Index') + '" aria-label="Index" value="' + esc(x.i || '') + '">'
-      + (el ? '<input class="idn2" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit" value="' + esc(x.n || '') + '">' : '')
+      + (el ? '<input class="idn2" type="text" inputmode="decimal" autocomplete="off" placeholder="Index nuit" aria-label="Index nuit" value="' + esc(x.n || '') + '">'
+        + ['jour', 'nuit'].map(function(m, q){ return '<input class="inj" data-j="' + (q ? 'jn' : 'jj') + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Inj. ' + m + '" title="Index d\'injection ' + m + ' (panneaux solaires)" aria-label="Index d\'injection ' + m + '" value="' + esc(x[q ? 'jn' : 'jj'] || '') + '">'; }).join('') : '')
       + '<input class="ent" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur l\'EAN supplémentaire ' + n + '" maxlength="60" value="' + esc(x.t || '') + '"><label class="evu" title="Cocher quand cet EAN est traité"><input type="checkbox" class="efait" aria-label="EAN supplémentaire ' + n + ' traité"' + (x.v ? ' checked' : '') + '> Traité</label><span class="idv"></span></div>';
   }
   function xeVal(row){ var r = eanCheck(row.querySelector('.ean2').value), v = row.querySelector('.idv'), i = row.querySelector('.ean2');
@@ -1001,6 +1009,7 @@
       if (t.classList.contains('cpt2')){ t.value = t.value.replace(/[^0-9A-Za-z .\/-]/g, '').toUpperCase(); x.c = t.value; }
       else if (t.classList.contains('idx2')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x.i = t.value; }
       else if (t.classList.contains('idn2')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x.n = t.value; }
+      else if (t.classList.contains('inj')){ t.value = t.value.replace(/[^\d .,\/-]/g, ''); x[t.dataset.j] = t.value; }
       else if (t.classList.contains('ent')) x.t = t.value;
       else if (t.classList.contains('efait')){ x.v = t.checked; row.classList.toggle('fait', x.v); }
       else { x.e = t.value; xeVal(row); if (x.v){ x.v = false; row.querySelector('.efait').checked = false; row.classList.remove('fait'); } }   // autre EAN : plus « traité »
@@ -1106,9 +1115,9 @@
     return [rue.trim(), ville].filter(Boolean).join(', ');
   }
   function xeTexte(g){ // lignes des EAN supplémentaires d'un bloc
-    var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim() || (x.t || '').trim())) return;
+    var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim() || (x.t || '').trim() || injTexte(x.jj, x.jn).length)) return;
       l.push((x.e.trim() ? 'EAN : ' + x.e.trim() : 'EAN') + ((x.t || '').trim() ? ' (' + x.t.trim() + ')' : '')); if (x.c.trim()) l.push('Compteur : ' + x.c.trim());
-      if (g === 'e'){ if (x.i.trim()) l.push('Index jour : ' + x.i.trim()); if ((x.n || '').trim()) l.push('Index nuit : ' + x.n.trim()); } else if (x.i.trim()) l.push('Index : ' + x.i.trim()); });
+      if (g === 'e'){ if (x.i.trim()) l.push('Index jour : ' + x.i.trim()); if ((x.n || '').trim()) l.push('Index nuit : ' + x.n.trim()); l = l.concat(injTexte(x.jj, x.jn)); } else if (x.i.trim()) l.push('Index : ' + x.i.trim()); });
     return l;
   }
   // Identité : jamais gardée (ni stockage local, ni copies du dossier ou de l'appel)
@@ -1153,11 +1162,12 @@
     function bloc(titre, rangs, c, a, date, sc){
       var l = []; if (sc) l.push('Scénario : ' + sc);
       rangs.forEach(function(i){
-        var e = idsIn[i + 1].value.trim(), cm = cptIn[i].value.trim(), ix = idxIn[i].value.trim(), nu = idnIn[i] ? idnIn[i].value.trim() : '', nt = entIn[i].value.trim();
-        if (!(e || cm || ix || nu || nt)) return;
+        var e = idsIn[i + 1].value.trim(), cm = cptIn[i].value.trim(), ix = idxIn[i].value.trim(), nu = idnIn[i] ? idnIn[i].value.trim() : '', nt = entIn[i].value.trim(), ij = i === 0 ? injTexte(injIn[0].value, injIn[1].value) : [];
+        if (!(e || cm || ix || nu || nt || ij.length)) return;
         l.push((e ? 'EAN : ' + e : 'EAN') + (nt ? ' (' + nt + ')' : ''));
         if (cm) l.push('Compteur : ' + cm);
         if (idnIn[i]){ if (ix) l.push('Index jour : ' + ix); if (nu) l.push('Index nuit : ' + nu); } else if (ix) l.push('Index : ' + ix);
+        l = l.concat(ij);
       });
       l = l.concat(xeTexte(titre.indexOf('GAZ') >= 0 ? 'g' : 'e'));
       if (c) l.push('Contrat souhaité : ' + c);
@@ -1400,7 +1410,7 @@
   $('toutEff').addEventListener('click', function(){
     document.querySelectorAll('.total input[type=text], .total textarea, #rcol input[type=text], #rcol textarea, #saisie, #idsBox input[type=date], #vip input[type=text], #vip input[type=date], #fun input[type=text], #fun input[type=date]').forEach(function(el){ if (el.value){ el.value = ''; el.dispatchEvent(new Event('input', {bubbles: true})); } });
     try { localStorage.removeItem('topo-ids'); localStorage.removeItem('topo-cpt'); localStorage.removeItem('topo-idx'); localStorage.removeItem('topo-idn'); localStorage.removeItem('topo-dos'); localStorage.removeItem('topo-cp'); localStorage.removeItem('topo-cli'); localStorage.removeItem('topo-pay'); } catch (e) {}
-    efIn.forEach(function(c){ c.checked = false; }); entSave();
+    efIn.forEach(function(c){ c.checked = false; }); entSave(); injSave();
     PAYDOM = false; payMaj();
     cliVider();
     if (window.__funVider) window.__funVider(); try { localStorage.removeItem('topo-xe'); localStorage.removeItem('topo-adr'); } catch (e) {}
@@ -2387,7 +2397,7 @@
     var ids = [];
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
-    document.querySelectorAll('input.ean').forEach(function(e, i){ var nt = entIn[i].value.trim(); if (e.value.trim() || nt) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push((e.value.trim() ? 'EAN : ' + e.value.trim() : 'EAN') + (nt ? ' (' + nt + ')' : '') + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i === 0 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i === 0 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '')); } });
+    document.querySelectorAll('input.ean').forEach(function(e, i){ var nt = entIn[i].value.trim(), ij = i === 0 ? injTexte(injIn[0].value, injIn[1].value) : []; if (e.value.trim() || nt || ij.length) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push((e.value.trim() ? 'EAN : ' + e.value.trim() : 'EAN') + (nt ? ' (' + nt + ')' : '') + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i === 0 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i === 0 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '') + ij.map(function(x){ return ' · ' + x; }).join('')); } });
     (function(){ var f = window.__funTxt; if (f){ var a = f.adr(); if (a) ids.push('Adresse : ' + a); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
     if (v('apMail')) ids.push('E-mail : ' + v('apMail'));
     (window.__telTxt ? window.__telTxt() : []).forEach(function(t){ ids.push('Téléphone : ' + t); });
