@@ -98,6 +98,15 @@
   .clirow input.ko{border-color:#c0392b;background:#fdf2f1}
   .clis{display:flex;flex-direction:column;gap:6px}
   .clitxt{display:block;box-sizing:border-box;width:100%;height:34px;margin:0 0 6px;padding:7px 9px;font:inherit;font-size:13px;line-height:1.3;border:1.5px dashed var(--pri);border-radius:9px;background:var(--card);color:var(--ink);resize:none;overflow:hidden}
+  #coordBox .eg.adr input.ent{flex:1 1 60px;border-style:dashed;font-size:12.5px} #coordBox .cpadr{flex:0 0 auto;border:1px solid #9aa3b1;background:#fff;border-radius:8px;padding:5px 7px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--pri);white-space:nowrap}
+  #coordBox .evu,.bpl .bvu{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border:1.5px solid #9aa3b1;border-radius:999px;background:#fff;color:#4a5262;cursor:pointer;user-select:none} .bpl .bvu{padding:4px 5px}
+  #coordBox .evu input,.bpl .bvu input{flex:none;width:auto;margin:0;padding:0;accent-color:#1f8a4c}
+  #coordBox .resu{display:none;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#1b3a28}
+  /* traité : l'adresse tient sur une ligne, le BP passe en vert */
+  #coordBox .eg.adr.fait{background:#dff3e6;border-color:#1f8a4c;padding:4px 8px} #coordBox .eg.adr.fait > :not(.adrbas){display:none} #coordBox .eg.adr.fait .adrbas{margin-top:0} #coordBox .eg.adr.fait .adrbas input.ent{display:none} #coordBox .eg.adr.fait .resu{display:block}
+  #coordBox .resu b{display:inline;font-size:12.5px;line-height:1.3;color:inherit} #coordBox .eg.adr.fait .cpadr{width:31px;overflow:hidden;text-align:left} #coordBox .eg.adr.fait .evu{font-size:0;gap:0;padding:5px 7px}   /* place pour l'adresse */
+  .fait > .adrbas .evu,.bpl.fait .bvu{border-color:#1f8a4c !important;background:#1f8a4c !important;color:#fff !important}
+  .bpl.fait{background:#dff3e6;box-shadow:0 0 0 3px #dff3e6;border-radius:6px}
   .cliadd{margin:6px 0 8px;padding:4px 10px;border:1px solid #9aa3b1;background:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
   .bpl{display:flex;flex-direction:column;gap:4px}
   .bpl .clh,.bpl .cax{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
@@ -308,7 +317,7 @@
   #coordBox .idr{flex-wrap:nowrap} #coordBox .idr .idcp{padding:2px 4px;font-size:11px;flex:0 0 auto}
   .adrsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
   .adrsug[hidden]{display:none}
-  .adrsug small{flex:1 1 100%;font-size:11.5px;color:var(--muted)} .adrsug button small{font-size:11px} #adrRue.ok{border-color:#1f8a4c;background:#f1fbf5}
+  .adrsug small{flex:1 1 100%;font-size:11.5px;color:var(--muted)} .adrsug button small{font-size:11px} .adr[data-k=r].ok{border-color:#1f8a4c;background:#f1fbf5}
   .adrsug button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
   .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
   .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
@@ -559,12 +568,7 @@
     <button type="button" class="idcp coordbtn" id="coordBtn" hidden aria-expanded="true" title="Téléphone et adresse du client (au besoin)">📞 Tél. / 🏠 adresse</button>
     <div id="coordBox">
       <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
-      <div class="eg adr"><button type="button" class="adrx" id="adrX" title="Effacer l'adresse" aria-label="Effacer l'adresse">✕</button><div class="egt">🏠 Adresse postale</div>
-      <div class="idr"><input id="adrRue" class="adr" title="Rues du code postal : Statbel, registres régionaux d'adresses, 15/01/2026" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
-      <div class="adrsug" id="rueSug" role="status" hidden></div>
-      <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"></div>
-      </div>
-      <div class="adrsug" id="adrSug" hidden></div>
+      <div id="adrList"></div><button type="button" class="sec" id="adrAdd" title="Ajouter une autre adresse" style="margin:4px 0 0">＋ adresse</button>
     </div>
     <div class="hint" id="ventesTot" hidden></div>
     <span id="cpHome" hidden></span>
@@ -1018,7 +1022,8 @@
   idsIn.slice(1).forEach(function(el, k){ el.addEventListener('input', function(){ if (efIn[k].checked){ efIn[k].checked = false; entSave(); } }); });   // autre EAN : plus « traité »
   entMaj();
   // ---------- FUNNEL : EAN supplémentaires (＋), adresse postale, identité (non gardée). Local seulement, jamais envoyé. ----------
-  var XE = lire('topo-xe', []) || [], ADR = lire('topo-adr', {}) || {};
+  var XE = lire('topo-xe', []) || [], ADRS = lire('topo-adr', null);   // ADRS : [{r, n, b, c, l, t: note, v: traité}] ; avant le 30/12/2026, une seule adresse (objet)
+  ADRS = Array.isArray(ADRS) ? ADRS.filter(Boolean) : ADRS && typeof ADRS === 'object' && Object.keys(ADRS).length ? [ADRS] : []; if (!ADRS.length) ADRS = [{}];
   function xeRow(x, k){
     var el = x.g === 'e', n = k + 1;
     return '<div class="idr xe' + (x.v ? ' fait' : '') + '" data-k="' + k + '"><button type="button" class="xedel" data-del="' + k + '" title="Supprimer cet EAN" aria-label="Supprimer cet EAN">✕</button><input class="ean2" type="text" inputmode="numeric" autocomplete="off" placeholder="EAN suppl. ' + n + '" aria-label="EAN supplémentaire ' + n + '" value="' + esc(x.e || '') + '"><span class="resu"></span><button type="button" class="idcp2" data-xe="' + k + '" title="Copier l\'EAN seul" aria-label="Copier l\'EAN seul">📋</button><button type="button" class="cpall" title="Copier l\'EAN avec compteur, relevés et note" aria-label="Copier l\'EAN avec compteur, relevés et note">📋 Tout</button>'
@@ -1062,9 +1067,6 @@
     toast(any ? 'EAN effacé' : 'EAN déjà vide');
   });
   xeDraw();
-  var adrIn = Array.prototype.slice.call(document.querySelectorAll('input.adr'));
-  adrIn.forEach(function(el){ if (ADR[el.dataset.k]) el.value = ADR[el.dataset.k];
-    el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); ADR[el.dataset.k] = el.value; ecrire('topo-adr', ADR); }); });
   // ---- Téléphone + adresse (panneau « au besoin » sous les cases) ; gardés ici seulement ----
   // Préfixes du monde entier (code du pays + indicatif), noms en français par le navigateur ; les pays les plus courants d'abord
   var PAYS = 'AF93 AX358 AL355 DZ213 AS1 AD376 AO244 AI1 AG1 AR54 AM374 AW297 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BM1 BT975 BO591 BQ599 BA387 BW267 BR55 IO246 VG1 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1 CF236 TD235 CL56 CN86 CX61 CC61 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1 GP590 GU1 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 NF672 KP850 MK389 MP1 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 BL590 SH290 KN1 LC1 MF590 PM508 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SX1 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SJ47 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1 TN216 TR90 TM993 TC1 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1 WF681 EH212 YE967 ZM260 ZW263'.split(' ').map(function(x){ return {c: x.slice(0, 2), p: '+' + x.slice(2)}; });
@@ -1112,78 +1114,100 @@
   telDraw();
   $('telAdd').addEventListener('click', function(){ var d = TEL[TEL.length - 1] || {}; TEL.push({p: d.p || '+32', c: d.p ? d.c : 'BE', n: ''}); telDraw(); var l = telBox.querySelectorAll('input'); if (l.length) l[l.length - 1].focus(); });
   function telVider(){ TEL = [{p: '+32', n: ''}]; ecrire('topo-tel', []); telDraw(); }
-  adrIn.forEach(function(el){ var b = document.createElement('button'); b.type = 'button'; b.className = 'idcp'; b.textContent = '📋'; b.title = 'Copier ce champ'; b.setAttribute('aria-label', 'Copier ' + (el.getAttribute('aria-label') || 'ce champ'));
-    b.addEventListener('click', function(){ var v = el.value.trim(); if (!v) return; copierTexte(v).then(function(){ b.textContent = '✓'; toast('Copié : ' + v); setTimeout(function(){ b.textContent = '📋'; }, 1000); }, function(){ toast('Copie impossible'); }); });
-    el.insertAdjacentElement('afterend', b); });
   function coordOuvrir(o){ o = true; $('coordBox').hidden = !o; $('coordBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); $('coordBtn').classList.toggle('on', o); }
   // Tél. / adresse : toujours déployés
   coordOuvrir(true);
-  document.addEventListener('topo-idclear', function(){ telVider(); ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); $('adrSug').hidden = true; });
+  document.addEventListener('topo-idclear', function(){ telVider(); adrVider(); });
   // Code postal → localité (une seule : remplie ; plusieurs : à choisir). Début de nom de localité → propositions avec leur code postal.
-  var adrSug = $('adrSug'), adrSeq = 0;
-  function adrPose(code, nom){ ADR.c = String(code); ADR.l = nom; $('adrCp').value = ADR.c; $('adrLoc').value = nom; ecrire('topo-adr', ADR); adrSug.hidden = true; }
-  function adrPropose(l, avecCp){
-    adrSug.innerHTML = '';
-    l.forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.textContent = (avecCp ? x.code + ' ' : '') + x.nom; b.addEventListener('click', function(){ adrPose(x.code, x.nom); }); adrSug.appendChild(b); });
-    adrSug.hidden = !l.length;
-  }
-  $('adrCp').addEventListener('input', function(){
-    var cp = this.value; adrSug.hidden = true; if (cp.length !== 4) return; var my = ++adrSeq;
-    rpc('conso_cp_search', {p_q: cp}).then(function(l){
-      if (my !== adrSeq) return; l = (l || []).filter(function(x){ return String(x.code) === cp && x.nom; });
-      if (!l.length) return;
-      var cur = $('adrLoc').value.trim().toLowerCase();
-      if (l.length === 1){ if (!cur) adrPose(l[0].code, l[0].nom); return; }
-      if (!l.some(function(x){ return x.nom.toLowerCase() === cur; })) adrPropose(l, false);
-    }, function(){});
-  });
-  $('adrLoc').addEventListener('input', function(){
-    var q = this.value.trim(); if (q.length < 3){ if (!$('adrCp').value) adrSug.hidden = true; return; } var my = ++adrSeq;
-    rpc('conso_cp_search', {p_q: q}).then(function(l){
-      if (my !== adrSeq) return; l = (l || []).filter(function(x){ return x.nom && x.nom.toLowerCase() !== q.toLowerCase(); });
-      adrPropose(l, true);
-    }, function(){});
-  });
-  $('adrX').addEventListener('click', function(){ ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); adrSug.hidden = true; toast('Adresse effacée'); });
-  // Rue : propositions du code postal (début du nom, fautes de frappe, sons proches) ; rues.js, données Statbel. Rien n'est envoyé.
-  var rueSug = $('rueSug'), rueSeq = 0;
-  function ruePose(nom){ var m = /\s(\d+[a-z]?)\s*$/i.exec($('adrRue').value); $('adrRue').value = ADR.r = nom;   // « gare 12 » : le 12 passe dans le numéro
-    if (m && !$('adrNum').value && !new RegExp('\\b' + m[1] + '\\b').test(nom)){ $('adrNum').value = ADR.n = m[1]; }
-    ecrire('topo-adr', ADR); rueSug.hidden = true; $('adrRue').classList.add('ok'); $('adrNum').focus(); }
-  function rueMaj(){
-    var q = $('adrRue').value.trim(), cp = $('adrCp').value || (/^\d{4}$/.test(cpIn.value) ? cpIn.value : ''), my = ++rueSeq; $('adrRue').classList.remove('ok'); rueSug.hidden = true;
-    if (!window.RUES || q.replace(/[^a-zà-ÿ]/gi, '').length < 2) return;
-    if (cp.length !== 4){ rueSug.innerHTML = '<small>Tape d\'abord le code postal pour voir ses rues.</small>'; rueSug.hidden = false; return; }
-    RUES.charger(cp).then(function(l){
-      if (my !== rueSeq || !l) return;
-      var n = RUES.norm(q), ex = l.filter(function(x){ return RUES.norm(x.nom) === n || (x.alt && RUES.norm(x.alt) === n); })[0];
-      if (ex && (ex.nom === q || ex.alt === q)){ $('adrRue').classList.add('ok'); return; }
-      var s = q.replace(/\s\d+[a-z]?\s*$/i, ''), r = RUES.chercher(l, s, 6);
-      function montre(r, titre){
-        rueSug.innerHTML = r.length ? (titre ? '<small>' + titre + '</small>' : '') + r.map(function(x){ return '<button type="button" data-rue="' + esc(x.nom) + '">' + esc(x.nom) + (x.parAlt ? ' <small>' + esc(x.alt) + '</small>' : '') + '</button>'; }).join('') : '<small>Aucune rue proche à ' + esc(cp) + '.</small>';
-        rueSug.hidden = false;
-      }
-      if (!r.length && s.length < 4) return;   // deux ou trois lettres : trop tôt pour conclure
-      montre(r); if (r.length || !IA.on || IA.etat !== 'prete' || s.length < 5) return;
-      // Rien de proche à l'oreille : l'IA de la page (si activée) classe les 24 rues les moins éloignées
-      setTimeout(function(){
-        if (my !== rueSeq) return; var c = RUES.chercher(l, s, 24, true); if (!c.length) return;
-        iaVec(['query: ' + s].concat(c.map(function(x){ return 'passage: ' + x.nom; }))).then(function(v){
-          if (my !== rueSeq) return; c.forEach(function(x, i){ x.ia = iaCos(v[0], v[i + 1]); });
-          montre(c.sort(function(a, b){ return b.ia - a.ia; }).slice(0, 3), '🤖 Peut-être :');
-        }).catch(function(){});
-      }, 450);
-    }, function(){});
-  }
-  $('adrRue').addEventListener('input', rueMaj); $('adrRue').addEventListener('focus', rueMaj); $('adrCp').addEventListener('input', rueMaj);
-  $('adrRue').addEventListener('keydown', function(e){ var b = rueSug.querySelector('button'); if (e.key === 'Enter' && b && !rueSug.hidden){ e.preventDefault(); ruePose(b.dataset.rue); } else if (e.key === 'Escape' && !rueSug.hidden){ e.stopPropagation(); rueSug.hidden = true; } });
-  rueSug.addEventListener('click', function(e){ var b = e.target.closest('[data-rue]'); if (b) ruePose(b.dataset.rue); });
-  function rueVider(){ rueSeq++; rueSug.hidden = true; $('adrRue').classList.remove('ok'); }
-  document.addEventListener('topo-idclear', rueVider); $('adrX').addEventListener('click', rueVider);
-  function adrTexte(){
-    var g = function(k){ return (ADR[k] || '').trim(); }, rue = [g('r'), g('n')].filter(Boolean).join(' ') + (g('b') ? ' bte ' + g('b') : ''), ville = [g('c'), g('l')].filter(Boolean).join(' ');
+  // ---------- Adresses : une carte par adresse (champs, note, « Traité », copies). Gardées ici seulement, jamais envoyées. ----------
+  function adrSave(){ ecrire('topo-adr', ADRS); }
+  function adrPlein(a){ return ['r', 'n', 'b', 'c', 'l'].some(function(k){ return (a[k] || '').trim(); }); }
+  function adrLigne(a){   // « Rue de la Gare 12 bte 3, 7390 Quaregnon »
+    var g = function(k){ return (a[k] || '').trim(); }, rue = [g('r'), g('n')].filter(Boolean).join(' ') + (g('b') ? ' bte ' + g('b') : ''), ville = [g('c'), g('l')].filter(Boolean).join(' ');
     return [rue.trim(), ville].filter(Boolean).join(', ');
   }
+  function adrTextes(){ return ADRS.filter(function(a){ return adrPlein(a) || (a.t || '').trim(); }).map(function(a){ var n = (a.t || '').trim(); return adrLigne(a) + (n ? (adrPlein(a) ? ' ' : '') + '(' + n + ')' : ''); }); }
+  function adrVider(){ ADRS = [{}]; adrSave(); adrDraw(); }
+  function adrDraw(){ $('adrList').innerHTML = ''; ADRS.forEach(function(a, k){ adrCarte(a, k); }); }
+  function adrCarte(A, k){
+    var num = ADRS.length > 1 ? ' ' + (k + 1) : '', w = document.createElement('div'); w.className = 'eg adr' + (A.v ? ' fait' : '');
+    function ch(c, ph, lib, st, plus){ return '<input class="adr" data-k="' + c + '" type="text" autocomplete="off" placeholder="' + ph + '" aria-label="' + lib + num + '" style="' + st + '"' + (plus || '') + '><button type="button" class="idcp" data-c="' + c + '" title="Copier ce champ" aria-label="Copier ' + lib.toLowerCase() + num + '">📋</button>'; }
+    w.innerHTML = '<button type="button" class="adrx" title="' + (num ? 'Supprimer' : 'Effacer') + ' cette adresse" aria-label="' + (num ? 'Supprimer' : 'Effacer') + ' l\'adresse' + num + '">✕</button><div class="egt">🏠 Adresse' + (num || ' postale') + '</div>'
+      + '<div class="idr">' + ch('r', 'Rue', 'Rue', 'flex:1 1 90px', ' title="Rues du code postal : Statbel, registres régionaux d\'adresses, 15/01/2026"') + ch('n', 'N°', 'Numéro', 'flex:0 1 48px') + ch('b', 'Boîte', 'Boîte', 'flex:0 1 54px') + '</div><div class="adrsug rue" role="status" hidden></div>'
+      + '<div class="idr">' + ch('c', 'CP', 'Code postal', 'flex:0 1 70px', ' inputmode="numeric" maxlength="4"') + ch('l', 'Localité', 'Localité', 'flex:1 1 140px') + '</div><div class="adrsug loc" hidden></div>'
+      + '<div class="idr adrbas"><span class="resu"></span><input class="ent" type="text" autocomplete="off" placeholder="note" aria-label="Note sur l\'adresse' + num + '" maxlength="60"><button type="button" class="cpadr" title="Copier l\'adresse en entier">📋 Adresse</button><label class="evu" title="Cocher quand cette adresse est traitée"><input type="checkbox" class="afait" aria-label="Adresse' + num + ' traitée"> Traité</label></div>';
+    $('adrList').appendChild(w);
+    var q = function(x){ return w.querySelector(x); }, iR = q('[data-k=r]'), iN = q('[data-k=n]'), iC = q('[data-k=c]'), iL = q('[data-k=l]'), nt = q('.ent'), vu = q('.afait');
+    var champs = w.querySelectorAll('input.adr');
+    champs.forEach(function(el){ el.value = A[el.dataset.k] || ''; el.addEventListener('input', function(){ if (el.dataset.k === 'c') el.value = el.value.replace(/\D/g, '').slice(0, 4); A[el.dataset.k] = el.value; adrSave(); }); });
+    nt.value = A.t || ''; nt.addEventListener('input', function(){ A.t = nt.value; adrSave(); });
+    function resume(){ var r = q('.resu'), n = (A.t || '').trim(); r.innerHTML = '<b>' + esc(adrLigne(A) || 'Adresse vide') + '</b>' + (n ? ' · ' + esc(n) : ''); r.title = r.textContent; }
+    vu.checked = !!A.v; resume(); vu.addEventListener('change', function(){ A.v = vu.checked; resume(); w.classList.toggle('fait', A.v); adrSave(); });
+    function copie(b, t, lbl){ if (!t) { toast('Rien à copier'); return; } copierTexte(t).then(function(){ b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.textContent = lbl; }, 1000); }, function(){ toast('Copie impossible'); }); }
+    w.querySelectorAll('.idcp').forEach(function(b){ b.addEventListener('click', function(){ copie(b, (A[b.dataset.c] || '').trim(), '📋'); }); });
+    q('.cpadr').addEventListener('click', function(){ copie(this, adrLigne(A), '📋 Adresse'); });
+    q('.adrx').addEventListener('click', function(){ var i = ADRS.indexOf(A); if (ADRS.length > 1) ADRS.splice(i, 1); else ADRS = [{}]; adrSave(); adrDraw(); toast(num ? 'Adresse supprimée' : 'Adresse effacée'); });
+    var adrSug = q('.adrsug.loc'), adrSeq = 0;
+    function adrPose(code, nom){ A.c = String(code); A.l = nom; iC.value = A.c; iL.value = nom; adrSave(); adrSug.hidden = true; }
+    function adrPropose(l, avecCp){
+      adrSug.innerHTML = '';
+      l.forEach(function(x){ var b = document.createElement('button'); b.type = 'button'; b.textContent = (avecCp ? x.code + ' ' : '') + x.nom; b.addEventListener('click', function(){ adrPose(x.code, x.nom); }); adrSug.appendChild(b); });
+      adrSug.hidden = !l.length;
+    }
+    iC.addEventListener('input', function(){
+      var cp = this.value; adrSug.hidden = true; if (cp.length !== 4) return; var my = ++adrSeq;
+      rpc('conso_cp_search', {p_q: cp}).then(function(l){
+        if (my !== adrSeq) return; l = (l || []).filter(function(x){ return String(x.code) === cp && x.nom; });
+        if (!l.length) return;
+        var cur = iL.value.trim().toLowerCase();
+        if (l.length === 1){ if (!cur) adrPose(l[0].code, l[0].nom); return; }
+        if (!l.some(function(x){ return x.nom.toLowerCase() === cur; })) adrPropose(l, false);
+      }, function(){});
+    });
+    iL.addEventListener('input', function(){
+      var q = this.value.trim(); if (q.length < 3){ if (!iC.value) adrSug.hidden = true; return; } var my = ++adrSeq;
+      rpc('conso_cp_search', {p_q: q}).then(function(l){
+        if (my !== adrSeq) return; l = (l || []).filter(function(x){ return x.nom && x.nom.toLowerCase() !== q.toLowerCase(); });
+        adrPropose(l, true);
+      }, function(){});
+    });
+    // Rue : propositions du code postal (début du nom, fautes de frappe, sons proches) ; rues.js, données Statbel. Rien n'est envoyé.
+    var rueSug = q('.adrsug.rue'), rueSeq = 0;
+    function ruePose(nom){ var m = /\s(\d+[a-z]?)\s*$/i.exec(iR.value); iR.value = A.r = nom;   // « gare 12 » : le 12 passe dans le numéro
+      if (m && !iN.value && !new RegExp('\\b' + m[1] + '\\b').test(nom)){ iN.value = A.n = m[1]; }
+      adrSave(); rueSug.hidden = true; iR.classList.add('ok'); iN.focus(); }
+    function rueMaj(){
+      var saisie = iR.value.trim(), cp = iC.value || (/^\d{4}$/.test(cpIn.value) ? cpIn.value : ''), my = ++rueSeq; iR.classList.remove('ok'); rueSug.hidden = true;
+      if (!window.RUES || saisie.replace(/[^a-zà-ÿ]/gi, '').length < 2) return;
+      if (cp.length !== 4){ rueSug.innerHTML = '<small>Tape d\'abord le code postal pour voir ses rues.</small>'; rueSug.hidden = false; return; }
+      RUES.charger(cp).then(function(l){
+        if (my !== rueSeq || !l) return;
+        var n = RUES.norm(saisie), ex = l.filter(function(x){ return RUES.norm(x.nom) === n || (x.alt && RUES.norm(x.alt) === n); })[0];
+        if (ex && (ex.nom === saisie || ex.alt === saisie)){ iR.classList.add('ok'); return; }
+        var s = saisie.replace(/\s\d+[a-z]?\s*$/i, ''), r = RUES.chercher(l, s, 6);
+        function montre(r, titre){
+          rueSug.innerHTML = r.length ? (titre ? '<small>' + titre + '</small>' : '') + r.map(function(x){ return '<button type="button" data-rue="' + esc(x.nom) + '">' + esc(x.nom) + (x.parAlt ? ' <small>' + esc(x.alt) + '</small>' : '') + '</button>'; }).join('') : '<small>Aucune rue proche à ' + esc(cp) + '.</small>';
+          rueSug.hidden = false;
+        }
+        if (!r.length && s.length < 4) return;   // deux ou trois lettres : trop tôt pour conclure
+        montre(r); if (r.length || !IA.on || IA.etat !== 'prete' || s.length < 5) return;
+        // Rien de proche à l'oreille : l'IA de la page (si activée) classe les 24 rues les moins éloignées
+        setTimeout(function(){
+          if (my !== rueSeq) return; var c = RUES.chercher(l, s, 24, true); if (!c.length) return;
+          iaVec(['query: ' + s].concat(c.map(function(x){ return 'passage: ' + x.nom; }))).then(function(v){
+            if (my !== rueSeq) return; c.forEach(function(x, i){ x.ia = iaCos(v[0], v[i + 1]); });
+            montre(c.sort(function(a, b){ return b.ia - a.ia; }).slice(0, 3), '🤖 Peut-être :');
+          }).catch(function(){});
+        }, 450);
+      }, function(){});
+    }
+    iR.addEventListener('input', rueMaj); iR.addEventListener('focus', rueMaj); iC.addEventListener('input', rueMaj);
+    iR.addEventListener('keydown', function(e){ var b = rueSug.querySelector('button'); if (e.key === 'Enter' && b && !rueSug.hidden){ e.preventDefault(); ruePose(b.dataset.rue); } else if (e.key === 'Escape' && !rueSug.hidden){ e.stopPropagation(); rueSug.hidden = true; } });
+    rueSug.addEventListener('click', function(e){ var b = e.target.closest('[data-rue]'); if (b) ruePose(b.dataset.rue); });
+    return iR;
+  }
+  $('adrAdd').addEventListener('click', function(){ ADRS.push({}); adrSave(); adrDraw(); var l = $('adrList').lastElementChild.querySelector('[data-k=c]'); l.focus(); });
+  adrDraw();
   function xeTexte(g){ // lignes des EAN supplémentaires d'un bloc
     var l = []; XE.forEach(function(x){ if (x.g !== g || !(x.e.trim() || x.c.trim() || x.i.trim() || (x.n || '').trim() || (x.t || '').trim() || injTexte(x.jj, x.jn).length)) return;
       l.push((x.e.trim() ? 'EAN : ' + x.e.trim() : 'EAN') + ((x.t || '').trim() ? ' (' + x.t.trim() + ')' : '')); if (x.c.trim()) l.push('Compteur : ' + x.c.trim());
@@ -1218,15 +1242,15 @@
   $('apMailCp').addEventListener('click', function(){ var b = this, t = apMail.value.trim(); if (!t) return;
     copierTexte(t).then(function(){ b.classList.add('ok'); b.textContent = '✓'; toast('Copié : ' + t); setTimeout(function(){ b.classList.remove('ok'); b.textContent = '📋'; }, 1200); }, function(){ toast('Copie impossible'); }); });
   document.addEventListener('topo-idclear', function(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); });
-  function funVider(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); telVider(); XE = []; ADR = {}; xeSave(); ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); xeDraw(); idtVider(); }
-  window.__funTxt = {adr: adrTexte, xe: xeTexte}; window.__funVider = funVider;
+  function funVider(){ apMail.value = ''; ecrire('topo-mail', ''); mailVal(); telVider(); XE = []; xeSave(); adrVider(); xeDraw(); idtVider(); }
+  window.__funTxt = {adr: adrTextes, xe: xeTexte}; window.__funVider = funVider;
   function dateFr(v){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function dosTexte(){
     var d = {}; dosIn.forEach(function(el){ d[el.dataset.k] = el.value.trim(); });
     var o = [], cp = cpIn.value.trim(), ib = $('iban').value.trim();
     if (cp) o.push('Code postal : ' + cp);
     if (ib) o.push('Compte : ' + ib);
-    var ad = adrTexte(); if (ad) o.push('Adresse : ' + ad);
+    adrTextes().forEach(function(x){ o.push('Adresse : ' + x); });
     var ml = apMail.value.trim(); if (ml) o.push('E-mail : ' + ml);
     (window.__telTxt ? window.__telTxt() : []).forEach(function(t){ o.push('Téléphone : ' + t); });
     function bloc(titre, rangs, c, a, date, sc){
@@ -1411,7 +1435,7 @@
   function cliD(v){ return v.replace(/\D/g, '').replace(/^00/, ''); }
   function cliType(d){ var c = d[0]; if (!d) return ''; if (c === '1') return d.length > 10 ? '?' : 'BP'; if (c === '2') return d.length > 10 ? 'BIZ' : 'CA'; return d.length >= 10 ? '?' : ''; }
   function cliMsg(t){ return t === 'BIZ' ? 'Erreur ou client Business (autre CRM : non traité)' : t === '?' ? 'Numéro invalide : BP = 1…, CA = 2… (10 chiffres)' : ''; }
-  function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, t: r.querySelector('.clh .nt').value, c: Array.prototype.map.call(r.querySelectorAll('.cax'), function(w){ return {n: w.querySelector('.ci').value, t: w.querySelector('.nt').value}; })}; }); }
+  function cliLire(){ return Array.prototype.map.call(CLIR.children, function(r){ return {n: r.querySelector('.cn').value, t: r.querySelector('.clh .nt').value, v: r.querySelector('.bfait').checked, c: Array.prototype.map.call(r.querySelectorAll('.cax'), function(w){ return {n: w.querySelector('.ci').value, t: w.querySelector('.nt').value}; })}; }); }
   function cliSave(){ ecrire('topo-cli2', cliLire()); }
   function cliAny(){ return cliLire().some(function(r){ return r.n || r.t || r.c.some(function(x){ return x.n || x.t; }); }); }
   function cliCopie(inp){ var t = cliD(inp.value); if (!t) return; copierTexte(t).then(function(){ toast('Copié : ' + t); }, function(){ toast('Copie impossible'); }); }
@@ -1452,11 +1476,12 @@
     w.querySelector('.cx').addEventListener('click', function(){ w.remove(); cliMaj(); });
     row.querySelector('.cc2').appendChild(w); mk(); if (focus) inp.focus();
   }
-  function cliLigne(n, cas, focus, note){
+  function cliLigne(n, cas, focus, note, vu){
     var r = document.createElement('div'); r.className = 'bpl';
-    r.innerHTML = '<div class="clh"><button type="button" class="rx" title="Supprimer ce numéro et tous ses CA" aria-label="Supprimer ce numéro et tous ses CA">✕</button><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><div class="clin" hidden></div></div><div class="cc2"></div>';
+    r.innerHTML = '<div class="clh"><button type="button" class="rx" title="Supprimer ce numéro et tous ses CA" aria-label="Supprimer ce numéro et tous ses CA">✕</button><input class="cn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="BP ou CA" aria-label="Numéro de client : BP (commence par 1) ou CA (commence par 2), 10 chiffres" title="BP = 10 chiffres commençant par 1 ; CA = 10 chiffres commençant par 2. Gardé sur cet ordinateur seulement, jamais envoyé."><input class="nt" type="text" autocomplete="off" placeholder="note (boîte 1, rez gauche…)" aria-label="Note sur ce numéro" maxlength="60"><button type="button" class="cp" title="Copier" aria-label="Copier le numéro">📋</button><button type="button" class="pl" title="Ajouter un CA à ce BP" aria-label="Ajouter un CA à ce BP" hidden>＋ CA</button><label class="bvu" title="Cocher quand ce BP est traité"><input type="checkbox" class="bfait" aria-label="BP traité"></label><div class="clin" hidden></div></div><div class="cc2"></div>';
     var inp = r.querySelector('.cn'), tag = r.querySelector('.clh .clin'), plus = r.querySelector('.pl'); inp.value = n || ''; r.querySelector('.clh .nt').value = note || '';
-    inp.addEventListener('input', function(){ cliMarque(inp, tag, plus); cliMaj(); });
+    var bf = r.querySelector('.bfait'); bf.checked = !!vu; r.classList.toggle('fait', bf.checked); bf.addEventListener('change', function(){ r.classList.toggle('fait', bf.checked); cliMaj(); });
+    inp.addEventListener('input', function(){ if (bf.checked){ bf.checked = false; r.classList.remove('fait'); } cliMarque(inp, tag, plus); cliMaj(); });   // autre numéro : plus « traité »
     inp.addEventListener('paste', function(e){ cliColler(inp, r, e); });
     r.querySelector('.clh .nt').addEventListener('input', cliMaj);
     r.querySelector('.cp').addEventListener('click', function(){ cliCopie(inp); });
@@ -1472,7 +1497,7 @@
   (function(){
     var sv = lire('topo-cli2', null);
     if (!sv){ var n0 = lire('topo-cli', '') || '', c0 = lire('topo-ca', []) || []; sv = (n0 || c0.length) ? [{n: n0, c: c0}] : []; }
-    sv.forEach(function(r){ cliLigne(r.n, r.c, false, r.t); });
+    sv.forEach(function(r){ cliLigne(r.n, r.c, false, r.t, r.v); });
     if (!CLIR.children.length) cliLigne('', [], false);
   })();
   // Zone « Colle ici un texte » : les BP (1…) et CA (2…) à 10 chiffres sont extraits et rangés ; BP déjà dans la liste = ses CA s'y ajoutent.
@@ -2502,7 +2527,7 @@
     if (v('codePostal')) ids.push('Code postal : ' + v('codePostal'));
     if (v('iban')) ids.push('Compte : ' + v('iban') + ($('ibanV').textContent.trim() ? ' — ' + $('ibanV').textContent.trim() : ''));
     document.querySelectorAll('input.ean').forEach(function(e, i){ var nt = entIn[i].value.trim(), ij = i === 0 ? injTexte(injIn[0].value, injIn[1].value) : []; if (e.value.trim() || nt || ij.length) { var cp = document.querySelectorAll('input.cpt')[i], ix = document.querySelectorAll('input.idx')[i]; ids.push((e.value.trim() ? 'EAN : ' + e.value.trim() : 'EAN') + (nt ? ' (' + nt + ')' : '') + (cp && cp.value.trim() ? ' · Compteur : ' + cp.value.trim() : '') + (ix && ix.value.trim() ? (i === 0 ? ' · Index jour : ' : ' · Index : ') + ix.value.trim() : '') + (i === 0 && document.querySelectorAll('input.idn')[i].value.trim() ? ' · Index nuit : ' + document.querySelectorAll('input.idn')[i].value.trim() : '') + ij.map(function(x){ return ' · ' + x; }).join('')); } });
-    (function(){ var f = window.__funTxt; if (f){ var a = f.adr(); if (a) ids.push('Adresse : ' + a); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
+    (function(){ var f = window.__funTxt; if (f){ f.adr().forEach(function(a){ ids.push('Adresse : ' + a); }); f.xe('e').concat(f.xe('g')).length && ['e', 'g'].forEach(function(g){ var x = f.xe(g); for (var q = 0; q < x.length; q++){ if (x[q].indexOf('EAN') === 0) ids.push(x[q]); else ids[ids.length - 1] += ' · ' + x[q]; } }); } })();
     if (v('apMail')) ids.push('E-mail : ' + v('apMail'));
     (window.__telTxt ? window.__telTxt() : []).forEach(function(t){ ids.push('Téléphone : ' + t); });
     if (v('bceIn')) ids.push("N° d'entreprise : " + v('bceIn'));
