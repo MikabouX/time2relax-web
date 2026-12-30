@@ -307,6 +307,7 @@
   #coordBox .idr{flex-wrap:nowrap} #coordBox .idr .idcp{padding:2px 4px;font-size:11px;flex:0 0 auto}
   .adrsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
   .adrsug[hidden]{display:none}
+  .adrsug small{flex:1 1 100%;font-size:11.5px;color:var(--muted)} .adrsug button small{font-size:11px} #adrRue.ok{border-color:#1f8a4c;background:#f1fbf5}
   .adrsug button{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
   .calc.ids .eg.adr{border-color:#6a7383;background:#f6f7f9} .calc.ids .eg.adr .egt{color:#4a5262}
   .calc.ids .eg.idt{border-color:#8e44ad;background:#faf5fd} .calc.ids .eg.idt .egt{color:#6c3483}
@@ -558,6 +559,7 @@
       <div id="telList"></div><button type="button" class="sec" id="telAdd" title="Ajouter un autre numéro" style="margin:4px 0 0">＋ n°</button>
       <div class="eg adr"><button type="button" class="adrx" id="adrX" title="Effacer l'adresse" aria-label="Effacer l'adresse">✕</button><div class="egt">🏠 Adresse postale</div>
       <div class="idr"><input id="adrRue" class="adr" data-k="r" type="text" autocomplete="off" placeholder="Rue" aria-label="Rue" style="flex:1 1 90px"><input id="adrNum" class="adr" data-k="n" type="text" autocomplete="off" placeholder="N°" aria-label="Numéro" style="flex:0 1 48px"><input id="adrBte" class="adr" data-k="b" type="text" autocomplete="off" placeholder="Boîte" aria-label="Boîte" style="flex:0 1 54px"></div>
+      <div class="adrsug" id="rueSug" role="status" hidden></div>
       <div class="idr"><input id="adrCp" class="adr" data-k="c" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CP" aria-label="Code postal de l'adresse" style="flex:0 1 70px"><input id="adrLoc" class="adr" data-k="l" type="text" autocomplete="off" placeholder="Localité" aria-label="Localité" style="flex:1 1 140px"></div>
       </div>
       <div class="adrsug" id="adrSug" hidden></div>
@@ -618,6 +620,7 @@
 <script src="../planning.js"></script>
 <script src="../finjour.js"></script>
 <script src="../maj.js"></script>
+<script src="rues.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1140,6 +1143,40 @@
     }, function(){});
   });
   $('adrX').addEventListener('click', function(){ ADR = {}; ecrire('topo-adr', {}); adrIn.forEach(function(e){ e.value = ''; }); adrSug.hidden = true; toast('Adresse effacée'); });
+  // Rue : propositions du code postal (début du nom, fautes de frappe, sons proches) ; rues.js, données Statbel. Rien n'est envoyé.
+  var rueSug = $('rueSug'), rueSeq = 0;
+  function ruePose(nom){ var m = /\s(\d+[a-z]?)\s*$/i.exec($('adrRue').value); $('adrRue').value = ADR.r = nom;   // « gare 12 » : le 12 passe dans le numéro
+    if (m && !$('adrNum').value && !new RegExp('\\b' + m[1] + '\\b').test(nom)){ $('adrNum').value = ADR.n = m[1]; }
+    ecrire('topo-adr', ADR); rueSug.hidden = true; $('adrRue').classList.add('ok'); $('adrNum').focus(); }
+  function rueMaj(){
+    var q = $('adrRue').value.trim(), cp = $('adrCp').value || (/^\d{4}$/.test(cpIn.value) ? cpIn.value : ''), my = ++rueSeq; $('adrRue').classList.remove('ok'); rueSug.hidden = true;
+    if (!window.RUES || q.replace(/[^a-zà-ÿ]/gi, '').length < 2) return;
+    if (cp.length !== 4){ rueSug.innerHTML = '<small>Tape d\'abord le code postal pour voir ses rues.</small>'; rueSug.hidden = false; return; }
+    RUES.charger(cp).then(function(l){
+      if (my !== rueSeq || !l) return;
+      var n = RUES.norm(q), ex = l.filter(function(x){ return RUES.norm(x.nom) === n || (x.alt && RUES.norm(x.alt) === n); })[0];
+      if (ex && (ex.nom === q || ex.alt === q)){ $('adrRue').classList.add('ok'); return; }
+      var s = q.replace(/\s\d+[a-z]?\s*$/i, ''), r = RUES.chercher(l, s, 6);
+      function montre(r, titre){
+        rueSug.innerHTML = r.length ? (titre ? '<small>' + titre + '</small>' : '') + r.map(function(x){ return '<button type="button" data-rue="' + esc(x.nom) + '">' + esc(x.nom) + (x.parAlt ? ' <small>' + esc(x.alt) + '</small>' : '') + '</button>'; }).join('') : '<small>Aucune rue proche à ' + esc(cp) + '.</small>';
+        rueSug.hidden = false;
+      }
+      montre(r); if (r.length || !IA.on || IA.etat !== 'prete' || s.length < 5) return;
+      // Rien de proche à l'oreille : l'IA de la page (si activée) classe les 24 rues les moins éloignées
+      setTimeout(function(){
+        if (my !== rueSeq) return; var c = RUES.chercher(l, s, 24, true); if (!c.length) return;
+        iaVec(['query: ' + s].concat(c.map(function(x){ return 'passage: ' + x.nom; }))).then(function(v){
+          if (my !== rueSeq) return; c.forEach(function(x, i){ x.ia = iaCos(v[0], v[i + 1]); });
+          montre(c.sort(function(a, b){ return b.ia - a.ia; }).slice(0, 3), '🤖 Peut-être :');
+        }).catch(function(){});
+      }, 450);
+    }, function(){});
+  }
+  $('adrRue').addEventListener('input', rueMaj); $('adrRue').addEventListener('focus', rueMaj); $('adrCp').addEventListener('input', rueMaj);
+  $('adrRue').addEventListener('keydown', function(e){ var b = rueSug.querySelector('button'); if (e.key === 'Enter' && b && !rueSug.hidden){ e.preventDefault(); ruePose(b.dataset.rue); } else if (e.key === 'Escape' && !rueSug.hidden){ e.stopPropagation(); rueSug.hidden = true; } });
+  rueSug.addEventListener('click', function(e){ var b = e.target.closest('[data-rue]'); if (b) ruePose(b.dataset.rue); });
+  function rueVider(){ rueSeq++; rueSug.hidden = true; $('adrRue').classList.remove('ok'); }
+  document.addEventListener('topo-idclear', rueVider); $('adrX').addEventListener('click', rueVider);
   function adrTexte(){
     var g = function(k){ return (ADR[k] || '').trim(); }, rue = [g('r'), g('n')].filter(Boolean).join(' ') + (g('b') ? ' bte ' + g('b') : ''), ville = [g('c'), g('l')].filter(Boolean).join(' ');
     return [rue.trim(), ville].filter(Boolean).join(', ');
