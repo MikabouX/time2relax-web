@@ -542,9 +542,10 @@
   .ixt .ixs{display:inline-flex;border:1.5px solid #17517f;border-radius:9px;overflow:hidden} .tools .ixt .ixs button{margin:0;border:0;border-radius:0;background:#fff;color:#17517f;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;min-height:0;box-shadow:none;cursor:pointer} .tools .ixt .ixs button[aria-pressed=true]{background:#17517f;color:#fff}
   .ixt .ixw{flex:1 1 100%;overflow-x:auto} .ixt table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums} .ixt th,.ixt td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .ixt th{font-size:12.5px;background:#fdf0e3;color:#8a4600} .ixt.g th{background:#e8f2fb;color:#14609a} .ixt th:first-child,.ixt td:first-child{text-align:left;font-weight:700}
   .ixt td b{font-size:15.5px} .ixt td small{display:block;font-size:11px;color:var(--muted,#6b7785)} .ixt td input[type=text]{width:78px;text-align:right;padding:4px 6px} .ixt td input.mod{border-color:#d9822b;background:#fff6ea} .ixt td input.vide{border-style:dashed;border-color:#d9822b}
-  .ginfo{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 6px} .ginfo[hidden]{display:none}
-  .ginfo .gi{flex:1 1 260px;background:#eaf3fb;border-left:5px solid #1769aa;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.4;color:#1f3548}
-  .ginfo .gi b{display:block;font-size:22px;line-height:1.25;color:#0f4c7f;font-variant-numeric:tabular-nums} .ginfo .gi a{color:#0f4c7f} .ginfo .gi button{margin:7px 0 0;font:inherit;font-weight:700;border:1.5px solid #17517f;border-radius:8px;background:#fff;color:#17517f;padding:5px 11px;min-height:0;cursor:pointer}
+  .ginfo{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px} .ginfo[hidden]{display:none}
+  .ginfo .gi{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 6px;background:#eaf3fb;border:1px solid #c3dcf0;border-radius:8px;padding:3px 9px;font-size:12.5px;line-height:1.4;color:#1f3548}
+  .ginfo .gi b{color:#0f4c7f;font-variant-numeric:tabular-nums} .ginfo .gi a{color:#0f4c7f} .ginfo .gi button{margin:0;font:inherit;font-weight:700;border:1px solid #17517f;border-radius:6px;background:#fff;color:#17517f;padding:1px 7px;min-height:0;cursor:pointer}
+  .ginfo .gi button.gii{width:19px;height:19px;padding:0;border-radius:50%;font:italic 700 12px/1 Georgia,serif} .ginfo .gis{font-size:12px} .ginfo .gis[hidden]{display:none}
   .ixt .hint{flex:1 1 100%} .ixt .pro{font-size:11.5px;font-weight:700;color:#b85f00}
   .tcol{display:flex;flex-direction:column;gap:12px;min-width:0}
   .tool.acpt{background:linear-gradient(135deg,#eef7ff,#e2f0fc);border-color:#b9d8f0}
@@ -2536,8 +2537,9 @@
   function infosGaz(){ return FQ ? (FQ.info || []).filter(function(i){ return !(FQ.ix[i.param] && FQ.ix[i.param][i.mois] !== undefined); }) : []; }
   function infoGazHtml(par){
     return infosGaz().map(function(i){ var s = String(i.source || '').split('|'), k = i.param + '|' + i.mois;
-      return '<div class="gi">🔥 ' + esc(i.param) + ' de ' + moisLbl(i.mois) + ', à titre informatif<b>' + String(i.valeur).replace('.', ',') + ' €/MWh</b>Source : ' + (/^https:/.test(s[1] || '') ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + (par === i.param && IXS.ov[k] === undefined ? '<br><button type="button" data-gi="' + esc(k) + '" data-v="' + i.valeur + '">Utiliser dans ce calcul</button>' : '') + '</div>'; }).join('');
+      return '<div class="gi"><span>' + esc(i.param) + ' ' + moisLbl(i.mois) + ' : <b>' + (/pas encore définitif/.test(s[0]) ? '≈ ' : '') + String(i.valeur).replace('.', ',') + '</b></span><button type="button" class="gii" title="À titre informatif. Source : ' + esc(s[0]) + '" aria-label="Source" aria-expanded="false">i</button>' + (par === i.param && IXS.ov[k] === undefined ? '<button type="button" data-gi="' + esc(k) + '" data-v="' + i.valeur + '" title="Utiliser cet indice dans ce calcul">Utiliser</button>' : '') + '<span class="gis" hidden>À titre informatif. Source : ' + (/^https:/.test(s[1] || '') ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + '</span></div>'; }).join('');
   }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.gii'); if (!b) return; var t = b.parentNode.querySelector('.gis'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', t.hidden ? 'false' : 'true'); });
   function poseInfo(id, par){ var z = $(id), h = infoGazHtml(par); if (z){ z.innerHTML = h; z.hidden = !h; } }
   function calcLbl(c){ return c.j === c.n ? 'mois complet' : c.j + ' jours connus sur ' + c.n; }
   function epexPose(d){ var o = d && d.beMois || {}; Object.keys(o).forEach(function(m){ EPEXC[m + '-01'] = o[m]; }); }
