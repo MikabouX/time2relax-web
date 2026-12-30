@@ -128,3 +128,6 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Données générées : après chaque mise à jour de `concurrence/cartes.json`, lancer `python3 tools/build_comparateur.py` puis pousser `comparateur/donnees.json`. Tarifs de réseau et taxes : `tools/comparateur_reseau.json` (à revoir en janvier, les tarifs changent).
 - Encore cachée (`noindex, nofollow`) et sans lien depuis le site : retirer la balise seulement quand Michaël le demande.
 - Aucun lien ni mention des pages de travail dans cette page. ENGIE y est un fournisseur comme un autre.
+
+## 30/12/2026 : onglet gardé au rechargement
+- Le rechargement automatique (`maj.js`) refermait Outils et Appels : `restaurer` recliquait sur le bouton du volet déjà rouvert par le `#` de l adresse. Le `#` suffit, ne plus recliquer. `restaurer` ne déclenche plus que le ↺ de la simulation.

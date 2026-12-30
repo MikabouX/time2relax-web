@@ -3932,7 +3932,7 @@
       rd.readAsText(f);
     }
     function restaurer(d, fin){
-        $('reset').click();
+        var pgo = document.body.dataset.page; document.body.dataset.page = 'sim'; $('reset').click(); document.body.dataset.page = pgo || '';   // ↺ de la simulation seulement, jamais celui de Topo ou Vianeo si leur page est ouverte
         $('cp').value = d.cp || ''; $('cp').dispatchEvent(new Event('input'));
         var essais = 0;
         (function attendre(){   // le code postal charge les gestionnaires et les prix : on attend avant de poser les contrats
@@ -3946,14 +3946,14 @@
  setTimeout(function(){ appliquer(d); ['e', 'g'].forEach(function(en){ var x = (d.ristourne || {})[en]; if (x){ VAL[en].ri = JSON.parse(JSON.stringify(x)); buildTable(en); } }); if (d.zone){ var z = document.querySelector('.zbtn[data-zone="' + d.zone + '"]'); if (z) z.click(); } render(); if (fin) fin(d); }, 600);   // 2e passage : listes remplies après les prix du mois
         })();
     }
-    // Mise à jour auto (maj.js) : la simulation, la zone, le défilement et le volet ouvert sont repris après le rechargement
+    // Mise à jour auto (maj.js) : la simulation, la zone, et le défilement sont repris après le rechargement ; la page ouverte (Outils, Appels…) est rouverte par l'adresse (#outils, #appels…)
     if (window.MAJ){
       MAJ.chemins.push('/topo/');
       MAJ.occupe = function(){ try { var w = $('topoFrame').contentWindow; return !!(w && w.topoOccupe && w.topoOccupe()); } catch (e) { return false; } };
-      MAJ.avant = function(){ var d = lire(); d.y = scrollY; d.volet = !$('topoPan').hidden ? 'topo' : !$('outils').hidden ? 'outils' : ''; d.val = VAL; sessionStorage.setItem('simu-maj', JSON.stringify(d)); };
+      MAJ.avant = function(){ var d = lire(); d.y = scrollY; d.page = document.body.dataset.page; d.val = VAL; sessionStorage.setItem('simu-maj', JSON.stringify(d)); };
     }
     try { var dm = JSON.parse(sessionStorage.getItem('simu-maj') || 'null'); sessionStorage.removeItem('simu-maj');
-      if (dm && dm.app === 'simulateur-energie') setTimeout(function(){ restaurer(dm, function(d){ if (d.val){ ['e', 'g'].forEach(function(en){ Object.keys(d.val[en] || {}).forEach(function(c){ VAL[en][c] = d.val[en][c]; }); buildTable(en); }); render(); } if (d.volet) $(d.volet === 'topo' ? 'topoBtn' : 'toolsBtn').click(); setTimeout(function(){ scrollTo(0, d.y || 0); }, 300); }); }, 0);
+      if (dm && dm.app === 'simulateur-energie') setTimeout(function(){ restaurer(dm, function(d){ if (d.val){ ['e', 'g'].forEach(function(en){ Object.keys(d.val[en] || {}).forEach(function(c){ VAL[en][c] = d.val[en][c]; }); buildTable(en); }); render(); } setTimeout(function(){ if (document.body.dataset.page === d.page) scrollTo(0, d.y || 0); }, 300); }); }, 0);
     } catch (e) {}
     function alertBox(t){ var h = $('cpHint'); h.textContent = t; }
     $('simSave').addEventListener('click', enregistrer);
