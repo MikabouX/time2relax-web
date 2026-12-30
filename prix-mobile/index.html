@@ -541,6 +541,15 @@
   #pgHelpDlg h2{margin:0 0 10px;font-size:19px} #pgHelpDlg ol{margin:0 0 14px;padding-left:22px} #pgHelpDlg li{margin:0 0 8px}
   #pgHelpDlg .hb{display:flex;justify-content:flex-end} #pgHelpDlg .hb button{border:0;border-radius:999px;background:#0b6fb3;color:#fff;font:700 14px system-ui,sans-serif;padding:8px 20px;cursor:pointer}
   #outils .tools .simfile{flex-direction:column;align-items:stretch;flex-wrap:nowrap;text-align:left} #outils .tools .simfile > strong{flex:none}
+  /* Prix variables selon l'indice (EPEXDAM, ENDEX101, ZTPDAM, ZTP101) : toute la largeur, sous les colonnes */
+  #outils .tools .tz5{grid-column:1/-1}
+  .ixt{background:#fff} .ixt .ixc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;flex:1 1 100%}
+  .ixt .ixc label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600} .ixt select,.ixt input[type=text]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #9aa3b1;border-radius:8px;background:#fff;color:inherit}
+  .tools .ixt .ixc label[hidden]{display:none} #outils .tools .ixt input[type=text]{flex:none;height:auto;box-sizing:border-box}
+  .ixt .ixs{display:inline-flex;border:1.5px solid #17517f;border-radius:9px;overflow:hidden} .tools .ixt .ixs button{margin:0;border:0;border-radius:0;background:#fff;color:#17517f;font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;min-height:0;box-shadow:none;cursor:pointer} .tools .ixt .ixs button[aria-pressed=true]{background:#17517f;color:#fff}
+  .ixt .ixw{flex:1 1 100%;overflow-x:auto} .ixt table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums} .ixt th,.ixt td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .ixt th{font-size:12.5px;background:#fdf0e3;color:#8a4600} .ixt.g th{background:#e8f2fb;color:#14609a} .ixt th:first-child,.ixt td:first-child{text-align:left;font-weight:700}
+  .ixt td b{font-size:15.5px} .ixt td small{display:block;font-size:11px;color:var(--muted,#6b7785)} .ixt td input[type=text]{width:78px;text-align:right;padding:4px 6px} .ixt td input.mod{border-color:#d9822b;background:#fff6ea} .ixt td input.vide{border-style:dashed;border-color:#d9822b}
+  .ixt .hint{flex:1 1 100%} .ixt .pro{font-size:11.5px;font-weight:700;color:#b85f00}
   .tcol{display:flex;flex-direction:column;gap:12px;min-width:0}
   .tool.acpt{background:linear-gradient(135deg,#eef7ff,#e2f0fc);border-color:#b9d8f0}
   .acpt .acr{display:inline-flex;gap:10px;font-size:14px} .acpt .acr label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
@@ -783,6 +792,24 @@
     <a class="t2rlink" href="../sandwichs-a1r7/" target="_blank" rel="noopener">🥪 Mon sandwich du jour →</a>
     <a class="t2rlink" href="https://time2relax.app/" target="_blank" rel="noopener">⏱️ Time2Relax : mes pauses →</a>
   </div>
+    </section>
+    <section class="tz tz5"><h3 class="tsec">📈 Prix variables</h3>
+    <div class="tool ixt" id="pvxBox" aria-label="Prix variables selon l'indice">
+      <strong>Prix variable selon l'indice (EPEXDAM, ENDEX101, ZTPDAM, ZTP101)</strong>
+      <div class="ixc">
+        <span class="ixs" role="group" aria-label="Énergie"><button type="button" data-ix="en" data-v="e" aria-pressed="true">⚡ Élec</button><button type="button" data-ix="en" data-v="g" aria-pressed="false">🔥 Gaz</button></span>
+        <span class="ixs" role="group" aria-label="Type de client"><button type="button" data-ix="sg" data-v="R" aria-pressed="true">Privé</button><button type="button" data-ix="sg" data-v="P" aria-pressed="false">Pro</button></span>
+        <label>Contrat signé en <select id="pvxM"></select></label>
+        <label>Contrat <select id="pvxC"></select></label>
+        <label id="pvxAw" hidden>Fixe (c€/kWh) <input type="text" inputmode="decimal" id="pvxA" autocomplete="off" placeholder="0,0300" style="width:90px"></label>
+        <label id="pvxBw" hidden>× indice <input type="text" inputmode="decimal" id="pvxB" autocomplete="off" placeholder="0,0475" style="width:90px"></label>
+        <span class="ixs" role="group" aria-label="Période"><button type="button" data-ix="per" data-v="m" aria-pressed="true">Mensuel</button><button type="button" data-ix="per" data-v="a" aria-pressed="false">Annuel</button></span>
+        <label>TVA <select id="pvxT"><option value="">Automatique</option><option value="6">6 %</option><option value="21">21 %</option><option value="0">Sans TVA</option></select></label>
+        <button type="button" class="sec" id="pvxCp">Copier</button>
+      </div>
+      <div class="ixw" id="pvxR" aria-live="polite"><span class="hint">Chargement des formules…</span></div>
+      <span class="hint" id="pvxH"></span>
+    </div>
     </section>
   </div>
 
@@ -2543,7 +2570,90 @@
   function trimLbl(q){ var p = q.split('-'); return 'T' + ((+p[1] + 2) / 3) + ' ' + p[0]; }
   // Formules des contrats variables (par mois de signature) et paramètres d'indexation mensuels.
   var FQ = null;
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; render(); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  // ---------- Outils : prix variable selon l'indice = (a + b × indice) × TVA, par mois depuis la signature, ou à l'indice annuel estimé de la carte ----------
+  var IXS = {en: 'e', sg: 'R', per: 'm', ov: {}, an: {}, txt: ''};
+  var IXR = [['k', 'Normal'], ['j', 'Jour'], ['n', 'Nuit'], ['x', 'Excl. nuit'], ['t1', 'Pleines'], ['t2', 'Creuses'], ['t3', 'Super-creuses']], IXEST = {k: 'est_kwh', j: 'est_jour', n: 'est_nuit'};
+  function pvxN(x, d){ return x.toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
+  function pvxF(x){ return x.toLocaleString('fr-BE', {maximumFractionDigits: 4, minimumFractionDigits: 2}); }
+  function pvxVal(v){ v = String(v || '').replace(/\s/g, '').replace(',', '.'); return /^-?\d*\.?\d+$/.test(v) ? +v : null; }
+  function pvxListe(){ return FQ.f.filter(function(f){ return f.param !== 'FIXE' && f.segment === IXS.sg && f.energie === IXS.en; }); }
+  function pvxMois(f){ return String(f.mois).slice(0, 10); }
+  function pvxMenus(){   // garde le mois et le contrat choisis quand ils existent encore
+    if (!FQ || !$('pvxM')) return; var L = pvxListe(), m0 = $('pvxM').value, c0 = $('pvxC').value, vus = {};
+    var ms = L.map(pvxMois).filter(function(m){ return vus[m] ? false : (vus[m] = 1); }).sort().reverse(); if (ms.indexOf(m0) < 0) m0 = ms[0] || '';
+    $('pvxM').innerHTML = ms.map(function(m){ return '<option value="' + m + '"' + (m === m0 ? ' selected' : '') + '>' + moisLbl(m) + '</option>'; }).join('');
+    var cs = L.filter(function(f){ return pvxMois(f) === m0; }).map(function(f){ return f.cle; }).sort(); if (c0 !== '*' && cs.indexOf(c0) < 0) c0 = cs.indexOf('Flow variable') >= 0 ? 'Flow variable' : cs[0] || '*';
+    $('pvxC').innerHTML = cs.map(function(c){ return '<option' + (c === c0 ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="*"' + (c0 === '*' ? ' selected' : '') + '>Autre formule (injection…)</option>';
+    pvxDessin();
+  }
+  function pvxCalcul(){
+    var m0 = $('pvxM').value, libre = $('pvxC').value === '*', F;
+    if (libre){ var a = pvxVal($('pvxA').value), b = pvxVal($('pvxB').value); F = {param: IXS.en === 'e' ? 'EPEXDAM' : 'ZTPDAM', k_a: a, k_b: b, libre: true}; }
+    else F = pvxListe().filter(function(f){ return pvxMois(f) === m0 && f.cle === $('pvxC').value; })[0];
+    return F ? {F: F, m0: m0, libre: libre, tva: $('pvxT').value !== '' ? +$('pvxT').value : IXS.sg === 'P' ? 21 : 6} : null;
+  }
+  function pvxLignes(X){   // [{m, lbl, ix, mod, prov}]
+    var ix = FQ.ix[X.F.param] || {}, L = [];
+    if (IXS.per === 'a'){ var an = X.libre ? null : IXS.an[X.m0 + X.F.segment + X.F.energie + X.F.param]; L.push({id: 'a|' + X.m0, lbl: 'Estimation annuelle (carte de ' + moisLbl(X.m0) + ')', ix: an === undefined ? null : an}); }
+    else {
+      var d = new Date(), fin = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-01', y = +X.m0.slice(0, 4), mo = +X.m0.slice(5, 7);
+      Object.keys(ix).forEach(function(k){ if (k > fin) fin = k; }); if (fin < X.m0) fin = X.m0;
+      for (var m = X.m0, g = 0; m <= fin && g < 40; g++){ L.unshift({id: m, lbl: moisLbl(m), ix: ix[m] === undefined ? null : ix[m]}); mo++; if (mo > 12){ mo = 1; y++; } m = y + '-' + ('0' + mo).slice(-2) + '-01'; }
+    }
+    var ks = Object.keys(ix).sort(), der = ks[ks.length - 1];
+    if (IXS.per === 'm' && der) L.forEach(function(l){ if (l.ix === null && l.id > der){ l.ix = ix[der]; l.prov = der; } });   // même règle que le simulateur : dernier indice connu, signalé
+    L.forEach(function(l){ l.k = X.F.param + '|' + l.id; if (IXS.ov[l.k] !== undefined){ l.ix = IXS.ov[l.k]; l.mod = true; l.prov = null; } });
+    return L;
+  }
+  function pvxCellule(F, r, ix, tva){
+    var a = F[r + '_a'], b = F[r + '_b']; if (a === null || a === undefined || b === null || b === undefined) return ['–', '', null]; if (ix === null) return ['…', '', null];
+    var f = 1 + tva / 100, v = (+a + +b * ix) * f; return [pvxN(v, 3), '(' + pvxF(+a) + ' + ' + pvxF(+b) + ' × ' + pvxF(ix) + ')' + (tva ? ' × ' + pvxN(f, 2) : ''), v];
+  }
+  function pvxDessin(){
+    if (!FQ || !$('pvxR')) return; var X = pvxCalcul(), libre = $('pvxC').value === '*'; $('pvxAw').hidden = $('pvxBw').hidden = !libre; $('pvxBox').classList.toggle('g', IXS.en === 'g'); IXS.txt = '';
+    if (!X){ $('pvxR').innerHTML = '<span class="hint">Pas de formule pour ce choix.</span>'; $('pvxH').textContent = ''; return; }
+    if (IXS.per === 'a' && !libre) pvxAnnuel(X);
+    var F = X.F, L = pvxLignes(X), cols = IXR.filter(function(c){ return F[c[0] + '_b'] !== null && F[c[0] + '_b'] !== undefined; }); if (libre && !cols.length) cols = [IXR[0]]; if (cols.length === 1) cols = [[cols[0][0], 'c€/kWh']];
+    $('pvxR').innerHTML = '<table><thead><tr><th>' + (IXS.per === 'a' ? 'Période' : 'Mois') + '</th><th>' + F.param + ' (€/MWh)</th>' + cols.map(function(c){ return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + L.map(function(l){ return '<tr data-k="' + esc(l.k) + '"><td>' + esc(l.lbl) + (l.prov ? ' <span class="pro" title="Indice pas encore publié : celui de ' + moisLbl(l.prov) + ' est utilisé">! provisoire</span>' : '') + '</td><td><input type="text" inputmode="decimal" autocomplete="off" class="' + (l.mod ? 'mod' : l.ix === null || l.prov ? 'vide' : '') + '" value="' + (l.ix === null ? '' : pvxF(l.ix)) + '" placeholder="à taper" aria-label="Indice ' + F.param + ', ' + esc(l.lbl) + '"></td>' + pvxTds(F, cols, l.ix, X.tva) + '</tr>'; }).join('') + '</tbody></table>';
+    pvxTexte(X, L, cols);
+  }
+  function pvxTds(F, cols, ix, tva){ return cols.map(function(c){ var z = pvxCellule(F, c[0], ix, tva); return '<td class="px"><b>' + z[0] + '</b><small>' + z[1] + '</small></td>'; }).join(''); }
+  function pvxTexte(X, L, cols){
+    var F = X.F, nom = X.libre ? 'Formule libre' : F.cle + ' (' + (IXS.sg === 'P' ? 'pro' : 'privé') + '), signé en ' + moisLbl(X.m0), tv = X.tva ? 'TVA ' + X.tva + ' % comprise' : 'sans TVA', h = [];
+    h.push('Prix en c€/kWh, ' + tv + ' : énergie seule, sans énergie verte, réseau ni taxes. Indicatif.');
+    if (!X.libre && F.fixe_an !== null && F.fixe_an !== undefined) h.push('Redevance : ' + pvxN(+F.fixe_an * (1 + X.tva / 100), 2) + ' €/an.');
+    if (L.some(function(l){ return l.ix === null; })) h.push(IXS.per === 'a' ? 'L\'indice annuel de ce mois n\'est pas dans l\'outil : tape-le.' : 'Case vide = indice pas encore publié : tape une valeur pour simuler.');
+    else { var pr = L.filter(function(l){ return l.prov; }); if (pr.length) h.push('« ! provisoire » : indice pas encore publié, celui de ' + moisLbl(pr[0].prov) + ' est utilisé.'); h.push('Chaque indice peut être changé pour simuler (case orange) ; vide la case pour revenir à l\'indice officiel.'); }
+    if (IXS.per === 'm' && L.length > 12 && !X.libre) h.push('Contrat d\'un an renouvelé entre-temps : choisis le mois du renouvellement.');
+    $('pvxH').textContent = h.join(' ');
+    IXS.txt = (IXS.en === 'e' ? '⚡ ' : '🔥 ') + nom + '\n' + L.map(function(l){ return l.ix === null ? '' : l.lbl + ' (' + F.param + ' ' + pvxF(l.ix) + (l.mod ? ', simulé' : l.prov ? ', provisoire' : '') + ') : ' + cols.map(function(c){ var z = pvxCellule(F, c[0], l.ix, X.tva); return z[2] === null ? '' : (cols.length > 1 ? c[1].toLowerCase() + ' ' : '') + z[0]; }).filter(Boolean).join(' · ') + ' c€/kWh'; }).filter(Boolean).join('\n') + '\n' + tv + ', énergie seule, prix indicatifs';
+    if (!L.some(function(l){ return l.ix !== null; })) IXS.txt = '';
+  }
+  function pvxAnnuel(X){   // indice annuel estimé : déduit du prix annuel estimé imprimé sur la carte du mois de signature
+    var F = X.F, k = X.m0 + F.segment + F.energie + F.param; if (IXS.an[k] !== undefined) return; IXS.an[k] = null;
+    rpcPub('conso_prix_get', {p_mois: X.m0}).then(function(d){
+      if (String(d.mois).slice(0, 10) !== X.m0) return; var v = [];
+      (d.prix || []).forEach(function(p){ if (p.type !== 'energie' || p.segment !== F.segment || p.energie !== F.energie) return; var f = pvxListe0(X.m0, F, p.cle); if (!f) return; Object.keys(IXEST).forEach(function(r){ var e = p[IXEST[r]], b = +f[r + '_b']; if (e !== null && e !== undefined && b && f[r + '_a'] !== null) v.push((e - f[r + '_a']) / b); }); });
+      if (!v.length) return; v.sort(function(a, b){ return a - b; }); IXS.an[k] = Math.round(v[Math.floor(v.length / 2)] * 100) / 100; pvxDessin();
+    }).catch(function(){ delete IXS.an[k]; });
+  }
+  function pvxListe0(m, F, cle){ return FQ.f.filter(function(f){ return pvxMois(f) === m && f.segment === F.segment && f.energie === F.energie && f.param === F.param && f.cle === cle; })[0]; }
+  if ($('pvxBox')) (function(){
+    function presse(q, v){ IXS[q] = v; document.querySelectorAll('#pvxBox [data-ix=' + q + ']').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); }); }
+    presse('sg', SEG() === 'P' ? 'P' : 'R');
+    document.querySelectorAll('input[name="seg"]').forEach(function(r){ r.addEventListener('change', function(){ presse('sg', SEG() === 'P' ? 'P' : 'R'); pvxMenus(); }); });
+    $('pvxBox').addEventListener('click', function(e){ var b = e.target.closest('[data-ix]'); if (!b) return; presse(b.dataset.ix, b.dataset.v); if (b.dataset.ix === 'per') pvxDessin(); else pvxMenus(); });
+    $('pvxM').addEventListener('change', pvxMenus); ['pvxC', 'pvxT'].forEach(function(i){ $(i).addEventListener('change', pvxDessin); }); ['pvxA', 'pvxB'].forEach(function(i){ $(i).addEventListener('input', pvxDessin); });
+    $('pvxR').addEventListener('input', function(e){   // indice changé : seule la ligne est recalculée, le curseur reste en place
+      var tr = e.target.closest('tr[data-k]'); if (!tr) return; var v = pvxVal(e.target.value); if (v === null) delete IXS.ov[tr.dataset.k]; else IXS.ov[tr.dataset.k] = v;
+      var X = pvxCalcul(), L = pvxLignes(X), l = L.filter(function(x){ return x.k === tr.dataset.k; })[0], cols = IXR.filter(function(c){ return X.F[c[0] + '_b'] !== null && X.F[c[0] + '_b'] !== undefined; }); if (!cols.length) cols = [IXR[0]];
+      e.target.className = l.mod ? 'mod' : 'vide'; var pv = tr.querySelector('.pro'); if (pv) pv.hidden = !!l.mod; tr.querySelectorAll('td.px').forEach(function(t){ t.remove(); }); tr.insertAdjacentHTML('beforeend', pvxTds(X.F, cols, l.ix, X.tva)); pvxTexte(X, L, cols);
+    });
+    $('pvxR').addEventListener('change', function(e){ if (!e.target.value.trim()) pvxDessin(); });
+    $('pvxCp').addEventListener('click', function(){ if (!IXS.txt) return; var b = this; navigator.clipboard.writeText(IXS.txt).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
+  })();
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix}; pvxMenus(); render(); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -4606,7 +4716,7 @@
 <dialog id="pgHelpDlg" aria-labelledby="pgHelpT"><h2 id="pgHelpT"></h2><ol id="pgHelpL"></ol><div class="hb"><button type="button" id="pgHelpOk">Compris</button></div></dialog>
 <script>
 (function(){ // Aide « ? » : quelques lignes pour comprendre la page affichée
-  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>💾 Enregistrer</b> / <b>📂 Ouvrir</b> (sous les onglets) : garde la simulation dans un fichier pour la reprendre plus tard.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Acompte → prix de l'énergie</b> (sous la TVA) : prix du service hors TVA + acompte souhaité → montant d'énergie TVAC à appliquer.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "vianeo": {"t": "🔌 Vianeo", "l": ["Colle le texte d'<b>Amazon Connect</b> dans la case du haut : Interaction ID et téléphone sont trouvés tout seuls.", "Ajoute le ou les <b>codes chargeur</b>. <b>🔎</b> copie le code et ouvre la carte des bornes du coin (d'après le lieu). Sans lieu, la fiche de la borne s'ouvre à côté : colle le code ; tu peux copier toute la page (Ctrl+A, Ctrl+C) dans la case du haut pour remplir le lieu, l'état et le tarif. Le code du chargeur se note toujours à la main.", "<b>Localisation</b> : 🗺️ bornes ENGIE Vianeo du coin, 📍 Google Maps, ⚡ fiche d'une borne. <b>Greenflux</b> : ⚙️ pour régler ton lien.", "Les <b>phrases toutes faites</b> s'ajoutent à la note d'un clic (✏️ pour les modifier).", "<b>📋 Copier la note</b> copie seulement le texte de la note ; le 📋 à côté d'une case copie cette case seule. Puis <b>🧽 RàZ</b> (ou ↺)."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
+  var H = {"sim": {"t": "🧮 Simulation", "l": ["Entre le <b>code postal</b> : gestionnaire de réseau et prix se remplissent.", "Mets la <b>consommation connue</b> ou laisse l'estimation (ménage, logement, chauffage).", "Les onglets (Estimation, Détails de prix, Régularisation…) donnent chaque calcul ; chaque bloc a son bouton <b>Copier</b>.", "<b>💾 Enregistrer</b> / <b>📂 Ouvrir</b> (sous les onglets) : garde la simulation dans un fichier pour la reprendre plus tard.", "<b>↺</b> remet toute la simulation à zéro."]}, "outils": {"t": "🧰 Outils", "l": ["<b>Prix variables</b> (en bas) : prix par mois ou annuel d'un contrat variable selon son indice, élec et gaz ; change un indice pour simuler.", "<b>Montants</b> : TVA, tarif social, calculatrice. Tape dans une case, les autres se calculent.", "<b>Acompte → prix de l'énergie</b> (sous la TVA) : prix du service hors TVA + acompte souhaité → montant d'énergie TVAC à appliquer.", "<b>Dates</b> : clique la date de la facture pour voir l'échéance et la domiciliation.", "<b>Entreprise</b> : contrôle un n° BCE ou cherche une société par son nom.", "<b>ENGIE</b> (à gauche) : comptes, adresses, preuves, guichets bpost.", "<b>↺</b> vide les champs de cette page."]}, "mails": {"t": "✉️ Mails", "l": ["<b>Relevé d'index</b> : code postal + index → phrase prête à coller dans ta réponse.", "<b>Liens ENGIE</b> : un clic copie le lien. Tape quelques lettres dans la recherche pour le trouver vite.", "<b>↺</b> vide les champs de cette page."]}, "vianeo": {"t": "🔌 Vianeo", "l": ["Colle le texte d'<b>Amazon Connect</b> dans la case du haut : Interaction ID et téléphone sont trouvés tout seuls.", "Ajoute le ou les <b>codes chargeur</b>. <b>🔎</b> copie le code et ouvre la carte des bornes du coin (d'après le lieu). Sans lieu, la fiche de la borne s'ouvre à côté : colle le code ; tu peux copier toute la page (Ctrl+A, Ctrl+C) dans la case du haut pour remplir le lieu, l'état et le tarif. Le code du chargeur se note toujours à la main.", "<b>Localisation</b> : 🗺️ bornes ENGIE Vianeo du coin, 📍 Google Maps, ⚡ fiche d'une borne. <b>Greenflux</b> : ⚙️ pour régler ton lien.", "Les <b>phrases toutes faites</b> s'ajoutent à la note d'un clic (✏️ pour les modifier).", "<b>📋 Copier la note</b> copie seulement le texte de la note ; le 📋 à côté d'une case copie cette case seule. Puis <b>🧽 RàZ</b> (ou ↺)."]}, "appels": {"t": "📞 Appels", "l": ["Écris l'appel dans la <b>grande note</b> : les raisons d'appel sont reconnues toutes seules.", "En haut à gauche : <b>BP / CA</b> du client (tu peux coller plusieurs numéros d'un coup), e-mail, téléphone, adresse. Chaque 📋 copie.", "<b>Facturation</b> : échéancier. <b>FUNNEL</b> : EAN, compteurs, contrat souhaité.", "<b>📋 Copier</b> : copie tout l'appel et envoie seulement les raisons à ton chef, jamais les données du client.", "<b>🧽 RàZ</b> (ou <b>↺</b>) : on passe à l'appel suivant. <b>💾</b> : garde une copie en fichier.", "La <b>calculatrice</b> reste en bas ; ▾ la réduit."]}}, d = document.getElementById('pgHelpDlg'), b = document.getElementById('pgHelp'); if (!d || !b) return;
   b.addEventListener('click', function(){ var h = H[document.body.dataset.page || 'sim'] || H[Object.keys(H)[0]];
     document.getElementById('pgHelpT').textContent = h.t; document.getElementById('pgHelpL').innerHTML = h.l.map(function(x){ return '<li>' + x + '</li>'; }).join('');
     if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
