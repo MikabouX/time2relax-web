@@ -2535,12 +2535,16 @@
   function ixCalc(p, m){ var c = p === 'EPEXDAM' && EPEXC[m]; return c && c.j >= 10 ? c : null; }
   // Indices du gaz à titre informatif (param ZTPDAM_INFO, ZTP101_INFO dans conso_indice) : affichés tant que l'indice officiel n'est pas encodé, jamais utilisés seuls dans un calcul.
   function infosGaz(){ return FQ ? (FQ.info || []).filter(function(i){ return !(FQ.ix[i.param] && FQ.ix[i.param][i.mois] !== undefined); }) : []; }
-  function infoGazHtml(par){
-    return infosGaz().map(function(i){ var s = String(i.source || '').split('|'), k = i.param + '|' + i.mois;
-      return '<div class="gi"><span>' + esc(i.param) + ' ' + moisLbl(i.mois) + ' : <b>' + (/pas encore définitif/.test(s[0]) ? '≈ ' : '') + String(i.valeur).replace('.', ',') + '</b></span><button type="button" class="gii" title="À titre informatif. Source : ' + esc(s[0]) + '" aria-label="Source" aria-expanded="false">i</button>' + (par === i.param && IXS.ov[k] === undefined ? '<button type="button" data-gi="' + esc(k) + '" data-v="' + i.valeur + '" title="Utiliser cet indice dans ce calcul">Utiliser</button>' : '') + '<span class="gis" hidden>À titre informatif. Source : ' + (/^https:/.test(s[1] || '') ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + '</span></div>'; }).join('');
+  function infosElec(){   // EPEXDAM calculé (ENTSO-E) des mois après le dernier indice encodé ; déjà utilisé dans les calculs
+    var ks = FQ ? Object.keys(FQ.ix.EPEXDAM || {}).sort() : [], der = ks[ks.length - 1]; if (!der) return [];
+    return Object.keys(EPEXC).sort().filter(function(m){ return m > der && ixCalc('EPEXDAM', m); }).map(function(m){ return {param: 'EPEXDAM', mois: m, valeur: EPEXC[m].v, calc: true, source: 'moyenne de la bourse belge, ENTSO-E (' + calcLbl(EPEXC[m]) + '), en attendant l\'indice officiel. Déjà utilisé dans les calculs|https://transparency.entsoe.eu/'}; });
+  }
+  function infoGazHtml(par, en){
+    return (en === 'g' ? [] : infosElec()).concat(en === 'e' ? [] : infosGaz()).map(function(i){ var s = String(i.source || '').split('|'), k = i.param + '|' + i.mois;
+      return '<div class="gi"><span>' + esc(i.param) + ' ' + moisLbl(i.mois) + ' : <b>' + (i.calc || /pas encore définitif/.test(s[0]) ? '≈ ' : '') + String(i.valeur).replace('.', ',') + '</b></span><button type="button" class="gii" title="À titre informatif. Source : ' + esc(s[0]) + '" aria-label="Source" aria-expanded="false">i</button>' + (!i.calc && par === i.param && IXS.ov[k] === undefined ? '<button type="button" data-gi="' + esc(k) + '" data-v="' + i.valeur + '" title="Utiliser cet indice dans ce calcul">Utiliser</button>' : '') + '<span class="gis" hidden>À titre informatif. Source : ' + (/^https:/.test(s[1] || '') ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])) + '</span></div>'; }).join('');
   }
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.gii'); if (!b) return; var t = b.parentNode.querySelector('.gis'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', t.hidden ? 'false' : 'true'); });
-  function poseInfo(id, par){ var z = $(id), h = infoGazHtml(par); if (z){ z.innerHTML = h; z.hidden = !h; } }
+  function poseInfo(id, par, en){ var z = $(id), h = infoGazHtml(par, en); if (z){ z.innerHTML = h; z.hidden = !h; } }
   function calcLbl(c){ return c.j === c.n ? 'mois complet' : c.j + ' jours connus sur ' + c.n; }
   function epexPose(d){ var o = d && d.beMois || {}; Object.keys(o).forEach(function(m){ EPEXC[m + '-01'] = o[m]; }); }
   // ---------- Outils : prix variable selon l'indice = (a + b × indice) × TVA, par mois depuis la signature, ou à l'indice annuel estimé de la carte ----------
@@ -2584,7 +2588,7 @@
   }
   function pvxDessin(){
     if (!FQ || !$('pvxR')) return; var X = pvxCalcul(), libre = $('pvxC').value === '*'; $('pvxAw').hidden = $('pvxBw').hidden = !libre; $('pvxBox').classList.toggle('g', IXS.en === 'g'); IXS.txt = '';
-    if (IXS.en === 'g') poseInfo('pvxInfo', X && IXS.per === 'm' && pvxLignes(X).length ? X.F.param : ''); else $('pvxInfo').hidden = true;
+    poseInfo('pvxInfo', X && IXS.per === 'm' ? X.F.param : '', IXS.en);
     if (!X){ $('pvxR').innerHTML = '<span class="hint">Pas de formule pour ce choix.</span>'; $('pvxH').textContent = ''; return; }
     if (IXS.per === 'a' && !libre) pvxAnnuel(X);
     var F = X.F, L = pvxLignes(X), cols = IXR.filter(function(c){ return F[c[0] + '_b'] !== null && F[c[0] + '_b'] !== undefined; }); if (libre && !cols.length) cols = [IXR[0]]; if (cols.length === 1) cols = [[cols[0][0], 'c€/kWh']];
@@ -2628,7 +2632,7 @@
     $('pvxR').addEventListener('change', function(e){ if (!e.target.value.trim()) pvxDessin(); });
     $('pvxCp').addEventListener('click', function(){ if (!IXS.txt) return; var b = this; navigator.clipboard.writeText(IXS.txt).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
   })();
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix, info: (d.infos || []).map(function(i){ return {param: i.param, mois: String(i.mois).slice(0, 10), valeur: +i.valeur, source: i.source}; })}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc') marEngie(); }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix, info: (d.infos || []).map(function(i){ return {param: i.param, mois: String(i.mois).slice(0, 10), valeur: +i.valeur, source: i.source}; })}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc'){ marEngie(); poseInfo('marInfo', ''); } }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -3825,7 +3829,7 @@
     if (MAR && Date.now() - MART < 30 * 60000) return;
     MART = Date.now();
     fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(d){
-      MAR = d; epexPose(d); marDay();
+      MAR = d; epexPose(d); marDay(); poseInfo('marInfo', '');
       var nw = (d.news || []).filter(function(i){ return !/indexbox/i.test(i.s || ''); });   // IndexBox : études de marché sans rapport
       $('marNews').innerHTML = nw.length ? nw.map(function(i){
         return '<li><a href="' + esc(/^https?:/.test(i.l) ? i.l : '#') + '" target="_blank" rel="noopener">' + esc(i.t) + '</a><span class="hint">' + esc(i.s || '') + ' · ' + new Date(i.d).toLocaleDateString('fr-BE', {day: 'numeric', month: 'long'}) + '</span></li>';
