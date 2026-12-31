@@ -9,7 +9,8 @@ import pathlib
 import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-html = (root / 'index.html').read_text(encoding='utf-8')
+html = (root / 'timer' / 'index.html').read_text(encoding='utf-8')
+html = re.sub(r'(href|src)="/', r'\1="', html)  # chemins absolus du site -> fichiers locaux
 
 css = (root / 'style.css').read_text(encoding='utf-8')
 html = html.replace('<link rel="stylesheet" href="style.css">', f'<style>\n{css}\n</style>')

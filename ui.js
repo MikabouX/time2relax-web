@@ -1085,30 +1085,9 @@ function settingsSection() {
 }
 
 /** Lien vers la page Confidentialité et mentions (éditeur, données, droits). */
-/** Toutes les applis de Michaël, affichées directement sur la page (aussi sur /applis/). */
-function otherAppsLink() {
-  const chip = (label, href) => (href
-    ? h('a', { class: 'oa-chip on', href, target: href.startsWith('/') ? null : '_blank', rel: 'noopener noreferrer' }, label)
-    : h('span', { class: 'oa-chip' }, label));
-  const app = (img, name, desc, chips) => h('div', { class: 'oa-app' },
-    img,
-    h('div', { class: 'oa-body' },
-      h('div', { class: 'strong' }, name),
-      h('div', { class: 'small muted' }, desc),
-      h('div', { class: 'oa-chips' }, chips)));
-  const pic = (src) => h('img', { class: 'oa-ico', src, alt: '' });
-  const ini = (txt, bg) => h('div', { class: 'oa-ico oa-ini', style: `background:${bg}` }, txt);
-  return h('div', { class: 'card pad other-apps' },
-    h('div', { class: 'strong' }, icon('apps', 18), ' ', t('other_apps')),
-    app(pic('/icon-512.png'), 'Time2Relax', t('oa_t2r'), [
-      chip('Android', ANDROID_URL), chip('iPhone', IPHONE_URL)]),
-    app(pic('https://mikaboux.github.io/belgian-roads/icon-512.png'), 'Belgian Roads', t('oa_br'), [
-      chip(t('oa_play'), '/belgian-roads/'), chip(`Android · ${t('oa_test')}`), chip(`iPhone · ${t('oa_test')}`)]),
-    app(ini('B2G', 'linear-gradient(135deg,#c9a227,#3b7d4f)'), 'Broke to Goat', t('oa_b2g'), [
-      chip(`Android · ${t('oa_test')}`), chip(`iPhone · ${t('oa_test')}`)]),
-    app(ini('RCA', 'linear-gradient(135deg,#d24a3a,#f0a830)'), 'Rétro, cligno, angle mort', t('oa_rca'), [
-      chip(`Apple TV · ${t('oa_soon')}`)]));
-}
+/** Lien vers la page d'accueil time2relax.app, qui présente toutes les applis. */
+const otherAppsLink = () => h('p', { class: 'center' },
+  h('a', { class: 'btn tonal', href: '/' }, icon('apps', 18), t('other_apps')));
 
 const privacyLink = () => h('p', { class: 'center small' },
   h('a', { href: `https://time2relax.app/confidentialite/?l=${LANG}`, target: '_blank', rel: 'noopener' }, t('privacy_link')));

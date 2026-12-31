@@ -7,7 +7,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 8765;
-const BASE = `http://localhost:${PORT}/`;
+const BASE = `http://localhost:${PORT}/timer/`;
 
 let failed = 0;
 let passed = 0;

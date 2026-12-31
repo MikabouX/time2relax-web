@@ -1,8 +1,8 @@
 // Permet d'ouvrir la page sans réseau. Toujours le réseau d'abord : une mise à jour
 // publiée est visible tout de suite, la copie en mémoire ne sert qu'en secours.
-const CACHE = 't2r-v38';
+const CACHE = 't2r-v39';
 const CORE = [
-  './', 'index.html', 'style.css', 'config.js', 'i18n.js', 'store.js', 'theme.js', 'sync.js',
+  'timer/', 'timer/index.html', 'style.css', 'config.js', 'i18n.js', 'store.js', 'theme.js', 'sync.js',
   'timer.js', 'plan.js', 'ui.js', 'dog.js', 'qr.js', 'mine.js', 'follows.js', 'main.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'visit.js',
 ];
 
@@ -30,6 +30,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE).then((c) => c.put(req, copy));
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match('index.html'))),
+      .catch(() => caches.match(req).then((r) => r || caches.match('timer/index.html'))),
   );
 });
