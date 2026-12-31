@@ -521,3 +521,14 @@ button.tile { border: 0; font: inherit; cursor: pointer; }
 .pair-qr svg { border-radius: 8px; }
 
 .clock-line { display: flex; align-items: center; gap: 4px; margin: 2px 0 6px 4px; }
+
+/* Toutes mes applis (accueil) */
+.other-apps { display: flex; flex-direction: column; gap: 12px; }
+.other-apps > .strong { display: flex; align-items: center; gap: 6px; }
+.oa-app { display: flex; gap: 12px; align-items: flex-start; }
+.oa-ico { width: 48px; height: 48px; border-radius: 12px; flex: none; object-fit: cover; }
+.oa-ini { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .85rem; }
+.oa-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.oa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.oa-chip { font-size: .8rem; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--outline); color: var(--muted); text-decoration: none; }
+.oa-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
