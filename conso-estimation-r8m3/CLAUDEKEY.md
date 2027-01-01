@@ -138,3 +138,11 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Page : `ixCalc` donne cette moyenne pour EPEXDAM si l'indice du mois n'est pas encodé et que 10 jours sont connus (« ≈ calculé »). L'indice encodé dans `conso_indice` passe toujours avant : continuer à l'encoder depuis la carte ENGIE.
 - ZTPDAM : pas de source quotidienne libre, reste au dernier indice connu.
 - Gaz à titre informatif : lignes `ZTPDAM_INFO` / `ZTP101_INFO` dans `conso_indice` (source = « texte|lien »), renvoyées dans `infos` par `conso_formule_get`. Petite étiquette (source sous le « i ») dans « Prix variables » (gaz) et « Marché ». Saisies à la main, jamais dans les calculs sauf clic sur « Utiliser dans ce calcul ». L'encadré disparaît quand l'indice officiel du mois est encodé.
+
+## 01/01/2027 : nouvelle gamme ENGIE et énergie verte comprise
+- Prix fixes : « Easy fixe » et « Flextime fixe » (confirmé par Michaël). Flextime remplace Empower : électricité seule, 3 prix (`prix_t1` pleines, `prix_t2` creuses, `prix_t3` super-creuses, `prix_kwh` vide), pas pour les particuliers à Bruxelles. Clés : « Flextime fixe », « Flextime variable ».
+- Énergie verte et cogénération comprises dans le prix du kWh des cartes dès janvier 2027 : laisser `vert_kwh` vide (ou 0). `vertInclus(mois)` évite de reprendre le coût d'un autre contrat. Contrat signé avant 2027 : énergie verte toujours à part (valeur de décembre 2026), voir `formSet`.
+- Un prix fixe dure autant que le contrat : `dureePrix()` (1 an, 3 ans pour un particulier à Bruxelles).
+- Contrats plus vendus (Empower…) : groupe « Plus en vente » des listes, repris de `conso_formule`. Ne pas supprimer ces formules.
+- admin-prix : colonnes Flextime ajoutées, avertissement si une énergie verte est encodée à part en 2027. Liens des cartes Flextime à ajouter dans `PRODUITS` quand ENGIE les publie (codes pas encore connus).
+- Structure SQL inchangée.

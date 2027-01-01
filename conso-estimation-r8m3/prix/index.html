@@ -154,6 +154,8 @@
   function fr(x, d){ return x === null || x === undefined || isNaN(x) ? '–' : (+x).toLocaleString('fr-BE', {minimumFractionDigits: d, maximumFractionDigits: d}); }
   function moisLbl(iso){ var m = String(iso).slice(0, 7).split('-'); return ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][+m[1] - 1] + ' ' + m[0]; }
   function num(v){ return v === null || v === undefined ? null : +v; }
+  // Depuis janvier 2027, l'énergie verte est comprise dans le prix du kWh des cartes ENGIE (vert_kwh vide ou 0).
+  function vertInclus(m){ return String(m || '').slice(0, 10) >= '2027-01-01'; }
 
   var T = null, FQ = {f: [], ix: {}}, CPD = null, GRD = [], DET = [];
   // Prix chargés par mois : TL = le plus récent. Chaque énergie a son mois de signature et son mois de réseau.
@@ -186,6 +188,7 @@
     var soc = cle === 'Tarif social' || /_SOCIAL_/.test(E.doc || '');
     var vt = null;
     if (en === 'e' && !soc){ vt = E.vert_kwh !== null && E.vert_kwh !== undefined ? +E.vert_kwh : null;
+      if (vt === null && vertInclus(T.mois)) vt = 0;
       if (vt === null){ var any = T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0]; vt = any ? +any.vert_kwh : null; } }
     var R = soc ? {prix_kwh: 0, fixe_an: 0} : (grd ? rowOf('reseau', en, grd, reg, '*', N) : null);
     var X = rowOf('taxes', en, soc ? 'Tarif social' : reg, reg, seg === 'P' && TV6 ? 'R' : seg, N);
@@ -214,7 +217,7 @@
   }
   function formule(en, cle){
     var m = String(T.mois).slice(0, 10), F = FQ.f.filter(function(f){ return f.cle === cle && f.energie === en && f.segment === SEG() && String(f.mois).slice(0, 10) === m; })[0];
-    if (!F || F.param === 'FIXE') return F ? 'Prix fixe, garanti 1 an.' : '';
+    if (!F || F.param === 'FIXE') return F ? 'Prix fixe, garanti pendant toute la durée du contrat.' : '';
     var v = FQ.ix[F.param] && FQ.ix[F.param][m];
     return 'Prix variable indexé chaque mois : simple = ' + fr(+F.k_a, 4) + ' + ' + fr(+F.k_b, 4) + ' × ' + F.param + ' (c€/kWh hors TVA, ' + F.param + ' en €/MWh' + (v !== undefined ? ' ; ' + moisLbl(m) + ' : ' + fr(v, 2) + ' €/MWh' : '') + ').';
   }
@@ -398,7 +401,7 @@
     var vert = en === 'e' ? F.vert : null, sk = kwhSupp(F), trans = F.trans || 0;
     var rows = list.map(function(c){
       var E = energy(en, c, m, reg); if (!E) return null;
-      var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * 1.06 : vert) : null;
+      var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * 1.06 : vertInclus(m) ? 0 : vert) : null;
       var o = {c: c, E: E, vt: vt, en: {}, tot: {}};
       cols.forEach(function(t){
         var e = E.miss ? null : bandVal(E, t), dd = F.dist[t] !== undefined ? F.dist[t] : F.dist.k;
@@ -579,7 +582,7 @@
     if (!E) return {html: '<p class="hint">Pas de prix pour ce contrat en ' + moisLbl(m) + '.</p>', txt: ''};
     var B = bandsFor(en, reg).filter(function(t){ return t !== 'x' || bandVal(E, 'x') !== null; });
     if (en === 'e' && CPT() === 'tri' && F.dist.a === undefined) B = B.map(function(t){ return t === 'a' ? 'j' : t === 'b' ? 'n' : t; }).filter(function(t){ return t !== 'c'; });
-    var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * TVA : num(DS.data.v)) : null, trans = F.trans || 0, sk = kwhSupp(F);
+    var vt = en === 'e' ? (E.vert !== null && E.vert !== undefined ? E.vert * TVA : vertInclus(m) ? 0 : num(DS.data.v)) : null, trans = F.trans || 0, sk = kwhSupp(F);
     var dist = function(t){ return F.dist[t] !== undefined ? F.dist[t] : F.dist.k; };
     var en_ = B.map(function(t){ var v = E.miss ? null : bandVal(E, t); return v === null ? null : v * TVA; });
     var RM = remOf(en), tot = B.map(function(t, i){ return en_[i] === null ? null : en_[i] - RM.k + (vt || 0) + dist(t) + trans + sk; });

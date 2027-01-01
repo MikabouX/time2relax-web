@@ -1381,7 +1381,7 @@
         <div><h4><span class="dot e"></span>Électricité <span class="hint">(compteur simple)</span></h4><div id="marEngE" class="chart"></div></div>
         <div><h4><span class="dot g"></span>Gaz</h4><div id="marEngG" class="chart"></div></div>
       </div>
-      <p class="hint">Prix d'un contrat signé ce mois-là, selon la carte ENGIE : Easy fixe = prix bloqué 1 an ; Easy variable = prix du mois (formule × indice ENDEX101 ou ZTP101). Énergie seule, sans énergie verte, réseau ni taxes. Survolez un point pour le détail.</p>
+      <p class="hint">Prix d'un contrat signé ce mois-là, selon la carte ENGIE : Easy fixe = prix bloqué pendant toute la durée du contrat (1 an, 3 ans pour un particulier à Bruxelles) ; Easy variable = prix du mois (formule × indice ENDEX101 ou ZTP101). Énergie seule, sans énergie verte, réseau ni taxes. Survolez un point pour le détail.</p>
       <p class="hint" id="marEngN"></p>
     </div>
     <div class="margrid">
@@ -1711,6 +1711,23 @@
     var k = fdb(c, f); return r && k && r[k] !== null && r[k] !== undefined ? +r[k] : null; }
   var FIELD_LBL = {k: 'c€/kWh', j: 'Jour c€/kWh', n: 'Nuit c€/kWh', a: 'Pleines c€/kWh', b: 'Creuses c€/kWh', c: 'Super-creuses c€/kWh', f: '€/an'};
 
+  // Depuis janvier 2027, ENGIE inclut l'énergie verte (et la cogénération) dans le prix du kWh : vert_kwh vide ou 0 = compris.
+  function vertInclus(m){ return String(m || '').slice(0, 10) >= '2027-01-01'; }
+  // Contrats qui ne sont plus vendus ce mois-ci (ex. Empower) mais encore utiles pour une régularisation : repris des formules signées.
+  function oldNames(en){
+    var now = {}, out = []; if (!T || !FQ || !(T.prix || []).length) return out;
+    T.prix.forEach(function(p){ if (p.type === 'energie' && p.energie === en && p.segment === SEG()) now[p.cle] = 1; });
+    FQ.f.forEach(function(f){ if (f.energie === en && f.segment === SEG() && String(f.mois).slice(0, 10) <= T.mois && !now[f.cle]){ now[f.cle] = 1; out.push(f.cle); } });
+    return out.sort(function(a, b){ return a.localeCompare(b, 'fr'); });
+  }
+  function oldOpts(en){ var L = oldNames(en); return L.length ? '<optgroup label="Plus en vente">' + L.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '</optgroup>' : ''; }
+  // Durée du prix (mois) : celle du contrat. Code de la carte (12, 24, 36…) ; particuliers à Bruxelles : 3 ans au lieu de 1, 4 au lieu de 2 ; 00 = durée indéterminée, prix fixe garanti 1 an (3 ans à Bruxelles).
+  function dureePrix(F, reg){
+    var x = /_C_[IF]_(\d\d)_([VBW])_F$/.exec(F.doc || ''), n = x ? +x[1] : 12;
+    if (!n) n = 12;
+    if (F.segment === 'R' && reg === 'Bruxelles' && !(x && x[2] === 'B')) n = n === 12 ? 36 : n === 24 ? 48 : n;
+    return n;
+  }
   function names(en){
     var reg = regionOf(en), seen = {}, out = [];
     (T ? T.prix : []).forEach(function(p){ if (p.type === 'energie' && p.energie === en && p.segment === SEG() && (!reg || p.region === reg) && !seen[p.cle]){ seen[p.cle] = 1; out.push(p.cle); } });
@@ -1726,9 +1743,9 @@
     sel.value = cur; if (sel.value !== cur) sel.value = '';
   }
   function fillContracts(en){
-    var sel = $(en === 'e' ? 'selE' : 'selG'), cur = sel.value, list = names(en);
-    sel.innerHTML = '<option value="">Choisir…</option>' + list.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '<option value="' + AUTRE + '">Autre (taper le nom)</option>';
-    if (cur && cur !== AUTRE && list.indexOf(cur) < 0){ sel.value = AUTRE; $(en === 'e' ? 'cE' : 'cG').value = cur; }
+    var sel = $(en === 'e' ? 'selE' : 'selG'), cur = sel.value, list = names(en), old = oldNames(en);
+    sel.innerHTML = '<option value="">Choisir…</option>' + list.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + oldOpts(en) + '<option value="' + AUTRE + '">Autre (taper le nom)</option>';
+    if (cur && cur !== AUTRE && list.indexOf(cur) < 0 && old.indexOf(cur) < 0){ sel.value = AUTRE; $(en === 'e' ? 'cE' : 'cG').value = cur; }
     else sel.value = cur;
   }
   // Petit cadre à côté de la date de mise à jour : les mois de prix disponibles.
@@ -1776,6 +1793,7 @@
     var enRow = name && reg ? findRow('energie', en, name, reg) : null;
     var rows = {en: enRow, vt: enRow && enRow.vert_kwh !== null && enRow.vert_kwh !== undefined ? enRow : null, re: grd ? findRow('reseau', en, grd, reg) : null, tx: reg ? findRow('taxes', en, reg, reg) : null};
     // Tarif social (CREG) : réseau compris dans le prix, accise réduite (ligne taxes « Tarif social »), pas de prosumer.
+    if (en === 'e' && !rows.vt && reg && T && vertInclus(T.mois)) rows.vt = {vert_kwh: 0};   // cartes 2027 : déjà dans le prix du kWh
     if (en === 'e' && !rows.vt && reg && !(enRow && enRow.cle === 'Tarif social')){
       var vtRow = (T ? T.prix : []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === SEG() && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0];
       if (vtRow) rows.vt = vtRow;  // coût énergie verte de la région, connu même si le contrat ne l'est pas
@@ -1792,6 +1810,7 @@
       });
       SRC[en][c.k] = r;
     });
+    if (en === 'e') autoTri(enRow);
     setDoc(en, rows.en);
     if (en === 'e'){
       var pr = $('prosRate'), lv = rows.re && rows.re.prosumer_kwe !== null && rows.re.prosumer_kwe !== undefined ? shownum(rows.re.prosumer_kwe) : '';
@@ -1799,6 +1818,13 @@
       pr.dataset.src = lv;
     }
     buildTable(en);
+  }
+  // Flextime n'a que trois prix (pleines, creuses, super-creuses) : compteur tri-horaire choisi d'office, l'ancien choix revient avec un autre contrat.
+  var CPT0 = null;
+  function autoTri(r){
+    var only = !!r && r.prix_kwh === null && r.prix_t1 !== null && r.prix_t1 !== undefined, cur = document.querySelector('input[name="cpt"]:checked').value, v = null;
+    if (only && cur !== 'tri'){ CPT0 = cur; v = 'tri'; } else if (!only && r && CPT0){ if (cur === 'tri') v = CPT0; CPT0 = null; }
+    if (v) document.querySelector('input[name="cpt"][value="' + v + '"]').checked = true;
   }
   // Lien vers la carte tarifaire ENGIE du contrat choisi (segment, région, mois de la liste de prix).
   function setDoc(en, row){
@@ -2632,7 +2658,7 @@
     $('pvxR').addEventListener('change', function(e){ if (!e.target.value.trim()) pvxDessin(); });
     $('pvxCp').addEventListener('click', function(){ if (!IXS.txt) return; var b = this; navigator.clipboard.writeText(IXS.txt).then(function(){ b.textContent = '✓ Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }); });
   })();
-  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix, info: (d.infos || []).map(function(i){ return {param: i.param, mois: String(i.mois).slice(0, 10), valeur: +i.valeur, source: i.source}; })}; pvxMenus(); render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc'){ marEngie(); poseInfo('marInfo', ''); } }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
+  rpcPub('conso_formule_get', {}).then(function(d){ var ix = {}; (d.indices || []).forEach(function(i){ (ix[i.param] = ix[i.param] || {})[String(i.mois).slice(0, 10)] = +i.valeur; }); FQ = {f: d.formules || [], ix: ix, info: (d.infos || []).map(function(i){ return {param: i.param, mois: String(i.mois).slice(0, 10), valeur: +i.valeur, source: i.source}; })}; pvxMenus(); if (T){ fillContracts('e'); fillContracts('g'); } render(); fetch(SB_URL + '/functions/v1/conso-marche').then(function(r){ return r.json(); }).then(function(x){ epexPose(x); if (!$('pvxR').contains(document.activeElement)) pvxDessin(); render(); if (ZONE === 'mar' || ZONE === 'conc'){ marEngie(); poseInfo('marInfo', ''); } }).catch(function(){}); if (typeof ZONE !== 'undefined' && (ZONE === 'mar' || ZONE === 'conc')) marIdx(); }).catch(function(){ FQ = {f: [], ix: {}}; });
   function formules(en){ var n = contractName(en), sg = SEG(); return FQ && n ? FQ.f.filter(function(f){ return f.cle === n && f.segment === sg && f.energie === en; }) : []; }
   function formSel(en){ var v = $(en === 'e' ? 'rgSigE' : 'rgSigG').value; return v ? formules(en).filter(function(f){ return String(f.mois).slice(0, 10) === v; })[0] || null : null; }
   function monthPieces(en){ return socialPieces(en, true); }
@@ -2642,6 +2668,14 @@
     if (!PROV.length) return '';
     var t = PROV.every(function(x){ return x.calc; }) ? 'Moyenne des prix de la bourse belge (ENTSO-E), en attendant l\'indice officiel.' : 'Il manque un indice dans l\'outil : le calcul utilise le dernier connu. Fais une capture d\'écran et envoie-la par mail à Michaël pour qu\'il le mette à jour.';
     return '<div class="hint provw" tabindex="0" title="' + t + '"><span class="bang" aria-hidden="true">!</span> ' + PROV.map(function(x){ return x.calc ? 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' calculé d\'après la bourse (' + calcLbl(x.calc) + ')' : 'indice ' + x.p + ' de ' + moisLbl(x.m) + ' pas encore encodé : celui de ' + moisLbl(x.de) + ' est utilisé (provisoire)' + infosGaz().filter(function(i){ return i.param === x.p && i.mois === x.m; }).map(function(i){ return ', à titre informatif : ' + String(i.valeur).replace('.', ',') + ' €/MWh (' + esc(i.source.split('|')[0]) + ')'; }).join(''); }).join(' ; ') + '. <span class="provt">' + t + '</span></div>';
+  }
+  // Coût énergie verte d'un mois (c€/kWh HTVA) : valeur de l'étape 2 pour son mois, sinon celle des cartes de la région.
+  function vertDe(m, carte){
+    if (!carte && T && m === T.mois) return VAL.e.vt.k || 0;
+    var d = monthData(m); if (!d) return 'load'; 
+    var L = (d.prix || []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === SEG() && p.region === regionOf('e') && p.vert_kwh !== null && p.vert_kwh !== undefined; }), nm = contractName('e');
+    var r = L.filter(function(p){ return p.cle === nm; })[0] || (vertInclus(m) ? null : L[0]);
+    return r ? +r.vert_kwh : 0;
   }
   function formSet(piece, en, F){
     var v = F.param === 'FIXE' ? 0 : FQ.ix[F.param] && FQ.ix[F.param][piece.m];
@@ -2653,6 +2687,12 @@
     }
     var m = T && T.mois_dispo && T.mois_dispo.indexOf(piece.m) >= 0 ? piece.m : (T ? T.mois : null);
     var R = priceSet(m, en, true); if (R === 'load') return 'load'; if (!R) R = {};
+    if (en === 'e' && m){   // énergie verte : à part pour un contrat signé avant 2027, comprise dans le prix après
+      var vM = vertDe(m); if (vM === 'load') return 'load';
+      var inc = vertInclus(F.mois), vS = inc ? 0 : vertInclus(m) ? vertDe('2026-12-01', true) : vM;
+      if (vS === 'load') return 'load';
+      if (vS !== vM){ var R0 = R; R = {}; for (var kk in R0) R[kk] = kk === 'f' || R0[kk] === null ? R0[kk] : R0[kk] + (vS || 0) - (vM || 0); }
+    }
     function p(a, b){ a = F[a]; b = F[b]; return a !== null && a !== undefined && b !== null && b !== undefined ? +a + +b * v : null; }
     var k = p('k_a', 'k_b'), j = p('j_a', 'j_b'), n = p('n_a', 'n_b'); if (j === null) j = k; if (n === null) n = k;
     var t1 = p('t1_a', 't1_b'), t2 = p('t2_a', 't2_b'), t3 = p('t3_a', 't3_b');
@@ -2719,7 +2759,7 @@
     function find(type, cle, sg){ return (d.prix || []).filter(function(p){ return p.type === type && p.energie === en && p.cle === cle && p.region === reg && p.segment === sg; })[0] || null; }
     var enR = name && reg ? find('energie', name, seg) : null; if (!enR && !noEn) return null;
     var soc = !!enR && (enR.cle === 'Tarif social' || /_SOCIAL_/.test(enR.doc || ''));
-    var vt = en === 'e' && !soc ? (enR && enR.vert_kwh !== null && enR.vert_kwh !== undefined ? enR : (d.prix || []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0] || null) : null;
+    var vt = en === 'e' && !soc ? (enR && enR.vert_kwh !== null && enR.vert_kwh !== undefined ? enR : vertInclus(m) ? {vert_kwh: 0} : (d.prix || []).filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && p.vert_kwh !== null && p.vert_kwh !== undefined; })[0] || null) : null;
     var rows = {en: enR, vt: vt, re: soc ? {prix_kwh: 0, prix_jour: 0, prix_nuit: 0, fixe_an: 0} : (grd ? find('reseau', grd, '*') : null), tx: !soc && TVA6() ? txMix((d.prix || []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), reg) : find('taxes', soc ? 'Tarif social' : reg, segOf('taxes'))};
     return fill(function(c, f){ return c === 'ri' ? (noEn || soc ? null : VAL[en].ri[f]) : rv(rows[c], c, f); });
   }
@@ -2749,7 +2789,7 @@
   function ctrBox(en){ return document.querySelector('.ctrs[data-en="' + en + '"]'); }
   function ctrOpts(en, row){
     var cs = row.querySelector('.ctrC'), v = cs.value || cs.dataset.v || '', L = names(en);
-    var h = '<option value="">Contrat…</option>' + L.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('');
+    var h = '<option value="">Contrat…</option>' + L.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + oldOpts(en);
     if (cs.dataset.h !== h){ cs.innerHTML = h; cs.dataset.h = h; } cs.value = v; cs.dataset.v = cs.value;
     var ss = row.querySelector('.ctrS'), sv = ss.value || ss.dataset.v || '', F = isSocial(en, cs.value) ? [] : formulesOf(en, cs.value);
     var hs = '<option value="">' + (isSocial(en, cs.value) ? 'CREG par trimestre' : 'Signé en : inconnu (cartes de chaque mois)') + '</option>' + F.map(function(f){ var m = String(f.mois).slice(0, 10); return '<option value="' + m + '">Signé en ' + moisLbl(m) + '</option>'; }).join('');
@@ -3074,8 +3114,8 @@
           c += kcm; fx += (SF.f || 0) * dTot * (mp[q].d / md) / 365;   // frais fixes : au prorata des jours
         }
         if (nomiss.length){ miss.push('paramètre ' + FF.param + ' inconnu pour ' + nomiss.join(', ')); return null; }
-        var sg = String(FF.mois).slice(0, 10), fin = mp[mp.length - 1].m, lim = new Date(Date.UTC(+sg.slice(0, 4), +sg.slice(5, 7) - 1 + 12, 1)).toISOString().slice(0, 10);
-        det.push((FF.param === 'FIXE' ? 'prix fixe ' + deMois(sg) + ' sur ' + mp.length + ' mois' : 'formule ' + deMois(sg) + ' × ' + FF.param + ' de ' + mp.length + ' mois') + (fin >= lim && !/_C_I_00_/.test(FF.doc || '') ? ' (au-delà de 12 mois, prix renouvelé : approximation)' : ''));
+        var sg = String(FF.mois).slice(0, 10), fin = mp[mp.length - 1].m, lim = new Date(Date.UTC(+sg.slice(0, 4), +sg.slice(5, 7) - 1 + dureePrix(FF, regionOf(en)), 1)).toISOString().slice(0, 10);
+        det.push((FF.param === 'FIXE' ? 'prix fixe ' + deMois(sg) + ' sur ' + mp.length + ' mois' : 'formule ' + deMois(sg) + ' × ' + FF.param + ' de ' + mp.length + ' mois') + (fin >= lim && !/_C_I_00_/.test(FF.doc || '') ? ' (au-delà de ' + dureePrix(FF, regionOf(en)) / 12 + ' an' + (dureePrix(FF, regionOf(en)) > 12 ? 's' : '') + ', prix renouvelé : approximation)' : ''));
         return {c: c, fx: fx, det: det};
       }
       var sp = SOCIAL[en] ? socialPieces(en) : null;
@@ -3711,7 +3751,7 @@
   $('p30M').addEventListener('change', function(e){ e.stopPropagation(); p30Draw(); });
   // ---------- Prix du mois : tous les contrats ENGIE en un tableau (énergie seule, verte comprise) ----------
   var PDM_REG = null;
-  var PDM_ORD = ['Easy fixe', 'Easy variable', 'Flow variable', 'Direct Online variable', 'Basic Online variable', 'Empower fixe', 'Empower variable', 'Dynamic', 'Maison vide', 'Bâtiment vide', 'Tarif social'];
+  var PDM_ORD = ['Easy fixe', 'Easy variable', 'Flow variable', 'Direct Online variable', 'Basic Online variable', 'Flextime fixe', 'Flextime variable', 'Empower fixe', 'Empower variable', 'Dynamic', 'Maison vide', 'Bâtiment vide', 'Tarif social'];
   function pdmDraw(){
     if (!T || !T.prix){ $('pdmT').innerHTML = '<tr><td class="hint">Prix en cours de chargement…</td></tr>'; return; }
     var reg = PDM_REG || regionOf('e') || 'Wallonie';
@@ -3737,7 +3777,9 @@
         var re = row(nm, 'e'), rg = row(nm, 'g'), any = re || rg, note = (any && any.note) || '', dur = (note.match(/\((\d+ ans?|durée indéterminée)\)/) || [])[1] || '';
         var typ = /fixe/i.test(nm) ? 'fx' : /variable/i.test(nm) ? 'vr' : 'ot';
         h += '<tr class="' + (horsJeu(nm) ? 'pdX' : '') + '"><td class="pdN"><span class="pdB ' + typ + '">' + (typ === 'fx' ? 'fixe' : typ === 'vr' ? 'variable' : nm === 'Dynamic' ? 'dynamique' : '') + '</span>' + esc(nm.replace(/ (fixe|variable)$/, '')) + (nm === 'Tarif social' ? ' <small>(réseau compris)</small>' : nm === 'Dynamic' ? ' <small>(moyenne estimée)</small>' : '') + '</td><td class="pdD">' + esc(dur.replace('durée indéterminée', 'indét.')) + '</td>';
+        var t3 = re && re.prix_kwh === null && re.prix_t1 !== null && re.prix_t1 !== undefined;
         cols.forEach(function(c, i){
+          if (t3 && i < 3){ if (i) return; h += '<td class="pdE" colspan="3">' + ['prix_t1', 'prix_t2', 'prix_t3'].map(function(k){ return f2(val(re, k)); }).join(' / ') + '<span class="tvacg">pleines / creuses / super-creuses' + (seg === 'P' ? ', HTVA' : '') + '</span></td>'; return; }
           var r = c[0] === 'e' ? re : c[0] === 'i' ? row(nm, 'i') : rg, v = val(r, c[1]), isMin = v !== null && mins[i] !== null && Math.abs(v - mins[i]) < 0.005 && !horsJeu(nm);
           if (c[0] === 'e' && c[1] !== 'prix_kwh' && c[1] !== 'fixe_an' && r && r.prix_jour === r.prix_kwh && r.prix_nuit === r.prix_kwh) v = null;   // pas de bi-horaire
           if (c[0] === 'i' && r && r.prix_kwh === null && r.prix_jour !== null) v = +r.prix_jour;
@@ -3750,7 +3792,7 @@
       h += '</tbody>';
     });
     $('pdmT').innerHTML = h;
-    $('pdmNote').textContent = 'Source : cartes tarifaires ENGIE de ' + moisLbl(T.mois) + ' (' + reg + '). Électricité : prix de l\'énergie + énergie verte ; à ajouter : coûts de réseau et taxes (voir l\'estimation). Tarif social : prix CREG du trimestre, tout compris (réseau inclus).' + (hasI ? ' Injection : prix de rachat de la fiche d\'injection (particuliers sans TVA) ; redevance payée une seule fois si consommation et injection sont sur le même contrat.' : '');
+    $('pdmNote').textContent = 'Source : cartes tarifaires ENGIE de ' + moisLbl(T.mois) + ' (' + reg + '). Électricité : prix de l\'énergie, énergie verte comprise ; à ajouter : coûts de réseau et taxes (voir l\'estimation). Tarif social : prix CREG du trimestre, tout compris (réseau inclus).' + (hasI ? ' Injection : prix de rachat de la fiche d\'injection (particuliers sans TVA) ; redevance payée une seule fois si consommation et injection sont sur le même contrat.' : '');
   }
   document.querySelectorAll('#pdmReg button').forEach(function(b){ b.addEventListener('click', function(){ PDM_REG = b.dataset.r; pdmDraw(); }); });
   // ---------- Marché : graphiques (indices ENGIE de la base + cours quotidiens) et fil d'actu (fonction Supabase conso-marche) ----------
@@ -4085,7 +4127,7 @@
         return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0), soc: true, ek: n(se, 'prix_kwh'), ej: n(se, 'prix_jour'), en: n(se, 'prix_nuit'), ef: n(se, 'fixe_an') || 0};
       }
       var reg = g.region, re = row('energie', en, c, reg), rs = row('reseau', en, g.code, reg), tx = row('taxes', en, reg, reg), vt = null;
-      if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
+      if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : vertInclus(T.mois) ? {vert_kwh: 0} : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
       var k = [n(re, 'prix_kwh'), en === 'e' ? n(vt, 'vert_kwh') : 0, n(rs, 'prix_kwh'), n(tx, 'prix_kwh')];
       if (k.indexOf(null) >= 0) return null;
       var dn = function(f){ var x = hl(re, rs, f); return x === null ? null : x + k[1] + k[3]; };
