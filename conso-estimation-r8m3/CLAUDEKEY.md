@@ -151,3 +151,6 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Électricité `E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<V|B|W>_F_<O|I>` : `O` = prélèvement, `I` = injection (fiche séparée). Gaz `G_…_GREY_…_O`. Exceptions : Basic Online et Maison vide restent en `GREY` pour l'électricité aussi.
 - Gamme : Easy var./fixe, Flow var./fixe (pas pour les particuliers à Bruxelles), Flextime var./fixe (élec, 12 mois, pas pour les particuliers à Bruxelles), Dynamic, Direct Online ; autres : Basic Online (R, V/W), Maison vide / Bâtiment vide. Empower et Tarif social retirés (plus de carte).
 - Vérifié sur les 27 cartes particuliers Wallonie téléchargées le 01/01/2027. Pros et Bruxelles déduits du même schéma (36/48 mois pour les particuliers à Bruxelles) : 143 liens dont 24 « autres tarifs ».
+- Encodage janvier 2027 (01/01) : contrats fixes, injection des fixes (Flextime : `prix_t1..t3`), réseau et taxes 2027. Variables, Dynamic, Basic Online et Maison vide attendent les indices officiels (4 janvier).
+- Pros : l'énergie verte reste à part sur les cartes 2027 (`vert_kwh` : Wallonie 2,470, Flandre 1,459, Bruxelles 2,448). Particuliers : comprise.
+- Cartes de janvier : les indices imprimés (ENDEX101 19,47 ; ZTP101 8,775 ; ZTPDAM 7,153 ; EPEXDAM 18,34 c€/kWh) gardent des libellés de novembre/décembre : provisoires.
