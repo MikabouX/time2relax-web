@@ -490,12 +490,13 @@
   });
   // Liens vers les cartes tarifaires ENGIE (même schéma que les pages prix-conditions d'ENGIE)
   // Codes ENGIE depuis janvier 2027 : E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<région>_F_<O|I> (O = prélèvement, I = injection), gaz G_…_GREY_…_O.
+  // Direct Online Pro : électricité en GREY (hypothèse, comme en 2026 ; à confirmer).
   // [nom, code, gaz, segments, régions, nom pro, régions particuliers, autre tarif] (vide = tous)
   var PRODUITS = [
     ['Easy variable', 'EASY_{S}_RWB_C_I_{D}', true], ['Easy fixe', 'EASY_{S}_RWB_C_F_{D}', true],
     ['Flow variable', 'FLOW_{S}_RWB_C_I_{F}', true], ['Flow fixe', 'FLOW_{S}_RWB_C_F_{F}', true, '', '', '', 'VW'],
     ['Flextime variable', 'FLEXTIME_{S}_RWB_C_I_12', false, '', '', '', 'VW'], ['Flextime fixe', 'FLEXTIME_{S}_RWB_C_F_12', false, '', '', '', 'VW'],
-    ['Dynamic', 'DYNAMIC_{S}_RWB_C_I_{D}', false], ['Direct Online variable', 'DIRECT_ONLINE_{S}_RWB_C_I_{D}', true],
+    ['Dynamic', 'DYNAMIC_{S}_RWB_C_I_{D}', false], ['Direct Online variable', 'DIRECT_ONLINE_{S}_{DG}_C_I_{D}', true],
     // « Nos autres tarifs » (le tarif social n'a plus de carte ENGIE : prix CREG)
     ['Basic Online variable', 'BASIC_ONLINE_{S}_GREY_C_I_24', true, 'R', 'VW', '', '', 1],
     ['Maison vide', 'EMPTYHOUSE_{S}_GREY_C_I_36', true, 'RP', 'VBW', 'Bâtiment vide', '', 1]];
@@ -511,7 +512,7 @@
         html += '<tr><td>' + (sg[0] === 'P' && pr[5] ? pr[5] : pr[0] + (sg[0] === 'P' ? ' Pro' : '')) + '</td>' + regs.map(function(r){
           if (rg && rg.indexOf(r[0]) < 0) return '<td class="hint">–</td>';
           var d = sg[0] === 'R' && r[0] === 'B' ? '36' : '12', f = sg[0] === 'R' && r[0] === 'B' ? '48' : '24';
-          var base = pr[1].replace('{S}', sg[0]).replace('{D}', d).replace('{F}', f) + '_' + r[0] + '_F';
+          var base = pr[1].replace('{S}', sg[0]).replace('{D}', d).replace('{F}', f).replace('{DG}', sg[0] === 'R' ? 'RWB' : 'GREY') + '_' + r[0] + '_F';
           var e = 'E_' + base + '_O', i = 'E_' + base + '_I', g = 'G_' + base.replace('_RWB_', '_GREY_') + '_O';
           function lk(code, t){ return '<a' + autre + ' href="' + esc(cardUrl(code, sg[0])) + '" title="' + code + '" target="_blank" rel="noopener">' + t + '</a>'; }
           return '<td>' + lk(e, 'Élec') + ' · ' + lk(i, 'Inj.') + (pr[2] ? ' · ' + lk(g, 'Gaz') : '') + '</td>';
