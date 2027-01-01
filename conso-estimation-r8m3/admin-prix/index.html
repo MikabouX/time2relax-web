@@ -530,14 +530,13 @@
   $('dlAll').addEventListener('click', function(){ dlRun(this, 'a'); });
   // Cartes de la concurrence du mois en cours (adresses relevées sur les sites des fournisseurs).
   function concCards(){
-    var d = new Date(), Y = d.getFullYear(), M = d.getMonth() + 1, MM = String(M).padStart(2, '0'), YY = String(Y).slice(2), QM = Math.floor((M - 1) / 3) * 3 + 1;
+    var d = new Date(), Y = d.getFullYear(), M = d.getMonth() + 1, MM = String(M).padStart(2, '0'), YY = String(Y).slice(2);
     var R3 = [['WAL', 'Wallonie'], ['BXL', 'Bruxelles'], ['VL', 'Flandre']], L = [];
     function te(seg, y, m, prod, en, reg){ return 'https://totalenergies.be/static/marketing-documents/' + seg + '/tariff-card/' + y + '_' + m + '_' + prod + '_' + en + '_' + reg + '_FR.pdf'; }
     // TotalEnergies : année_mois_PRODUIT_ÉNERGIE_RÉGION
     [['MYESSENTIAL', 'myEssential Variable', ['ELECTRICITY', 'GAS']], ['MYESSENTIAL-FIXED', 'myEssential Fixe', ['ELECTRICITY', 'GAS']], ['MYCOMFORT-FIXED', 'myComfort Fixe', ['ELECTRICITY', 'GAS']], ['MYDRIVE', 'myDrive', ['ELECTRICITY']]].forEach(function(p){
       p[2].forEach(function(en){ R3.forEach(function(r){ L.push(['TotalEnergies', p[1] + (en === 'GAS' ? ' gaz' : ' élec'), r[1], 'Particuliers', te('b2c', Y, M, p[0], en, r[0])]); }); });
     });
-    ['ELECTRICITY', 'GAS'].forEach(function(en){ L.push(['TotalEnergies', 'Tarif social ' + (en === 'GAS' ? 'gaz' : 'élec') + ' (trimestre)', 'Toutes', 'Particuliers', te('b2c', Y, QM, 'TARIFF_SOCIAL', en, 'ALL')]); });
     ['ELECTRICITY', 'GAS'].forEach(function(en){ R3.forEach(function(r){ L.push(['TotalEnergies', 'proEssential Variable ' + (en === 'GAS' ? 'gaz' : 'élec'), r[1], 'Professionnels', te('b2b', Y, M, 'PROESSENTIAL', en, r[0])]); }); });
     // Eneco : BC_032_01AAMM (particuliers), BB_032_02AAMM (professionnels)
     [['BC_032_01', 'Particuliers'], ['BB_032_02', 'Professionnels']].forEach(function(s){
@@ -562,7 +561,7 @@
     });
     // Luminus : cartes servies par luminus.be/api-next/get-pricelist (une par région) ; le site refuse le serveur, donc liens à ouvrir à la main (hors ZIP)
     var LP = [['maxxfix', 'MaxxFix', 'EG'], ['maxxflex', 'MaxxFlex', 'EG'], ['comfy', 'Comfy', 'EG'], ['comfyflex', 'ComfyFlex', 'EG'], ['comfy-plus', 'Comfy+', 'EG'], ['comfyflex-plus', 'ComfyFlex+', 'EG'],
-      ['smartflex', 'SmartFlex', 'E'], ['basicfix', 'BasicFix Online', 'EG'], ['basicflex', 'BasicFlex Online', 'EG'], ['dynamic', 'Dynamic Online', 'E'], ['tarif-social', 'Tarif social', 'EG']];
+      ['smartflex', 'SmartFlex', 'E'], ['basicfix', 'BasicFix Online', 'EG'], ['basicflex', 'BasicFlex Online', 'EG'], ['dynamic', 'Dynamic Online', 'E']];
     var LPP = [['maxxfix-pro', 'MaxxFix Pro', 'EG'], ['maxxflex-pro', 'MaxxFlex Pro', 'EG'], ['comfy-pro', 'Comfy Pro', 'EG'], ['comfyflex-pro', 'ComfyFlex Pro', 'EG'], ['comfy-pro-plus', 'Comfy+ Pro', 'EG'], ['comfyflex-pro-plus', 'ComfyFlex+ Pro', 'EG'],
       ['smartflex-pro', 'SmartFlex Pro', 'E'], ['basicfix-pro', 'BasicFix Online Pro', 'EG'], ['basicflex-pro', 'BasicFlex Online Pro', 'EG'], ['dynamic-pro', 'Dynamic Online Pro', 'E']];
     [['Wallonia', 'Wallonie'], ['Flanders', 'Flandre'], ['Brussels', 'Bruxelles']].forEach(function(r){
