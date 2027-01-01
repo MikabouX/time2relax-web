@@ -148,6 +148,6 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Structure SQL inchangée.
 
 ## 01/01/2027 : nouveaux codes des cartes ENGIE (admin-prix, `PRODUITS`)
-- Électricité `E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<V|B|W>_F_<O|I>` : `O` = prélèvement, `I` = injection (fiche séparée). Gaz `G_…_GREY_…_O`.
+- Électricité `E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<V|B|W>_F_<O|I>` : `O` = prélèvement, `I` = injection (fiche séparée). Gaz `G_…_GREY_…_O`. Exceptions : Basic Online et Maison vide restent en `GREY` pour l'électricité aussi.
 - Gamme : Easy var./fixe, Flow var./fixe (pas pour les particuliers à Bruxelles), Flextime var./fixe (élec, 12 mois, pas pour les particuliers à Bruxelles), Dynamic, Direct Online ; autres : Basic Online (R, V/W), Maison vide / Bâtiment vide. Empower et Tarif social retirés (plus de carte).
 - Vérifié sur les 27 cartes particuliers Wallonie téléchargées le 01/01/2027. Pros et Bruxelles déduits du même schéma (36/48 mois pour les particuliers à Bruxelles) : 143 liens dont 24 « autres tarifs ».

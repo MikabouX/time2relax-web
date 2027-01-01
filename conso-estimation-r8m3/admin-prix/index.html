@@ -497,8 +497,8 @@
     ['Flextime variable', 'FLEXTIME_{S}_RWB_C_I_12', false, '', '', '', 'VW'], ['Flextime fixe', 'FLEXTIME_{S}_RWB_C_F_12', false, '', '', '', 'VW'],
     ['Dynamic', 'DYNAMIC_{S}_RWB_C_I_{D}', false], ['Direct Online variable', 'DIRECT_ONLINE_{S}_RWB_C_I_{D}', true],
     // « Nos autres tarifs » (le tarif social n'a plus de carte ENGIE : prix CREG)
-    ['Basic Online variable', 'BASIC_ONLINE_{S}_RWB_C_I_24', true, 'R', 'VW', '', '', 1],
-    ['Maison vide', 'EMPTYHOUSE_{S}_RWB_C_I_36', true, 'RP', 'VBW', 'Bâtiment vide', '', 1]];
+    ['Basic Online variable', 'BASIC_ONLINE_{S}_GREY_C_I_24', true, 'R', 'VW', '', '', 1],
+    ['Maison vide', 'EMPTYHOUSE_{S}_GREY_C_I_36', true, 'RP', 'VBW', 'Bâtiment vide', '', 1]];
   function cardUrl(doc, s){ return 'https://www.engie.be/api/engie/be/ms/pricing/v1/public/pricesAndConditionsPDF?document=' + doc + '&monthOffset=0&segment=' + s + '&language=F'; }
   function drawCards(){
     var html = '', regs = [['V', 'Flandre'], ['B', 'Bruxelles'], ['W', 'Wallonie']];
