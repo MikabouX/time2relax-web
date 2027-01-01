@@ -144,5 +144,10 @@ Les liens portent `?v=2` pour forcer le rafraîchissement des caches.
 - Énergie verte et cogénération comprises dans le prix du kWh des cartes dès janvier 2027 : laisser `vert_kwh` vide (ou 0). `vertInclus(mois)` évite de reprendre le coût d'un autre contrat. Contrat signé avant 2027 : énergie verte toujours à part (valeur de décembre 2026), voir `formSet`.
 - Un prix fixe dure autant que le contrat : `dureePrix()` (1 an, 3 ans pour un particulier à Bruxelles).
 - Contrats plus vendus (Empower…) : groupe « Plus en vente » des listes, repris de `conso_formule`. Ne pas supprimer ces formules.
-- admin-prix : colonnes Flextime ajoutées, avertissement si une énergie verte est encodée à part en 2027. Liens des cartes Flextime à ajouter dans `PRODUITS` quand ENGIE les publie (codes pas encore connus).
+- admin-prix : colonnes Flextime ajoutées, avertissement si une énergie verte est encodée à part en 2027. Liens des cartes : voir ci-dessous.
 - Structure SQL inchangée.
+
+## 01/01/2027 : nouveaux codes des cartes ENGIE (admin-prix, `PRODUITS`)
+- Électricité `E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<V|B|W>_F_<O|I>` : `O` = prélèvement, `I` = injection (fiche séparée). Gaz `G_…_GREY_…_O`.
+- Gamme : Easy var./fixe, Flow var./fixe (pas pour les particuliers à Bruxelles), Flextime var./fixe (élec, 12 mois, pas pour les particuliers à Bruxelles), Dynamic, Direct Online ; autres : Basic Online (R, V/W), Maison vide / Bâtiment vide. Empower et Tarif social retirés (plus de carte).
+- Vérifié sur les 27 cartes particuliers Wallonie téléchargées le 01/01/2027. Pros et Bruxelles déduits du même schéma (36/48 mois pour les particuliers à Bruxelles) : 143 liens dont 24 « autres tarifs ».

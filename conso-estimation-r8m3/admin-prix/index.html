@@ -489,14 +489,16 @@
     rpc('conso_prix_delete_month', {p_mois: m}).then(function(n){ return load().then(function(){ msg('msg', n + ' ligne(s) supprimée(s).', 'ok'); }); }).catch(function(e){ msg('msg', e.message, 'err'); });
   });
   // Liens vers les cartes tarifaires ENGIE (même schéma que les pages prix-conditions d'ENGIE)
+  // Codes ENGIE depuis janvier 2027 : E_<PRODUIT>_<S>_RWB_C_<I|F>_<durée>_<région>_F_<O|I> (O = prélèvement, I = injection), gaz G_…_GREY_…_O.
+  // [nom, code, gaz, segments, régions, nom pro, régions particuliers, autre tarif] (vide = tous)
   var PRODUITS = [
-    ['Easy variable', 'EASY_{S}_GREEN_C_I_{D}', true, '', '', '', 'EASY_INDEXED'], ['Easy fixe', 'EASY_{S}_GREEN_C_F_{D}', true, '', '', '', 'EASY_FIXED'], ['Flow variable', 'FLOW_{S}_GREEN_C_I_{F}', true, '', '', '', 'FLOW'],
-    ['Direct Online variable', 'DIRECT_ONLINE_{S}_{DG}_C_I_{D}', true, '', '', '', 'DIRECT'], ['Dynamic', 'DYNAMIC_{S}_GREY_C_I_{D}', false, '', '', '', 'DYNAMIC'],
-    ['Empower variable/Flextime', 'EMPOWER_{S}_GREEN_C_I_00', true, '', '', '', 'EMPOWER_INDEXED_OR_FLEXTIME'], ['Empower fixe', 'EMPOWER_{S}_GREEN_C_F_00', true, '', '', '', 'EMPOWER_FIXED'],
-    // « Nos autres tarifs » : [nom, code, gaz, segments, régions, nom pro, code ENGIE] (vide = tous)
-    ['Basic Online variable', 'BASIC_ONLINE_{S}_GREY_C_I_24', true, 'R', 'VW', '', 'BASIC', 1],
-    ['Maison vide', 'EMPTYHOUSE_{S}_GREY_C_I_36', true, 'RP', 'VBW', 'Bâtiment vide', 'EMPTY_HOUSE', 1],
-    ['Tarif social', 'SOCIAL_{S}_GREY_C_F_00', true, 'R', 'VBW', '', 'SOCIAL_TARIFF', 1]];
+    ['Easy variable', 'EASY_{S}_RWB_C_I_{D}', true], ['Easy fixe', 'EASY_{S}_RWB_C_F_{D}', true],
+    ['Flow variable', 'FLOW_{S}_RWB_C_I_{F}', true], ['Flow fixe', 'FLOW_{S}_RWB_C_F_{F}', true, '', '', '', 'VW'],
+    ['Flextime variable', 'FLEXTIME_{S}_RWB_C_I_12', false, '', '', '', 'VW'], ['Flextime fixe', 'FLEXTIME_{S}_RWB_C_F_12', false, '', '', '', 'VW'],
+    ['Dynamic', 'DYNAMIC_{S}_RWB_C_I_{D}', false], ['Direct Online variable', 'DIRECT_ONLINE_{S}_RWB_C_I_{D}', true],
+    // « Nos autres tarifs » (le tarif social n'a plus de carte ENGIE : prix CREG)
+    ['Basic Online variable', 'BASIC_ONLINE_{S}_RWB_C_I_24', true, 'R', 'VW', '', '', 1],
+    ['Maison vide', 'EMPTYHOUSE_{S}_RWB_C_I_36', true, 'RP', 'VBW', 'Bâtiment vide', '', 1]];
   function cardUrl(doc, s){ return 'https://www.engie.be/api/engie/be/ms/pricing/v1/public/pricesAndConditionsPDF?document=' + doc + '&monthOffset=0&segment=' + s + '&language=F'; }
   function drawCards(){
     var html = '', regs = [['V', 'Flandre'], ['B', 'Bruxelles'], ['W', 'Wallonie']];
@@ -504,14 +506,14 @@
       html += '<p style="margin:8px 0 2px"><strong>' + sg[1] + '</strong></p><table><tr><th>Contrat</th>' + regs.map(function(r){ return '<th>' + r[1] + '</th>'; }).join('') + '</tr>';
       PRODUITS.forEach(function(pr){
         if (pr[3] && pr[3].indexOf(sg[0]) < 0) return;
-        var autre = pr[7] ? ' class="autre"' : '';
+        var autre = pr[7] ? ' class="autre"' : '', rg = sg[0] === 'R' && pr[6] ? pr[6] : pr[4];
         html += '<tr><td>' + (sg[0] === 'P' && pr[5] ? pr[5] : pr[0] + (sg[0] === 'P' ? ' Pro' : '')) + '</td>' + regs.map(function(r){
-          if (pr[4] && pr[4].indexOf(r[0]) < 0) return '<td class="hint">–</td>';
+          if (rg && rg.indexOf(r[0]) < 0) return '<td class="hint">–</td>';
           var d = sg[0] === 'R' && r[0] === 'B' ? '36' : '12', f = sg[0] === 'R' && r[0] === 'B' ? '48' : '24';
-          var base = pr[1].replace('{S}', sg[0]).replace('{D}', d).replace('{F}', f).replace('{DG}', sg[0] === 'R' ? 'GREEN' : 'GREY') + '_' + r[0] + '_F';
-          var e = 'E_' + base, g = 'G_' + base.replace('_GREEN_', '_GREY_');
-          var ue = cardUrl(e, sg[0]), ug = cardUrl(g, sg[0]);
-          return '<td><a' + autre + ' href="' + esc(ue) + '" title="' + e + '" target="_blank" rel="noopener">Élec</a>' + (pr[2] ? ' · <a' + autre + ' href="' + esc(ug) + '" title="' + g + '" target="_blank" rel="noopener">Gaz</a>' : '') + '</td>';
+          var base = pr[1].replace('{S}', sg[0]).replace('{D}', d).replace('{F}', f) + '_' + r[0] + '_F';
+          var e = 'E_' + base + '_O', i = 'E_' + base + '_I', g = 'G_' + base.replace('_RWB_', '_GREY_') + '_O';
+          function lk(code, t){ return '<a' + autre + ' href="' + esc(cardUrl(code, sg[0])) + '" title="' + code + '" target="_blank" rel="noopener">' + t + '</a>'; }
+          return '<td>' + lk(e, 'Élec') + ' · ' + lk(i, 'Inj.') + (pr[2] ? ' · ' + lk(g, 'Gaz') : '') + '</td>';
         }).join('') + '</tr>';
       });
       html += '</table>';
