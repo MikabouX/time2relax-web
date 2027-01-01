@@ -112,6 +112,7 @@
   .cost .acompte{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700;font-size:17px}
   .akrec{font-size:12px;color:var(--muted);font-weight:600}
   .akcts label:has(input:checked) .akrec{color:var(--accent)}
+  .akpx{font-size:12px;color:var(--muted)}
   #akRecOut{margin-bottom:14px}
   /* Curseur de répartition de l'acompte : électricité (orange) à gauche, gaz (bleu) à droite */
   .akmix{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,var(--elec-bg),var(--gas-bg));border:1px solid #e3dfdb}
@@ -1340,7 +1341,7 @@
           <div class="hint" id="akManH" style="margin:-2px 0 6px"></div>
         </div>
         <div class="row" id="akCtRow"><span class="clbl">Contrat</span>
-          <div class="opts akcts"><label><input type="radio" name="akCt" value="Easy fixe" checked>Easy fixe <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Easy variable">Easy variable <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Flow variable">Flow <span class="akrec"></span></label><label><input type="radio" name="akCt" value="Basic Online variable">Basic <span class="akrec"></span></label><label id="akSoc"><input type="radio" name="akCt" value="Tarif social">Tarif social <span class="akrec"></span></label></div>
+          <div class="opts akcts" id="akCts"><label><input type="radio" name="akCt" value="Easy fixe" checked>Easy fixe <span class="akpx"></span><span class="akrec"></span></label></div>
         </div>
         <div class="hint" id="akRecHint">Montant à côté de chaque contrat : acompte minimum, qui couvre seulement les frais fixes (abonnement, réseau, taxes) à 0 kWh, et au moins 5 € par mois et par énergie (minimum ENGIE).
         </div>
@@ -4040,8 +4041,22 @@
   });
   document.querySelectorAll('.zbtn').forEach(function(b){ b.addEventListener('click', function(){ showZone(this.dataset.zone); }); });
   // Outil 4 : acompte souhaité → kWh par an. kWh = (acompte × 12 ÷ (1 + TVA) − frais fixes) ÷ prix du kWh (énergie + verte + réseau + taxes).
+  // Contrats proposés : tous ceux du mois en cours pour ce segment et ces énergies (fixes d'abord, puis variables, autres, tarif social).
+  function akList(seg, en0){
+    var box = $('akCts'), c0 = document.querySelector('input[name="akCt"]:checked'), cur = c0 ? c0.value : 'Easy fixe';
+    var ens = en0 === 'both' ? ['e', 'g'] : [en0], seen = {}, L = [];
+    (T ? T.prix : []).forEach(function(p){ if (p.type === 'energie' && p.segment === seg && ens.indexOf(p.energie) >= 0 && !seen[p.cle]){ seen[p.cle] = 1; L.push(p.cle); } });
+    if (!L.length) L = [cur];
+    var rk = function(c){ return c === 'Tarif social' ? 3 : /fixe$/i.test(c) ? 0 : /variable$/i.test(c) ? 1 : 2; };
+    L.sort(function(a, b){ return rk(a) - rk(b) || a.localeCompare(b, 'fr'); });
+    var sig = seg + '|' + L.join('|'); if (box.dataset.sig === sig) return;
+    if (L.indexOf(cur) < 0) cur = L[0];
+    box.dataset.sig = sig;
+    box.innerHTML = L.map(function(c){ return '<label><input type="radio" name="akCt" value="' + esc(c) + '"' + (c === cur ? ' checked' : '') + '>' + esc(c) + ' <span class="akpx"></span><span class="akrec"></span></label>'; }).join('');
+  }
   function akCalc(){
     var seg = document.querySelector('input[name="akSeg"]:checked').value, en0 = document.querySelector('input[name="akEn"]:checked').value;
+    akList(seg, en0);
     var ct = document.querySelector('input[name="akCt"]:checked').value, tva = seg === 'P' && !$('tva6').checked ? 0.21 : 0.06;
     // Professionnel : acompte tapé HTVA ou TVAC, l'autre champ suit ; le montant tapé (AKSRC) sert de base, sans arrondi.
     var am, a2 = function(x){ return x === null ? '' : x.toFixed(2).replace('.', ','); };
@@ -4110,8 +4125,7 @@
     $('akMixE').textContent = pct(pE); $('akMixG').textContent = pct(100 - pE);
     $('akMixEe').textContent = am !== null && am > 0 ? money(am * pE / 100) + ' €/' + pw + tvT(am * pE / 100) : '';
     $('akMixGe').textContent = am !== null && am > 0 ? money(am * (100 - pE) / 100) + ' €/' + pw + tvT(am * (100 - pE) / 100) : '';
-    $('akSoc').style.display = seg === 'P' ? 'none' : '';
-    if (seg === 'P' && ct === 'Tarif social'){ document.querySelector('input[name="akCt"][value="Easy fixe"]').checked = true; ct = 'Easy fixe'; } $('akAmU').textContent = '€ / ' + pw + ' ' + (seg === 'P' ? 'HTVA' : 'TVAC'); $('akAmTU').textContent = '€ / ' + pw + ' TVAC';
+    $('akAmU').textContent = '€ / ' + pw + ' ' + (seg === 'P' ? 'HTVA' : 'TVAC'); $('akAmTU').textContent = '€ / ' + pw + ' TVAC';
     function row(type, en, cle, reg){ var sg = type === 'reseau' ? '*' : type === 'taxes' && seg === 'P' && $('tva6').checked ? 'R' : seg;
       if (type === 'taxes' && seg === 'P' && $('tva6').checked && cle !== 'Tarif social') return txMix((T ? T.prix : []).filter(function(p){ return p.type === 'taxes' && p.energie === en && p.region === reg; }), cle);
       return (T ? T.prix : []).filter(function(p){ return p.segment === sg && p.type === type && p.energie === en && p.cle === cle && p.region === reg; })[0] || null; }
@@ -4127,6 +4141,9 @@
         return {prix: n(se, 'prix_kwh') + n(st, 'prix_kwh'), j: hl(se, st, 'prix_jour'), n: hl(se, st, 'prix_nuit'), fixe: (n(se, 'fixe_an') || 0) + (n(st, 'fixe_an') || 0), soc: true, ek: n(se, 'prix_kwh'), ej: n(se, 'prix_jour'), en: n(se, 'prix_nuit'), ef: n(se, 'fixe_an') || 0};
       }
       var reg = g.region, re = row('energie', en, c, reg), rs = row('reseau', en, g.code, reg), tx = row('taxes', en, reg, reg), vt = null;
+      if (en === 'e' && re && n(re, 'prix_kwh') === null && n(re, 'prix_t1') !== null){   // Flextime : 3 plages, prix moyen selon la répartition de l'étape Coût (40/40/20 par défaut)
+        var sh = triShares(); re = Object.assign({}, re, {prix_kwh: n(re, 'prix_t1') * sh[0] + (n(re, 'prix_t2') || 0) * sh[1] + (n(re, 'prix_t3') || 0) * sh[2], prix_jour: null, prix_nuit: null});
+      }
       if (en === 'e'){ vt = re && n(re, 'vert_kwh') !== null ? re : vertInclus(T.mois) ? {vert_kwh: 0} : (T.prix.filter(function(p){ return p.type === 'energie' && p.energie === 'e' && p.segment === seg && p.region === reg && n(p, 'vert_kwh') !== null; })[0] || null); }
       var k = [n(re, 'prix_kwh'), en === 'e' ? n(vt, 'vert_kwh') : 0, n(rs, 'prix_kwh'), n(tx, 'prix_kwh')];
       if (k.indexOf(null) >= 0) return null;
@@ -4180,6 +4197,15 @@
       return {tot: tot, parts: parts};
     }
     document.querySelectorAll('input[name="akCt"]').forEach(function(r){
+      var px = r.parentNode.querySelector('.akpx'), pt = [];
+      (both ? ['e', 'g'] : [en0]).forEach(function(en){
+        var g = grdOf($(en === 'e' ? 'grdE' : 'grdG').value), e = g ? row('energie', en, r.value, g.region) : null; if (!e) return;
+        var v = function(k){ return e[k] === null || e[k] === undefined ? null : num2(+e[k] * dfR); };
+        var t = v('prix_kwh') !== null ? v('prix_kwh') : v('prix_t1') !== null ? [v('prix_t1'), v('prix_t2'), v('prix_t3')].join('/') : null;
+        if (t !== null) pt.push((en === 'e' ? '⚡ ' : '🔥 ') + t);
+      });
+      px.textContent = pt.length ? '· ' + pt.join(' ') + ' c€ ' : '';
+      px.title = pt.length ? 'Prix de l\'énergie du mois ' + uR + ', sans réseau ni taxes' + (r.value === 'Tarif social' ? '' : ' (énergie verte comprise depuis 2027 pour les particuliers)') : '';
       var o = rec(r.value), sp = r.parentNode.querySelector('.akrec');
       sp.textContent = o ? '· ' + fmt(o.tot) + ' €' : '· –';
       sp.title = o ? 'Acompte minimum (frais fixes à 0 kWh) ' + uR : 'Prix non disponible pour ce code postal';
